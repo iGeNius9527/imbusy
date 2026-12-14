@@ -1,0 +1,316 @@
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+};
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    agents::{ALL_PERSONAS, find_any_persona_index},
+    cli::CliArgs,
+    content::{MissionKind, MissionSpec, builtin_missions},
+    layout::{BUILTIN_LAYOUTS, LayoutMode, find_layout_index},
+    sim::{HARD_MAX_AGENTS, MAX_DEFAULT_AGENTS, MIN_DEFAULT_AGENTS},
+    theme::{ALL_THEMES, find_theme_index},
+    ui::views::{BUILTIN_COLLAB_VIEWS, find_collab_view_index},
+};
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FileConfig {
+    pub min_agents: Option<usize>,
+    pub max_agents: Option<usize>,
+    pub agents: Option<usize>,
+    pub layout: Option<String>,
+    pub board: Option<String>,
+    pub theme: Option<String>,
+    pub mission: Option<String>,
+    pub personas: Option<Vec<String>>,
+    pub speed: Option<f32>,
+    pub fps: Option<u16>,
+    pub stealth: Option<bool>,
+    pub use_cwd: Option<bool>,
+    pub custom_missions: Vec<CustomMissionConfig>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CustomMissionConfig {
+    pub id: String,
+    #[serde(default)]
+    pub kind: MissionKind,
+    #[serde(default)]
+    pub ticket_prefix: Option<String>,
+    pub company: String,
+    pub repo_name: String,
+    #[serde(default = "default_branch")]
+    pub branch: String,
+    pub sprint_goal: String,
+    #[serde(default)]
+    pub milestones: Vec<String>,
+    #[serde(default)]
+    pub artifacts: Vec<String>,
+}
+
+fn default_branch() -> String {
+    "main".to_string()
+}
+
+/// Resolved runtime settings merging built-in defaults, optional TOML config, and CLI flags.
+#[derive(Debug, Clone)]
+pub struct ResolvedConfig {
+    pub exact_agents: Option<usize>,
+    pub min_agents: usize,
+    pub max_agents: usize,
+    pub layout: LayoutMode,
+    pub view_idx: usize,
+    pub theme_idx: usize,
+    pub missions: Vec<MissionSpec>,
+    pub mission_idx: usize,
+    pub allowed_personas: Vec<usize>,
+    pub speed: f32,
+    pub fps: u16,
+    pub stealth: bool,
+    pub seed: Option<u64>,
+}
+
+impl ResolvedConfig {
+    pub fn load(cli: &CliArgs) -> Result<Self, String> {
+        let file_cfg = if let Some(path) = &cli.config {
+            load_toml_file(path)?
+        } else if let Some(default_path) = default_config_path()
+            && default_path.is_file()
+        {
+            load_toml_file(&default_path)?
+        } else {
+            FileConfig::default()
+        };
+
+        let mut min_agents = if cli.min_agents != MIN_DEFAULT_AGENTS {
+            cli.min_agents
+        } else {
+            file_cfg.min_agents.unwrap_or(MIN_DEFAULT_AGENTS)
+        }
+        .clamp(1, HARD_MAX_AGENTS);
+
+        let mut max_agents = if cli.max_agents != MAX_DEFAULT_AGENTS {
+            cli.max_agents
+        } else {
+            file_cfg.max_agents.unwrap_or(MAX_DEFAULT_AGENTS)
+        }
+        .clamp(1, HARD_MAX_AGENTS);
+
+        if min_agents > max_agents {
+            std::mem::swap(&mut min_agents, &mut max_agents);
+        }
+
+        let exact_agents = cli
+            .agents
+            .or(file_cfg.agents)
+            .map(|n| n.clamp(1, HARD_MAX_AGENTS));
+
+        let layout_query = cli.layout.as_deref().or(file_cfg.layout.as_deref());
+        let layout_idx = match layout_query {
+            Some(q) => find_layout_index(q).ok_or_else(|| {
+                let valid: Vec<&str> = BUILTIN_LAYOUTS.iter().map(|l| l.id()).collect();
+                format!(
+                    "unknown layout '{q}'. Available layouts: {}",
+                    valid.join(", ")
+                )
+            })?,
+            None => 0,
+        };
+        let layout = LayoutMode::from_index(layout_idx);
+
+        let board_query = cli.board.as_deref().or(file_cfg.board.as_deref());
+        let view_idx = match board_query {
+            Some(q) => find_collab_view_index(q).ok_or_else(|| {
+                let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
+                format!(
+                    "unknown collaboration view '{q}'. Available views: {}",
+                    valid.join(", ")
+                )
+            })?,
+            None => 0,
+        };
+
+        let theme_query = cli.theme.as_deref().or(file_cfg.theme.as_deref());
+        let theme_idx = match theme_query {
+            Some(q) => find_theme_index(q).ok_or_else(|| {
+                let valid: Vec<&str> = ALL_THEMES.iter().map(|t| t.slug).collect();
+                format!(
+                    "unknown theme '{q}'. Available themes: {}",
+                    valid.join(", ")
+                )
+            })?,
+            None => 0,
+        };
+
+        let mut missions = builtin_missions();
+        for cm in file_cfg.custom_missions {
+            let prefix = cm.ticket_prefix.unwrap_or_else(|| {
+                let letters: String = cm
+                    .id
+                    .chars()
+                    .filter(|c| c.is_ascii_alphabetic())
+                    .take(3)
+                    .collect();
+                if letters.is_empty() {
+                    "TSK".into()
+                } else {
+                    letters.to_ascii_uppercase()
+                }
+            });
+            missions.push(MissionSpec {
+                id: cm.id,
+                kind: cm.kind,
+                ticket_prefix: prefix,
+                company: cm.company,
+                repo_name: cm.repo_name,
+                branch: cm.branch,
+                sprint_goal: cm.sprint_goal,
+                milestones: if cm.milestones.is_empty() {
+                    vec![
+                        "Architecture RFC & interface lock".into(),
+                        "Core implementation & unit verification".into(),
+                        "Canary rollout & telemetry sign-off".into(),
+                    ]
+                } else {
+                    cm.milestones
+                },
+                artifacts: if cm.artifacts.is_empty() {
+                    vec![
+                        "docs/architecture.md".into(),
+                        "src/engine.rs".into(),
+                        "pkg/api/handler.go".into(),
+                        "web/src/App.tsx".into(),
+                    ]
+                } else {
+                    cm.artifacts
+                },
+            });
+        }
+
+        let use_cwd = cli.use_cwd || file_cfg.use_cwd.unwrap_or(false);
+        if use_cwd && let Some((cwd_repo, cwd_branch)) = detect_local_cwd_context() {
+            for m in &mut missions {
+                m.repo_name = cwd_repo.clone();
+                if let Some(br) = &cwd_branch {
+                    m.branch = br.clone();
+                }
+            }
+        }
+
+        let mission_query = cli.mission.as_deref().or(file_cfg.mission.as_deref());
+        let mission_idx = match mission_query {
+            Some(q) => missions
+                .iter()
+                .position(|m| m.id.eq_ignore_ascii_case(q) || m.repo_name.eq_ignore_ascii_case(q))
+                .ok_or_else(|| {
+                    let valid: Vec<&str> = missions.iter().map(|m| m.id.as_str()).collect();
+                    format!(
+                        "unknown mission '{q}'. Available missions: {}",
+                        valid.join(", ")
+                    )
+                })?,
+            None => 0,
+        };
+
+        let persona_list = if !cli.personas.is_empty() {
+            Some(&cli.personas)
+        } else {
+            file_cfg.personas.as_ref()
+        };
+
+        let allowed_personas = if let Some(queries) = persona_list {
+            let mut indices = Vec::new();
+            for q in queries {
+                let q_trim = q.trim();
+                if q_trim.is_empty() {
+                    continue;
+                }
+                let idx = find_any_persona_index(q_trim).ok_or_else(|| {
+                    let valid: Vec<&str> = ALL_PERSONAS.iter().map(|p| p.id).collect();
+                    format!(
+                        "unknown task report '{q_trim}'. Use a report ID from --list: {}",
+                        valid.join(", ")
+                    )
+                })?;
+                if !indices.contains(&idx) {
+                    indices.push(idx);
+                }
+            }
+            indices
+        } else {
+            Vec::new() // Empty = auto-select modality-appropriate personas per mission!
+        };
+
+        let mut fps = cli.fps.or(file_cfg.fps).unwrap_or(20).clamp(4, 60);
+        let mut speed = cli.speed.or(file_cfg.speed).unwrap_or(1.0).clamp(0.2, 5.0);
+
+        if cli.eco {
+            fps = fps.min(8);
+            speed = (speed * 0.75).max(0.25);
+        }
+
+        let stealth = cli.stealth || file_cfg.stealth.unwrap_or(false);
+
+        Ok(Self {
+            exact_agents,
+            min_agents,
+            max_agents,
+            layout,
+            view_idx,
+            theme_idx,
+            missions,
+            mission_idx,
+            allowed_personas,
+            speed,
+            fps,
+            stealth,
+            seed: cli.seed,
+        })
+    }
+}
+
+fn load_toml_file(path: &Path) -> Result<FileConfig, String> {
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("failed to read config '{}': {e}", path.display()))?;
+    toml::from_str::<FileConfig>(&raw)
+        .map_err(|e| format!("failed to parse TOML in '{}': {e}", path.display()))
+}
+
+fn default_config_path() -> Option<PathBuf> {
+    if let Ok(xdg) = env::var("XDG_CONFIG_HOME")
+        && !xdg.is_empty()
+    {
+        return Some(PathBuf::from(xdg).join("imbusy").join("config.toml"));
+    }
+    env::var("HOME").ok().filter(|h| !h.is_empty()).map(|home| {
+        PathBuf::from(home)
+            .join(".config")
+            .join("imbusy")
+            .join("config.toml")
+    })
+}
+
+/// Reads current directory basename and `.git/HEAD` branch without spawning any subprocesses!
+fn detect_local_cwd_context() -> Option<(String, Option<String>)> {
+    let cwd = env::current_dir().ok()?;
+    let name = cwd.file_name()?.to_string_lossy().into_owned();
+    let mut dir: Option<&Path> = Some(cwd.as_path());
+    let mut branch = None;
+    while let Some(d) = dir {
+        let head = d.join(".git").join("HEAD");
+        if let Ok(contents) = fs::read_to_string(&head) {
+            let trimmed = contents.trim();
+            if let Some(rest) = trimmed.strip_prefix("ref: refs/heads/") {
+                branch = Some(rest.to_string());
+            } else if trimmed.len() >= 7 {
+                branch = Some(trimmed[..7].to_string());
+            }
+            break;
+        }
+        dir = d.parent();
+    }
+    Some((name, branch))
+}

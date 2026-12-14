@@ -1,0 +1,861 @@
+//! Application Controller, Unidirectional [`AppAction`] Reducer & Event Loop.
+
+pub mod keymap;
+pub mod switcher;
+
+use std::{
+    io,
+    time::{Duration, Instant},
+};
+
+use ratatui::{
+    Frame, Terminal,
+    backend::TestBackend,
+    crossterm::event::{self, Event, KeyEvent, KeyEventKind, MouseEvent},
+    layout::Rect,
+};
+
+use crate::{
+    action::{AppAction, SwitchToast, SwitcherTab, UiHitMap},
+    collab::{CollabSnapshot, CollabView},
+    config::ResolvedConfig,
+    layout::{BUILTIN_LAYOUTS, LayoutMode, NavDirection, navigate_spatial},
+    sim::{FastRng, Simulation},
+    terminal::TuiTerminal,
+    theme::{ALL_THEMES, ThemePalette, first_theme_of_polarity},
+    ui::{
+        self,
+        context::{SwitcherModalView, UiFrameContext},
+        views::{BUILTIN_COLLAB_VIEWS, collab_view_at},
+    },
+};
+
+use self::switcher::SwitcherSession;
+
+const TOAST_DURATION_MS: u32 = 1_750;
+
+/// Extensible handle indexing into [`BUILTIN_COLLAB_VIEWS`].
+///
+/// Provides named constants for the built-in paradigms (`Stories`, `Book`, `Observatory`, `Kanban`,
+/// `Jira`, `Workflow`, `Dock`, `Minimal`) while automatically supporting any newly registered [`CollabView`] without enum edits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CollabViewHandle(pub usize);
+
+#[allow(non_upper_case_globals)]
+impl CollabViewHandle {
+    pub const Stories: Self = Self(0);
+    pub const Book: Self = Self(1);
+    pub const Observatory: Self = Self(2);
+    pub const Kanban: Self = Self(3);
+    pub const Jira: Self = Self(4);
+    pub const Workflow: Self = Self(5);
+    pub const Dock: Self = Self(6);
+    pub const Minimal: Self = Self(7);
+
+    pub const ALL: [Self; 8] = [
+        Self::Stories,
+        Self::Book,
+        Self::Observatory,
+        Self::Kanban,
+        Self::Jira,
+        Self::Workflow,
+        Self::Dock,
+        Self::Minimal,
+    ];
+
+    #[inline]
+    pub fn index(self) -> usize {
+        self.0 % BUILTIN_COLLAB_VIEWS.len()
+    }
+
+    #[inline]
+    pub fn from_index(idx: usize) -> Self {
+        Self(idx % BUILTIN_COLLAB_VIEWS.len())
+    }
+
+    #[inline]
+    pub fn view(self) -> &'static dyn CollabView {
+        collab_view_at(self.0)
+    }
+
+    pub fn label(self) -> &'static str {
+        self.view().short_label()
+    }
+
+    pub fn next(self) -> Self {
+        Self((self.index() + 1) % BUILTIN_COLLAB_VIEWS.len())
+    }
+
+    pub fn prev(self) -> Self {
+        let n = BUILTIN_COLLAB_VIEWS.len();
+        Self((self.index() + n - 1) % n)
+    }
+}
+
+/// Backward-compatible type aliases.
+pub type SynergyMode = CollabViewHandle;
+pub type CollabViewMode = CollabViewHandle;
+pub type BoardVisibility = CollabViewHandle;
+
+/// Primary interactive TUI controller and dirty-flag simulation driver.
+pub struct App {
+    pub sim: Simulation,
+    pub min_agents: usize,
+    pub max_agents: usize,
+    pub layout_mode: LayoutMode,
+    pub theme_idx: usize,
+    pub synergy_mode: CollabViewHandle,
+    pub focused: usize,
+    pub zoomed: bool,
+    pub paused: bool,
+    pub stealth: bool,
+    pub show_help: bool,
+    pub speed: f32,
+    pub fps: u16,
+    pub should_quit: bool,
+    pub last_pane_rects: Vec<Rect>,
+    pub hit_map: UiHitMap,
+
+    /// Active interactive In-App Studio Switcher modal session (if open).
+    pub switcher: Option<SwitcherSession>,
+    last_switcher_tab: SwitcherTab,
+
+    /// Remembers the user's preferred Dark and Light themes for 1-key `d` polarity toggling.
+    preferred_dark_theme_idx: usize,
+    preferred_light_theme_idx: usize,
+
+    /// Transient confirmation pill displayed in the footer ribbon after switching settings.
+    pub toast: Option<SwitchToast>,
+
+    dirty: bool,
+}
+
+impl App {
+    pub fn from_config(cfg: ResolvedConfig) -> Self {
+        let initial_count = match cfg.exact_agents {
+            Some(n) => n,
+            None => {
+                let mut boot_rng = match cfg.seed {
+                    Some(s) => FastRng::from_seed(s ^ 0xA5A5_5A5A_F0F0_0F0F),
+                    None => FastRng::from_entropy().0,
+                };
+                boot_rng.range_inclusive(cfg.min_agents, cfg.max_agents)
+            }
+        };
+
+        let sim = Simulation::new(
+            cfg.seed,
+            initial_count,
+            cfg.missions,
+            cfg.mission_idx,
+            cfg.allowed_personas,
+        );
+
+        let theme_idx = cfg.theme_idx % ALL_THEMES.len();
+        let initial_is_light = ALL_THEMES[theme_idx].is_light;
+        let preferred_light_theme_idx = if initial_is_light {
+            theme_idx
+        } else {
+            first_theme_of_polarity(true)
+        };
+        let preferred_dark_theme_idx = if !initial_is_light {
+            theme_idx
+        } else {
+            first_theme_of_polarity(false)
+        };
+
+        Self {
+            sim,
+            min_agents: cfg.min_agents,
+            max_agents: cfg.max_agents,
+            layout_mode: cfg.layout,
+            theme_idx,
+            synergy_mode: CollabViewHandle::from_index(cfg.view_idx),
+            focused: 0,
+            zoomed: false,
+            paused: false,
+            stealth: cfg.stealth,
+            show_help: false,
+            speed: cfg.speed,
+            fps: cfg.fps,
+            should_quit: false,
+            last_pane_rects: Vec::new(),
+            hit_map: UiHitMap::default(),
+            switcher: None,
+            last_switcher_tab: SwitcherTab::CollabViews,
+            preferred_dark_theme_idx,
+            preferred_light_theme_idx,
+            toast: None,
+            dirty: true,
+        }
+    }
+
+    #[inline]
+    pub fn theme(&self) -> &'static ThemePalette {
+        &ALL_THEMES[self.theme_idx % ALL_THEMES.len()]
+    }
+
+    /// Renders a single frame by capturing `CollabSnapshot` once and delegating to `ui::render_workspace`.
+    pub fn render_frame(&mut self, frame: &mut Frame) {
+        let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+        let snapshot = CollabSnapshot::capture(&self.sim, focused);
+        let collab_view = self.synergy_mode.view();
+        let theme = self.theme();
+
+        let (focused_slot_id, focused_role_handle) = self
+            .sim
+            .workers
+            .get(focused)
+            .map_or((1, "@arch"), |w| (w.slot_id, w.role.handle));
+
+        let switcher_view = self.switcher.as_ref().map(|sw| SwitcherModalView {
+            active_tab: sw.active_tab,
+            cursor: sw.cursor,
+            committed_view_idx: sw.committed_view_idx,
+            committed_theme_idx: sw.committed_theme_idx,
+            committed_mission_idx: sw.committed_mission_idx,
+            committed_persona_idx: sw.committed_persona_idx,
+            committed_layout_idx: sw.committed_layout_idx,
+            focused_slot_id,
+            focused_role_handle,
+        });
+
+        let ctx = UiFrameContext {
+            snapshot: &snapshot,
+            workers: &self.sim.workers,
+            missions: &self.sim.missions,
+            mission_idx: self.sim.mission_idx,
+            collab_view,
+            view_idx: self.synergy_mode.index(),
+            layout: self.layout_mode,
+            layout_seed: self.sim.layout_seed,
+            theme,
+            theme_idx: self.theme_idx % ALL_THEMES.len(),
+            focused,
+            zoomed: self.zoomed,
+            paused: self.paused,
+            stealth: self.stealth,
+            speed: self.speed,
+            show_help: self.show_help,
+            switcher: switcher_view,
+            toast: self.toast.as_ref(),
+        };
+
+        ui::render_workspace(frame, &ctx, &mut self.hit_map);
+        self.last_pane_rects.clone_from(&self.hit_map.pane_rects);
+    }
+
+    /// Runs the low-CPU event & dirty-flag rendering loop until the user exits.
+    pub fn run(&mut self, terminal: &mut TuiTerminal) -> io::Result<()> {
+        let frame_interval = Duration::from_millis((1000 / u64::from(self.fps.max(4))).max(16));
+        let mut last_tick = Instant::now();
+
+        while !self.should_quit {
+            if self.dirty {
+                terminal.draw(|frame| self.render_frame(frame))?;
+                self.dirty = false;
+            }
+
+            let elapsed = last_tick.elapsed();
+            let timeout = if self.paused && self.toast.is_none() {
+                Duration::from_millis(250)
+            } else {
+                frame_interval.saturating_sub(elapsed)
+            };
+
+            if event::poll(timeout)? {
+                loop {
+                    self.handle_event(event::read()?);
+                    if self.should_quit || !event::poll(Duration::ZERO)? {
+                        break;
+                    }
+                }
+            }
+
+            let now = Instant::now();
+            let dt = now.duration_since(last_tick);
+            if dt >= frame_interval || (!self.paused && dt >= Duration::from_millis(20)) {
+                last_tick = now;
+                let raw_dt_ms = (dt.as_millis() as u32).min(500);
+                if self.tick_toast(raw_dt_ms) {
+                    self.dirty = true;
+                }
+                if !self.paused {
+                    let scaled_ms = ((dt.as_millis() as f32) * self.speed).round() as u32;
+                    if scaled_ms > 0 && self.sim.tick(scaled_ms.min(500)) {
+                        self.dirty = true;
+                    }
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Renders a single headless frame into an SVG document (`--dump-svg`).
+    pub fn render_svg_snapshot(&mut self, width: u16, height: u16) -> String {
+        let backend = TestBackend::new(width.max(40), height.max(14));
+        let mut terminal = Terminal::new(backend).expect("infallible TestBackend");
+        terminal
+            .draw(|frame| self.render_frame(frame))
+            .expect("infallible TestBackend draw");
+        let mission = self.sim.current_mission();
+        let title = if self.zoomed
+            && self.stealth
+            && let Some(worker) = self.sim.workers.get(self.focused)
+        {
+            format!(
+                "imbusy demo — {} · {}",
+                worker.persona().id,
+                mission.repo_name
+            )
+        } else {
+            format!(
+                "imbusy demo — {} // {} ({} simulated agents · {})",
+                mission.company,
+                mission.repo_name,
+                self.sim.workers.len(),
+                self.synergy_mode.label()
+            )
+        };
+        ui::svg_export::buffer_to_svg(terminal.backend().buffer(), self.theme(), &title)
+    }
+
+    pub fn handle_event(&mut self, ev: Event) {
+        match ev {
+            Event::Key(key) if key.kind == KeyEventKind::Press => self.handle_key(key),
+            Event::Mouse(mouse) => self.handle_mouse(mouse),
+            Event::Resize(_, _) => self.dirty = true,
+            _ => {}
+        }
+    }
+
+    pub fn handle_key(&mut self, key: KeyEvent) {
+        let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
+        if let Some(action) = keymap::map_key_event(key, self.show_help, sw_tab) {
+            self.dispatch(action);
+        }
+    }
+
+    pub fn handle_mouse(&mut self, mouse: MouseEvent) {
+        if let Some(action) = keymap::map_mouse_event(
+            mouse,
+            &self.hit_map,
+            self.show_help,
+            self.switcher.is_some(),
+        ) {
+            self.dispatch(action);
+        }
+    }
+
+    /// Central deterministic state reducer for all keyboard, mouse, and Switcher commands.
+    pub fn dispatch(&mut self, action: AppAction) {
+        self.dirty = true;
+
+        match action {
+            AppAction::Quit => self.should_quit = true,
+            AppAction::ToggleHelp => {
+                if self.switcher.is_some() {
+                    self.cancel_switcher_preview();
+                }
+                self.show_help = !self.show_help;
+            }
+            AppAction::EscapeOrCancel => {
+                if self.switcher.is_some() {
+                    self.cancel_switcher_preview();
+                } else if self.show_help {
+                    self.show_help = false;
+                } else if self.zoomed {
+                    self.zoomed = false;
+                } else if let Some(w) = self.sim.workers.get_mut(self.focused) {
+                    w.scroll_up = 0;
+                }
+            }
+
+            // --- Interactive Studio Switcher ---
+            AppAction::OpenSwitcher(maybe_tab) => {
+                self.show_help = false;
+                if let Some(tab) = maybe_tab {
+                    self.last_switcher_tab = tab;
+                }
+                let tab = self.last_switcher_tab;
+                if self.switcher.is_some() {
+                    self.revert_to_switcher_committed();
+                    if let Some(sw) = &mut self.switcher {
+                        sw.switch_tab(tab);
+                    }
+                    self.apply_switcher_live_preview();
+                } else {
+                    let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+                    let persona_idx = self.sim.workers.get(focused).map_or(0, |w| w.persona_idx);
+                    self.switcher = Some(SwitcherSession::open(
+                        tab,
+                        self.synergy_mode.index(),
+                        self.theme_idx % ALL_THEMES.len(),
+                        self.sim.mission_idx,
+                        persona_idx,
+                        self.layout_mode.index(),
+                        focused,
+                    ));
+                }
+            }
+            AppAction::SwitcherSelectTab(tab) => {
+                self.last_switcher_tab = tab;
+                self.revert_to_switcher_committed();
+                if let Some(sw) = &mut self.switcher {
+                    sw.switch_tab(tab);
+                }
+                self.apply_switcher_live_preview();
+            }
+            AppAction::SwitcherCycleTab { reverse } => {
+                if let Some(cur_tab) = self.switcher.as_ref().map(|s| s.active_tab) {
+                    let next_tab = cur_tab.next(reverse);
+                    self.dispatch(AppAction::SwitcherSelectTab(next_tab));
+                }
+            }
+            AppAction::SwitcherMoveCursor(delta) => {
+                let mission_cnt = self.sim.missions.len();
+                if let Some(sw) = &mut self.switcher {
+                    sw.move_cursor(delta, mission_cnt);
+                }
+                self.apply_switcher_live_preview();
+            }
+            AppAction::SwitcherClickRow(row_idx) => {
+                if let Some(sw) = &mut self.switcher {
+                    sw.cursor = row_idx;
+                }
+                self.apply_switcher_live_preview();
+                self.commit_switcher_selection(true);
+            }
+            AppAction::SwitcherCommit { close } => {
+                self.commit_switcher_selection(close);
+            }
+
+            // --- Collaboration UI Paradigm ---
+            AppAction::SelectCollabView(idx) => {
+                self.zoomed = false;
+                self.synergy_mode = CollabViewHandle::from_index(idx);
+                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+            }
+            AppAction::CycleCollabView { reverse } => {
+                self.zoomed = false;
+                self.synergy_mode = if reverse {
+                    self.synergy_mode.prev()
+                } else {
+                    self.synergy_mode.next()
+                };
+                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+            }
+            AppAction::QuickToggleCollabView(target_idx) => {
+                self.zoomed = false;
+                let target = CollabViewHandle::from_index(target_idx);
+                self.synergy_mode = if self.synergy_mode == target {
+                    CollabViewHandle::Stories
+                } else {
+                    target
+                };
+                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+            }
+
+            // --- Theme & Instant Light/Dark Polarity Toggle ---
+            AppAction::SelectTheme(idx) => {
+                self.apply_theme_index(idx);
+                let pal = self.theme();
+                let pol = if pal.is_light {
+                    "☀ Light"
+                } else {
+                    "☾ Dark"
+                };
+                self.set_toast("THEME", format!("{} [{pol}]", pal.name));
+            }
+            AppAction::CycleTheme { reverse } => {
+                let n = ALL_THEMES.len();
+                let cur = self.theme_idx % n;
+                let next = if reverse {
+                    (cur + n - 1) % n
+                } else {
+                    (cur + 1) % n
+                };
+                self.dispatch(AppAction::SelectTheme(next));
+            }
+            AppAction::ToggleThemePolarity => {
+                let target_idx = if self.theme().is_light {
+                    self.preferred_dark_theme_idx
+                } else {
+                    self.preferred_light_theme_idx
+                };
+                self.apply_theme_index(target_idx);
+                if let Some(sw) = &mut self.switcher {
+                    sw.committed_theme_idx = self.theme_idx;
+                    if sw.active_tab == SwitcherTab::Themes {
+                        sw.cursor = self.theme_idx;
+                    }
+                }
+                let pal = self.theme();
+                let pol = if pal.is_light {
+                    "☀ Light"
+                } else {
+                    "☾ Dark"
+                };
+                self.set_toast("POLARITY", format!("{} [{pol}]", pal.name));
+            }
+
+            // --- Startup Mission ---
+            AppAction::SelectMission(idx) => {
+                self.sim.select_mission(idx);
+                self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+                let m = self.sim.current_mission();
+                self.set_toast("MISSION", format!("{} // {}", m.company, m.repo_name));
+            }
+            AppAction::CycleMission { reverse } => {
+                self.sim.cycle_mission_dir(reverse);
+                self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+                let m = self.sim.current_mission();
+                self.set_toast("MISSION", format!("{} // {}", m.company, m.repo_name));
+            }
+
+            // --- Task Report ---
+            AppAction::SelectFocusedPersona(p_idx) => {
+                if let Some(w) = self.sim.workers.get_mut(self.focused) {
+                    w.set_persona(p_idx);
+                    let slot = w.slot_id;
+                    let name = w.persona().display_name;
+                    self.set_toast("REPORT", format!("Pane #{slot:02} → {name}"));
+                }
+            }
+            AppAction::CycleFocusedPersona { reverse } => {
+                if let Some(w) = self.sim.workers.get_mut(self.focused) {
+                    w.cycle_persona_dir(reverse);
+                    let slot = w.slot_id;
+                    let name = w.persona().display_name;
+                    self.set_toast("REPORT", format!("Pane #{slot:02} → {name}"));
+                }
+            }
+            AppAction::RandomizeAllPersonas => {
+                self.sim.randomize_all_personas();
+                if let Some(sw) = &mut self.switcher
+                    && let Some(w) = self.sim.workers.get(sw.target_worker_idx)
+                {
+                    sw.committed_persona_idx = w.persona_idx;
+                    if sw.active_tab == SwitcherTab::AgentPersonas {
+                        sw.cursor = w.persona_idx;
+                    }
+                }
+                self.set_toast(
+                    "REPORTS",
+                    format!("Shuffled all {} task reports", self.sim.workers.len()),
+                );
+            }
+
+            // --- Tiling Strategy & Swarm Size ---
+            AppAction::SelectLayout(idx) => {
+                self.layout_mode = LayoutMode::from_index(idx);
+                self.zoomed = false;
+                self.set_toast("TILING", self.layout_mode.label().to_string());
+            }
+            AppAction::CycleLayout { reverse } => {
+                self.layout_mode = if reverse {
+                    self.layout_mode.prev()
+                } else {
+                    self.layout_mode.next()
+                };
+                self.zoomed = false;
+                self.set_toast("TILING", self.layout_mode.label().to_string());
+            }
+            AppAction::SetAgentCount(count) => {
+                self.zoomed = false;
+                self.sim.set_team_size(count);
+                self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+                self.set_toast(
+                    "SWARM",
+                    format!("{} active coding agents", self.sim.workers.len()),
+                );
+            }
+            AppAction::AddAgent => {
+                if self.sim.add_agent() {
+                    self.focused = self.sim.workers.len() - 1;
+                    self.zoomed = false;
+                    self.set_toast(
+                        "SWARM",
+                        format!(
+                            "Spawned Pane #{:02} ({} agents)",
+                            self.focused + 1,
+                            self.sim.workers.len()
+                        ),
+                    );
+                }
+            }
+            AppAction::RemoveAgent => {
+                if self.sim.remove_agent() {
+                    self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
+                    self.set_toast(
+                        "SWARM",
+                        format!("{} active coding agents", self.sim.workers.len()),
+                    );
+                }
+            }
+            AppAction::RerollAgents => {
+                self.reroll_agents();
+                self.set_toast(
+                    "REROLL",
+                    format!("Fresh {} agent workspace", self.sim.workers.len()),
+                );
+            }
+
+            // --- Focus, Zoom & Scroll ---
+            AppAction::FocusPane(target) => {
+                if target < self.sim.workers.len() {
+                    self.focused = target;
+                }
+            }
+            AppAction::CycleFocus { reverse } => {
+                let n = self.sim.workers.len();
+                if n > 0 {
+                    self.focused = if reverse {
+                        (self.focused + n - 1) % n
+                    } else {
+                        (self.focused + 1) % n
+                    };
+                }
+            }
+            AppAction::MoveFocusSpatial(dir) => self.move_focus(dir),
+            AppAction::ScrollPane { target, delta_up } => {
+                let idx = target.unwrap_or(self.focused);
+                if let Some(w) = self.sim.workers.get_mut(idx) {
+                    w.scroll_by(delta_up);
+                }
+            }
+            AppAction::SnapPaneToLiveTail => {
+                if let Some(w) = self.sim.workers.get_mut(self.focused) {
+                    w.scroll_up = 0;
+                }
+            }
+            AppAction::ToggleZoom => self.zoomed = !self.zoomed,
+
+            // --- Playback & Stealth ---
+            AppAction::TogglePause => self.paused = !self.paused,
+            AppAction::ToggleStealth => {
+                self.stealth = !self.stealth;
+                if !self.stealth {
+                    self.set_toast("STEALTH", "OFF (controls visible)".into());
+                } else {
+                    self.toast = None;
+                }
+            }
+            AppAction::SetSpeed(s) => {
+                self.speed = s.clamp(0.25, 4.0);
+                self.set_toast("SPEED", format!("{:.2}x stream cadence", self.speed));
+            }
+            AppAction::ScaleSpeed(factor) => {
+                self.speed = (self.speed * factor).clamp(0.25, 4.0);
+                self.set_toast("SPEED", format!("{:.2}x stream cadence", self.speed));
+            }
+        }
+    }
+
+    pub fn reroll_agents(&mut self) {
+        let cur = self.sim.workers.len();
+        let mut next = self
+            .sim
+            .rng
+            .range_inclusive(self.min_agents, self.max_agents);
+        if self.max_agents > self.min_agents && next == cur {
+            next = if cur < self.max_agents {
+                cur + 1
+            } else {
+                self.min_agents
+            };
+        }
+        self.zoomed = false;
+        self.sim.respawn_team(next);
+        self.focused = 0;
+        self.dirty = true;
+    }
+
+    fn apply_theme_index(&mut self, idx: usize) {
+        let resolved = idx % ALL_THEMES.len();
+        self.theme_idx = resolved;
+        if ALL_THEMES[resolved].is_light {
+            self.preferred_light_theme_idx = resolved;
+        } else {
+            self.preferred_dark_theme_idx = resolved;
+        }
+    }
+
+    fn set_toast(&mut self, category: &'static str, value: String) {
+        if self.stealth {
+            return;
+        }
+        self.toast = Some(SwitchToast {
+            category,
+            value,
+            remaining_ms: TOAST_DURATION_MS,
+        });
+    }
+
+    fn tick_toast(&mut self, dt_ms: u32) -> bool {
+        let Some(t) = &mut self.toast else {
+            return false;
+        };
+        if dt_ms >= t.remaining_ms {
+            self.toast = None;
+            true
+        } else {
+            t.remaining_ms -= dt_ms;
+            false
+        }
+    }
+
+    /// Applies zero-latency non-destructive live preview for the highlighted Switcher item.
+    fn apply_switcher_live_preview(&mut self) {
+        let Some(sw) = &self.switcher else {
+            return;
+        };
+        match sw.active_tab {
+            SwitcherTab::CollabViews => {
+                self.zoomed = false;
+                self.synergy_mode = CollabViewHandle::from_index(sw.cursor);
+            }
+            SwitcherTab::Themes => {
+                self.theme_idx = sw.cursor % ALL_THEMES.len();
+            }
+            SwitcherTab::Missions => {
+                // Missions respawn workers, so we preview on commit rather than wiping transcripts mid-scroll.
+            }
+            SwitcherTab::AgentPersonas => {
+                if let Some(w) = self.sim.workers.get_mut(sw.target_worker_idx) {
+                    w.persona_idx = sw.cursor % crate::agents::ALL_PERSONAS.len();
+                }
+            }
+            SwitcherTab::LayoutAndSwarm => {
+                if sw.cursor < BUILTIN_LAYOUTS.len() {
+                    self.zoomed = false;
+                    self.layout_mode = LayoutMode::from_index(sw.cursor);
+                } else {
+                    self.layout_mode = LayoutMode::from_index(sw.committed_layout_idx);
+                }
+            }
+        }
+    }
+
+    /// Reverts any uncommitted live preview back to the session's committed baseline.
+    fn revert_to_switcher_committed(&mut self) {
+        let Some(sw) = &self.switcher else {
+            return;
+        };
+        self.synergy_mode = CollabViewHandle::from_index(sw.committed_view_idx);
+        self.theme_idx = sw.committed_theme_idx % ALL_THEMES.len();
+        self.layout_mode = LayoutMode::from_index(sw.committed_layout_idx);
+        if let Some(w) = self.sim.workers.get_mut(sw.target_worker_idx) {
+            w.persona_idx = sw.committed_persona_idx % crate::agents::ALL_PERSONAS.len();
+        }
+    }
+
+    fn cancel_switcher_preview(&mut self) {
+        self.revert_to_switcher_committed();
+        self.switcher = None;
+    }
+
+    fn commit_switcher_selection(&mut self, close: bool) {
+        let Some(sw) = self.switcher.clone() else {
+            return;
+        };
+
+        match sw.active_tab {
+            SwitcherTab::CollabViews => {
+                self.dispatch(AppAction::SelectCollabView(sw.cursor));
+                if let Some(s) = &mut self.switcher {
+                    s.committed_view_idx = self.synergy_mode.index();
+                }
+            }
+            SwitcherTab::Themes => {
+                self.dispatch(AppAction::SelectTheme(sw.cursor));
+                if let Some(s) = &mut self.switcher {
+                    s.committed_theme_idx = self.theme_idx;
+                }
+            }
+            SwitcherTab::Missions => {
+                self.dispatch(AppAction::SelectMission(sw.cursor));
+                if let Some(s) = &mut self.switcher {
+                    s.committed_mission_idx = self.sim.mission_idx;
+                    s.target_worker_idx =
+                        self.focused.min(self.sim.workers.len().saturating_sub(1));
+                    s.committed_persona_idx = self
+                        .sim
+                        .workers
+                        .get(s.target_worker_idx)
+                        .map_or(0, |w| w.persona_idx);
+                }
+            }
+            SwitcherTab::AgentPersonas => {
+                self.focused = sw
+                    .target_worker_idx
+                    .min(self.sim.workers.len().saturating_sub(1));
+                self.dispatch(AppAction::SelectFocusedPersona(sw.cursor));
+                if let Some(s) = &mut self.switcher {
+                    s.committed_persona_idx = sw.cursor % crate::agents::ALL_PERSONAS.len();
+                }
+            }
+            SwitcherTab::LayoutAndSwarm => {
+                let n_layouts = BUILTIN_LAYOUTS.len();
+                if sw.cursor < n_layouts {
+                    self.dispatch(AppAction::SelectLayout(sw.cursor));
+                    if let Some(s) = &mut self.switcher {
+                        s.committed_layout_idx = self.layout_mode.index();
+                    }
+                } else {
+                    match sw.cursor - n_layouts {
+                        0 => self.dispatch(AppAction::RerollAgents),
+                        1 => self.dispatch(AppAction::SetAgentCount(4)),
+                        2 => self.dispatch(AppAction::SetAgentCount(8)),
+                        3 => self.dispatch(AppAction::SetAgentCount(14)),
+                        4 => self.dispatch(AppAction::SetAgentCount(20)),
+                        5 => {
+                            let next_s = if self.speed < 0.75 {
+                                1.0
+                            } else if self.speed < 1.35 {
+                                1.75
+                            } else if self.speed < 2.4 {
+                                3.0
+                            } else {
+                                0.5
+                            };
+                            self.dispatch(AppAction::SetSpeed(next_s));
+                        }
+                        _ => self.dispatch(AppAction::ToggleStealth),
+                    }
+                    if let Some(s) = &mut self.switcher {
+                        s.target_worker_idx =
+                            self.focused.min(self.sim.workers.len().saturating_sub(1));
+                        s.committed_persona_idx = self
+                            .sim
+                            .workers
+                            .get(s.target_worker_idx)
+                            .map_or(0, |w| w.persona_idx);
+                    }
+                }
+            }
+        }
+
+        if close {
+            self.switcher = None;
+        }
+    }
+
+    fn move_focus(&mut self, dir: NavDirection) {
+        if self.zoomed || self.last_pane_rects.len() <= 1 {
+            if !self.sim.workers.is_empty() {
+                self.focused = match dir {
+                    NavDirection::Right | NavDirection::Down => {
+                        (self.focused + 1) % self.sim.workers.len()
+                    }
+                    NavDirection::Left | NavDirection::Up => {
+                        (self.focused + self.sim.workers.len() - 1) % self.sim.workers.len()
+                    }
+                };
+            }
+            return;
+        }
+        self.focused = navigate_spatial(&self.last_pane_rects, self.focused, dir);
+    }
+}

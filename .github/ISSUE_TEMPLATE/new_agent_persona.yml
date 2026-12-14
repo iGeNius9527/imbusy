@@ -1,0 +1,23 @@
+name: Propose a task report
+description: Suggest a new way to inspect a simulated task
+labels: ["persona", "enhancement"]
+body:
+  - type: input
+    id: agent_name
+    attributes:
+      label: Report name
+      placeholder: "e.g. Side-by-side review"
+    validations:
+      required: true
+  - type: textarea
+    id: visual_signature
+    attributes:
+      label: What should the report show?
+      description: Which question would this report answer? Describe your own design. Please omit vendor art, private sessions and product screenshots.
+    validations:
+      required: true
+  - type: input
+    id: reference_url
+    attributes:
+      label: Optional link to public documentation
+      placeholder: "https://..."

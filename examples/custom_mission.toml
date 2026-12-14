@@ -1,0 +1,28 @@
+# Run with: `imbusy --config examples/custom_mission.toml`
+
+min_agents = 6
+max_agents = 14
+layout = "bento"
+theme = "plum"
+mission = "chronos-agi"
+
+[[custom_missions]]
+id = "chronos-agi"
+company = "ChronosLabs"
+repo_name = "chronos-orchestrator"
+branch = "feat/multi-agent-dag-v3"
+sprint_goal = "v3.0 Distributed Sandbox DAG & Zero-Copy Artifact Bus"
+milestones = [
+  "Lock protobuf v3 DAG handoff envelope & replay log",
+  "Implement Rust lock-free work-stealing agent scheduler",
+  "Ship TypeScript live flamegraph & Go webhook gateway",
+  "Pass 100k chaos fault-injection soak with < 1.5ms p99",
+]
+artifacts = [
+  "docs/rfc-301-dag-handoff-protocol.md",
+  "crates/scheduler/src/work_steal.rs",
+  "pkg/webhook/dispatcher.go",
+  "console/src/views/DagFlamegraph.tsx",
+  "python/evals/test_replay_determinism.py",
+  "sql/202612_dag_checkpoints.sql",
+]

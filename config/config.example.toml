@@ -1,0 +1,33 @@
+# Example `imbusy` configuration (`~/.config/imbusy/config.toml` or `imbusy -c config.toml`)
+
+# Random agent window range opened on startup and when pressing `r` (default: 2..=20)
+min_agents = 4
+max_agents = 16
+
+# Uncomment to pin an exact agent count instead of rolling min_agents..=max_agents:
+# agents = 10
+
+# Default tiling engine: "bento" | "grid" | "spotlight"
+layout = "bento"
+
+# Collaboration view: "stories" | "book" | "observatory" | "dock" | "kanban" | "issues" | "workflow" | "minimal"
+board = "book"
+
+# Default color theme: "ink" | "light" | "plum" | "mist" | "graphite" | "lagoon" | "ember" | "slate"
+theme = "ink"
+
+# Default startup mission slug (can reference built-in or `[[custom_missions]]` below)
+mission = "nebula-db"
+
+# Optional task report IDs (omit to choose by mission and task type):
+# personas = ["outline", "panel", "steps", "compact", "sidebar", "journal", "cards", "queue", "rail", "patch", "shell", "thread"]
+
+# Streaming speed multiplier (0.25 .. 4.0) and redraw frame cap (4 .. 60)
+speed = 1.0
+fps = 20
+
+# Hide keyboard shortcut hints in bottom bar by default
+stealth = false
+
+# Adopt your current working directory name & local git branch automatically
+use_cwd = false

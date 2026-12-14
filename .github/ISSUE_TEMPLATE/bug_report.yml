@@ -1,0 +1,17 @@
+name: Bug Report
+description: Report a rendering glitch, layout bug, or crash
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Terminal Emulator & Viewport Size
+      placeholder: "macOS 15, Ghostty 1.1, 160x45, imbusy -n 18 --seed 42"
+    validations:
+      required: true
