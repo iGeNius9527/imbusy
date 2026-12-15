@@ -174,6 +174,7 @@ pub struct VectorCrtCanvas {
     pub sub_w: usize,
     pub sub_h: usize,
     pub is_light: bool,
+    separate_layers: bool,
     cells: Vec<VectorCell>,
 }
 
@@ -185,6 +186,7 @@ impl VectorCrtCanvas {
             sub_w: cols * 2,
             sub_h: rows * 4,
             is_light: theme.is_light,
+            separate_layers: false,
             cells: vec![VectorCell::default(); cols * rows],
         };
         canvas.init_substrate(theme, phase);
@@ -262,10 +264,23 @@ impl VectorCrtCanvas {
             sub_w: cols * 2,
             sub_h: rows * 4,
             is_light: theme.is_light,
+            separate_layers: false,
             cells: vec![VectorCell::default(); cols * rows],
         };
         canvas.init_void_substrate(theme, phase);
         canvas
+    }
+
+    /// On dense drawings a bright line would otherwise light every dot of
+    /// the underlying texture in the same cell. Keep just the top ink layer.
+    pub fn on_paper(mut self, rgb: (u8, u8, u8)) -> Self {
+        self.separate_layers = true;
+        for cell in &mut self.cells {
+            cell.bg_r = f32::from(rgb.0);
+            cell.bg_g = f32::from(rgb.1);
+            cell.bg_b = f32::from(rgb.2);
+        }
+        self
     }
 
     fn init_void_substrate(&mut self, theme: &ThemePalette, phase: f32) {
@@ -416,7 +431,7 @@ impl VectorCrtCanvas {
 
         let cell = &mut self.cells[cy * self.cols + cx];
         if prio > cell.fg_prio {
-            if cell.fg_prio == 0 {
+            if cell.fg_prio == 0 || self.separate_layers {
                 cell.bits = bit;
             } else {
                 cell.bits |= bit;

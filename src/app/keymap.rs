@@ -79,6 +79,7 @@ pub fn map_key_event(
         }
         KeyCode::Esc => Some(AppAction::EscapeOrCancel),
         KeyCode::Char(' ') => Some(AppAction::TogglePause),
+        KeyCode::Char('o') => Some(AppAction::ToggleTour),
         KeyCode::Char('d') | KeyCode::Char('D') => Some(AppAction::ToggleThemePolarity),
         KeyCode::Char('t') => Some(AppAction::CycleTheme { reverse: false }),
         KeyCode::Char('T') => Some(AppAction::CycleTheme { reverse: true }),

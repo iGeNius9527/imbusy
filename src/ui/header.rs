@@ -305,6 +305,18 @@ pub fn render_header(
         );
         return;
     }
+    if snap.waiting_for_partner {
+        let line = Line::from(vec![
+            Span::styled(
+                " HOLD ",
+                base_bg.bg(theme.warn).fg(theme.pill_fg_on(theme.warn)),
+            ),
+            Span::styled(format!("  {}  ", snap.headline), base_bg),
+            Span::styled("a  Time Atlas", muted),
+        ]);
+        frame.render_widget(line, Rect::new(area.x, area.y + 1, area.width, 1));
+        return;
+    }
     let ms_count = mission.milestones.len().max(1);
     let done_ms = ((snap.commits_landed as usize) / 3) % (ms_count + 1);
     let per_ms_budget = ((area.width as usize).saturating_sub(36) / ms_count).clamp(10, 28);

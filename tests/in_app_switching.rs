@@ -36,11 +36,9 @@ fn in_app_switcher_live_preview_revert_commit_and_polarity_memory() {
     let cfg = ResolvedConfig::load(&cli).expect("valid config");
     let mut app = App::from_config(cfg);
 
-    assert_eq!(
-        app.synergy_mode,
-        SynergyMode::Stories,
-        "God-of-Stories timeline tree is the flagship default view"
-    );
+    assert_eq!(app.synergy_mode, SynergyMode::Atlas);
+    app.handle_event(key_ev(KeyCode::Char('y')));
+    assert_eq!(app.synergy_mode, SynergyMode::Stories);
     assert_eq!(app.theme_idx, 0);
     assert!(!app.theme().is_light);
 
@@ -95,7 +93,7 @@ fn in_app_switcher_live_preview_revert_commit_and_polarity_memory() {
         "moving cursor again must live-preview Kanban immediately"
     );
 
-    // Cancel via `Esc` -> must cleanly roll back to the `Stories` default!
+    // Cancel via `Esc` -> must cleanly roll back to the committed tree.
     app.handle_event(key_ev(KeyCode::Esc));
     assert!(app.switcher.is_none());
     assert_eq!(
@@ -188,7 +186,11 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
     assert_eq!(app.sim.workers.len(), 14);
 
     // 2. Verify dynamic plugin registries resolve all built-in IDs and aliases cleanly
-    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 8);
+    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 9);
+    assert_eq!(
+        find_collab_view_index("atlas"),
+        Some(SynergyMode::Atlas.index())
+    );
     assert_eq!(find_collab_view_index("stories"), Some(0));
     assert_eq!(find_collab_view_index("loki"), Some(0));
     assert_eq!(find_collab_view_index("book"), Some(1));

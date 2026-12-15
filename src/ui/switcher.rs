@@ -457,12 +457,24 @@ fn build_mission_rows(
             let pointer = if is_sel { " ▸ " } else { "   " };
             let dot = if is_committed { "● " } else { "○ " };
             let (kind_tag, kind_col) = match m.kind {
+                _ if m.project().is_some() => ("[Time Atlas ] ", theme.accent_primary),
                 MissionKind::Engineering => ("[Code Sprint] ", theme.accent_secondary),
                 MissionKind::MultimodalStudio => ("[Multi-Modal] ", theme.key_gate_fg()),
             };
             let repo_label = format!(
                 "{:<27} ",
-                truncate_to_width(&format!("{} // {}", m.company, m.repo_name), 27)
+                truncate_to_width(
+                    &format!(
+                        "{} // {}",
+                        m.company,
+                        if m.project().is_some() {
+                            &m.id
+                        } else {
+                            &m.repo_name
+                        }
+                    ),
+                    27
+                )
             );
             let goal_budget = w.saturating_sub(3 + 2 + 14 + 28 + 1);
 

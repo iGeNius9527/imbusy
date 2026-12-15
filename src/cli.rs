@@ -14,10 +14,10 @@ use clap::Parser;
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Follow 2 to 20 simulated coding tasks in read-only reports, dependency graphs and shared boards. All tools, models and results are simulated locally. No external agents run."
+    long_about = "Watch six projects exchange releases in the time atlas, or follow one team in read-only reports, dependency graphs and shared boards. All work is simulated locally. No external agents run."
 )]
 pub struct CliArgs {
-    /// Pin an exact number of task panes (overrides random min..=max roll).
+    /// Pin the initial number of simulated agents per project.
     #[arg(short = 'n', long = "agents")]
     pub agents: Option<usize>,
 
@@ -33,7 +33,7 @@ pub struct CliArgs {
     #[arg(short = 'l', long = "layout")]
     pub layout: Option<String>,
 
-    /// Multi-agent collaboration UI view (`book`, `observatory`, `kanban`, `dock`, `minimal`, or aliases).
+    /// Collaboration view (`atlas`, `stories`, `book`, `observatory`, `kanban`, `issues`, `workflow`, `dock`, `minimal`).
     #[arg(
         short = 'b',
         long = "board",
@@ -42,11 +42,15 @@ pub struct CliArgs {
     )]
     pub board: Option<String>,
 
+    /// Tour the Time Atlas, following each project for nine simulated seconds.
+    #[arg(long)]
+    pub tour: bool,
+
     /// Color theme (`ink`, `light`, `plum`, `mist`, `graphite`, `lagoon`, `ember`, `slate`).
     #[arg(short = 't', long = "theme")]
     pub theme: Option<String>,
 
-    /// Initial startup engineering mission slug (e.g. `nebula-db`, `vortex-llm`, `pulse-pay`).
+    /// Initial project (e.g. `tidal-core`, `night-rail`, `nebula-db`).
     #[arg(short = 'm', long = "mission")]
     pub mission: Option<String>,
 

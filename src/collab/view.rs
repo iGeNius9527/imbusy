@@ -4,9 +4,11 @@ use crate::theme::ThemePalette;
 
 use super::CollabSnapshot;
 
-/// Declares how a [`CollabView`] shares the terminal stage with the `2..=20` live Coding Agent windows.
+/// Declares how a [`CollabView`] shares the terminal stage with the selected team.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CollabStageLayout {
+    /// Full-window project map with a selected team and a live report.
+    Atlas,
     /// Open-Book split: `Left Agent Terminals │ Center Collaboration Spine │ Right Agent Terminals`.
     CenterSpine { width: u16 },
     /// Widescreen top collaboration deck (`height` rows) above tiled live task panes.
@@ -20,6 +22,8 @@ pub enum CollabStageLayout {
 /// High-level multi-agent management mental model embodied by a [`CollabView`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CollabPerspective {
+    /// Concurrent projects and the artifacts they exchange.
+    Portfolio,
     /// Task dependencies, logical distance and convergence on the main branch.
     #[default]
     StoryTree,
@@ -34,6 +38,7 @@ pub enum CollabPerspective {
 impl CollabPerspective {
     pub fn badge(self) -> &'static str {
         match self {
+            Self::Portfolio => "Projects",
             Self::StoryTree => "Story-Tree",
             Self::TaskCentric => "Issues",
             Self::WorkflowCentric => "Workflow",

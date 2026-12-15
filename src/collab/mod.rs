@@ -20,6 +20,7 @@
 //! pixel office floorplan, git commit rail, or war-room incident matrix), simply implement
 //! [`view::CollabView`] against [`CollabSnapshot`] without touching `sim/` or `agents/`.
 
+pub mod atlas;
 pub mod task;
 pub mod view;
 pub mod workflow;
@@ -199,6 +200,8 @@ pub struct CausalEdge {
 
 /// Immutable, pre-computed frame snapshot consumed by any [`CollabView`] implementation.
 pub struct CollabSnapshot<'a> {
+    pub atlas: Option<atlas::AtlasSnapshot<'a>>,
+    pub waiting_for_partner: bool,
     pub mission: &'a MissionSpec,
     pub sprint_number: u32,
     pub commits_landed: u32,
@@ -568,6 +571,8 @@ impl<'a> CollabSnapshot<'a> {
         let headline = build_causal_headline(sim, &nodes);
 
         Self {
+            atlas: None,
+            waiting_for_partner: false,
             mission: sim.current_mission(),
             sprint_number: sim.bus.sprint_number,
             commits_landed: sim.bus.commits_landed,

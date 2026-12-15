@@ -3,6 +3,7 @@
 //! Every view in [`BUILTIN_COLLAB_VIEWS`] implements [`crate::collab::CollabView`] against
 //! [`crate::collab::CollabSnapshot`], making it effortless to swap or add new collaboration UIs!
 
+pub mod atlas;
 pub mod dock_ledger;
 pub mod god_of_stories;
 pub mod jira_matrix;
@@ -38,10 +39,12 @@ pub static WORKFLOW_PIPELINE_VIEW: workflow_pipeline::WorkflowPipelineView =
     workflow_pipeline::WorkflowPipelineView;
 pub static RIGHT_DOCK_VIEW: dock_ledger::RightDockView = dock_ledger::RightDockView;
 pub static MINIMAL_SWARM_VIEW: minimal_swarm::MinimalSwarmView = minimal_swarm::MinimalSwarmView;
+pub static ATLAS_VIEW: atlas::AtlasView = atlas::AtlasView;
 
-/// Master catalog of built-in Multi-Agent Collaboration UI Paradigms across all 3 management perspectives:
-/// - **Story-Tree Perspective**: `stories` (flagship default), `book`, `observatory`, `dock`
-/// - **Task / Jira Perspective**: `kanban`, `jira`
+/// Built-in views. Keep their indices stable for the switcher and shortcut handles.
+/// - **Portfolio**: `atlas` (default)
+/// - **Story-Tree Perspective**: `stories`, `book`, `observatory`, `dock`
+/// - **Task Perspective**: `kanban`, `issues`
 /// - **Workflow / Dataflow Perspective**: `workflow`
 /// - **Pure Swarm Viewport**: `minimal`
 pub static BUILTIN_COLLAB_VIEWS: &[&'static dyn CollabView] = &[
@@ -53,6 +56,7 @@ pub static BUILTIN_COLLAB_VIEWS: &[&'static dyn CollabView] = &[
     &WORKFLOW_PIPELINE_VIEW,
     &RIGHT_DOCK_VIEW,
     &MINIMAL_SWARM_VIEW,
+    &ATLAS_VIEW,
 ];
 
 #[inline]
@@ -475,6 +479,7 @@ pub fn render_footer_ribbon(
     let wide_chips = [
         ("s", ":switch ", AppAction::OpenSwitcher(None)),
         ("b", ":view ", AppAction::CycleCollabView { reverse: false }),
+        ("a", ":atlas ", qk('a')),
         ("y", ":tree ", qk('y')),
         ("g", ":dag ", qk('g')),
         ("w", ":kanban ", qk('w')),
@@ -498,6 +503,7 @@ pub fn render_footer_ribbon(
     let narrow_chips = [
         ("s", ":switch ", AppAction::OpenSwitcher(None)),
         ("b", ":ui ", AppAction::CycleCollabView { reverse: false }),
+        ("a", ":atlas ", qk('a')),
         ("y", ":tree ", qk('y')),
         ("i", ":issues ", qk('i')),
         ("d", ":☀/☾ ", AppAction::ToggleThemePolarity),

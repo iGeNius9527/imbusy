@@ -1,5 +1,6 @@
 //! Application Controller, Unidirectional [`AppAction`] Reducer & Event Loop.
 
+mod atlas;
 pub mod keymap;
 pub mod switcher;
 
@@ -17,10 +18,13 @@ use ratatui::{
 
 use crate::{
     action::{AppAction, SwitchToast, SwitcherTab, UiHitMap},
-    collab::{CollabSnapshot, CollabView},
+    collab::{
+        CollabSnapshot, CollabView,
+        atlas::{AtlasSnapshot, lead},
+    },
     config::ResolvedConfig,
     layout::{BUILTIN_LAYOUTS, LayoutMode, NavDirection, navigate_spatial},
-    sim::{FastRng, Simulation},
+    sim::{FastRng, Simulation, atlas::Atlas},
     terminal::TuiTerminal,
     theme::{ALL_THEMES, ThemePalette, first_theme_of_polarity},
     ui::{
@@ -37,7 +41,7 @@ const TOAST_DURATION_MS: u32 = 1_750;
 /// Extensible handle indexing into [`BUILTIN_COLLAB_VIEWS`].
 ///
 /// Provides named constants for the built-in paradigms (`Stories`, `Book`, `Observatory`, `Kanban`,
-/// `Jira`, `Workflow`, `Dock`, `Minimal`) while automatically supporting any newly registered [`CollabView`] without enum edits.
+/// `Jira`, `Workflow`, `Dock`, `Minimal`, `Atlas`) while automatically supporting any newly registered [`CollabView`] without enum edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CollabViewHandle(pub usize);
 
@@ -52,7 +56,9 @@ impl CollabViewHandle {
     pub const Dock: Self = Self(6);
     pub const Minimal: Self = Self(7);
 
-    pub const ALL: [Self; 8] = [
+    pub const Atlas: Self = Self(8);
+
+    pub const ALL: [Self; 9] = [
         Self::Stories,
         Self::Book,
         Self::Observatory,
@@ -61,6 +67,7 @@ impl CollabViewHandle {
         Self::Workflow,
         Self::Dock,
         Self::Minimal,
+        Self::Atlas,
     ];
 
     #[inline]
@@ -100,6 +107,11 @@ pub type BoardVisibility = CollabViewHandle;
 /// Primary interactive TUI controller and dirty-flag simulation driver.
 pub struct App {
     pub sim: Simulation,
+    pub atlas: Option<Atlas>,
+    preview_atlas: Option<Atlas>,
+    tour_ms: Option<u32>,
+    turn: f32,
+    following: bool,
     pub min_agents: usize,
     pub max_agents: usize,
     pub layout_mode: LayoutMode,
@@ -164,14 +176,23 @@ impl App {
             first_theme_of_polarity(false)
         };
 
+        let synergy_mode = CollabViewHandle::from_index(cfg.view_idx);
+        let following = synergy_mode == CollabViewHandle::Atlas;
+        let focused = if following { lead(&sim) } else { 0 };
+        let atlas = following.then(|| Atlas::new(&sim));
         Self {
             sim,
+            atlas,
+            preview_atlas: None,
+            tour_ms: (cfg.tour && following).then_some(0),
+            turn: 0.,
+            following,
             min_agents: cfg.min_agents,
             max_agents: cfg.max_agents,
             layout_mode: cfg.layout,
             theme_idx,
-            synergy_mode: CollabViewHandle::from_index(cfg.view_idx),
-            focused: 0,
+            synergy_mode,
+            focused,
             zoomed: false,
             paused: false,
             stealth: cfg.stealth,
@@ -198,9 +219,26 @@ impl App {
     /// Renders a single frame by capturing `CollabSnapshot` once and delegating to `ui::render_workspace`.
     pub fn render_frame(&mut self, frame: &mut Frame) {
         let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
-        let snapshot = CollabSnapshot::capture(&self.sim, focused);
-        let collab_view = self.synergy_mode.view();
         let theme = self.theme();
+        let mut snapshot = CollabSnapshot::capture(&self.sim, focused);
+        if self.on_map() {
+            // Previewing a board must not introduce a merge barrier when the
+            // user cancels the switcher and goes back to a standalone project.
+            let atlas = self.atlas.as_ref().unwrap_or_else(|| {
+                self.preview_atlas
+                    .get_or_insert_with(|| Atlas::new(&self.sim))
+            });
+            let mut projection = AtlasSnapshot::capture(atlas, &self.sim);
+            projection.turn = self.turn;
+            snapshot.atlas = Some(projection);
+        } else if let Some(atlas) = &self.atlas
+            && let Some(link) = atlas.waiting_for(atlas.active(), &self.sim)
+        {
+            let from = atlas.teams(&self.sim)[link.from].current_mission();
+            snapshot.headline = format!("Merge waiting for {} from {}", link.file, from.id);
+            snapshot.waiting_for_partner = true;
+        }
+        let collab_view = self.synergy_mode.view();
 
         let (focused_slot_id, focused_role_handle) = self
             .sim
@@ -234,6 +272,8 @@ impl App {
             focused,
             zoomed: self.zoomed,
             paused: self.paused,
+            touring: self.tour_ms.is_some(),
+            following: self.following,
             stealth: self.stealth,
             speed: self.speed,
             show_help: self.show_help,
@@ -282,7 +322,7 @@ impl App {
                 }
                 if !self.paused {
                     let scaled_ms = ((dt.as_millis() as f32) * self.speed).round() as u32;
-                    if scaled_ms > 0 && self.sim.tick(scaled_ms.min(500)) {
+                    if scaled_ms > 0 && self.advance(scaled_ms.min(500)) {
                         self.dirty = true;
                     }
                 }
@@ -300,7 +340,12 @@ impl App {
             .draw(|frame| self.render_frame(frame))
             .expect("infallible TestBackend draw");
         let mission = self.sim.current_mission();
-        let title = if self.zoomed
+        let title = if self.on_map() {
+            format!(
+                "imbusy demo — Time Atlas · {} / {}",
+                mission.company, mission.id
+            )
+        } else if self.zoomed
             && self.stealth
             && let Some(worker) = self.sim.workers.get(self.focused)
         {
@@ -351,6 +396,24 @@ impl App {
     /// Central deterministic state reducer for all keyboard, mouse, and Switcher commands.
     pub fn dispatch(&mut self, action: AppAction) {
         self.dirty = true;
+        if self.on_map()
+            && matches!(
+                action,
+                AppAction::FocusPane(_)
+                    | AppAction::CycleFocus { .. }
+                    | AppAction::ScrollPane { .. }
+                    | AppAction::AddAgent
+                    | AppAction::RemoveAgent
+                    | AppAction::RerollAgents
+                    | AppAction::SetAgentCount(_)
+                    | AppAction::ToggleZoom
+                    | AppAction::SelectFocusedPersona(_)
+                    | AppAction::CycleFocusedPersona { .. }
+            )
+        {
+            self.tour_ms = None;
+            self.following = false;
+        }
 
         match action {
             AppAction::Quit => self.should_quit = true,
@@ -433,29 +496,28 @@ impl App {
 
             // --- Collaboration UI Paradigm ---
             AppAction::SelectCollabView(idx) => {
-                self.zoomed = false;
-                self.synergy_mode = CollabViewHandle::from_index(idx);
-                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+                self.select_board(CollabViewHandle::from_index(idx))
             }
             AppAction::CycleCollabView { reverse } => {
-                self.zoomed = false;
-                self.synergy_mode = if reverse {
+                self.select_board(if reverse {
                     self.synergy_mode.prev()
                 } else {
                     self.synergy_mode.next()
-                };
-                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+                });
             }
             AppAction::QuickToggleCollabView(target_idx) => {
-                self.zoomed = false;
                 let target = CollabViewHandle::from_index(target_idx);
-                self.synergy_mode = if self.synergy_mode == target {
+                self.select_board(if self.synergy_mode == target && !self.zoomed {
                     CollabViewHandle::Stories
                 } else {
                     target
-                };
-                self.set_toast("COLLAB UI", self.synergy_mode.view().title().to_string());
+                });
             }
+            AppAction::FocusProject(slot) => {
+                self.tour_ms = None;
+                self.select_project(slot);
+            }
+            AppAction::ToggleTour => self.toggle_tour(),
 
             // --- Theme & Instant Light/Dark Polarity Toggle ---
             AppAction::SelectTheme(idx) => {
@@ -501,17 +563,14 @@ impl App {
             }
 
             // --- Startup Mission ---
-            AppAction::SelectMission(idx) => {
-                self.sim.select_mission(idx);
-                self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
-                let m = self.sim.current_mission();
-                self.set_toast("MISSION", format!("{} // {}", m.company, m.repo_name));
-            }
+            AppAction::SelectMission(idx) => self.select_mission(idx),
             AppAction::CycleMission { reverse } => {
-                self.sim.cycle_mission_dir(reverse);
-                self.focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
-                let m = self.sim.current_mission();
-                self.set_toast("MISSION", format!("{} // {}", m.company, m.repo_name));
+                let offset = if reverse {
+                    self.sim.missions.len() - 1
+                } else {
+                    1
+                };
+                self.select_mission(self.sim.mission_idx + offset);
             }
 
             // --- Task Report ---
@@ -551,16 +610,18 @@ impl App {
             AppAction::SelectLayout(idx) => {
                 self.layout_mode = LayoutMode::from_index(idx);
                 self.zoomed = false;
+                if self.on_map() {
+                    self.select_board(CollabViewHandle::Minimal);
+                }
                 self.set_toast("TILING", self.layout_mode.label().to_string());
             }
             AppAction::CycleLayout { reverse } => {
-                self.layout_mode = if reverse {
+                let next = if reverse {
                     self.layout_mode.prev()
                 } else {
                     self.layout_mode.next()
                 };
-                self.zoomed = false;
-                self.set_toast("TILING", self.layout_mode.label().to_string());
+                self.dispatch(AppAction::SelectLayout(next.index()));
             }
             AppAction::SetAgentCount(count) => {
                 self.zoomed = false;
@@ -618,6 +679,17 @@ impl App {
                     };
                 }
             }
+            AppAction::MoveFocusSpatial(dir) if self.on_map() => {
+                self.tour_ms = None;
+                match dir {
+                    NavDirection::Left | NavDirection::Right => {
+                        self.next_project(dir == NavDirection::Left)
+                    }
+                    NavDirection::Up | NavDirection::Down => self.dispatch(AppAction::CycleFocus {
+                        reverse: dir == NavDirection::Up,
+                    }),
+                }
+            }
             AppAction::MoveFocusSpatial(dir) => self.move_focus(dir),
             AppAction::ScrollPane { target, delta_up } => {
                 let idx = target.unwrap_or(self.focused);
@@ -628,6 +700,11 @@ impl App {
             AppAction::SnapPaneToLiveTail => {
                 if let Some(w) = self.sim.workers.get_mut(self.focused) {
                     w.scroll_up = 0;
+                }
+                if self.on_map() {
+                    self.following = true;
+                    self.focused = lead(&self.sim);
+                    self.sim.workers[self.focused].scroll_up = 0;
                 }
             }
             AppAction::ToggleZoom => self.zoomed = !self.zoomed,
@@ -728,8 +805,12 @@ impl App {
                 }
             }
             SwitcherTab::LayoutAndSwarm => {
+                self.synergy_mode = CollabViewHandle::from_index(sw.committed_view_idx);
                 if sw.cursor < BUILTIN_LAYOUTS.len() {
                     self.zoomed = false;
+                    if self.on_map() {
+                        self.synergy_mode = CollabViewHandle::Minimal;
+                    }
                     self.layout_mode = LayoutMode::from_index(sw.cursor);
                 } else {
                     self.layout_mode = LayoutMode::from_index(sw.committed_layout_idx);
@@ -740,6 +821,7 @@ impl App {
 
     /// Reverts any uncommitted live preview back to the session's committed baseline.
     fn revert_to_switcher_committed(&mut self) {
+        self.preview_atlas = None;
         let Some(sw) = &self.switcher else {
             return;
         };
@@ -799,8 +881,10 @@ impl App {
             SwitcherTab::LayoutAndSwarm => {
                 let n_layouts = BUILTIN_LAYOUTS.len();
                 if sw.cursor < n_layouts {
+                    self.synergy_mode = CollabViewHandle::from_index(sw.committed_view_idx);
                     self.dispatch(AppAction::SelectLayout(sw.cursor));
                     if let Some(s) = &mut self.switcher {
+                        s.committed_view_idx = self.synergy_mode.index();
                         s.committed_layout_idx = self.layout_mode.index();
                     }
                 } else {

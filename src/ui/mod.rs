@@ -49,6 +49,32 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         return;
     }
 
+    if !ctx.zoomed
+        && matches!(
+            ctx.collab_view.stage_layout(area, n_workers),
+            CollabStageLayout::Atlas
+        )
+        && let Some(atlas) = &ctx.snapshot.atlas
+    {
+        views::atlas::render_workspace(frame, area, ctx, hit_map, atlas);
+    } else {
+        render_project(frame, area, ctx, hit_map);
+    }
+
+    if ctx.switcher.is_some() || ctx.show_help {
+        // Clicks outside the modal must never activate a card underneath it.
+        hit_map.clear_for_frame(n_workers);
+    }
+    if let Some(sw) = &ctx.switcher {
+        switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
+    } else if ctx.show_help {
+        overlays::render_help_modal(frame, area, theme, hit_map);
+    }
+}
+
+fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
+    let theme = ctx.theme;
+    let n_workers = ctx.workers.len();
     // Stealth + zoom shows only the selected task report. Keep the same switcher and help
     // overlays and hit testing as in a normal split.
     let fullscreen = ctx.zoomed && ctx.stealth;
@@ -162,12 +188,6 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
             theme,
             hit_map,
         );
-    }
-
-    if let Some(sw) = &ctx.switcher {
-        switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
-    } else if ctx.show_help {
-        overlays::render_help_modal(frame, area, theme, hit_map);
     }
 }
 

@@ -36,7 +36,7 @@ fn main() -> ExitCode {
             let mut rem = args.advance_ms;
             while rem > 0 {
                 let step = rem.min(50);
-                app.sim.tick(step);
+                app.advance(step);
                 rem -= step;
             }
         }

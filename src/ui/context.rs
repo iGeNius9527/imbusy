@@ -54,6 +54,8 @@ pub struct UiFrameContext<'a> {
     pub focused: usize,
     pub zoomed: bool,
     pub paused: bool,
+    pub touring: bool,
+    pub following: bool,
     pub stealth: bool,
     pub speed: f32,
     pub show_help: bool,

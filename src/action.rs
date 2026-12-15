@@ -69,19 +69,19 @@ impl SwitcherTab {
     pub fn subtitle(self) -> &'static str {
         match self {
             Self::CollabViews => {
-                "Hot-swap the multi-agent collaboration visualization (live preview in background)"
+                "Preview a view. Atlas shows six projects. All other views follow one team."
             }
             Self::Themes => {
                 "Switch High-Contrast Light & Dark palettes (press [d] anytime for 1-key Light/Dark)"
             }
             Self::Missions => {
-                "Switch the active startup engineering repository, branch & milestone DAG"
+                "Select a project. Other missions take the independent slot in the atlas."
             }
             Self::AgentPersonas => {
                 "Choose a task report for the focused pane (press [a] to shuffle all)"
             }
             Self::LayoutAndSwarm => {
-                "Switch terminal tiling algorithms, team size presets (2..=20), speed & stealth"
+                "Choose a tiled view, resize this team, change speed or hide controls."
             }
         }
     }
@@ -116,6 +116,8 @@ pub enum AppAction {
         reverse: bool,
     },
     QuickToggleCollabView(usize),
+    FocusProject(usize),
+    ToggleTour,
 
     // --- Theme & Light/Dark Polarity Switching ---
     SelectTheme(usize),
@@ -189,9 +191,8 @@ pub struct UiHitMap {
 impl UiHitMap {
     pub fn clear_for_frame(&mut self, worker_count: usize) {
         self.regions.clear();
-        if self.pane_rects.len() != worker_count {
-            self.pane_rects.resize(worker_count, Rect::default());
-        }
+        self.pane_rects.clear();
+        self.pane_rects.resize(worker_count, Rect::default());
     }
 
     #[inline]

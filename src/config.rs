@@ -23,6 +23,7 @@ pub struct FileConfig {
     pub agents: Option<usize>,
     pub layout: Option<String>,
     pub board: Option<String>,
+    pub tour: Option<bool>,
     pub theme: Option<String>,
     pub mission: Option<String>,
     pub personas: Option<Vec<String>>,
@@ -63,6 +64,7 @@ pub struct ResolvedConfig {
     pub max_agents: usize,
     pub layout: LayoutMode,
     pub view_idx: usize,
+    pub tour: bool,
     pub theme_idx: usize,
     pub missions: Vec<MissionSpec>,
     pub mission_idx: usize,
@@ -121,7 +123,14 @@ impl ResolvedConfig {
         };
         let layout = LayoutMode::from_index(layout_idx);
 
-        let board_query = cli.board.as_deref().or(file_cfg.board.as_deref());
+        let mission_query = cli.mission.as_deref().or(file_cfg.mission.as_deref());
+        let tour = cli.tour || file_cfg.tour.unwrap_or(false);
+        let board_query = cli
+            .board
+            .as_deref()
+            .or(cli.tour.then_some("atlas"))
+            .or(file_cfg.board.as_deref())
+            .or(tour.then_some("atlas"));
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -130,6 +139,14 @@ impl ResolvedConfig {
                     valid.join(", ")
                 )
             })?,
+            None if mission_query.is_none_or(|id| {
+                crate::content::atlas::PROJECTS
+                    .iter()
+                    .any(|p| p.id.eq_ignore_ascii_case(id))
+            }) =>
+            {
+                find_collab_view_index("atlas").expect("built-in atlas view")
+            }
             None => 0,
         };
 
@@ -200,7 +217,6 @@ impl ResolvedConfig {
             }
         }
 
-        let mission_query = cli.mission.as_deref().or(file_cfg.mission.as_deref());
         let mission_idx = match mission_query {
             Some(q) => missions
                 .iter()
@@ -212,6 +228,10 @@ impl ResolvedConfig {
                         valid.join(", ")
                     )
                 })?,
+            None if BUILTIN_COLLAB_VIEWS[view_idx].id() == "atlas" => missions
+                .iter()
+                .position(|m| m.id == crate::content::atlas::PROJECTS[0].id)
+                .expect("built-in atlas mission"),
             None => 0,
         };
 
@@ -260,6 +280,7 @@ impl ResolvedConfig {
             max_agents,
             layout,
             view_idx,
+            tour,
             theme_idx,
             missions,
             mission_idx,
