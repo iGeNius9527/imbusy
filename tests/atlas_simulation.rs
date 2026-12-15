@@ -1,8 +1,9 @@
 use imbusy::{
     content::{CodeLang, PipelineStage, atlas::PROJECTS, builtin_missions},
     sim::{
-        Simulation, TaskAlert,
+        MERGE_HOLD_MS, Simulation, TaskAlert,
         atlas::{Atlas, DeliveryState, HISTORY_LIMIT, PROJECT_COUNT, TRANSIT_MS},
+        worker::TranscriptRow,
     },
 };
 
@@ -94,6 +95,28 @@ fn exports_cannot_bypass_a_failed_gate_or_merge_before_delivery() {
     );
     assert_eq!(arrival.unwrap() - departure.unwrap(), u64::from(TRANSIT_MS));
     assert_eq!(atlas.links[0].state, DeliveryState::Integrated);
+    let reef = atlas.teams(&sim)[3];
+    let gate = reef.dag.waves.last().unwrap().gatekeeper_idx;
+    assert!(
+        matches!(reef.workers[gate].rows.back(), Some(TranscriptRow::ThinkingTrace(note))
+        if note.contains("currents.bin v19 from tidal-core"))
+    );
+    for _ in 0..MERGE_HOLD_MS / 50 {
+        atlas.tick(&mut sim, 50);
+    }
+    assert_eq!(atlas.links[0].state, DeliveryState::Waiting);
+    assert_eq!(atlas.links[0].revision, Some(19));
+    assert_eq!(
+        atlas
+            .history
+            .iter()
+            .rev()
+            .find(|e| e.delivery.to == 3)
+            .unwrap()
+            .delivery
+            .state,
+        DeliveryState::Integrated
+    );
 }
 
 #[test]

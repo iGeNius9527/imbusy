@@ -27,6 +27,7 @@ pub use worker::{AgentPhase, AgentWorker, TaskAlert};
 pub const MIN_DEFAULT_AGENTS: usize = 2;
 pub const MAX_DEFAULT_AGENTS: usize = 20;
 pub const HARD_MAX_AGENTS: usize = 24;
+pub const MERGE_HOLD_MS: u32 = 1_100;
 
 /// Top-level multi-agent startup cluster simulation state driven by a causal `SprintDag`.
 pub struct Simulation {
@@ -606,7 +607,7 @@ impl Simulation {
             }
             let tests_delta = self.rng.range_inclusive(18, 46) as u32;
             self.bus.finalize_wave_convergence(tests_delta);
-            self.dag.convergence_hold_ms = 1_100;
+            self.dag.convergence_hold_ms = MERGE_HOLD_MS;
             any_dirty = true;
         }
 

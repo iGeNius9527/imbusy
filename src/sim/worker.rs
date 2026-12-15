@@ -853,6 +853,12 @@ impl AgentWorker {
         }
     }
 
+    pub(super) fn note_partner_merge(&mut self, repo: &str, file: &str, version: u32) {
+        self.push_row(TranscriptRow::ThinkingTrace(format!(
+            "Merged {file} v{version} from {repo}."
+        )));
+    }
+
     fn push_row(&mut self, row: TranscriptRow) {
         // Preloaded and streamed rows both enter here. Keep the board's live
         // totals aligned with the report, including when older edits expire.

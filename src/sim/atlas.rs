@@ -8,6 +8,7 @@ use super::Simulation;
 use crate::content::{PipelineStage, atlas::PROJECTS};
 
 pub const PROJECT_COUNT: usize = PROJECTS.len();
+pub const ROUTE_COUNT: usize = 3;
 pub const INDEPENDENT: usize = 1;
 pub const HISTORY_LIMIT: usize = 24;
 pub const TRANSIT_MS: u32 = 3_000;
@@ -43,14 +44,19 @@ impl Delivery {
     }
 
     /// On a team too small to have the requested gate, the final worker
-    /// publishes the export. During the merge hold the bus already points at
-    /// the *next* revision, but its workers still belong to the previous one.
-    fn publication(&self, source: &Simulation) -> Option<u32> {
+    /// publishes the export. The atlas displays this same effective gate.
+    pub fn export_gate<'a>(&self, source: &'a Simulation) -> Option<&'a super::dag::DagWave> {
         let waves = &source.dag.waves;
-        let wave = waves
+        waves
             .iter()
             .find(|w| w.stage == self.stage)
-            .or(waves.last())?;
+            .or(waves.last())
+    }
+
+    /// During the merge hold the bus already points at the *next* revision,
+    /// but its workers still belong to the previous one.
+    fn publication(&self, source: &Simulation) -> Option<u32> {
+        let wave = self.export_gate(source)?;
         let done = source.workers[wave.gatekeeper_idx].dag_state.is_done();
         let merged = u32::from(source.dag.convergence_hold_ms > 0);
         done.then(|| source.bus.next_weave_id().wrapping_sub(merged))
@@ -90,7 +96,7 @@ pub struct Atlas {
     // into its slot, including its PRNG, scroll position and in-flight packets.
     teams: [Option<Simulation>; PROJECT_COUNT],
     active: usize,
-    pub links: [Delivery; 3],
+    pub links: [Delivery; ROUTE_COUNT],
     pub history: VecDeque<Exchange>,
     pub elapsed_ms: u64,
 }
@@ -198,6 +204,19 @@ impl Atlas {
             let revision = team.bus.next_weave_id();
             team.tick_project(dt_ms, can_merge);
             merged[i] = revision != team.bus.next_weave_id();
+            if merged[i]
+                && let Some(gate) = team.dag.waves.last()
+            {
+                for d in self.links.iter().filter(|d| d.to == i) {
+                    if let Some(version) = d.revision {
+                        team.workers[gate.gatekeeper_idx].note_partner_merge(
+                            PROJECTS[d.from].id,
+                            d.file,
+                            version,
+                        );
+                    }
+                }
+            }
         }
         self.route(foreground, merged, dt_ms);
         true
@@ -205,6 +224,12 @@ impl Atlas {
 
     fn route(&mut self, foreground: &Simulation, merged: [bool; PROJECT_COUNT], dt_ms: u32) {
         for delivery in &mut self.links {
+            let target = self.teams[delivery.to].as_ref().unwrap_or(foreground);
+            if delivery.state == DeliveryState::Integrated && target.dag.convergence_hold_ms == 0 {
+                // Keep the version for deduplication, but show the new wait.
+                // The last merge remains in the history, never as a new event.
+                delivery.state = DeliveryState::Waiting;
+            }
             let previous = delivery.state;
             let source = self.teams[delivery.from].as_ref().unwrap_or(foreground);
             delivery.advance(source, merged[delivery.to], dt_ms);
