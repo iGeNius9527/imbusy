@@ -1,4 +1,4 @@
-.PHONY: all build release run stealth test lint fmt check bench preview clean
+.PHONY: all build release run stealth test lint fmt check bench preview preview-atlas clean
 
 all: lint test release
 
@@ -27,7 +27,10 @@ fmt:
 bench:
 	cargo run --release --example bench_resource
 
-preview:
+preview-atlas:
+	cargo run --release --locked -- -n 8 --board atlas --tour --mission tidal-core --theme ink --seed 42 --advance-ms 8050 --width 144 --height 40 --dump-svg assets/preview-atlas.svg
+
+preview: preview-atlas
 	cargo run --release -- -n 2 --layout grid --board minimal --personas patch,sidebar --mission nebula-db --seed 9 --advance-ms 19200 --width 226 --height 34 --dump-svg assets/preview-review.svg
 	cargo run --release -- -n 10 --board stories --mission nebula-db --seed 42 --advance-ms 4000 --width 176 --height 48 --dump-svg assets/preview-blocked.svg
 	cargo run --release -- -n 10 --board issues --mission nebula-db --seed 42 --advance-ms 6500 --width 164 --height 44 --dump-svg assets/preview-retry.svg

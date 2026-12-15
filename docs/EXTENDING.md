@@ -95,4 +95,10 @@ Start with a question the report answers, such as which check is holding up deli
 
 ## 5. Adding a Custom Startup Mission via TOML (No Recompile)
 
-Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml` (see [`examples/custom_mission.toml`](../examples/custom_mission.toml)); custom missions appear directly inside **Tab 3 (`◈ Mission`)** of the **In-App Studio Switcher (`s`)**!
+Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. See [the custom mission example](../examples/custom_mission.toml). Press `s` then `3` to find the mission. To run it alongside the built-in partners, use `--board atlas --config examples/custom_mission.toml`. It occupies the independent slot without adding any delivery requirements.
+
+## 6. Editing the Time Atlas
+
+The spread has three projects on each page. Keep the IDs and slot order in [the project catalog](../src/content/atlas.rs) consistent with the [delivery routes](../src/sim/atlas.rs) and [tour order](../src/app/atlas.rs). A role's task, file and [verification example](../src/content/atlas/reports.rs) should describe the same work. Commands are display strings only.
+
+Run `cargo test --test atlas_simulation --test time_atlas` to check that a failed gate blocks its export, independent work continues, and a delivery can only be consumed once. Use `make preview-atlas` to regenerate the [sample spread](../assets/preview-atlas.svg). The [animated preview](../assets/atlas.gif) uses the same settings and samples the first 12 seconds at 100 ms intervals.

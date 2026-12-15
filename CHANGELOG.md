@@ -8,7 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- The default `stories` view shows a dependency tree, a stage index and an activity log. Press `y` to return to it.
+- [Time Atlas](assets/atlas.gif) shows six engineering projects across three organizations. Colored threads follow each team's progress, gold sparks carry versioned files and a pulse marks each merge.
+- `--tour` and `o` turn the page every nine simulated seconds. Select a project or delivery with the mouse, use the arrow keys to change projects and pin agents, or press `End` to follow the active task.
+- The `stories` view shows a dependency tree, a stage index and an activity log. Press `y` to open it for the current project.
 - **Story Beats chronicle (`sim::StoryBeat`)**: timestamped `StoryBegins` / `ChapterSealed` / `NexusEvent` / `MainlineWeave` beats exposed through `CollabSnapshot::beats`.
 - **Nexus Events**: failed verification steps now flag `AgentWorker::nexus_ms` and surface as `CollabNode::nexus_heat`; freshly woken/sealed agents expose `CollabNode::pulse`.
 - **Vector canvas primitives**: `VectorCrtCanvas::new_void` (starfield background), generic per-sample `stroke_bezier` (`StrokeSample` / `StrokeInk`), `hash2`, `mix_rgb`, plus a seam-free `CollabSnapshot::anim_time` clock.
@@ -19,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated all eight palettes. Existing theme aliases are accepted as inputs.
 - Report summaries count recorded edits. Scrolling back hides later command outcomes.
 - Binary archives now include project licenses and target-specific dependency notices. The full Apache 2.0 text replaces the incomplete copy.
-- Collaboration view registry now has 8 views; `stories` is index `0` and the default, `book` moved to index `1`. Quick-toggle keys return to the flagship view; footer chips resolve views by quick key instead of hard-coded indices.
+- The ninth view, `atlas`, opens by default. Existing missions and custom missions still start in `stories` unless a board or tour is requested. Press `a` to open the atlas. The initial agent count applies to each project and subsequent team changes affect the selected project.
+- Rust callers can advance the full session with `App::advance`. Simulations share the mission catalog through `Arc<[MissionSpec]>`. The benchmark now exercises a single project and the six-project tour.
 
 ## [0.1.0] - 2026-12-08
 
