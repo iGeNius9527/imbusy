@@ -1,22 +1,16 @@
 # Architecture Overview
 
-`imbusy` is engineered as a high-cohesion, low-coupling, zero-network Rust **Multi-Agent Collaboration UI Experimentation Platform** built on [`ratatui`](https://ratatui.rs/) and `crossterm`.
+`imbusy` is an offline Rust simulation. [`ratatui`](https://ratatui.rs/) draws the terminal and [`crossterm`](../src/terminal.rs) handles input and terminal restoration. All patches, commands and deliveries are data for the display.
 
-## Architectural Principles
+## From simulation to screen
 
-1. **Multi-Modal Agent Abstraction (`Code`, `Text`, `Image`, `Video`, `Audio`)**:
-   Agents are decoupled from source-code-only assumptions via [`AgentModality`](../src/content/modality.rs), [`ModalityTelemetry`](../src/content/modality.rs), and modality-native `TranscriptRow` primitives (polyglot code/diffs, editorial screenplay prose, `2×` vertical-resolution half-block `▀` RGB diffusion previews, multi-shot video filmstrips, and stereo audio spectrum waveforms). Adding a new agent modality (e.g. 3D Mesh, Data Table, Browser QA) requires zero changes to the causal DAG scheduler or collaboration bus.
-2. **Unified Collaboration Bus with Three Orthogonal Perspectives (`src/collab/`)**:
-   `CollabSnapshot::capture(&sim, focused)` normalizes all causal activity once per frame and exposes three first-class management lenses over the exact same underlying work graph:
-   - **Story-Tree / Temporal Loom Lens (`CollabPerspective::StoryTree`)**: Task dependencies, logical hop distance to `MAIN` (`logical_distance_to_main`), asymptotic wire growth (`< 85%`) & completion sprint (`-> 100%`) (`stories`, `book`, `observatory`, `dock`).
-   - **Task / Issue Management Lens (`CollabPerspective::TaskCentric`, `src/collab/task.rs`)**: Board and issue list projection (`NEB-342`, `LUM-343`), `P0..P2` priorities, story-point burnup, modality deliverables & explicit `BLOCKED BY <KEY>` links (`issues`, `kanban`).
-   - **Workflow / Dataflow Pipeline Lens (`CollabPerspective::WorkflowCentric`, `src/collab/workflow.rs`)**: Multi-stage processing columns with typed input/output modality ports (`TEXT -> IMG -> VID/AUD -> CODE -> MAIN`) and live inter-stage pipes (`workflow`).
-3. **Strictly Acyclic Layered Module Graph & Single-Point Open-Closed Registries**:
-   - `src/content/`, `src/theme/`, `src/layout/`, `src/util/`, and `src/cli.rs` have **zero** internal crate dependencies.
-   - `src/sim/` is a **100% pure headless domain simulation** with **zero** imports from `ratatui`, `theme`, `collab`, `ui`, or `app`.
-   - All four plugin axes (`BUILTIN_COLLAB_VIEWS`, `BUILTIN_LAYOUTS`, `ALL_THEMES`, `ALL_PERSONAS`) are single-point static registries discovered dynamically by CLI flags, TOML config, `--list`, and the 5-tab **In-App Studio Switcher (`s`)**.
-4. **Unidirectional Elm-Style Dispatch (`Event → AppAction → State + UiHitMap`) & Negligible Footprint**:
-   Keyboard shortcuts, mouse-clickable Header/Footer pills (`UiHitMap`), and the live-preview Studio Switcher all dispatch deterministic [`AppAction`](../src/action.rs) commands (`~4.4 MB` `O(1)` RAM, `~0.68%` CPU at 20 FPS).
+1. [`App::advance`](../src/app/atlas.rs) advances the same clock for interactive playback, benchmarks and SVG exports. A standalone board runs one [`Simulation`](../src/sim/mod.rs). Opening Time Atlas connects six live projects. Each team owns its dependency graph, workers, seeded random stream and event bus. They share an immutable mission catalog.
+2. [`Atlas::tick`](../src/sim/atlas.rs) steps every team against the same set of incoming files before processing new deliveries. A designated gate publishes a numbered revision. A small team without that gate publishes at its last gate. The file spends three simulated seconds in transit. A receiver can finish local work during that time, but needs a fresh revision to merge. A route holds one outstanding revision. The atlas keeps the last 24 delivery events.
+3. The selected team always lives in `App.sim`. [Changing projects](../src/app/atlas.rs) swaps complete simulations, including scrollback and pending messages. Other boards display the selected team while its partners keep working. A switcher preview uses temporary teams so cancelling it keeps a standalone simulation independent.
+4. [`CollabSnapshot`](../src/collab/mod.rs) projects the selected team's tasks, dependency edges and stage progress. [`AtlasSnapshot`](../src/collab/atlas.rs) adds six summaries and the delivery routes. The displayed percentage averages worker progress and reserves the last percent for the merge. Automatic focus prioritizes a failed check, an arriving dependency, the active gate and then other active work.
+5. [Time Atlas](../src/ui/views/atlas/mod.rs) draws project cards around [a Braille canvas](../src/ui/views/atlas/book.rs). Each cell has two by four dots. The colored paths share cubic curves with the moving files. The number of strands scales with row count, grouping workers when needed. A returning gold wave marks a merge. The [detail area](../src/ui/views/atlas/detail.rs) uses the selected team's actual task report and event log.
+
+Keyboard and mouse events become [`AppAction`](../src/action.rs) values. The renderer rebuilds the hit map on every frame and isolates modal controls from the board beneath them. [`make bench`](../examples/bench_resource.rs) measures 2,000 frames for a single team and a six-team tour using an in-memory terminal. Its timings exclude terminal I/O.
 
 ## Read-only task reports
 
@@ -38,7 +32,7 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Layer 4: Presentation, Pluggable Views & Hit-Map (`src/ui/`)                │
 │   • `UiFrameContext` + `UiHitMap` (clickable header/footer pills & modals)  │
-│   • `views/` (`BUILTIN_COLLAB_VIEWS`: Stories, Book, Obs, Kanban, Dock…)    │
+│   • `views/` (`BUILTIN_COLLAB_VIEWS`: Atlas, Stories, Book, Kanban…)        │
 │   • `loom/` (`VectorCrtCanvas` reusable 2x4 High-PPI CRT/Plotter engine)    │
 │   • `switcher.rs` (5-tab Studio Switcher), `transcript.rs`, `highlight.rs`  │
 └──────────────────────────────────────┬──────────────────────────────────────┘
@@ -46,7 +40,7 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
                                        ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Layer 3: UI-Agnostic Collaboration Projection (`src/collab/`)               │
-│   • `CollabSnapshot::capture(&sim, focused)` (computed ONCE per frame)               │
+│   • `CollabSnapshot::capture(&sim, focused)` (computed once per frame)      │
 │   • `CollabNode` (`NodeLifecycle`, `FlowLane`, `topological_depth`)         │
 │   • `CausalEdge` (`Dormant`, `Growing < 0.85`, `Sprinting -> 1.0`, `Locked`)│
 │   • `CollabView` trait & `CollabStageLayout` stage negotiation              │
@@ -66,7 +60,7 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
 │   • `theme/`: 8 Dark & Light palettes + WCAG ~6:1 `adapt_accent`            │
 │   • `layout/`: `TilingStrategy` trait & `BUILTIN_LAYOUTS`                   │
 │   • `agents/`: 12 coding and 4 creative reports for simulated task events   │
-│   • `content/`: `CodeLang`, 6 missions, polyglot code/diff/RFC `.rodata`    │
+│   • `content/`: `CodeLang`, 14 missions, polyglot code/diff/RFC `.rodata`   │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -84,10 +78,12 @@ src/
 │   └── mod.rs           # Layer-0 Unicode display-width, truncation & path helpers
 ├── app/
 │   ├── mod.rs           # `App` state reducer (`dispatch`), polarity memory & event loop
+│   ├── atlas.rs         # Shared simulation clock, tour and manual selection
 │   ├── keymap.rs        # Stateless keyboard & mouse -> `AppAction` translator
 │   └── switcher.rs      # `SwitcherSession` live-preview & rollback state machine
 ├── collab/
 │   ├── mod.rs           # `CollabSnapshot`, `CollabNode` (modality + logical_distance), `CausalEdge`
+│   ├── atlas.rs         # Project summaries, lead task and delivery state
 │   ├── task.rs          # ★ Task-Centric Lens (`TaskTicket`, `P0..P2`, named dependencies, SP burnup)
 │   ├── workflow.rs      # ★ Workflow-Centric Lens (`WorkflowStageColumn`, typed I/O modality ports)
 │   └── view.rs          # `CollabView` trait & `CollabPerspective` (`StoryTree`/`Task`/`Workflow`)
@@ -105,16 +101,19 @@ src/
 │   ├── chrome.rs        # Session telemetry, shared colors and cell-width helpers
 │   └── chrome/          # Report summaries, transfer meters and event formats
 ├── content/
+│   ├── atlas.rs         # Six partner projects and their domain examples
+│   ├── atlas/reports.rs # Per-role files and checks
 │   ├── tasks.rs         # Mission-specific short names, task titles and retry scenarios
 │   ├── modality.rs      # ★ `AgentModality` (Code/Text/Image/Video/Audio) & `ModalityTelemetry`
 │   ├── multimodal.rs    # ★ Screenplay, diffusion keyframe, cinema shot & audio stem corpus
 │   ├── lang.rs          # `CodeLang` enum (13 languages & formats)
-│   ├── missions.rs      # 6 software startup epics + 2 multi-modal AI studio missions
+│   ├── missions.rs      # 12 engineering and 2 studio missions including the atlas
 │   ├── snippets.rs      # Idiomatic code & unified diff blocks
 │   ├── docs.rs          # RFCs, ADRs, ASCII diagrams & benchmark tables
 │   └── thoughts.rs      # Reasoning traces, verification commands & self-healing fixes
 ├── sim/                 # Pure headless simulation (zero `ratatui` or `theme` imports!)
 │   ├── mod.rs           # `Simulation` coordinator & team/mission mutators
+│   ├── atlas.rs         # Teams, versioned deliveries and merge barriers
 │   ├── dag.rs           # Multi-wave causal `SprintDag` (`G1..G5`)
 │   ├── progress.rs      # Zeno exponential-asymptotic progression + completion sprint
 │   ├── rng.rs           # Deterministic Xoshiro256++ PRNG
@@ -135,9 +134,10 @@ src/
     │   ├── vector_canvas.rs # Public `VectorCrtCanvas` (CRT Phosphor & Plotter Vellum)
     │   ├── spine_canvas.rs  # Vertical Chrono-Loom Spine curve layout
     │   └── dag_canvas.rs    # Panoramic Topological DAG curve layout
-    └── views/           # ★ 8 Pluggable Collaboration UIs across 3 Perspectives
+    └── views/           # 9 registered views
         ├── mod.rs               # `BUILTIN_COLLAB_VIEWS` registry + clickable footer ribbon
-        ├── god_of_stories.rs    # [Story-Tree] ★ Default: Sprint dependency tree (`y`)
+        ├── atlas/               # [Projects  ] Time Atlas (`a`, default)
+        ├── god_of_stories.rs    # [Story-Tree] Sprint dependency tree (`y`)
         ├── loom_spine.rs        # [Story-Tree] Dual-page Book Spine + vertical Vector Loom
         ├── observatory.rs       # [Story-Tree] Widescreen Topological Observatory (`g`)
         ├── kanban_flow.rs       # [Issues    ] 4-Column Agile Sprint Kanban Flow (`w`)
