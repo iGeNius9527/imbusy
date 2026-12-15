@@ -1,5 +1,5 @@
 use imbusy::{
-    content::{CodeLang, PipelineStage, atlas::PROJECTS, builtin_missions},
+    content::{PipelineStage, STARTUP_ROLES, atlas::PROJECTS, builtin_missions},
     sim::{
         MERGE_HOLD_MS, Simulation, TaskAlert,
         atlas::{Atlas, DeliveryState, HISTORY_LIMIT, PROJECT_COUNT, TRANSIT_MS},
@@ -22,18 +22,40 @@ fn project_briefs_have_matching_source_patches_and_checks() {
         let mission = missions.iter().find(|m| m.id == p.id).unwrap();
         assert_eq!(Atlas::slot(&mission.id), i);
         assert_eq!(mission.company, p.company);
-        for (lang, stage) in [
-            (CodeLang::Rust, PipelineStage::CoreEngine),
-            (CodeLang::Go, PipelineStage::ApiSdk),
-        ] {
-            let patch = p.patch(lang).unwrap();
+        let mut unique_paths = std::collections::HashSet::new();
+        let team = Simulation::new(
+            Some(42),
+            STARTUP_ROLES.len(),
+            vec![mission.clone()],
+            0,
+            vec![],
+        );
+        for (worker, role) in team.workers.iter().zip(STARTUP_ROLES) {
+            let patch = p.patch(*role);
+            assert!(
+                unique_paths.insert(patch.default_path),
+                "{} {}",
+                p.id,
+                role.handle
+            );
             assert!(
                 mission
                     .artifacts
                     .iter()
                     .any(|path| path == patch.default_path)
             );
-            assert!(patch.added > 0 && patch.removed > 0);
+            assert_eq!(
+                worker.active_file, patch.default_path,
+                "{} {}",
+                p.id, role.handle
+            );
+            assert!(patch.added > 0 && (role.prefers_docs || patch.removed > 0));
+        }
+        for stage in [
+            PipelineStage::SpecArch,
+            PipelineStage::CoreEngine,
+            PipelineStage::ApiSdk,
+        ] {
             assert_eq!(
                 mission.check_scenario(stage).command,
                 p.check(stage).unwrap().command

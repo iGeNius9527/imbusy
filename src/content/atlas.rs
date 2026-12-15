@@ -2,9 +2,9 @@
 //! Keep the brief, examples and checks together so reports tell the same story
 //! as the collaboration map.
 
-use super::{
-    CheckScenario, CodeLang, CodeSnippet, MissionKind, MissionSpec, PipelineStage, TaskName,
-};
+mod reports;
+
+use super::{CheckScenario, MissionKind, MissionSpec, PipelineStage, STARTUP_ROLES, TaskName};
 
 pub struct Project {
     pub id: &'static str,
@@ -14,13 +14,16 @@ pub struct Project {
     pub milestones: [&'static str; 4],
     files: [&'static str; 7],
     tasks: [(&'static str, &'static str, &'static str); 8],
-    checks: [CheckScenario; 2],
+    checks: [CheckScenario; 3],
+    storage: &'static [&'static str],
+    sdk: &'static [&'static str],
+    qa: &'static [&'static str],
     core: &'static [&'static str],
     api: &'static [&'static str],
 }
 
 impl Project {
-    pub fn mission(&self) -> MissionSpec {
+    pub fn mission(&'static self) -> MissionSpec {
         MissionSpec {
             id: self.id.into(),
             kind: MissionKind::Engineering,
@@ -35,7 +38,10 @@ impl Project {
             ),
             sprint_goal: self.goal.into(),
             milestones: self.milestones.iter().map(|s| (*s).into()).collect(),
-            artifacts: self.files.iter().map(|s| (*s).into()).collect(),
+            artifacts: STARTUP_ROLES
+                .iter()
+                .map(|role| self.patch(*role).default_path.into())
+                .collect(),
         }
     }
 
@@ -48,78 +54,11 @@ impl Project {
 
     pub fn check(&self, stage: PipelineStage) -> Option<CheckScenario> {
         match stage {
-            PipelineStage::CoreEngine => Some(self.checks[0]),
-            PipelineStage::ApiSdk => Some(self.checks[1]),
+            PipelineStage::SpecArch => Some(self.checks[0]),
+            PipelineStage::CoreEngine => Some(self.checks[1]),
+            PipelineStage::ApiSdk => Some(self.checks[2]),
             _ => None,
         }
-    }
-
-    pub fn patch(&self, lang: CodeLang) -> Option<CodeSnippet> {
-        let (default_path, start_line, lines): (_, _, &[&str]) = match lang {
-            CodeLang::Rust => (self.files[1], 86, self.core),
-            CodeLang::Go => (self.files[2], 41, self.api),
-            CodeLang::TypeScript => (
-                self.files[3],
-                54,
-                &[
-                    " function paint(frame: Frame) {",
-                    "-  draw(frame)",
-                    "+  if (frame.epoch <= visibleEpoch) return",
-                    "+  visibleEpoch = frame.epoch",
-                    "+  cancelAnimationFrame(pending)",
-                    "+  pending = requestAnimationFrame(() => draw(frame))",
-                    " }",
-                ],
-            ),
-            CodeLang::Python => (
-                self.files[4],
-                32,
-                &[
-                    " def test_replay(sample):",
-                    "-    assert replay(sample)",
-                    "+    expected = replay(sample)",
-                    "+    for i in range(len(sample)):",
-                    "+        state = checkpoint(sample[:i])",
-                    "+        actual = restore(state, sample[i:])",
-                    "+        assert actual == expected, i",
-                ],
-            ),
-            CodeLang::Proto => (
-                self.files[5],
-                12,
-                &[
-                    " message Sample {",
-                    "   bytes payload = 1;",
-                    "-  int32 timestamp = 2;",
-                    "+  reserved 2;",
-                    "+  int64 epoch_ms = 3;",
-                    "+  uint64 revision = 4;",
-                    " }",
-                ],
-            ),
-            CodeLang::Cpp => (
-                self.files[6],
-                63,
-                &[
-                    " for (size_t i = 0; i < count; i += lanes) {",
-                    "-    out.store(i, eval(input.load(i)));",
-                    "+    auto n = std::min(lanes, count - i);",
-                    "+    auto mask = first_n(n);",
-                    "+    auto v = input.load(i, mask);",
-                    "+    out.store(i, eval(v), mask);",
-                    " }",
-                ],
-            ),
-            _ => return None,
-        };
-        Some(CodeSnippet {
-            default_path,
-            lang,
-            start_line,
-            lines,
-            added: lines.iter().filter(|line| line.starts_with('+')).count() as u32,
-            removed: lines.iter().filter(|line| line.starts_with('-')).count() as u32,
-        })
     }
 }
 
@@ -204,6 +143,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check buoy-clock",
+                "Two buoys disagree on the sample minute",
+                "Convert station time to UTC before bucketing.",
+            ),
+            check(
                 "cargo test date_line",
                 "Current flips at longitude 180",
                 "Wrap the neighbor index before interpolation.",
@@ -213,6 +157,29 @@ pub static PROJECTS: [Project; 6] = [
                 "Two tide tables share an epoch",
                 "Keep the newest revision per UTC hour.",
             ),
+        ],
+        storage: &[
+            " for sample in month {",
+            "-    log.append(sample)?;",
+            "+    let key = (sample.buoy, sample.hour());",
+            "+    bins.entry(key).or_default().add(sample);",
+            " }",
+            "+archive.write_sorted(bins)?;",
+        ],
+        sdk: &[
+            " def vectors(buoy, start, end):",
+            "-    return fetch(buoy, start)",
+            "+    for hour in utc_hours(start, end):",
+            "+        x, y = fetch(buoy, hour)",
+            "+        yield Flow(hour, east=x, north=y)",
+        ],
+        qa: &[
+            " def test_spring_tide(gauges):",
+            "-    assert simulate(gauges)",
+            "+    model = simulate(gauges)",
+            "+    for reading in gauges:",
+            "+        error = model[reading.utc] - reading.level",
+            "+        assert abs(error) < 0.05",
         ],
         core: &[
             " fn sample(&self, lon: f32) -> Flow {",
@@ -289,6 +256,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check service-day",
+                "Overnight stop has no service date",
+                "Use the date at the origin station.",
+            ),
+            check(
                 "cargo test midnight",
                 "Platform booked twice at midnight",
                 "Carry the service date into the next day.",
@@ -298,6 +270,30 @@ pub static PROJECTS: [Project; 6] = [
                 "Transfer leaves before arrival",
                 "Apply the station transfer buffer after each delay.",
             ),
+        ],
+        storage: &[
+            " for trip in arrivals {",
+            "-    archive.put(trip.id, trip)?;",
+            "+    let day = trip.origin.service_date();",
+            "+    archive.put((day, trip.id), trip)?;",
+            " }",
+        ],
+        sdk: &[
+            " def swap_berths(first, onward):",
+            "-    first.release()",
+            "-    return onward.reserve()",
+            "+    with exchange() as tx:",
+            "+        tx.reserve(onward)",
+            "+        tx.release(first)",
+            "+        return tx.commit()",
+        ],
+        qa: &[
+            " def test_service_day(schedule):",
+            "-    assert schedule.valid()",
+            "+    for clock in [spring_jump, autumn_fold]:",
+            "+        trip = schedule.crossing(clock)",
+            "+        assert trip.elapsed_utc() > 0",
+            "+        assert trip.service_day == trip.origin.date()",
         ],
         core: &[
             " fn window(trip: &Trip) -> Range<Minute> {",
@@ -371,6 +367,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check plate-epoch",
+                "Plate scan is missing an epoch",
+                "Use the exposure date from the plate log.",
+            ),
+            check(
                 "cargo test plate_edge",
                 "Corner drift exceeds one pixel",
                 "Fit the second radial coefficient.",
@@ -380,6 +381,31 @@ pub static PROJECTS: [Project; 6] = [
                 "Duplicate star on a plate seam",
                 "Cross-match the neighboring plate before export.",
             ),
+        ],
+        storage: &[
+            " for plate in survey {",
+            "-    plates.put(plate.id, plate)?;",
+            "+    for field in plate.covered_fields() {",
+            "+        index.add(field, plate.id)?;",
+            "+    }",
+            "+    plates.put(plate.id, plate)?;",
+            " }",
+        ],
+        sdk: &[
+            " def cone(center, radius):",
+            "-    return nearest(center)",
+            "+    for field in cover(center, radius):",
+            "+        for star in scan(field):",
+            "+            if center.angle(star) <= radius:",
+            "+                yield star",
+        ],
+        qa: &[
+            " def test_century(plate):",
+            "-    assert plate.stars",
+            "+    for star in plate.reference_stars:",
+            "+        past = star.at(plate.epoch)",
+            "+        now = past.at(plate.epoch + 100)",
+            "+        assert now.error_mas() < 5",
         ],
         core: &[
             " fn undistort(p: Point, lens: Lens) -> Point {",
@@ -450,6 +476,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check depth-grid",
+                "Survey lists depth in two units",
+                "Convert soundings to metres at import.",
+            ),
+            check(
                 "cargo test no_return",
                 "Missing depth rendered as zero",
                 "Exclude empty sonar returns before blending.",
@@ -459,6 +490,29 @@ pub static PROJECTS: [Project; 6] = [
                 "Overlay offset by one tile",
                 "Match the origin at each zoom level.",
             ),
+        ],
+        storage: &[
+            " for tile in region {",
+            "-    cache.insert(tile.id, tile);",
+            "+    let offset = pack.append(tile.bytes())?;",
+            "+    offsets.insert(tile.id, offset);",
+            " }",
+            "+pack.finish(offsets)?;",
+        ],
+        sdk: &[
+            " def read_survey(path):",
+            "-    return decode(path.read_bytes())",
+            "+    with gzip.open(path, 'rb') as data:",
+            "+        for block in chunks(data):",
+            "+            yield from decode(block)",
+        ],
+        qa: &[
+            " def test_seam(west, east):",
+            "-    assert west and east",
+            "+    a = west.edge('right')",
+            "+    b = east.edge('left')",
+            "+    assert len(a) == len(b)",
+            "+    assert max_delta(a, b) < 0.1",
         ],
         core: &[
             " fn depth(pass: &[Echo]) -> Option<f32> {",
@@ -536,6 +590,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check berth-plan",
+                "Crane reach is missing from the plan",
+                "Require a reach limit for each crane.",
+            ),
+            check(
                 "cargo test twin_berth",
                 "One crane assigned to two piers",
                 "Lock crane and berth reservations together.",
@@ -545,6 +604,28 @@ pub static PROJECTS: [Project; 6] = [
                 "Expired tide window reused",
                 "Discard windows that close before arrival.",
             ),
+        ],
+        storage: &[
+            " for booking in reservations {",
+            "-    archive.add(booking.job, booking)?;",
+            "+    let crane = booking.crane_id;",
+            "+    let shift = roster.shift(booking.start);",
+            "+    archive.add((shift, crane), booking)?;",
+            " }",
+        ],
+        sdk: &[
+            " def reserve(vessel, arrival):",
+            "-    return assign(vessel)",
+            "+    window = tides.next_high(arrival)",
+            "+    slot = assign(vessel, window)",
+            "+    return Booking(slot.pier, slot.crane)",
+        ],
+        qa: &[
+            " def test_backlog(morning):",
+            "-    assert schedule(morning)",
+            "+    plan = schedule(morning)",
+            "+    assert no_double_booking(plan.cranes)",
+            "+    assert plan.queue_depth_at_noon < 4",
         ],
         core: &[
             " fn book(&mut self, job: Job) -> Result<Slot> {",
@@ -612,6 +693,11 @@ pub static PROJECTS: [Project; 6] = [
         ],
         checks: [
             check(
+                "just check dome-rig",
+                "One overlap has no black level",
+                "Calibrate both sides of each projector pair.",
+            ),
+            check(
                 "cargo test zenith",
                 "Dark pixel at the dome zenith",
                 "Handle the center ray before normalizing.",
@@ -621,6 +707,28 @@ pub static PROJECTS: [Project; 6] = [
                 "Projectors drift by two frames",
                 "Schedule cues against the shared frame counter.",
             ),
+        ],
+        storage: &[
+            " for cue in sequence {",
+            "-    render(load(cue)?);",
+            "+    cache.prefetch(cue.next());",
+            "+    render(cache.get(cue.id)?);",
+            " }",
+        ],
+        sdk: &[
+            " def fade(scene, start, duration):",
+            "-    play(scene)",
+            "+    end = start + duration",
+            "+    for frame in range(start, end):",
+            "+        alpha = (frame - start + 1) / duration",
+            "+        schedule(scene, frame, alpha)",
+        ],
+        qa: &[
+            " def test_sync(dome):",
+            "-    assert dome.playing",
+            "+    ticks = dome.latch_all()",
+            "+    assert len(ticks) == 12",
+            "+    assert max(ticks) - min(ticks) < 1",
         ],
         core: &[
             " fn warp(ray: Vec3) -> Vec2 {",

@@ -939,7 +939,7 @@ impl AgentWorker {
             return;
         }
 
-        let snippet = pick_snippet_for_lang(self.role.primary_lang, mission, &mut self.rng);
+        let snippet = pick_snippet(self.role, mission, &mut self.rng);
         self.active_file = pick_file_for_snippet(&snippet, mission);
         self.modality_telemetry = ModalityTelemetry::CodeDiff {
             added: self.diff_added,
@@ -1024,21 +1024,20 @@ impl AgentWorker {
         let do_doc = self.role.prefers_docs;
 
         if do_doc {
-            let doc = match project {
-                Some(p) => crate::content::EngineeringDoc {
-                    title: p.goal,
-                    default_path: "docs/plan.md",
-                    lines: &p.milestones,
-                },
-                None => *self.rng.choose(ENGINEERING_DOCS),
+            let lines = if let Some(p) = project {
+                let doc = p.patch(self.role);
+                self.active_file = doc.default_path.to_owned();
+                doc.lines
+            } else {
+                let doc = self.rng.choose(ENGINEERING_DOCS);
+                self.active_file = mission
+                    .artifacts
+                    .iter()
+                    .find(|a| a.ends_with(".md"))
+                    .cloned()
+                    .unwrap_or_else(|| doc.default_path.to_owned());
+                doc.lines
             };
-            self.active_file = doc.default_path.to_string();
-            for art in &mission.artifacts {
-                if art.ends_with(".md") {
-                    self.active_file.clone_from(art);
-                    break;
-                }
-            }
 
             let prompt_tpl = *self.rng.choose(TASK_PROMPTS);
             let prompt = interpolate(
@@ -1082,14 +1081,14 @@ impl AgentWorker {
                 row: TranscriptRow::Tool {
                     kind: ToolKind::Write,
                     target: self.active_file.clone(),
-                    added: doc.lines.len() as u32,
+                    added: lines.len() as u32,
                     removed: 0,
                 },
                 pause_ms: 110,
                 stream_chars: false,
             });
 
-            for &line in doc.lines {
+            for &line in lines {
                 self.queue.push_back(QueuedStep {
                     phase: AgentPhase::Documenting,
                     row: TranscriptRow::StaticCode {
@@ -1117,7 +1116,7 @@ impl AgentWorker {
                 stream_chars: true,
             });
         } else {
-            let snippet = pick_snippet_for_lang(self.role.primary_lang, mission, &mut self.rng);
+            let snippet = pick_snippet(self.role, mission, &mut self.rng);
             self.active_file = pick_file_for_snippet(&snippet, mission);
 
             let prompt_tpl = *self.rng.choose(TASK_PROMPTS);
@@ -1269,11 +1268,8 @@ impl AgentWorker {
                 });
             }
 
-            let (cmd, outs) = if project.is_some() {
-                (
-                    "just verify",
-                    &["replay matched reference", "PASS  32 checks"][..],
-                )
+            let (cmd, outs) = if let Some(p) = project {
+                p.verify(self.role)
             } else {
                 verification_command(snippet.lang, &self.active_file)
             };
@@ -1828,14 +1824,15 @@ fn interpolate(tpl: &str, file: &str, peer: &str, artifact: &str) -> String {
         .replace("{artifact}", short_filename(artifact))
 }
 
-fn pick_snippet_for_lang(
-    preferred: CodeLang,
+fn pick_snippet(
+    role: RoleSpec,
     mission: &MissionSpec,
     rng: &mut FastRng,
 ) -> crate::content::CodeSnippet {
-    if let Some(patch) = mission.project().and_then(|p| p.patch(preferred)) {
-        return patch;
+    if let Some(p) = mission.project() {
+        return p.patch(role);
     }
+    let preferred = role.primary_lang;
     // Prefer the actual repository example. Falling back to a different
     // language can turn a storage repair into an unrelated GPU patch.
     let mut exact = CODE_SNIPPETS.iter().filter(|s| s.lang == preferred);
@@ -1855,6 +1852,9 @@ fn pick_snippet_for_lang(
 }
 
 fn pick_relevant_file(role: RoleSpec, mission: &MissionSpec, rng: &mut FastRng) -> String {
+    if let Some(p) = mission.project() {
+        return p.patch(role).default_path.to_owned();
+    }
     let ext = role.primary_lang.badge();
     for art in &mission.artifacts {
         if art.ends_with(ext) {
