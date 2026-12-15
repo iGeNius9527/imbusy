@@ -934,13 +934,17 @@ impl AgentWorker {
         }
 
         let snippet = pick_snippet_for_lang(self.role.primary_lang, mission, &mut self.rng);
-        self.active_file = pick_file_for_snippet(snippet, mission);
+        self.active_file = pick_file_for_snippet(&snippet, mission);
         self.modality_telemetry = ModalityTelemetry::CodeDiff {
             added: self.diff_added,
             removed: self.diff_removed,
         };
 
-        let (question, note) = crate::content::thoughts::inspection(snippet.lang);
+        let (question, note) = if mission.project().is_some() {
+            (self.task.title, "Waiting for the input revision.")
+        } else {
+            crate::content::thoughts::inspection(snippet.lang)
+        };
         // Only report the lines we actually show in this short read.
         let excerpt = snippet
             .lines
@@ -1005,10 +1009,23 @@ impl AgentWorker {
             added: self.diff_added,
             removed: self.diff_removed,
         };
+        let project = mission.project();
+        let notes = if project.is_some() {
+            crate::content::atlas::NOTES
+        } else {
+            THINKING_TEMPLATES
+        };
         let do_doc = self.role.prefers_docs;
 
         if do_doc {
-            let doc = *self.rng.choose(ENGINEERING_DOCS);
+            let doc = match project {
+                Some(p) => crate::content::EngineeringDoc {
+                    title: p.goal,
+                    default_path: "docs/plan.md",
+                    lines: &p.milestones,
+                },
+                None => *self.rng.choose(ENGINEERING_DOCS),
+            };
             self.active_file = doc.default_path.to_string();
             for art in &mission.artifacts {
                 if art.ends_with(".md") {
@@ -1042,9 +1059,9 @@ impl AgentWorker {
                 stream_chars: false,
             });
 
-            let base_t = self.rng.gen_below(THINKING_TEMPLATES.len());
+            let base_t = self.rng.gen_below(notes.len());
             for step_i in 0..2 {
-                let tpl = THINKING_TEMPLATES[(base_t + step_i * 3 + 1) % THINKING_TEMPLATES.len()];
+                let tpl = notes[(base_t + step_i * 3 + 1) % notes.len()];
                 let t = interpolate(tpl, &self.active_file, upstream_peer, upstream_artifact);
                 self.queue.push_back(QueuedStep {
                     phase: AgentPhase::Thinking,
@@ -1095,7 +1112,7 @@ impl AgentWorker {
             });
         } else {
             let snippet = pick_snippet_for_lang(self.role.primary_lang, mission, &mut self.rng);
-            self.active_file = pick_file_for_snippet(snippet, mission);
+            self.active_file = pick_file_for_snippet(&snippet, mission);
 
             let prompt_tpl = *self.rng.choose(TASK_PROMPTS);
             let prompt = interpolate(
@@ -1140,9 +1157,9 @@ impl AgentWorker {
                 stream_chars: false,
             });
 
-            let base_t = self.rng.gen_below(THINKING_TEMPLATES.len());
+            let base_t = self.rng.gen_below(notes.len());
             for step_i in 0..2 {
-                let tpl = THINKING_TEMPLATES[(base_t + step_i * 3 + 1) % THINKING_TEMPLATES.len()];
+                let tpl = notes[(base_t + step_i * 3 + 1) % notes.len()];
                 let t = interpolate(tpl, &self.active_file, upstream_peer, upstream_artifact);
                 self.queue.push_back(QueuedStep {
                     phase: AgentPhase::Thinking,
@@ -1196,6 +1213,7 @@ impl AgentWorker {
             }
 
             if allow_random_failure
+                && project.is_none()
                 && self.rng.ratio(1, 5)
                 && let Some(&(diag, aha, patch)) = match snippet.lang {
                     CodeLang::Rust => SELF_HEAL_EVENTS.first(),
@@ -1245,7 +1263,14 @@ impl AgentWorker {
                 });
             }
 
-            let (cmd, outs) = verification_command(snippet.lang, &self.active_file);
+            let (cmd, outs) = if project.is_some() {
+                (
+                    "just verify",
+                    &["replay matched reference", "PASS  32 checks"][..],
+                )
+            } else {
+                verification_command(snippet.lang, &self.active_file)
+            };
             self.queue.push_back(QueuedStep {
                 phase: AgentPhase::Verifying,
                 row: TranscriptRow::Tool {
@@ -1801,7 +1826,10 @@ fn pick_snippet_for_lang(
     preferred: CodeLang,
     mission: &MissionSpec,
     rng: &mut FastRng,
-) -> &'static crate::content::CodeSnippet {
+) -> crate::content::CodeSnippet {
+    if let Some(patch) = mission.project().and_then(|p| p.patch(preferred)) {
+        return patch;
+    }
     // Prefer the actual repository example. Falling back to a different
     // language can turn a storage repair into an unrelated GPU patch.
     let mut exact = CODE_SNIPPETS.iter().filter(|s| s.lang == preferred);
@@ -1809,13 +1837,13 @@ fn pick_snippet_for_lang(
         .clone()
         .find(|s| mission.artifacts.iter().any(|a| a == s.default_path))
     {
-        return found;
+        return *found;
     }
     let count = exact.clone().count();
     if count == 0 {
-        return rng.choose(CODE_SNIPPETS);
+        return *rng.choose(CODE_SNIPPETS);
     }
-    exact
+    *exact
         .nth(rng.gen_below(count))
         .expect("selected an existing snippet")
 }

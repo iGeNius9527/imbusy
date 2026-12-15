@@ -154,7 +154,12 @@ impl Simulation {
         let mut prev_gate_slot = 1usize;
         let mut prev_gate_persona = self.workers[0].persona().id;
         let mut prev_gate_label = "G1";
-        let mut prev_artifact = "rfc-042-zero-copy-wal.md".to_string();
+        let mut prev_artifact = mission
+            .artifacts
+            .first()
+            .map(|s| worker::short_filename(s))
+            .unwrap_or("brief.md")
+            .to_string();
 
         for w_i in 0..first_frontier {
             let wave = self.dag.waves[w_i].clone();

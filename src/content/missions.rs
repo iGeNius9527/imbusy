@@ -419,7 +419,7 @@ impl MissionSpec {
 }
 
 pub fn builtin_missions() -> Vec<MissionSpec> {
-    vec![
+    let mut missions = vec![
         MissionSpec {
             id: "nebula-db".into(),
             kind: MissionKind::Engineering,
@@ -608,5 +608,7 @@ pub fn builtin_missions() -> Vec<MissionSpec> {
                 "packages/stage/src/KeynoteDeck.tsx".into(),
             ],
         },
-    ]
+    ];
+    missions.extend(super::atlas::PROJECTS.iter().map(|p| p.mission()));
+    missions
 }

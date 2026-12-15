@@ -1,3 +1,4 @@
+pub mod atlas;
 pub mod docs;
 pub mod lang;
 pub mod missions;

@@ -29,6 +29,9 @@ pub struct CheckScenario {
 
 impl MissionSpec {
     pub fn task(&self, role: RoleSpec) -> TaskName {
+        if let Some(task) = self.project().and_then(|p| p.task(role.handle)) {
+            return task;
+        }
         let (short, title) = match (self.id.as_str(), role.handle) {
             ("nebula-db", "@arch") => ("Log format", "Define the write-ahead log format"),
             ("nebula-db", "@core-rs") => ("Batch writes", "Batch log writes with checksums"),
@@ -151,6 +154,9 @@ impl MissionSpec {
 
     pub fn check_scenario(&self, stage: PipelineStage) -> CheckScenario {
         use PipelineStage::*;
+        if let Some(check) = self.project().and_then(|p| p.check(stage)) {
+            return check;
+        }
         let (command, problem, recovery) = match (self.id.as_str(), stage) {
             ("nebula-db", CoreEngine) => (
                 "cargo test wal_replay",
