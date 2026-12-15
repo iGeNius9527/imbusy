@@ -1,10 +1,14 @@
+pub mod atlas;
 pub mod bus;
 pub mod dag;
 pub mod progress;
 pub mod rng;
 pub mod worker;
 
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use crate::{
     agents::{BUILTIN_PERSONAS, default_persona_for_modality},
@@ -29,7 +33,7 @@ pub struct Simulation {
     pub rng: FastRng,
     pub seed: u64,
     pub layout_seed: u64,
-    pub missions: Vec<MissionSpec>,
+    pub missions: Arc<[MissionSpec]>,
     pub mission_idx: usize,
     pub bus: SynergyBus,
     pub dag: SprintDag,
@@ -42,7 +46,7 @@ impl Simulation {
     pub fn new(
         seed: Option<u64>,
         initial_count: usize,
-        missions: Vec<MissionSpec>,
+        missions: impl Into<Arc<[MissionSpec]>>,
         mission_idx: usize,
         allowed_personas: Vec<usize>,
     ) -> Self {
@@ -50,6 +54,7 @@ impl Simulation {
             Some(s) => (FastRng::from_seed(s), s),
             None => FastRng::from_entropy(),
         };
+        let missions = missions.into();
         let layout_seed = rng.next_u64();
         let mission_idx = mission_idx % missions.len().max(1);
         let wall_secs = SystemTime::now()
@@ -464,8 +469,16 @@ impl Simulation {
     /// Steps the Chrono-Loom comets, wakes up agents whose unlocking comet physically arrived,
     /// advances active workers, and triggers multi-agent fan-out bursts when Key Gates finish!
     pub fn tick(&mut self, dt_ms: u32) -> bool {
+        self.tick_project(dt_ms, true)
+    }
+
+    /// A partner's export is a prerequisite for merging, not for starting
+    /// independent local work. Only the atlas coordinates that extra barrier.
+    fn tick_project(&mut self, dt_ms: u32, can_merge: bool) -> bool {
+        if dt_ms == 0 {
+            return false;
+        }
         let (mut any_dirty, arrived_packets) = self.bus.tick_loom(dt_ms);
-        let mission = self.missions[self.mission_idx].clone();
 
         // 1. Physical Comet Arrival -> Wake up `Unlocking` agents!
         let downstream_waiting = self.dag.count_downstream_dependents();
@@ -491,7 +504,7 @@ impl Simulation {
                         pkt.from_persona,
                         &pkt.artifact,
                     )),
-                    &mission,
+                    &self.missions[self.mission_idx],
                 );
                 if is_gk && downstream_waiting > 0 {
                     self.schedule_frontier_check();
@@ -570,7 +583,8 @@ impl Simulation {
         }
 
         // 5. Check Fan-In Mainline Convergence Barrier (when on the final wave(s) and every agent is `GateDone`!)
-        if self.dag.next_downstream_waves().is_empty()
+        if can_merge
+            && self.dag.next_downstream_waves().is_empty()
             && !self.workers.is_empty()
             && self.workers.iter().all(|w| w.dag_state.is_done())
         {
