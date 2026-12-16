@@ -8,7 +8,11 @@ use serde::{Deserialize, Serialize};
 use crate::{
     agents::{ALL_PERSONAS, find_any_persona_index},
     cli::CliArgs,
-    content::{MissionKind, MissionSpec, builtin_missions},
+    content::{
+        MissionKind, MissionSpec,
+        atlas::{SCENES, Scene},
+        builtin_missions,
+    },
     layout::{BUILTIN_LAYOUTS, LayoutMode, find_layout_index},
     sim::{HARD_MAX_AGENTS, MAX_DEFAULT_AGENTS, MIN_DEFAULT_AGENTS},
     theme::{ALL_THEMES, find_theme_index},
@@ -24,6 +28,8 @@ pub struct FileConfig {
     pub layout: Option<String>,
     pub board: Option<String>,
     pub tour: Option<bool>,
+    pub scene: Option<String>,
+    pub showcase: Option<bool>,
     pub theme: Option<String>,
     pub mission: Option<String>,
     pub personas: Option<Vec<String>>,
@@ -65,6 +71,7 @@ pub struct ResolvedConfig {
     pub layout: LayoutMode,
     pub view_idx: usize,
     pub tour: bool,
+    pub showcase: bool,
     pub theme_idx: usize,
     pub missions: Vec<MissionSpec>,
     pub mission_idx: usize,
@@ -123,14 +130,29 @@ impl ResolvedConfig {
         };
         let layout = LayoutMode::from_index(layout_idx);
 
-        let mission_query = cli.mission.as_deref().or(file_cfg.mission.as_deref());
-        let tour = cli.tour || file_cfg.tour.unwrap_or(false);
+        // An explicit CLI selection replaces the file's scene/mission pair.
+        let (scene_query, mission_query) = if cli.scene.is_some() || cli.mission.is_some() {
+            (cli.scene.as_deref(), cli.mission.as_deref())
+        } else {
+            (file_cfg.scene.as_deref(), file_cfg.mission.as_deref())
+        };
+        let showcase = cli.showcase || (!cli.tour && file_cfg.showcase.unwrap_or(false));
+        let tour = !showcase && (cli.tour || file_cfg.tour.unwrap_or(false));
+        let scene = match scene_query {
+            Some(q) => Some(Scene::find(q).ok_or_else(|| {
+                let valid = SCENES.iter().map(|s| s.id).collect::<Vec<_>>().join(", ");
+                format!("unknown scene '{q}'. Available scenes: {valid}")
+            })?),
+            None if showcase && mission_query.is_none() => Scene::find("eclipse"),
+            None => None,
+        };
+        let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0].id));
         let board_query = cli
             .board
             .as_deref()
-            .or(cli.tour.then_some("atlas"))
+            .or((cli.tour || cli.showcase || cli.scene.is_some()).then_some("atlas"))
             .or(file_cfg.board.as_deref())
-            .or(tour.then_some("atlas"));
+            .or((tour || showcase).then_some("atlas"));
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -139,13 +161,15 @@ impl ResolvedConfig {
                     valid.join(", ")
                 )
             })?,
-            None if mission_query
-                .is_none_or(|id| crate::content::atlas::Scene::locate(id).is_some()) =>
-            {
+            None if mission_query.is_none_or(|id| Scene::locate(id).is_some()) => {
                 find_collab_view_index("atlas").expect("built-in atlas view")
             }
             None => 0,
         };
+
+        if cli.showcase && BUILTIN_COLLAB_VIEWS[view_idx].id() != "atlas" {
+            return Err("--showcase requires the atlas board".to_owned());
+        }
 
         let theme_query = cli.theme.as_deref().or(file_cfg.theme.as_deref());
         let theme_idx = match theme_query {
@@ -232,6 +256,24 @@ impl ResolvedConfig {
             None => 0,
         };
 
+        if let Some(scene) = scene
+            && !scene
+                .projects
+                .iter()
+                .any(|p| p.id == missions[mission_idx].id)
+        {
+            let members = scene
+                .projects
+                .iter()
+                .map(|p| p.id)
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(format!(
+                "mission '{}' does not belong to '{}'. Choose from {members}",
+                missions[mission_idx].id, scene.id
+            ));
+        }
+
         let persona_list = if !cli.personas.is_empty() {
             Some(&cli.personas)
         } else {
@@ -278,6 +320,7 @@ impl ResolvedConfig {
             layout,
             view_idx,
             tour,
+            showcase,
             theme_idx,
             missions,
             mission_idx,

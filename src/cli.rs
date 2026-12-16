@@ -42,6 +42,14 @@ pub struct CliArgs {
     )]
     pub board: Option<String>,
 
+    /// Select a six-project scene (meridian, eclipse, festival, cutover, skyward).
+    #[arg(long)]
+    pub scene: Option<String>,
+
+    /// Follow incident owners and play the next scene after each release.
+    #[arg(long, conflicts_with = "tour")]
+    pub showcase: bool,
+
     /// Tour the Time Atlas, following each project for nine simulated seconds.
     #[arg(long)]
     pub tour: bool,
@@ -102,7 +110,7 @@ pub struct CliArgs {
     #[arg(long = "height", default_value_t = 48)]
     pub height: u16,
 
-    /// List task reports, collaboration views, layouts, themes, and missions.
+    /// List task reports, collaboration views, layouts, themes, scenes and missions.
     #[arg(long = "list")]
     pub list: bool,
 }

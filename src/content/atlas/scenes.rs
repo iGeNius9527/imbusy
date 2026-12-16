@@ -20,6 +20,17 @@ pub enum Recovery {
     Replay,
 }
 
+impl Recovery {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Rebuild => "REBUILD",
+            Self::Resync => "RESYNC",
+            Self::Rollback => "ROLLBACK",
+            Self::Replay => "REPLAY",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Incident {
     pub kind: Recovery,

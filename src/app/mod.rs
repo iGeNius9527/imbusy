@@ -34,7 +34,7 @@ use crate::{
     },
 };
 
-use self::switcher::SwitcherSession;
+use self::{atlas::Camera, switcher::SwitcherSession};
 
 const TOAST_DURATION_MS: u32 = 1_750;
 
@@ -109,7 +109,9 @@ pub struct App {
     pub sim: Simulation,
     pub atlas: Option<Atlas>,
     preview_atlas: Option<Atlas>,
-    tour_ms: Option<u32>,
+    camera: Camera,
+    scene_seed: u64,
+    scene_agents: usize,
     turn: f32,
     following: bool,
     pub min_agents: usize,
@@ -181,10 +183,18 @@ impl App {
         let focused = if following { lead(&sim) } else { 0 };
         let atlas = following.then(|| Atlas::new(&sim));
         Self {
+            scene_seed: sim.seed,
+            scene_agents: initial_count,
             sim,
             atlas,
             preview_atlas: None,
-            tour_ms: (cfg.tour && following).then_some(0),
+            camera: if following && cfg.showcase {
+                Camera::Showcase(0)
+            } else if following && cfg.tour {
+                Camera::Tour(0)
+            } else {
+                Camera::Manual
+            },
             turn: 0.,
             following,
             min_agents: cfg.min_agents,
@@ -272,7 +282,8 @@ impl App {
             focused,
             zoomed: self.zoomed,
             paused: self.paused,
-            touring: self.tour_ms.is_some(),
+            touring: matches!(self.camera, Camera::Tour(_)),
+            showcasing: matches!(self.camera, Camera::Showcase(_)),
             following: self.following,
             stealth: self.stealth,
             speed: self.speed,
@@ -342,8 +353,10 @@ impl App {
         let mission = self.sim.current_mission();
         let title = if self.on_map() {
             format!(
-                "imbusy demo — Time Atlas · {} / {}",
-                mission.company, mission.id
+                "imbusy demo — Time Atlas · {} · {} / {}",
+                self.current_scene().title,
+                mission.company,
+                mission.id
             )
         } else if self.zoomed
             && self.stealth
@@ -411,7 +424,7 @@ impl App {
                     | AppAction::CycleFocusedPersona { .. }
             )
         {
-            self.tour_ms = None;
+            self.camera = Camera::Manual;
             self.following = false;
         }
 
@@ -449,17 +462,7 @@ impl App {
                     }
                     self.apply_switcher_live_preview();
                 } else {
-                    let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
-                    let persona_idx = self.sim.workers.get(focused).map_or(0, |w| w.persona_idx);
-                    self.switcher = Some(SwitcherSession::open(
-                        tab,
-                        self.synergy_mode.index(),
-                        self.theme_idx % ALL_THEMES.len(),
-                        self.sim.mission_idx,
-                        persona_idx,
-                        self.layout_mode.index(),
-                        focused,
-                    ));
+                    self.switcher = Some(SwitcherSession::open(tab, self));
                 }
             }
             AppAction::SwitcherSelectTab(tab) => {
@@ -514,10 +517,13 @@ impl App {
                 });
             }
             AppAction::FocusProject(slot) => {
-                self.tour_ms = None;
+                self.camera = Camera::Manual;
                 self.select_project(slot);
             }
-            AppAction::ToggleTour => self.toggle_tour(),
+            AppAction::ToggleTour => self.toggle_camera(false),
+            AppAction::ToggleShowcase => self.toggle_camera(true),
+            AppAction::SelectScene(idx) => self.open_scene(idx, false),
+            AppAction::CycleScene { reverse } => self.cycle_scene(reverse, false),
 
             // --- Theme & Instant Light/Dark Polarity Toggle ---
             AppAction::SelectTheme(idx) => {
@@ -680,7 +686,7 @@ impl App {
                 }
             }
             AppAction::MoveFocusSpatial(dir) if self.on_map() => {
-                self.tour_ms = None;
+                self.camera = Camera::Manual;
                 match dir {
                     NavDirection::Left | NavDirection::Right => {
                         self.next_project(dir == NavDirection::Left)
@@ -796,8 +802,8 @@ impl App {
             SwitcherTab::Themes => {
                 self.theme_idx = sw.cursor % ALL_THEMES.len();
             }
-            SwitcherTab::Missions => {
-                // Missions respawn workers, so we preview on commit rather than wiping transcripts mid-scroll.
+            SwitcherTab::Missions | SwitcherTab::Scenes => {
+                // Browsing must leave the running teams untouched.
             }
             SwitcherTab::AgentPersonas => {
                 if let Some(w) = self.sim.workers.get_mut(sw.target_worker_idx) {
@@ -856,9 +862,16 @@ impl App {
                     s.committed_theme_idx = self.theme_idx;
                 }
             }
-            SwitcherTab::Missions => {
-                self.dispatch(AppAction::SelectMission(sw.cursor));
+            SwitcherTab::Missions | SwitcherTab::Scenes => {
+                self.dispatch(if sw.active_tab == SwitcherTab::Scenes {
+                    AppAction::SelectScene(sw.cursor)
+                } else {
+                    AppAction::SelectMission(sw.cursor)
+                });
+                let scene = self.current_scene().index();
                 if let Some(s) = &mut self.switcher {
+                    s.committed_view_idx = self.synergy_mode.index();
+                    s.committed_scene_idx = scene;
                     s.committed_mission_idx = self.sim.mission_idx;
                     s.target_worker_idx =
                         self.focused.min(self.sim.workers.len().saturating_sub(1));

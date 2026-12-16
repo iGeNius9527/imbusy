@@ -1,4 +1,4 @@
-//! Stateful session controller for the 5-Tab In-App Studio Switcher Modal.
+//! Stateful session controller for the In-App Studio Switcher Modal.
 //!
 //! Manages live non-destructive background preview as the user browses Views, Themes,
 //! Task Reports, and Tiling Layouts, with clean rollback on `Esc` and commit on `Enter`/`Space`.
@@ -12,30 +12,25 @@ pub struct SwitcherSession {
     pub committed_view_idx: usize,
     pub committed_theme_idx: usize,
     pub committed_mission_idx: usize,
+    pub committed_scene_idx: usize,
     pub committed_persona_idx: usize,
     pub committed_layout_idx: usize,
     pub target_worker_idx: usize,
 }
 
 impl SwitcherSession {
-    pub fn open(
-        tab: SwitcherTab,
-        view_idx: usize,
-        theme_idx: usize,
-        mission_idx: usize,
-        persona_idx: usize,
-        layout_idx: usize,
-        target_worker_idx: usize,
-    ) -> Self {
+    pub fn open(tab: SwitcherTab, app: &super::App) -> Self {
+        let focused = app.focused.min(app.sim.workers.len() - 1);
         let mut session = Self {
             active_tab: tab,
             cursor: 0,
-            committed_view_idx: view_idx,
-            committed_theme_idx: theme_idx,
-            committed_mission_idx: mission_idx,
-            committed_persona_idx: persona_idx,
-            committed_layout_idx: layout_idx,
-            target_worker_idx,
+            committed_view_idx: app.synergy_mode.index(),
+            committed_theme_idx: app.theme_idx,
+            committed_mission_idx: app.sim.mission_idx,
+            committed_scene_idx: app.current_scene().index(),
+            committed_persona_idx: app.sim.workers[focused].persona_idx,
+            committed_layout_idx: app.layout_mode.index(),
+            target_worker_idx: focused,
         };
         session.cursor = session.default_cursor_for_tab(tab);
         session
@@ -45,6 +40,7 @@ impl SwitcherSession {
         match tab {
             SwitcherTab::CollabViews => self.committed_view_idx,
             SwitcherTab::Themes => self.committed_theme_idx,
+            SwitcherTab::Scenes => self.committed_scene_idx,
             SwitcherTab::Missions => self.committed_mission_idx,
             SwitcherTab::AgentPersonas => self.committed_persona_idx,
             SwitcherTab::LayoutAndSwarm => self.committed_layout_idx,

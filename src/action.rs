@@ -20,15 +20,17 @@ pub enum SwitcherTab {
     AgentPersonas,
     /// Terminal Tiling Strategies & Team Scale / Speed Presets (`BUILTIN_LAYOUTS`).
     LayoutAndSwarm,
+    Scenes,
 }
 
 impl SwitcherTab {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::CollabViews,
         Self::Themes,
         Self::Missions,
         Self::AgentPersonas,
         Self::LayoutAndSwarm,
+        Self::Scenes,
     ];
 
     pub fn index(self) -> usize {
@@ -38,6 +40,7 @@ impl SwitcherTab {
             Self::Missions => 2,
             Self::AgentPersonas => 3,
             Self::LayoutAndSwarm => 4,
+            Self::Scenes => 5,
         }
     }
 
@@ -58,16 +61,18 @@ impl SwitcherTab {
 
     pub fn badge(self) -> &'static str {
         match self {
-            Self::CollabViews => "1 ❖ Collab UI",
-            Self::Themes => "2 ◐ Theme ☀/☾",
+            Self::CollabViews => "1 ❖ Views",
+            Self::Themes => "2 ◐ Theme",
             Self::Missions => "3 ◈ Mission",
             Self::AgentPersonas => "4 ≡ Reports",
-            Self::LayoutAndSwarm => "5 ⊞ Layout & Swarm",
+            Self::LayoutAndSwarm => "5 ⊞ Layout",
+            Self::Scenes => "6 ✦ Scenes",
         }
     }
 
     pub fn subtitle(self) -> &'static str {
         match self {
+            Self::Scenes => "Start a fresh scene with Enter. Esc keeps the current six teams.",
             Self::CollabViews => {
                 "Preview a view. Atlas shows six projects. All other views follow one team."
             }
@@ -75,7 +80,7 @@ impl SwitcherTab {
                 "Switch High-Contrast Light & Dark palettes (press [d] anytime for 1-key Light/Dark)"
             }
             Self::Missions => {
-                "Select a project. Other missions take the independent slot in the atlas."
+                "Choose a project to open its scene. Other missions use a free Meridian slot."
             }
             Self::AgentPersonas => {
                 "Choose a task report for the focused pane (press [a] to shuffle all)"
@@ -118,6 +123,11 @@ pub enum AppAction {
     QuickToggleCollabView(usize),
     FocusProject(usize),
     ToggleTour,
+    ToggleShowcase,
+    SelectScene(usize),
+    CycleScene {
+        reverse: bool,
+    },
 
     // --- Theme & Light/Dark Polarity Switching ---
     SelectTheme(usize),

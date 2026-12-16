@@ -1,6 +1,6 @@
-//! Interactive 5-Tab In-App Studio Switcher Modal (`s` / `/` / `Ctrl+P` or clicking Header/Footer pills).
+//! Interactive In-App Studio Switcher Modal (`s` / `/` / `Ctrl+P` or clicking Header/Footer pills).
 //!
-//! Supports full keyboard navigation (`↑`/`↓`/`j`/`k`, `Tab`/`←`/`→`/`1..5`, `Enter`, `Space`, `d`, `Esc`)
+//! Supports full keyboard navigation (`↑`/`↓`/`j`/`k`, `Tab`/`←`/`→`/`1..6`, `Enter`, `Space`, `d`, `Esc`)
 //! AND full mouse interaction (click any category tab or option row, scroll wheel to browse),
 //! with zero-latency live background preview!
 
@@ -15,7 +15,10 @@ use ratatui::{
 use crate::{
     action::{AppAction, SwitcherTab, UiHitMap},
     agents::ALL_PERSONAS,
-    content::MissionKind,
+    content::{
+        MissionKind,
+        atlas::{SCENES, Scene},
+    },
     layout::BUILTIN_LAYOUTS,
     theme::{ALL_THEMES, ThemePalette},
     ui::{
@@ -130,8 +133,10 @@ fn render_tab_bar(
             spans.push(Span::raw(" "));
             cursor_x = cursor_x.saturating_add(1);
         }
-        let label = if area.width >= 82 {
+        let label = if area.width >= 84 {
             format!(" {} ", tab.badge())
+        } else if area.width < 60 {
+            format!(" {} ", idx + 1)
         } else {
             let short = match tab {
                 SwitcherTab::CollabViews => "1:UI",
@@ -139,6 +144,7 @@ fn render_tab_bar(
                 SwitcherTab::Missions => "3:Epic",
                 SwitcherTab::AgentPersonas => "4:Log",
                 SwitcherTab::LayoutAndSwarm => "5:Swarm",
+                SwitcherTab::Scenes => "6:Scenes",
             };
             format!(" {short} ")
         };
@@ -222,6 +228,7 @@ fn render_tab_items(
     }
 
     let rows_built: Vec<Line<'static>> = match sw.active_tab {
+        SwitcherTab::Scenes => return render_scenes(frame, area, ctx, sw, theme, hit_map),
         SwitcherTab::CollabViews => build_collab_view_rows(area.width as usize, sw, theme),
         SwitcherTab::Themes => build_theme_rows(area.width as usize, sw, theme),
         SwitcherTab::Missions => build_mission_rows(area.width as usize, ctx, sw, theme),
@@ -263,6 +270,87 @@ fn render_tab_items(
         Paragraph::new(visible_lines).style(Style::default().bg(theme.modal_bg)),
         area,
     );
+}
+
+fn render_scenes(
+    frame: &mut Frame,
+    area: Rect,
+    ctx: &UiFrameContext<'_>,
+    sw: &SwitcherModalView<'_>,
+    theme: &ThemePalette,
+    hits: &mut UiHitMap,
+) {
+    let w = area.width as usize;
+    let stride = (area.height as usize / SCENES.len()).clamp(1, 3);
+    let start = (sw.cursor + 1).saturating_sub(area.height as usize);
+    let current =
+        Scene::locate(&ctx.missions[sw.committed_mission_idx].id).map_or(0, |(s, _)| s.index());
+    for (i, scene) in SCENES.iter().enumerate().skip(start) {
+        let y = area.y + ((i - start) * stride) as u16;
+        if y >= area.bottom() {
+            break;
+        }
+        let rect = Rect::new(area.x, y, area.width, stride as u16);
+        let selected = i == sw.cursor;
+        let bg = selection_row_bg(selected, theme);
+        let normal = Style::default().fg(theme.fg).bg(bg);
+        let bright = normal.fg(theme.fg_bright).add_modifier(Modifier::BOLD);
+        let accent = bright.fg(theme.accent_primary);
+        let mut name = Line::from(vec![
+            Span::styled(if selected { " ▸ " } else { "   " }, accent),
+            Span::styled(
+                if current == i { "● " } else { "○ " },
+                normal.fg(if current == i { theme.ok } else { theme.fg_dim }),
+            ),
+            Span::styled(format!("{:<10}", scene.id), accent),
+            Span::styled(format!("{:<19}", scene.title), bright),
+        ]);
+        if w >= 60 {
+            name.push_span(Span::styled(
+                format!("  {} routes   ", scene.routes.len()),
+                normal.fg(theme.fg_muted),
+            ));
+            let risks = scene
+                .routes
+                .iter()
+                .filter_map(|r| r.incident.map(|a| a.kind.label()))
+                .collect::<Vec<_>>();
+            let mode = if risks.is_empty() {
+                "PARALLEL".to_owned()
+            } else {
+                risks.join("  /  ")
+            };
+            name.push_span(Span::styled(
+                truncate_to_width(&mode, w.saturating_sub(name.width())),
+                normal.fg(theme.accent_secondary),
+            ));
+        }
+        let mut lines = vec![name];
+        if stride >= 2 {
+            lines.push(Line::styled(
+                truncate_to_width(&format!("     {}", scene.objective), w),
+                normal,
+            ));
+        }
+        if stride >= 3 {
+            let files = scene
+                .routes
+                .iter()
+                .filter_map(|r| r.incident.map(|a| a.failure))
+                .collect::<Vec<_>>();
+            let summary = if files.is_empty() {
+                "Independent rail line  ·  Tide and star exports".to_owned()
+            } else {
+                files.join("  ·  ")
+            };
+            lines.push(Line::styled(
+                truncate_to_width(&format!("     {summary}"), w),
+                normal.fg(theme.fg_muted),
+            ));
+        }
+        frame.render_widget(Paragraph::new(lines).style(normal), rect);
+        hits.register(rect, AppAction::SwitcherClickRow(i));
+    }
 }
 
 fn selection_row_bg(is_selected: bool, theme: &ThemePalette) -> Color {
@@ -456,10 +544,12 @@ fn build_mission_rows(
 
             let pointer = if is_sel { " ▸ " } else { "   " };
             let dot = if is_committed { "● " } else { "○ " };
-            let (kind_tag, kind_col) = match m.kind {
-                _ if m.project().is_some() => ("[Time Atlas ] ", theme.accent_primary),
-                MissionKind::Engineering => ("[Code Sprint] ", theme.accent_secondary),
-                MissionKind::MultimodalStudio => ("[Multi-Modal] ", theme.key_gate_fg()),
+            let (kind_tag, kind_col) = match Scene::locate(&m.id) {
+                Some((s, _)) => (format!("[{:<11}] ", s.id), theme.accent_primary),
+                None if m.kind == MissionKind::Engineering => {
+                    ("[Code Sprint] ".into(), theme.accent_secondary)
+                }
+                None => ("[Multi-Modal] ".into(), theme.key_gate_fg()),
             };
             let repo_label = format!(
                 "{:<27} ",
@@ -774,7 +864,7 @@ fn render_switcher_footer(
         vec![
             Span::styled(" ↑↓/jk", key_s),
             Span::styled(":Preview ", txt_s),
-            Span::styled("Tab/←→/1-5", key_s),
+            Span::styled("Tab/←→/1-6", key_s),
             Span::styled(":Tab ", txt_s),
             Span::styled("Space", key_s),
             Span::styled(":Apply+Stay ", txt_s),

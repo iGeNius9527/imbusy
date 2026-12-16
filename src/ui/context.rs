@@ -19,6 +19,7 @@ pub fn total_items_for_tab(tab: SwitcherTab, mission_count: usize) -> usize {
     match tab {
         SwitcherTab::CollabViews => crate::ui::views::BUILTIN_COLLAB_VIEWS.len(),
         SwitcherTab::Themes => crate::theme::ALL_THEMES.len(),
+        SwitcherTab::Scenes => crate::content::atlas::SCENES.len(),
         SwitcherTab::Missions => mission_count.max(1),
         SwitcherTab::AgentPersonas => crate::agents::ALL_PERSONAS.len(),
         SwitcherTab::LayoutAndSwarm => BUILTIN_LAYOUTS.len() + SWARM_QUICK_ACTIONS_COUNT,
@@ -55,6 +56,7 @@ pub struct UiFrameContext<'a> {
     pub zoomed: bool,
     pub paused: bool,
     pub touring: bool,
+    pub showcasing: bool,
     pub following: bool,
     pub stealth: bool,
     pub speed: f32,

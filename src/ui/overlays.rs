@@ -22,7 +22,7 @@ pub fn render_help_modal(
     hit_map: &mut UiHitMap,
 ) {
     let modal_w = 94u16.min(area.width.saturating_sub(4));
-    let modal_h = 25u16.min(area.height.saturating_sub(2));
+    let modal_h = 27u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
         return;
     }
@@ -91,6 +91,8 @@ pub fn render_help_modal(
         ("← →", "Change project"),
         ("↑ ↓ / Tab", "Pin an agent"),
         ("End", "Follow the active task"),
+        ("e / n / N", "Scenes / next / prev"),
+        ("x", "Start or stop showcase"),
         ("o", "Start or stop the tour"),
         ("Enter / z", "Open or close report"),
         ("Space", "Pause or play"),
@@ -107,6 +109,9 @@ pub fn render_help_modal(
         ("[ / ]", "Slower / faster"),
         ("c", "Hide shortcuts"),
     ] {
+        if inner.height < 22 && matches!(keys, "g / w" | "i / f") {
+            continue;
+        }
         controls.push(Line::from(vec![
             Span::styled(format!(" {keys:<11}"), key),
             Span::styled(label, txt),

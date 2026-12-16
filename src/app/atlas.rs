@@ -1,17 +1,26 @@
 //! Keep the foreground team live when moving between the atlas and a board.
-//! Opening a modal or inspecting a worker stops the camera, never the teams.
+//! Opening a modal stops the camera. Inspecting a worker also ends autoplay.
 
 use super::{App, CollabViewHandle};
 use crate::{
     collab::atlas::lead,
-    sim::atlas::{Atlas, PROJECT_COUNT},
+    content::atlas::{SCENES, Scene},
+    sim::{
+        Simulation,
+        atlas::{Atlas, PROJECT_COUNT},
+    },
 };
 
 const TOUR_STOP_MS: u32 = 9_000;
-// Visit both ocean data consumers after their publisher, then the
-// independent rail project, then the two astronomy teams.
-const TOUR: [usize; PROJECT_COUNT] = [0, 3, 4, 1, 2, 5];
+const SHOWCASE_STOP_MS: u32 = 5_000;
 const TURN_MS: f32 = 850.;
+
+#[derive(Clone, Copy)]
+pub(super) enum Camera {
+    Manual,
+    Tour(u32),
+    Showcase(u32),
+}
 
 impl App {
     pub(super) fn on_map(&self) -> bool {
@@ -31,7 +40,7 @@ impl App {
             self.focused = lead(&self.sim);
         }
         self.preview_atlas = None;
-        self.tour_ms = None;
+        self.camera = Camera::Manual;
         self.turn = 0.;
         self.set_toast("VIEW", view.view().title().to_owned());
     }
@@ -61,34 +70,87 @@ impl App {
         }
     }
 
+    pub(super) fn current_scene(&self) -> &'static Scene {
+        self.atlas.as_ref().map_or_else(
+            || Atlas::location(&self.sim.current_mission().id).0,
+            |a| a.scene,
+        )
+    }
+
+    /// A scene change is a fresh cast. Seed and roster size come from launch,
+    /// independent of which team the camera happened to be following.
+    fn load_cast(&mut self, idx: usize) {
+        self.sim = Simulation::new(
+            Some(self.scene_seed),
+            self.scene_agents,
+            self.sim.missions.clone(),
+            idx,
+            self.sim.allowed_personas.clone(),
+        );
+        self.atlas = Some(Atlas::new(&self.sim));
+        self.preview_atlas = None;
+        self.turn = if self.paused { 0. } else { 1. };
+        self.following = true;
+        self.focused = lead(&self.sim);
+        self.toast = None;
+    }
+
+    pub(super) fn open_scene(&mut self, index: usize, autoplay: bool) {
+        let scene = &SCENES[index % SCENES.len()];
+        let idx = self
+            .sim
+            .missions
+            .iter()
+            .position(|m| m.id == scene.projects[0].id)
+            .expect("built-in scene has an opening project");
+        self.zoomed = false;
+        self.synergy_mode = CollabViewHandle::Atlas;
+        self.load_cast(idx);
+        self.camera = if autoplay {
+            Camera::Showcase(0)
+        } else {
+            Camera::Manual
+        };
+    }
+
+    pub(super) fn cycle_scene(&mut self, reverse: bool, autoplay: bool) {
+        let offset = if reverse { SCENES.len() - 1 } else { 1 };
+        self.open_scene(self.current_scene().index() + offset, autoplay);
+        if reverse {
+            self.turn = -self.turn;
+        }
+    }
+
     pub(super) fn select_mission(&mut self, idx: usize) {
         let idx = idx % self.sim.missions.len();
-        self.tour_ms = None;
+        self.camera = Camera::Manual;
         let (scene, slot) = Atlas::location(&self.sim.missions[idx].id);
-        let switching = self.atlas.as_ref().is_some_and(|a| a.scene.id != scene.id);
-        if !switching {
+        if self.atlas.as_ref().is_some_and(|a| a.scene.id != scene.id) {
+            self.load_cast(idx);
+        } else {
             self.select_project(slot);
-        }
-        if self.sim.select_mission(idx) {
-            if switching {
-                self.atlas = Some(Atlas::new(&self.sim));
+            if self.sim.select_mission(idx) {
+                self.focused = if self.on_map() {
+                    self.following = true;
+                    lead(&self.sim)
+                } else {
+                    self.focused.min(self.sim.workers.len().saturating_sub(1))
+                };
             }
-            self.focused = if self.on_map() {
-                self.following = true;
-                lead(&self.sim)
-            } else {
-                self.focused.min(self.sim.workers.len().saturating_sub(1))
-            };
         }
         let m = self.sim.current_mission();
         self.set_toast("MISSION", format!("{} / {}", m.company, m.repo_name));
     }
 
-    pub(super) fn toggle_tour(&mut self) {
+    pub(super) fn toggle_camera(&mut self, showcase: bool) {
         if !self.on_map() {
             self.select_board(CollabViewHandle::Atlas);
         }
-        self.tour_ms = self.tour_ms.is_none().then_some(0);
+        self.camera = match (self.camera, showcase) {
+            (Camera::Showcase(_), true) | (Camera::Tour(_), false) => Camera::Manual,
+            (_, true) => Camera::Showcase(0),
+            (_, false) => Camera::Tour(0),
+        };
         self.following = true;
         self.focused = lead(&self.sim);
     }
@@ -101,22 +163,62 @@ impl App {
         let Some(atlas) = &mut self.atlas else {
             return self.sim.tick(dt_ms);
         };
+        let previous_round = atlas.round;
         atlas.tick(&mut self.sim, dt_ms);
-        let active = atlas.active();
         self.turn = self.turn.signum() * (self.turn.abs() - dt_ms as f32 / TURN_MS).max(0.);
         if self.on_map() && self.switcher.is_none() && !self.show_help {
-            if let Some(ms) = &mut self.tour_ms {
+            self.advance_camera(dt_ms, previous_round);
+        }
+        true
+    }
+
+    fn advance_camera(&mut self, dt_ms: u32, previous_round: u32) {
+        let Some(atlas) = &self.atlas else { return };
+        let order = atlas.scene.tour;
+        let current = order
+            .iter()
+            .position(|&slot| slot == atlas.active())
+            .unwrap();
+        let next = |step| order[(current + step) % PROJECT_COUNT];
+        let repair = atlas
+            .recovery()
+            .and_then(|d| d.owner(&atlas.teams(&self.sim)));
+        match &mut self.camera {
+            Camera::Manual => {}
+            Camera::Tour(ms) => {
                 *ms = ms.saturating_add(dt_ms);
                 if *ms >= TOUR_STOP_MS {
                     *ms %= TOUR_STOP_MS;
-                    let index = TOUR.iter().position(|&p| p == active).unwrap();
-                    self.select_project(TOUR[(index + 1) % TOUR.len()]);
+                    self.select_project(next(1));
                 }
             }
-            if self.following {
-                self.focused = lead(&self.sim);
+            Camera::Showcase(ms) => {
+                if atlas.round != previous_round {
+                    self.cycle_scene(false, true);
+                    return;
+                }
+                *ms = ms.saturating_add(dt_ms);
+                if let Some((slot, _)) = repair {
+                    *ms = 0;
+                    self.select_project(slot);
+                } else if let Some(slot) =
+                    atlas.scene.finale.filter(|_| atlas.completed_at.is_some())
+                {
+                    self.select_project(slot);
+                } else if *ms >= SHOWCASE_STOP_MS {
+                    *ms %= SHOWCASE_STOP_MS;
+                    let slot = (1..=PROJECT_COUNT)
+                        .map(next)
+                        .find(|&i| !atlas.shipped[i])
+                        .unwrap_or_else(|| next(1));
+                    self.select_project(slot);
+                }
             }
         }
-        true
+        if self.following {
+            self.focused = repair
+                .filter(|(slot, _)| self.atlas.as_ref().is_some_and(|a| a.active() == *slot))
+                .map_or_else(|| lead(&self.sim), |(_, worker)| worker);
+        }
     }
 }

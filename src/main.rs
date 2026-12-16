@@ -6,7 +6,7 @@ use imbusy::{
     app::App,
     cli::CliArgs,
     config::ResolvedConfig,
-    content::{MissionKind, builtin_missions},
+    content::{MissionKind, atlas::SCENES, builtin_missions},
     layout::BUILTIN_LAYOUTS,
     terminal::TerminalGuard,
     theme::ALL_THEMES,
@@ -108,6 +108,27 @@ fn print_catalog() {
     for t in ALL_THEMES {
         let polarity = if t.is_light { "[Light]" } else { "[Dark] " };
         println!("  {:<14} {} {}", t.slug, polarity, t.name);
+    }
+
+    println!(
+        "\nTime Atlas scenes ({}) · --scene <id> or --showcase",
+        SCENES.len()
+    );
+    for scene in &SCENES {
+        let teams = scene
+            .projects
+            .iter()
+            .map(|p| p.id)
+            .collect::<Vec<_>>()
+            .join("  ");
+        println!(
+            "  {:<12} {:<19} {}  ·  {} routes",
+            scene.id,
+            scene.title,
+            scene.objective,
+            scene.routes.len()
+        );
+        println!("               {teams}");
     }
 
     let missions = builtin_missions();

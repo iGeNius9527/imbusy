@@ -47,7 +47,7 @@ pub fn map_key_event(
             KeyCode::Down | KeyCode::Char('j') => Some(AppAction::SwitcherMoveCursor(1)),
             KeyCode::PageUp => Some(AppAction::SwitcherMoveCursor(-5)),
             KeyCode::PageDown => Some(AppAction::SwitcherMoveCursor(5)),
-            KeyCode::Char(d @ '1'..='5') => {
+            KeyCode::Char(d @ '1'..='6') => {
                 let idx = (d as usize) - ('1' as usize);
                 Some(AppAction::SwitcherSelectTab(SwitcherTab::from_index(idx)))
             }
@@ -80,6 +80,10 @@ pub fn map_key_event(
         KeyCode::Esc => Some(AppAction::EscapeOrCancel),
         KeyCode::Char(' ') => Some(AppAction::TogglePause),
         KeyCode::Char('o') => Some(AppAction::ToggleTour),
+        KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
+        KeyCode::Char('e') => Some(AppAction::OpenSwitcher(Some(SwitcherTab::Scenes))),
+        KeyCode::Char('n') => Some(AppAction::CycleScene { reverse: false }),
+        KeyCode::Char('N') => Some(AppAction::CycleScene { reverse: true }),
         KeyCode::Char('d') | KeyCode::Char('D') => Some(AppAction::ToggleThemePolarity),
         KeyCode::Char('t') => Some(AppAction::CycleTheme { reverse: false }),
         KeyCode::Char('T') => Some(AppAction::CycleTheme { reverse: true }),

@@ -45,12 +45,7 @@ impl Repair {
     }
 
     pub fn label(self) -> &'static str {
-        match self.incident.kind {
-            Recovery::Rebuild => "REBUILD",
-            Recovery::Resync => "RESYNC",
-            Recovery::Rollback => "ROLLBACK",
-            Recovery::Replay => "REPLAY",
-        }
+        self.incident.kind.label()
     }
 
     pub fn task(self) -> &'static str {
