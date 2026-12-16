@@ -50,13 +50,7 @@ impl Atlas {
                 .position(|m| m.id == mission.id)
                 .expect("the built-in atlas missions are in the application catalog");
             let seed = foreground.seed ^ 0x9e37_79b9_7f4a_7c15u64.wrapping_mul(i as u64 + 1);
-            let mut team = Simulation::new(
-                Some(seed),
-                foreground.workers.len(),
-                foreground.missions.clone(),
-                index,
-                foreground.allowed_personas.clone(),
-            );
+            let mut team = foreground.new_team(seed, foreground.workers.len(), index);
             // Warm the actual queues without permitting a premature merge.
             for _ in 0..scene.warmup_ms[i] / 50 {
                 team.tick_project(50, MergeGate::Waiting);

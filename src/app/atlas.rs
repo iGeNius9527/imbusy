@@ -5,10 +5,7 @@ use super::{App, CollabViewHandle};
 use crate::{
     collab::atlas::lead,
     content::atlas::{Cue, SCENES, Scene},
-    sim::{
-        Simulation,
-        atlas::{Atlas, PROJECT_COUNT},
-    },
+    sim::atlas::{Atlas, PROJECT_COUNT},
 };
 
 const TOUR_STOP_MS: u32 = 9_000;
@@ -90,13 +87,7 @@ impl App {
     /// A scene change is a fresh cast. Seed and roster size come from launch,
     /// independent of which team the camera happened to be following.
     fn load_cast(&mut self, idx: usize) {
-        self.sim = Simulation::new(
-            Some(self.scene_seed),
-            self.scene_agents,
-            self.sim.missions.clone(),
-            idx,
-            self.sim.allowed_personas.clone(),
-        );
+        self.sim = self.sim.new_team(self.scene_seed, self.scene_agents, idx);
         self.atlas = Some(Atlas::new(&self.sim));
         self.preview_atlas = None;
         self.turn = if self.paused { 0. } else { 1. };

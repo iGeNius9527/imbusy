@@ -106,3 +106,33 @@ fn headless_renders_across_counts_layouts_synergy_modes_themes_and_tiny_terminal
     let svg_kanban_light = app.render_svg_snapshot(168, 48);
     assert!(svg_kanban_light.contains("SPRINT KANBAN FLOW"));
 }
+
+#[test]
+fn seeded_previews_start_at_a_defined_time_and_replay_the_same_svg() {
+    let cli = CliArgs::parse_from([
+        "imbusy",
+        "--config",
+        "config/config.example.toml",
+        "--board",
+        "stories",
+        "--mission",
+        "nebula-db",
+        "-n",
+        "10",
+        "--seed",
+        "42",
+    ]);
+    let cfg = ResolvedConfig::load(&cli).unwrap();
+    let mut app = App::from_config(cfg.clone());
+    assert_eq!(app.sim.bus.formatted_clock(), "00:00:00");
+    for _ in 0..80 {
+        app.advance(50);
+    }
+    let frame = app.render_svg_snapshot(176, 48);
+    assert!(frame.contains("00:00:04"));
+    let mut repeat = App::from_config(cfg);
+    for _ in 0..80 {
+        repeat.advance(50);
+    }
+    assert!(frame == repeat.render_svg_snapshot(176, 48));
+}

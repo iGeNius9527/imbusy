@@ -50,6 +50,7 @@ pub struct Simulation {
     pub workers: Vec<AgentWorker>,
     pub allowed_personas: Vec<usize>,
     next_persona_cursor: usize,
+    clock_start: u64,
 }
 
 impl Simulation {
@@ -60,19 +61,52 @@ impl Simulation {
         mission_idx: usize,
         allowed_personas: Vec<usize>,
     ) -> Self {
+        // A fixed seed also fixes the clock used by event labels and animation.
+        // Interactive runs without a seed keep the current time as their origin.
+        let clock_start = if seed.is_some() {
+            0
+        } else {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs())
+        };
+        Self::from_start(
+            seed,
+            initial_count,
+            missions.into(),
+            mission_idx,
+            allowed_personas,
+            clock_start,
+        )
+    }
+
+    /// Partners get their own random stream, but share the session's clock origin.
+    pub(crate) fn new_team(&self, seed: u64, count: usize, mission_idx: usize) -> Self {
+        Self::from_start(
+            Some(seed),
+            count,
+            self.missions.clone(),
+            mission_idx,
+            self.allowed_personas.clone(),
+            self.clock_start,
+        )
+    }
+
+    fn from_start(
+        seed: Option<u64>,
+        initial_count: usize,
+        missions: Arc<[MissionSpec]>,
+        mission_idx: usize,
+        allowed_personas: Vec<usize>,
+        clock_start: u64,
+    ) -> Self {
         let (mut rng, actual_seed) = match seed {
             Some(s) => (FastRng::from_seed(s), s),
             None => FastRng::from_entropy(),
         };
-        let missions = missions.into();
         let layout_seed = rng.next_u64();
         let mission_idx = mission_idx % missions.len().max(1);
-        let wall_secs = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(1_765_118_400);
-
-        let bus = SynergyBus::new(missions[mission_idx].clone(), wall_secs);
+        let bus = SynergyBus::new(missions[mission_idx].clone(), clock_start);
 
         let mut sim = Self {
             rng,
@@ -85,6 +119,7 @@ impl Simulation {
             workers: Vec::new(),
             allowed_personas,
             next_persona_cursor: 0,
+            clock_start,
         };
 
         sim.respawn_team(initial_count.clamp(1, HARD_MAX_AGENTS));

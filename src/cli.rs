@@ -94,7 +94,7 @@ pub struct CliArgs {
     #[arg(short = 'c', long = "config")]
     pub config: Option<PathBuf>,
 
-    /// Deterministic 64-bit PRNG seed for reproducible layouts & simulations.
+    /// Fix the random seed and start the simulation clock at 00:00:00 for repeatable exports.
     #[arg(long = "seed")]
     pub seed: Option<u64>,
 
