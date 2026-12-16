@@ -1,4 +1,4 @@
-//! Report excerpts shared across the six projects. Pick by role first so
+//! Report excerpts shared across the atlas. Pick by role first so
 //! two engineers who use the same language still work on different files.
 
 use super::Project;
@@ -45,6 +45,53 @@ impl Project {
     pub fn patch(&'static self, role: RoleSpec) -> CodeSnippet {
         let lang = role.primary_lang;
         let (default_path, start_line, lines): (_, _, &[&str]) = match (role.handle, lang) {
+            ("@field-rfc", _) => (
+                "docs/field-notes.md",
+                1,
+                &[
+                    "# Field acceptance",
+                    "- Record the operator and reference data.",
+                    "- Include one incomplete run in the fixtures.",
+                    "- List the conditions that require a retry.",
+                    "- Agree on a fallback with the receiving team.",
+                ],
+            ),
+            ("@oracle-rs", _) => (
+                "tests/reference.rs",
+                38,
+                &[
+                    " for case in fixtures() {",
+                    "-    assert!(run(case).is_ok());",
+                    "+    let expected = reference(&case);",
+                    "+    let actual = run(&case)?;",
+                    "+    assert_eq!(actual, expected);",
+                    " }",
+                ],
+            ),
+            ("@compat-go", _) => (
+                "api/compat_test.go",
+                12,
+                &[
+                    " for _, record := range samples {",
+                    "-    check(current, record)",
+                    "+    want := decode(previous, record)",
+                    "+    got := decode(current, record)",
+                    "+    require.Equal(t, want, got.Legacy())",
+                    " }",
+                ],
+            ),
+            ("@a11y-ts", _) => (
+                "web/Announcer.tsx",
+                16,
+                &[
+                    " function Status({ text }: Props) {",
+                    "-  return <span>{text}</span>",
+                    "+  return <output aria-live=\"polite\">",
+                    "+    {text}",
+                    "+  </output>",
+                    " }",
+                ],
+            ),
             ("@storage", _) => ("src/archive.rs", 72, self.storage),
             ("@sdk-py", _) => ("sdk/client.py", 23, self.sdk),
             ("@perf-bench", _) => (

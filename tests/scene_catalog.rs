@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use imbusy::content::{
-    PipelineStage, STARTUP_ROLES,
+    PipelineStage,
     atlas::{Recovery, SCENES, Scene, all_projects},
 };
 
@@ -23,12 +23,15 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
             assert_eq!((scene.id, slot), (s.id, j));
             let mission = p.mission();
             let mut paths = HashSet::new();
-            for (r, role) in STARTUP_ROLES.iter().enumerate() {
+            assert_eq!(mission.role_pool().len(), imbusy::sim::HARD_MAX_AGENTS);
+            let mut handles = HashSet::new();
+            for (r, role) in mission.role_pool().iter().enumerate() {
+                assert!(handles.insert(role.handle));
                 let snippet = p.patch(*role);
                 assert!(paths.insert(snippet.default_path));
                 assert!(snippet.added > 0 && (role.prefers_docs || snippet.removed > 0));
                 assert_eq!(mission.artifacts[r], snippet.default_path);
-                if r < 8 {
+                if s.finale.is_some() || r < 8 {
                     let task = p
                         .task(role.handle)
                         .expect("each specialist has a project task");
@@ -50,7 +53,7 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
         }
     }
     assert_eq!(all_projects().count(), ids.len());
-    assert_eq!(titles.len(), ids.len() * 8);
+    assert_eq!(titles.len(), 6 * 8 + 24 * 24);
     assert_eq!(problems.len(), ids.len() * 3);
 }
 

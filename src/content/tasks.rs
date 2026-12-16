@@ -132,6 +132,16 @@ impl MissionSpec {
             (_, "@gpu-wgsl") => ("GPU rendering", "Reuse buffers between frames"),
             (_, "@perf-bench") => ("Load testing", "Measure tail latency under load"),
             (_, "@dx-cli") => ("CLI diagnostics", "Explain failed configuration checks"),
+            (_, "@field-rfc") => (
+                "Field notes",
+                "Collect operating constraints from partner teams",
+            ),
+            (_, "@oracle-rs") => (
+                "Reference model",
+                "Compare outputs to the reference implementation",
+            ),
+            (_, "@compat-go") => ("Older clients", "Replay responses with the previous client"),
+            (_, "@a11y-ts") => ("Screen reader", "Announce changes without stealing focus"),
             (_, "@release") => ("Rollback drill", "Rehearse rollback before release"),
             (_, "@storyboard") => ("Shot sequence", "Plan transitions between scenes"),
             (_, "@voice-vo") => ("Voiceover", "Align narration with picture cuts"),

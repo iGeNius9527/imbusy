@@ -163,6 +163,7 @@ macro_rules! project {
         store: $store:literal => $persist:literal,
         sdk: $sdk:literal => $client:literal,
         kernel: $kernel:literal => $vector:literal,
+        specialists: { $($role:literal : $short:literal => $title:literal,)+ },
         spec_check: $spec_fault:literal => $spec_fix:literal,
         core_check: $core_fault:literal => $core_fix:literal,
         api_check: $api_fault:literal => $api_fix:literal,
@@ -187,7 +188,7 @@ macro_rules! project {
                 concat!("proto/", $file, ".proto"),
                 concat!("kernels/", $file, ".cpp"),
             ],
-            tasks: [
+            tasks: &[
                 ("@arch", $arch, $design),
                 ("@core-rs", $core, $build),
                 ("@api-go", $api, $publish),
@@ -196,6 +197,7 @@ macro_rules! project {
                 ("@storage", $store, $persist),
                 ("@sdk-py", $sdk, $client),
                 ("@kernel-cc", $kernel, $vector),
+                $(($role, $short, $title),)+
             ],
             checks: [
                 check(concat!("just review ", $id), $spec_fault, $spec_fix),

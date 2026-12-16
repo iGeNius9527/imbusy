@@ -412,6 +412,7 @@ pub struct MissionSpec {
 impl MissionSpec {
     pub fn role_pool(&self) -> &'static [RoleSpec] {
         match self.kind {
+            MissionKind::Engineering if self.project().is_some() => super::atlas::ATLAS_ROLES,
             MissionKind::Engineering => STARTUP_ROLES,
             MissionKind::MultimodalStudio => MULTIMODAL_STUDIO_ROLES,
         }

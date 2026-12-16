@@ -7,7 +7,42 @@ mod scenes;
 
 pub use scenes::*;
 
-use super::{CheckScenario, MissionKind, MissionSpec, PipelineStage, STARTUP_ROLES, TaskName};
+use super::{
+    CheckScenario, MissionKind, MissionSpec, PipelineStage, RoleSpec, STARTUP_ROLES, TaskName,
+};
+
+// At the largest team size, pair the first four engineers with independent
+// reviewers. Reuse the language and wave, give each reviewer a separate file.
+pub const ATLAS_ROLES: &[RoleSpec] = &{
+    let base = STARTUP_ROLES.len();
+    let mut roles = [STARTUP_ROLES[0]; STARTUP_ROLES.len() + 4];
+    let mut i = 0;
+    while i < base {
+        roles[i] = STARTUP_ROLES[i];
+        i += 1;
+    }
+    roles[base] = RoleSpec {
+        handle: "@field-rfc",
+        title: "Field Requirements",
+        ..roles[0]
+    };
+    roles[base + 1] = RoleSpec {
+        handle: "@oracle-rs",
+        title: "Reference Model",
+        ..roles[1]
+    };
+    roles[base + 2] = RoleSpec {
+        handle: "@compat-go",
+        title: "Client Compatibility",
+        ..roles[2]
+    };
+    roles[base + 3] = RoleSpec {
+        handle: "@a11y-ts",
+        title: "Accessibility Review",
+        ..roles[3]
+    };
+    roles
+};
 
 pub struct Project {
     pub id: &'static str,
@@ -16,7 +51,7 @@ pub struct Project {
     pub goal: &'static str,
     pub milestones: [&'static str; 4],
     files: [&'static str; 7],
-    tasks: [(&'static str, &'static str, &'static str); 8],
+    tasks: &'static [(&'static str, &'static str, &'static str)],
     checks: [CheckScenario; 3],
     storage: &'static [&'static str],
     sdk: &'static [&'static str],
@@ -41,7 +76,7 @@ impl Project {
             ),
             sprint_goal: self.goal.into(),
             milestones: self.milestones.iter().map(|s| (*s).into()).collect(),
-            artifacts: STARTUP_ROLES
+            artifacts: ATLAS_ROLES
                 .iter()
                 .map(|role| self.patch(*role).default_path.into())
                 .collect(),
@@ -114,7 +149,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/buoy.proto",
             "kernels/stencil.cpp",
         ],
-        tasks: [
+        tasks: &[
             ("@arch", "Buoy clocks", "Define the buoy sampling windows"),
             (
                 "@core-rs",
@@ -227,7 +262,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/stop.proto",
             "solver/paths.cpp",
         ],
-        tasks: [
+        tasks: &[
             ("@arch", "Service day", "Define the overnight service day"),
             (
                 "@core-rs",
@@ -338,7 +373,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/star.proto",
             "fit/centroid.cpp",
         ],
-        tasks: [
+        tasks: &[
             (
                 "@arch",
                 "Plate epochs",
@@ -451,7 +486,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/survey.proto",
             "sonar/blend.cpp",
         ],
-        tasks: [
+        tasks: &[
             (
                 "@arch",
                 "Depth grid",
@@ -557,7 +592,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/cargo.proto",
             "yard/slots.cpp",
         ],
-        tasks: [
+        tasks: &[
             ("@arch", "Berth plan", "Define berth and crane constraints"),
             (
                 "@core-rs",
@@ -668,7 +703,7 @@ pub static PROJECTS: [Project; 6] = [
             "proto/cue.proto",
             "blend/warp.cpp",
         ],
-        tasks: [
+        tasks: &[
             (
                 "@arch",
                 "Rig geometry",
