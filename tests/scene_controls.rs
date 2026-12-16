@@ -166,3 +166,112 @@ fn pause_and_manual_inspection_take_precedence_over_showcase() {
     play(&mut a, 1_400);
     assert_ne!(scene(&a), "eclipse");
 }
+
+fn render(app: &mut App, width: u16, height: u16) -> String {
+    let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+    terminal.draw(|frame| app.render_frame(frame)).unwrap();
+    let cells = terminal.backend().buffer();
+    (0..height)
+        .map(|y| {
+            (0..width)
+                .map(|x| cells[(x, y)].symbol())
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn a_held_team_can_follow_each_input_to_its_live_sender() {
+    let mut a = app(&["--scene", "festival"]);
+    play(&mut a, 240);
+    a.dispatch(AppAction::FocusProject(4));
+    let frame = render(&mut a, 152, 44);
+    assert!(
+        frame.contains("inputs received") && frame.contains("AFTER MERGE"),
+        "{frame}"
+    );
+    for (name, dest) in [
+        ("mix.opus", 1),
+        ("lights.dmx", 2),
+        ("lyrics.vtt", 3),
+        ("show.m3u8", 5),
+    ] {
+        let (y, x) = frame
+            .lines()
+            .enumerate()
+            .filter(|(y, _)| *y > 25)
+            .find_map(|(y, r)| {
+                let i = r.find(name)?;
+                let x = r[..i].chars().count();
+                (x > 50 && x < 106).then_some((y, x))
+            })
+            .unwrap_or_else(|| panic!("{name} in {frame}"));
+        assert_eq!(
+            a.hit_map.hit_test_action(x as u16, y as u16),
+            Some(AppAction::FocusProject(dest))
+        );
+    }
+}
+
+#[test]
+fn every_scene_retains_its_cast_routes_and_recovery_details_when_resized() {
+    use imbusy::collab::atlas::AtlasSnapshot;
+    for s in &SCENES[1..] {
+        let mut a = app(&["--scene", s.id, "--showcase"]);
+        let mut saw_repair = false;
+        let mut saw_release = false;
+        for _ in 0..950 {
+            a.advance(50);
+            let atlas = a.atlas.as_ref().unwrap();
+            let phase = atlas.recovery().and_then(|d| d.repair());
+            let released = atlas.completed_at.is_some();
+            if !released && (phase.is_none() || saw_repair) {
+                continue;
+            }
+            if let Some(job) = phase {
+                saw_repair = true;
+                assert!(AtlasSnapshot::capture(atlas, &a.sim).running >= 1);
+                let wide = render(&mut a, 144, 40);
+                for detail in [job.label(), job.incident.failure, job.task(), job.review()] {
+                    assert!(wide.contains(detail), "{detail} in {wide}");
+                }
+            }
+            for (w, h) in [
+                (20, 6),
+                (44, 14),
+                (54, 18),
+                (80, 24),
+                (89, 25),
+                (116, 31),
+                (144, 40),
+                (176, 48),
+            ] {
+                let view = render(&mut a, w, h);
+                assert!(view.contains("DEMO"));
+                if w >= 44 {
+                    for p in s.projects {
+                        assert!(view.contains(p.id), "{w}x{h} lost {} in {view}", p.id);
+                    }
+                }
+                if w >= 80 {
+                    for d in s.routes {
+                        assert!(view.contains(d.file), "{w}x{h} lost {} in {view}", d.file);
+                    }
+                    if let Some(job) = phase {
+                        assert!(view.contains(job.incident.failure));
+                    }
+                    if released {
+                        assert!(view.contains(s.outcome));
+                    }
+                    assert!(view.contains("e scenes"));
+                }
+            }
+            if released {
+                saw_release = true;
+                break;
+            }
+        }
+        assert!(saw_repair && saw_release);
+    }
+}

@@ -2,7 +2,11 @@
 //! fold. The lower section follows one team without hiding its partners.
 
 mod book;
+mod chrome;
 mod detail;
+mod handoffs;
+
+use chrome::{chapter, footer, header, headline};
 
 use ratatui::{
     Frame,
@@ -120,9 +124,11 @@ fn pct(p: &ProjectSummary<'_>) -> u8 {
 }
 
 fn state(p: &ProjectSummary<'_>, theme: &ThemePalette) -> (&'static str, Color) {
-    if let Some(a) = p.alert {
+    if let Some(job) = p.repair {
+        (job.job.label(), theme.warn)
+    } else if let Some(a) = p.alert {
         (a.label(), crate::ui::alert_color(a, theme))
-    } else if p.merge > 0. {
+    } else if p.progress >= 1. {
         ("MERGED", theme.ok)
     } else if p.waiting_for.is_some() {
         ("HOLD", theme.warn)
@@ -130,188 +136,6 @@ fn state(p: &ProjectSummary<'_>, theme: &ThemePalette) -> (&'static str, Color) 
         ("SYNC", theme.accent_secondary)
     } else {
         ("ACTIVE", theme.ok)
-    }
-}
-
-fn header(
-    frame: &mut Frame,
-    area: Rect,
-    ctx: &UiFrameContext<'_>,
-    hits: &mut UiHitMap,
-    atlas: &AtlasSnapshot<'_>,
-    inks: &Inks,
-) {
-    let theme = ctx.theme;
-    let w = area.width;
-    band(frame, area, theme.header_bg);
-    let gold = color(inks.gold);
-    let title = if w >= 100 {
-        "  T I M E   A T L A S  "
-    } else {
-        " TIME ATLAS "
-    };
-    let demo = if w >= 68 { " imbusy  DEMO " } else { " DEMO " };
-    let mut left = Line::from(vec![
-        Span::styled(demo, badge(theme, gold)),
-        Span::styled(title, bold(gold)),
-    ]);
-    if w >= 74 {
-        let counts = if w >= 107 {
-            format!(
-                "{} orgs   {} projects   {} agents   ",
-                atlas.orgs,
-                atlas.projects.len(),
-                atlas.agents
-            )
-        } else {
-            format!(
-                "{} orgs  {} teams  {} agents",
-                atlas.orgs,
-                atlas.projects.len(),
-                atlas.agents
-            )
-        };
-        left.push_span(Span::styled(counts, fg(theme.fg)));
-    }
-    if w >= 118 {
-        left.push_span(Span::styled(
-            format!("{} running", atlas.running),
-            bold(theme.ok),
-        ));
-    }
-    let blocked: usize = atlas.projects.iter().map(|p| p.blocked).sum();
-    if blocked > 0 && w >= 144 {
-        left.push_span(Span::styled(
-            format!("   {blocked} blocked"),
-            bold(theme.warn),
-        ));
-    }
-    let mut right = Line::default();
-    if ctx.paused {
-        right.push_span(Span::styled(" PAUSED ", badge(theme, theme.warn)));
-    } else if ctx.touring {
-        right.push_span(Span::styled(" TOUR ", badge(theme, theme.accent_secondary)));
-    } else if w >= 44 {
-        right.push_span(Span::styled("● LIVE ", bold(theme.ok)));
-    }
-    if w >= 93 {
-        right.push_span(Span::styled(
-            format!(" {:4.2}×  ", ctx.speed),
-            fg(theme.fg_muted),
-        ));
-    }
-    if w >= 60 {
-        let elapsed = atlas.elapsed_ms / 1000;
-        right.push_span(Span::styled(
-            format!(
-                " {:02}:{:02}:{:02}  ",
-                elapsed / 3600,
-                elapsed / 60 % 60,
-                elapsed % 60
-            ),
-            fg(theme.fg_bright),
-        ));
-    }
-    if w >= 138 && !ctx.stealth {
-        let label = format!(" {} ▾ ", theme.name);
-        hits.register(
-            Rect::new(
-                area.right() - display_width(&label) as u16,
-                area.y,
-                display_width(&label) as u16,
-                1,
-            ),
-            AppAction::OpenSwitcher(Some(SwitcherTab::Themes)),
-        );
-        right.push_span(Span::styled(
-            label,
-            fg(theme.accent_primary).bg(theme.composer_bg),
-        ));
-    }
-    two_ends(frame, area, left, right);
-    if !ctx.stealth {
-        hits.register(
-            Rect::new(area.x, area.y, demo.len() as u16, 1),
-            AppAction::OpenSwitcher(Some(SwitcherTab::Missions)),
-        );
-        hits.register(
-            Rect::new(area.x + demo.len() as u16, area.y, title.len() as u16, 1),
-            AppAction::OpenSwitcher(Some(SwitcherTab::CollabViews)),
-        );
-    }
-}
-
-fn headline(
-    frame: &mut Frame,
-    area: Rect,
-    ctx: &UiFrameContext<'_>,
-    atlas: &AtlasSnapshot<'_>,
-    inks: &Inks,
-) {
-    let theme = ctx.theme;
-    let project = &atlas.projects[atlas.active];
-    let ink = color(inks.tracks[atlas.active]);
-    let id = project.mission.id.to_uppercase();
-    let mut line = Line::default();
-    if let Some((node, alert)) = ctx.snapshot.incident() {
-        let accent = crate::ui::alert_color(alert, theme);
-        line.push_span(Span::styled(
-            format!(" {} ", alert.label()),
-            badge(theme, accent),
-        ));
-        line.push_span(Span::styled(
-            format!(" {}  ", node.task.short),
-            bold(theme.fg_bright),
-        ));
-        if project.blocked > 0 {
-            line.push_span(Span::styled(
-                format!("{} BLOCKED   ", project.blocked),
-                bold(theme.warn),
-            ));
-        }
-        line.push_span(Span::styled(alert.detail(), fg(accent)));
-    } else if let Some(d) = project.waiting_for {
-        line.push_span(Span::styled(" HOLD ", badge(theme, theme.warn)));
-        line.push_span(Span::styled(
-            format!(
-                " {id}   Merge waiting for {} from {}",
-                d.file, atlas.projects[d.from].mission.id
-            ),
-            fg(theme.fg_bright),
-        ));
-    } else if project.merge > 0. {
-        line.push_span(Span::styled(" MERGED ", badge(theme, theme.ok)));
-        line.push_span(Span::styled(
-            format!(" {id}   v{} merged into main", project.release),
-            bold(theme.fg_bright),
-        ));
-        if let Some(d) = atlas.links.iter().find(|d| d.to == atlas.active) {
-            line.push_span(Span::styled(
-                format!(
-                    "   with {} from {}",
-                    d.file, atlas.projects[d.from].mission.id
-                ),
-                fg(theme.ok),
-            ));
-        }
-    } else {
-        line.push_span(Span::styled(format!("  {id}   "), bold(ink)));
-        line.push_span(Span::styled(
-            project.mission.sprint_goal.clone(),
-            fg(theme.fg),
-        ));
-    }
-    if area.width >= 140 {
-        let right = Line::styled(
-            format!(
-                "{}   /   {}   ",
-                project.mission.company, project.mission.branch
-            ),
-            fg(theme.fg_muted),
-        );
-        two_ends(frame, area, line, right);
-    } else {
-        write(frame, area, line);
     }
 }
 
@@ -370,7 +194,9 @@ fn card(
                 .filter(|link| link.from == i)
                 .map(|d| format!("{:02}", d.to + 1))
                 .collect::<Vec<_>>();
+            let incoming = atlas.links.iter().filter(|link| link.to == i).count();
             let role = match destinations.len() {
+                _ if incoming > 0 => format!("{} in  {} out", incoming, destinations.len()),
                 0 if w >= 25 => "Independent".into(),
                 0 => "Solo".into(),
                 _ if w >= 25 => format!("→ {}", destinations.join("  ")),
@@ -382,7 +208,16 @@ fn card(
             Line::styled(project.mission.company.clone(), fg(theme.fg_muted))
         };
         let count = if w >= 27 {
-            format!("{}/{} done", project.completed, project.total)
+            format!(
+                "{}/{} {}",
+                project.completed,
+                project.total,
+                if project.repair.is_some() {
+                    "local"
+                } else {
+                    "done"
+                }
+            )
         } else {
             format!("{}/{}", project.completed, project.total)
         };
@@ -408,9 +243,11 @@ fn card(
         );
     }
     if area.height >= 4 {
-        let task = if let Some(wait) = project.waiting_for {
+        let task = if let Some(job) = project.repair {
+            format!("{}  {}%", job.delivery.file, job.job.percent())
+        } else if let Some(wait) = project.waiting_for {
             format!("Await {}", wait.file)
-        } else if project.merge > 0. {
+        } else if project.progress >= 1. {
             format!("v{} into main", project.release)
         } else {
             project.task.short.to_owned()
@@ -460,10 +297,13 @@ fn margins(
         .links
         .iter()
         .filter(|d| {
-            [d.from, d.to].contains(&atlas.active) || matches!(d.state, DeliveryState::InTransit(_))
+            d.repair().is_some()
+                || [d.from, d.to].contains(&atlas.active)
+                || matches!(d.state, DeliveryState::InTransit(_))
         })
         .min_by_key(|d| {
             (
+                Some(d.file) != atlas.recovery.map(|job| job.delivery.file),
                 !matches!(d.state, DeliveryState::InTransit(_)),
                 ![d.from, d.to].contains(&atlas.active),
                 d.state == DeliveryState::Waiting,
@@ -487,7 +327,7 @@ fn margins(
         ]);
         write(frame, left, route);
         let DeliveryState::InTransit(ms) = d.state else {
-            let (status, ink) = detail::delivery_label(*d, atlas, theme);
+            let (status, ink) = handoffs::delivery_label(*d, atlas, theme, false);
             let info = Line::from(vec![
                 Span::styled(format!("{}   ", d.file), fg(theme.fg_muted)),
                 Span::styled(format!("{status} "), bold(ink)),
@@ -512,116 +352,6 @@ fn margins(
     }
 }
 
-fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
-    let theme = ctx.theme;
-    band(frame, area, theme.footer_bg);
-    if ctx.stealth {
-        let text = if let Some((node, alert)) = ctx.snapshot.incident() {
-            format!(
-                "  {}    {}   /   {}",
-                node.handle,
-                alert.label(),
-                alert.detail()
-            )
-        } else {
-            format!(
-                "  {}    /    {}    ·    offline simulation",
-                ctx.snapshot.mission.id, ctx.snapshot.mission.sprint_goal
-            )
-        };
-        write(frame, area, Line::styled(text, fg(theme.fg_muted)));
-        return;
-    }
-    if let Some(t) = ctx.toast {
-        write(
-            frame,
-            area,
-            Line::from(vec![
-                Span::styled(
-                    format!(" {} ", t.category),
-                    badge(theme, theme.accent_primary),
-                ),
-                Span::styled(format!("  {}", t.value), fg(theme.fg_bright)),
-            ]),
-        );
-        return;
-    }
-    let compact = area.width < 92;
-    let buttons = [
-        (
-            "←→",
-            if compact { "repo" } else { "project" },
-            AppAction::MoveFocusSpatial(NavDirection::Right),
-        ),
-        (
-            "↑↓",
-            "agent",
-            AppAction::MoveFocusSpatial(NavDirection::Down),
-        ),
-        (
-            "Enter",
-            if compact { "zoom" } else { "report" },
-            AppAction::ToggleZoom,
-        ),
-        (
-            "y",
-            "tree",
-            AppAction::QuickToggleCollabView(super::collab_view_by_quick_key('y').unwrap_or(0)),
-        ),
-        (
-            "o",
-            if ctx.touring && !compact {
-                "stop tour"
-            } else {
-                "tour"
-            },
-            AppAction::ToggleTour,
-        ),
-        (
-            "Space",
-            if ctx.paused { "play" } else { "pause" },
-            AppAction::TogglePause,
-        ),
-        (
-            "s",
-            if compact { "menu" } else { "switch" },
-            AppAction::OpenSwitcher(None),
-        ),
-        ("End", "follow", AppAction::SnapPaneToLiveTail),
-        ("d", "theme", AppAction::ToggleThemePolarity),
-        ("?", "help", AppAction::ToggleHelp),
-        ("q", "quit", AppAction::Quit),
-    ];
-    let mut x = area.x + 1;
-    for (key, label, action) in buttons {
-        if compact && matches!(key, "y" | "d") {
-            continue;
-        }
-        if key == "End" && ctx.following && area.width < 116 {
-            continue;
-        }
-        let item = Line::from(vec![
-            Span::styled(key, bold(theme.accent_primary)),
-            Span::styled(format!(" {label}"), fg(theme.fg_muted)),
-        ]);
-        let w = item.width() as u16;
-        if x + w > area.right() {
-            continue;
-        }
-        let rect = Rect::new(x, area.y, w, 1);
-        hits.register(rect, action);
-        if let Some(dir) = match key {
-            "←→" => Some(NavDirection::Left),
-            "↑↓" => Some(NavDirection::Up),
-            _ => None,
-        } {
-            hits.register(Rect::new(x, area.y, 1, 1), AppAction::MoveFocusSpatial(dir));
-        }
-        write(frame, rect, item);
-        x += w + if area.width >= 135 { 3 } else { 2 };
-    }
-}
-
 pub fn render_workspace(
     frame: &mut Frame,
     area: Rect,
@@ -629,13 +359,20 @@ pub fn render_workspace(
     hits: &mut UiHitMap,
     atlas: &AtlasSnapshot<'_>,
 ) {
-    let inks = Inks::new(ctx.theme);
+    let inks = Inks::new(ctx.theme, atlas.scene.motif);
     hits.pane_rects.fill(Rect::default());
     header(frame, row(area, 0), ctx, hits, atlas, &inks);
     if area.height >= 12 {
         headline(frame, row(area, 1), ctx, atlas, &inks);
     }
-    let top = if area.height >= 12 { 2 } else { 1 };
+    let top = if area.height >= 25 {
+        chapter(frame, row(area, 2), ctx, hits, atlas, &inks);
+        3
+    } else if area.height >= 12 {
+        2
+    } else {
+        1
+    };
     let available = area.height - top - 1;
     let hero_h = if area.width < 54 || available < 12 {
         available.saturating_sub(2).min(atlas.projects.len() as u16)
@@ -645,6 +382,16 @@ pub fn render_workspace(
             .min(available - 4)
     } else {
         available.saturating_sub(3)
+    };
+    // Leave room for one complete row per route on a standard terminal.
+    // As soon as enough lines are available show full project names too.
+    let detailed = (atlas.links.len() as u16) * 2 + 2;
+    let hero_h = if atlas.links.len() > 3 && available >= detailed + 19 {
+        hero_h.min(available - detailed)
+    } else if atlas.links.len() > 3 && available >= 18 {
+        hero_h.min(available - (atlas.links.len() as u16 + 2))
+    } else {
+        hero_h
     };
     let hero = Rect::new(area.x, area.y + top, area.width, hero_h);
     if hero.height >= 8 && area.width >= 54 {

@@ -1,12 +1,15 @@
 //! The open volume is drawn in terminal cells. Six cubic paths are shared by
 //! the page contours, the progress fronts and the cross-page couriers.
 
+mod emblems;
+
 use std::f32::consts::{PI, TAU};
 
 use ratatui::{Frame, layout::Rect, style::Color};
 
 use crate::{
     collab::atlas::AtlasSnapshot,
+    content::atlas::{Motif, Recovery},
     sim::atlas::{DeliveryState, PROJECT_COUNT, TRANSIT_MS},
     theme::ThemePalette,
     ui::loom::{
@@ -30,7 +33,7 @@ pub(super) struct Inks {
 }
 
 impl Inks {
-    pub fn new(theme: &ThemePalette) -> Self {
+    pub fn new(theme: &ThemePalette, motif: Motif) -> Self {
         let (paper, gold, light, colors) = if theme.is_light {
             (
                 (244, 239, 224),
@@ -59,6 +62,69 @@ impl Inks {
                     (231, 155, 250),
                 ],
             )
+        };
+        let (night, accent, palette) = match motif {
+            Motif::Compass => (paper, gold, colors),
+            Motif::Eclipse => (
+                (14, 10, 24),
+                (255, 184, 75),
+                [
+                    (255, 181, 89),
+                    (255, 136, 142),
+                    (226, 152, 255),
+                    (103, 221, 247),
+                    (157, 166, 255),
+                    (251, 222, 132),
+                ],
+            ),
+            Motif::Festival => (
+                (17, 6, 29),
+                (255, 131, 197),
+                [
+                    (255, 118, 207),
+                    (255, 185, 95),
+                    (184, 139, 255),
+                    (64, 237, 220),
+                    (119, 180, 255),
+                    (198, 245, 90),
+                ],
+            ),
+            Motif::Cutover => (
+                (3, 17, 19),
+                (90, 239, 204),
+                [
+                    (59, 235, 195),
+                    (125, 204, 253),
+                    (206, 232, 135),
+                    (193, 153, 255),
+                    (88, 225, 246),
+                    (253, 177, 109),
+                ],
+            ),
+            Motif::Skyward => (
+                (5, 15, 37),
+                (136, 205, 255),
+                [
+                    (138, 225, 251),
+                    (121, 254, 171),
+                    (255, 209, 121),
+                    (173, 164, 255),
+                    (245, 146, 210),
+                    (109, 231, 218),
+                ],
+            ),
+        };
+        let adapt = |rgb| extract_rgb(theme.adapt_accent(color(rgb)), rgb);
+        let paper = if theme.is_light { paper } else { night };
+        let gold = if motif == Motif::Compass {
+            gold
+        } else {
+            adapt(accent)
+        };
+        let colors = if motif == Motif::Compass {
+            colors
+        } else {
+            palette.map(adapt)
         };
         let tint = extract_rgb(theme.accent_primary, colors[0]);
         Self {
@@ -153,7 +219,7 @@ impl Geometry {
     }
 
     /// Gold leaf, a stack of receding pages, and a stitched central fold.
-    fn binding(&self, canvas: &mut VectorCrtCanvas, inks: &Inks, time: f32) {
+    fn binding(&self, canvas: &mut VectorCrtCanvas, inks: &Inks, time: f32, motif: Motif) {
         let (cx, h) = (self.center, self.height);
         let gold = |a| mix_rgb(inks.paper, inks.gold, a);
         for side in [-1., 1.] {
@@ -228,7 +294,8 @@ impl Geometry {
             let y = h * (0.53 + i as f32 * 0.076);
             canvas.add_glass_glow(cx * 0.5, y * 0.25, 5., inks.gold, 0.09);
         }
-        line(canvas, (cx, h * 0.24), (cx, h * 0.96), gold(0.96), 5);
+        let start = if motif == Motif::Compass { 0.24 } else { 0.415 };
+        line(canvas, (cx, h * start), (cx, h * 0.96), gold(0.96), 5);
         spark(canvas, (cx, h * 0.96), 2, inks.light, inks.gold);
     }
 
@@ -471,14 +538,20 @@ impl Geometry {
 
     fn couriers(&self, canvas: &mut VectorCrtCanvas, atlas: &AtlasSnapshot<'_>, inks: &Inks) {
         for link in &atlas.links {
-            let DeliveryState::InTransit(ms) = link.state else {
-                continue;
+            let (t, returning) = match link.state {
+                DeliveryState::InTransit(ms) => (ms as f32 / TRANSIT_MS as f32, false),
+                DeliveryState::Repairing(job) if job.resend() && !job.verifying() => {
+                    (job.elapsed_ms as f32 * 2. / job.duration_ms as f32, true)
+                }
+                _ => continue,
             };
+            let courier = if returning { inks.tracks[1] } else { inks.gold };
             let from = self.paths[link.from];
             let to = self.paths[link.to];
             // Travel to the fold, follow the spine to the recipient's page,
             // then move out to its project label. Do not jump between arcs.
             let point = |t: f32| {
+                let t = if returning { 1. - t } else { t };
                 if t < 0.45 {
                     at(from, t / 0.45)
                 } else if t < 0.55 {
@@ -490,21 +563,20 @@ impl Geometry {
                     at(to, (1. - t) / 0.45)
                 }
             };
-            let t = ms as f32 / TRANSIT_MS as f32;
             let n = (self.span * 0.42) as usize;
             for step in 1..=n {
                 let d = step as f32 / n as f32;
                 let p = point((t - d * 0.12).max(0.));
-                pixel(canvas, p, mix_rgb(inks.light, inks.gold, d), 8);
+                pixel(canvas, p, mix_rgb(inks.light, courier, d), 8);
             }
             let p = point(t);
-            canvas.add_glass_glow(p.0 * 0.5, p.1 * 0.25, 7., inks.gold, 0.145);
+            canvas.add_glass_glow(p.0 * 0.5, p.1 * 0.25, 7., courier, 0.145);
             spark(
                 canvas,
                 p,
                 if self.span > 60. { 5 } else { 3 },
                 inks.light,
-                inks.gold,
+                courier,
             );
         }
     }
@@ -519,7 +591,8 @@ pub(super) fn render(
     if area.width < 14 || area.height < 6 {
         return;
     }
-    let inks = Inks::new(theme);
+    let motif = atlas.scene.motif;
+    let inks = Inks::new(theme, motif);
     let time = (atlas.elapsed_ms % 4_096_000) as f32 * 0.001;
     let mut canvas =
         VectorCrtCanvas::new_void(area.width as usize, area.height as usize, theme, time)
@@ -530,7 +603,9 @@ pub(super) fn render(
         let key = hash2(73, i as u32);
         let x = (key % canvas.sub_w as u32) as f32;
         let y = (key.rotate_left(13) % canvas.sub_h as u32) as f32;
-        if y > geo.height * 0.36 {
+        if y > geo.height * 0.36
+            || (motif != Motif::Compass && (x - geo.center).abs() < geo.height * 0.25)
+        {
             continue;
         }
         let k = 0.48 + 0.28 * (time + key as u16 as f32).sin();
@@ -541,10 +616,23 @@ pub(super) fn render(
             pixel(&mut canvas, (x, y), ink, 1);
         }
     }
-    geo.binding(&mut canvas, &inks, time);
-    geo.dial(&mut canvas, &inks, time, flare);
+    geo.binding(&mut canvas, &inks, time, motif);
+    if motif == Motif::Compass {
+        geo.dial(&mut canvas, &inks, time, flare);
+    } else {
+        geo.emblem(&mut canvas, &inks, time, atlas);
+    }
     geo.pages(&mut canvas, &inks, atlas, time, theme);
     geo.turn(&mut canvas, &inks, atlas.turn);
     geo.couriers(&mut canvas, atlas, &inks);
+    if let Some(ended) = atlas.completed_at
+        && atlas.scene.finale.is_some()
+    {
+        geo.celebrate(
+            &mut canvas,
+            &inks,
+            (atlas.elapsed_ms - ended) as f32 / 1000.,
+        );
+    }
     canvas.flush_to_buffer(area, frame.buffer_mut());
 }

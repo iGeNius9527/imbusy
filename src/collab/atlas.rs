@@ -7,7 +7,7 @@ use crate::{
     content::{MissionSpec, TaskName, atlas::Scene},
     sim::{
         HARD_MAX_AGENTS, MERGE_HOLD_MS, Simulation, TaskAlert,
-        atlas::{Atlas, Delivery, Exchange, PROJECT_COUNT},
+        atlas::{Atlas, Delivery, DeliveryState, Exchange, PROJECT_COUNT, Repair},
     },
 };
 
@@ -21,6 +21,7 @@ pub struct ProjectSummary<'a> {
     pub worker_progress: [f32; HARD_MAX_AGENTS],
     pub task: TaskName,
     pub alert: Option<TaskAlert>,
+    pub repair: Option<RecoverySummary>,
     pub waiting_for: Option<&'a Delivery>,
     /// Fraction of the merge animation remaining, or zero between releases.
     pub merge: f32,
@@ -53,12 +54,21 @@ pub fn lead(sim: &Simulation) -> usize {
         .map_or(0, |(idx, _)| idx)
 }
 
+#[derive(Clone, Copy)]
+pub struct RecoverySummary {
+    pub delivery: Delivery,
+    pub job: Repair,
+    pub slot: usize,
+    pub worker: usize,
+    pub handle: &'static str,
+}
+
 pub struct AtlasSnapshot<'a> {
     pub projects: [ProjectSummary<'a>; PROJECT_COUNT],
     pub active: usize,
     pub scene: &'static Scene,
     pub links: Vec<Delivery>,
-    pub recovery: Option<(Delivery, usize, usize)>,
+    pub recovery: Option<RecoverySummary>,
     pub shipped: [bool; PROJECT_COUNT],
     pub round: u32,
     pub completed_at: Option<u64>,
@@ -72,8 +82,33 @@ pub struct AtlasSnapshot<'a> {
 }
 
 impl<'a> AtlasSnapshot<'a> {
+    /// Count the matching inputs at the release barrier, including receipts
+    /// that have already been consumed by the current merge.
+    pub fn inputs(&self, slot: usize) -> (usize, usize) {
+        let mut total = 0;
+        let mut accepted = 0;
+        for d in self.links.iter().filter(|d| d.to == slot) {
+            total += 1;
+            accepted += usize::from(matches!(
+                d.state,
+                DeliveryState::Received | DeliveryState::Integrated
+            ));
+        }
+        (accepted, total)
+    }
+
     pub fn capture(atlas: &'a Atlas, foreground: &'a Simulation) -> Self {
         let teams = atlas.teams(foreground);
+        let recovery = atlas.recovery().and_then(|d| {
+            let (slot, worker) = d.owner(&teams)?;
+            Some(RecoverySummary {
+                delivery: *d,
+                job: d.repair()?,
+                slot,
+                worker,
+                handle: teams[slot].workers[worker].role.handle,
+            })
+        });
         let projects: [_; PROJECT_COUNT] = std::array::from_fn(|i| {
             let team = teams[i];
             let workers = &team.workers;
@@ -84,16 +119,21 @@ impl<'a> AtlasSnapshot<'a> {
             let mut blocked = 0;
             let mut running = 0;
             let mut progress = 0.;
+            let repair = recovery.filter(|r| r.slot == i);
             let mut worker_progress = [0.; HARD_MAX_AGENTS];
             for (i, worker) in workers.iter().enumerate() {
                 worker_progress[i] = worker.progress_value();
                 progress += worker_progress[i];
                 completed += usize::from(worker.dag_state.is_done());
-                blocked += usize::from(matches!(worker.alert, Some(TaskAlert::Blocked(_))));
-                running += usize::from(
-                    worker.dag_state.is_active()
-                        && !matches!(worker.alert, Some(TaskAlert::Failed(_))),
-                );
+                if repair.is_some_and(|job| job.worker == i) {
+                    running += 1;
+                } else {
+                    blocked += usize::from(matches!(worker.alert, Some(TaskAlert::Blocked(_))));
+                    running += usize::from(
+                        worker.dag_state.is_active()
+                            && !matches!(worker.alert, Some(TaskAlert::Failed(_))),
+                    );
+                }
             }
             // The final percent belongs to the merge, including the external
             // barrier. A team waiting at that barrier must never read 100%.
@@ -112,8 +152,10 @@ impl<'a> AtlasSnapshot<'a> {
                 worker_progress,
                 task: owner.task,
                 alert: owner.alert,
+                repair,
                 waiting_for,
-                merge: team.dag.convergence_hold_ms as f32 / MERGE_HOLD_MS as f32,
+                merge: team.dag.convergence_hold_ms.saturating_sub(1) as f32
+                    / (MERGE_HOLD_MS - 1) as f32,
                 release: team.bus.next_weave_id().wrapping_sub(u32::from(merging)),
                 pulse: team.bus.core_flare,
             }
@@ -130,9 +172,7 @@ impl<'a> AtlasSnapshot<'a> {
         Self {
             active: atlas.active(),
             scene: atlas.scene,
-            recovery: atlas
-                .recovery()
-                .and_then(|d| d.owner(&teams).map(|(slot, worker)| (*d, slot, worker))),
+            recovery,
             shipped: atlas.shipped,
             round: atlas.round,
             completed_at: atlas.completed_at,

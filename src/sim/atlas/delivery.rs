@@ -49,12 +49,17 @@ impl Repair {
     }
 
     pub fn task(self) -> &'static str {
-        if !self.verifying() {
-            return self.incident.action;
+        if self.verifying() {
+            self.review()
+        } else {
+            self.incident.action
         }
+    }
+
+    pub fn review(self) -> &'static str {
         match self.incident.kind {
             Recovery::Rebuild => "Verify replacement checksum",
-            Recovery::Resync => "Align clocks at the next boundary",
+            Recovery::Resync => "Confirm the shared clock",
             Recovery::Rollback => "Recheck the entire input set",
             Recovery::Replay => "Compare both replay digests",
         }
@@ -140,6 +145,12 @@ impl Delivery {
         let index = workers
             .iter()
             .position(|w| w.role.handle == role)
+            .or_else(|| {
+                if job.verifying() {
+                    return None;
+                }
+                workers.iter().position(|w| w.role.handle == "@storage")
+            })
             .unwrap_or_else(|| {
                 if job.verifying() {
                     workers.len() - 1

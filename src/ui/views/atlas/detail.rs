@@ -1,9 +1,12 @@
 //! A drill-down into the selected release below the spread.
 
-use super::*;
+use super::{
+    handoffs::{exchanges, merge_queue, recovery_report},
+    *,
+};
 use crate::{
     collab::NodeLifecycle,
-    sim::{GateStatus, StoryBeatKind, atlas::Delivery},
+    sim::{GateStatus, StoryBeatKind},
     ui::pane,
 };
 
@@ -24,7 +27,7 @@ pub(super) fn render(
     let route_w = if w >= 116 {
         ((u32::from(w) * 28 / 100) as u16).clamp(34, 54)
     } else if w >= 65 {
-        (w * 42 / 100).clamp(30, 43)
+        (w * 44 / 100).clamp(31, 46)
     } else {
         0
     };
@@ -159,7 +162,19 @@ fn roster(
         if node.is_focused {
             band(frame, rect, theme.composer_bg);
         }
-        let (state, ink) = if let Some(alert) = node.alert {
+        let recovery = atlas
+            .recovery
+            .filter(|r| r.slot == atlas.active && r.worker == node.index);
+        let (state, ink) = if let Some(job) = recovery {
+            (
+                format!(
+                    "{} {}%",
+                    if job.job.verifying() { "QA" } else { "FIX" },
+                    job.job.percent()
+                ),
+                theme.warn,
+            )
+        } else if let Some(alert) = node.alert {
             (
                 alert.label().to_owned(),
                 crate::ui::alert_color(alert, theme),
@@ -198,7 +213,7 @@ fn roster(
             ));
         }
         text.push_span(Span::styled(
-            format!(" {}", node.task.short),
+            format!(" {}", recovery.map_or(node.task.short, |r| r.delivery.file)),
             if node.is_focused {
                 bold(theme.fg_bright)
             } else {
@@ -207,7 +222,10 @@ fn roster(
         ));
         let mut right = Line::default();
         if area.width >= 52 {
-            let progress = ctx.workers[node.index].task_progress_pct();
+            let progress = recovery.map_or_else(
+                || ctx.workers[node.index].task_progress_pct(),
+                |r| r.job.percent() as u8,
+            );
             let n = (progress as usize + 10) / 20;
             right.push_span(Span::styled("━".repeat(n), fg(ink)));
             right.push_span(Span::styled("─".repeat(5 - n), fg(theme.border_muted)));
@@ -283,170 +301,20 @@ fn session(
         ),
     );
     let body = Rect::new(area.x, area.y + 1, area.width, area.height - 1);
-    pane::render_session(frame, body, worker, ctx.snapshot.mission, theme, false);
+    if let Some(job) = atlas
+        .recovery
+        .filter(|r| r.slot == atlas.active && r.worker == ctx.focused)
+    {
+        recovery_report(frame, body, job, atlas, theme, inks);
+    } else if ctx.following
+        && atlas.scene.finale.is_some()
+        && atlas.projects[atlas.active].waiting_for.is_some()
+    {
+        hits.register(area, AppAction::ToggleZoom);
+        merge_queue(frame, body, atlas, theme, inks, hits);
+        return;
+    } else {
+        pane::render_session(frame, body, worker, ctx.snapshot.mission, theme, false);
+    }
     hits.register(area, AppAction::ToggleZoom);
-}
-
-pub(super) fn delivery_label(
-    d: Delivery,
-    atlas: &AtlasSnapshot<'_>,
-    theme: &ThemePalette,
-) -> (String, Color) {
-    let source = &atlas.projects[d.from];
-    match d.state {
-        DeliveryState::Waiting if source.alert.is_some() => ("BLOCKED".into(), theme.warn),
-        DeliveryState::Waiting => (format!("WAIT {}", d.stage.short_name()), theme.fg_muted),
-        DeliveryState::InTransit(ms) => (
-            format!("SENDING {:>2}%", ms * 100 / TRANSIT_MS),
-            theme.accent_primary,
-        ),
-        DeliveryState::Repairing(job) => {
-            (format!("{} {}%", job.label(), job.percent()), theme.warn)
-        }
-        DeliveryState::Received => ("RECEIVED".into(), theme.ok),
-        DeliveryState::Integrated => ("MERGED".into(), theme.ok),
-    }
-}
-
-fn exchanges(
-    frame: &mut Frame,
-    area: Rect,
-    ctx: &UiFrameContext<'_>,
-    hits: &mut UiHitMap,
-    atlas: &AtlasSnapshot<'_>,
-    inks: &Inks,
-) {
-    let theme = ctx.theme;
-    let gold = color(inks.gold);
-    let stride = if area.height >= 10 {
-        3
-    } else if area.height >= 7 {
-        2
-    } else {
-        1
-    };
-    let name = if area.width >= 37 {
-        "  CROSS-ORG HANDOFFS"
-    } else {
-        " HANDOFFS"
-    };
-    band(frame, row(area, 0), theme.panel_bg);
-    let title = Line::styled(name, bold(gold));
-    let count = atlas
-        .links
-        .iter()
-        .filter(|d| matches!(d.state, DeliveryState::InTransit(_)))
-        .count();
-    two_ends(
-        frame,
-        row(area, 0),
-        title,
-        Line::styled(format!("{count} in flight  "), fg(theme.fg_muted)),
-    );
-    let mut y = 1;
-    for d in &atlas.links {
-        if y >= area.height {
-            break;
-        }
-        let from = atlas.projects[d.from].mission;
-        let to = atlas.projects[d.to].mission;
-        let (status, ink) = delivery_label(*d, atlas, theme);
-        let a = if stride > 1 {
-            &from.id
-        } else {
-            &from.ticket_prefix
-        };
-        let b = if stride > 1 {
-            &to.id
-        } else {
-            &to.ticket_prefix
-        };
-        let rect = inset(row(area, y), 1);
-        let mark = if [d.from, d.to].contains(&atlas.active) {
-            "◆ "
-        } else {
-            "  "
-        };
-        let mut route = Line::from(vec![
-            Span::styled(mark, bold(gold)),
-            Span::styled(a.to_owned(), bold(color(inks.tracks[d.from]))),
-            Span::styled("  →  ", fg(theme.fg_muted)),
-            Span::styled(b.to_owned(), bold(color(inks.tracks[d.to]))),
-        ]);
-        hits.register(
-            Rect::new(rect.x, rect.y, 2 + display_width(a) as u16, 1),
-            AppAction::FocusProject(d.from),
-        );
-        hits.register(
-            Rect::new(
-                rect.x + 2 + display_width(a) as u16,
-                rect.y,
-                rect.width.saturating_sub(2 + display_width(a) as u16),
-                1,
-            ),
-            AppAction::FocusProject(d.to),
-        );
-        if stride > 1 {
-            write(frame, rect, route);
-            let rev = d
-                .revision
-                .filter(|_| area.width >= 32 && d.state != DeliveryState::Waiting)
-                .map_or(String::new(), |r| format!(" v{r}"));
-            route = Line::from(vec![
-                Span::styled(format!("  {}", d.file), fg(theme.fg)),
-                Span::styled(rev, fg(theme.fg_muted)),
-            ]);
-        }
-        two_ends(
-            frame,
-            inset(row(area, y + u16::from(stride > 1)), 1),
-            route,
-            Line::styled(status, bold(ink)),
-        );
-        y += stride;
-    }
-    if area.height.saturating_sub(y) >= 2 {
-        write(
-            frame,
-            row(area, y),
-            Line::styled("  DELIVERY LOG", bold(theme.fg_muted)),
-        );
-        y += 1;
-        if atlas.history.is_empty() {
-            write(
-                frame,
-                row(area, y),
-                Line::styled("  Waiting for the first export", fg(theme.fg_muted)),
-            );
-        }
-        for item in atlas
-            .history
-            .iter()
-            .rev()
-            .take(usize::from(area.height - y))
-        {
-            let d = item.delivery;
-            let time = item.at_ms / 1000;
-            let (verb, ink) = match d.state {
-                DeliveryState::InTransit(_) => ("Sent", theme.accent_primary),
-                DeliveryState::Repairing(job) => (job.label(), theme.warn),
-                DeliveryState::Received => ("Received", theme.ok),
-                DeliveryState::Integrated => ("Merged", theme.ok),
-                DeliveryState::Waiting => continue,
-            };
-            let line = Line::from(vec![
-                Span::styled(
-                    format!("  {:02}:{:02}  ", time / 60, time % 60),
-                    fg(theme.fg_muted),
-                ),
-                Span::styled(format!("{verb:<9}"), fg(ink)),
-                Span::styled(
-                    format!("{} v{}", d.file, d.revision.unwrap_or_default()),
-                    fg(theme.fg),
-                ),
-            ]);
-            write(frame, row(area, y), line);
-            y += 1;
-        }
-    }
 }
