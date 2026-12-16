@@ -95,3 +95,52 @@ fn exchanges_have_valid_endpoints_and_acyclic_dependencies() {
         }
     }
 }
+
+fn list(args: &[&str]) -> String {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_imbusy"))
+        .args(["--list", "--config", "config/config.example.toml"])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn catalog_exposes_every_route_and_its_playable_recovery_cue() {
+    let index = list(&[]);
+    for scene in &SCENES {
+        let brief = list(&["--scene", scene.id]);
+        assert!(index.contains(scene.title) && brief.contains(scene.outcome));
+        for project in scene.projects {
+            assert!(brief.contains(project.goal));
+        }
+        for route in scene.routes {
+            assert!(brief.contains(route.file));
+            if let Some(incident) = route.incident {
+                assert!(brief.contains(incident.action) && brief.contains(incident.failure));
+                assert!(brief.contains(&format!("--cue {}", incident.kind.label().to_lowercase())));
+            }
+        }
+    }
+}
+
+#[test]
+fn mission_listing_uses_live_roles_tasks_and_files_at_the_requested_size() {
+    for p in all_projects() {
+        let brief = list(&["--mission", p.id]);
+        let mission = p.mission();
+        for role in mission.role_pool() {
+            assert!(brief.lines().any(|line| line.contains(role.handle)
+                && line.contains(mission.task(*role).title)
+                && line.contains(p.patch(*role).default_path)));
+        }
+    }
+    let small = list(&["--scene", "cutover", "--mission", "zone-flip", "-n", "1"]);
+    assert!(small.contains("@arch") && !small.contains("@core-rs"));
+    assert!(list(&["--mission", "lumina-film"]).contains("SCRIPT"));
+}

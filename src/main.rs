@@ -1,24 +1,15 @@
 use std::{fs, process::ExitCode};
 
 use clap::Parser;
-use imbusy::{
-    agents::ALL_PERSONAS,
-    app::App,
-    cli::CliArgs,
-    config::ResolvedConfig,
-    content::{MissionKind, atlas::SCENES, builtin_missions},
-    layout::BUILTIN_LAYOUTS,
-    terminal::TerminalGuard,
-    theme::ALL_THEMES,
-    ui::views::BUILTIN_COLLAB_VIEWS,
-};
+use imbusy::{app::App, cli::CliArgs, config::ResolvedConfig, terminal::TerminalGuard};
+
+mod catalog;
 
 fn main() -> ExitCode {
     let args = CliArgs::parse();
 
     if args.list {
-        print_catalog();
-        return ExitCode::SUCCESS;
+        return catalog::list(&args);
     }
 
     let cfg = match ResolvedConfig::load(&args) {
@@ -70,80 +61,4 @@ fn main() -> ExitCode {
     }
 
     ExitCode::SUCCESS
-}
-
-fn print_catalog() {
-    println!("imbusy · read-only task reports ({}):", ALL_PERSONAS.len());
-    for p in ALL_PERSONAS {
-        println!(
-            "  {:<10} [{:<4}] {:<3} {:<15} {}",
-            p.id,
-            p.modality.badge(),
-            p.glyph,
-            p.display_name,
-            p.description
-        );
-    }
-
-    println!(
-        "\nMulti-Agent Collaboration UI Views ({}):",
-        BUILTIN_COLLAB_VIEWS.len()
-    );
-    for v in BUILTIN_COLLAB_VIEWS {
-        println!(
-            "  {:<14} [{:<10}] {:<35} — {}",
-            v.id(),
-            v.perspective().badge(),
-            v.title(),
-            v.description()
-        );
-    }
-
-    println!("\nTiling Layouts ({}):", BUILTIN_LAYOUTS.len());
-    for l in BUILTIN_LAYOUTS {
-        println!("  {:<14} {:<16} — {}", l.id(), l.title(), l.description());
-    }
-
-    println!("\nThemes ({}):", ALL_THEMES.len());
-    for t in ALL_THEMES {
-        let polarity = if t.is_light { "[Light]" } else { "[Dark] " };
-        println!("  {:<14} {} {}", t.slug, polarity, t.name);
-    }
-
-    println!(
-        "\nTime Atlas scenes ({}) · --scene <id> or --showcase",
-        SCENES.len()
-    );
-    for scene in &SCENES {
-        let teams = scene
-            .projects
-            .iter()
-            .map(|p| p.id)
-            .collect::<Vec<_>>()
-            .join("  ");
-        println!(
-            "  {:<12} {:<19} {}  ·  {} routes",
-            scene.id,
-            scene.title,
-            scene.objective,
-            scene.routes.len()
-        );
-        println!("               {teams}");
-    }
-
-    let missions = builtin_missions();
-    println!(
-        "\nStartup & Multi-Modal Studio Missions ({}):",
-        missions.len()
-    );
-    for m in &missions {
-        let kind = match m.kind {
-            MissionKind::Engineering => "[Code]  ",
-            MissionKind::MultimodalStudio => "[Studio]",
-        };
-        println!(
-            "  {:<15} {} {} // {} — {}",
-            m.id, kind, m.company, m.repo_name, m.sprint_goal
-        );
-    }
 }

@@ -114,7 +114,7 @@ pub struct CliArgs {
     #[arg(long = "height", default_value_t = 48)]
     pub height: u16,
 
-    /// List task reports, collaboration views, layouts, themes, scenes and missions.
+    /// List the catalog. Add --scene for handoffs or --mission for assignments.
     #[arg(long = "list")]
     pub list: bool,
 }
