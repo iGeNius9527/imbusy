@@ -1,0 +1,9 @@
+# Run with imbusy --config examples/world.toml --seed 42
+# Start at the first split. Press Space to pause and comma to follow the next join.
+board = "world"
+scene = "festival"
+cue = "fork"
+agents = 24
+theme = "ink"
+showcase = false
+use_cwd = false

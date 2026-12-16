@@ -9,11 +9,11 @@ A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../
 - `snapshot.nodes` and `snapshot.edges` describe a dependency graph. [VectorCrtCanvas](../src/ui/loom/vector_canvas.rs) draws curves at two by four dots per cell.
 - `project_task_tickets` supplies issue keys, priorities, estimates and blocking dependencies.
 - `project_workflow_columns` groups tasks by stage and exposes typed inputs and outputs.
-- `snapshot.atlas` contains the six project summaries and their file deliveries when the atlas is active.
+- `snapshot.atlas` contains six project summaries and their deliveries on the World Tree board. [`WorldTree::project`](../src/collab/world.rs) derives organization roots and the exchange to highlight.
 
 ### Register a collaboration view
 
-1. **Create `src/ui/views/swimlane.rs`**:
+1. Create `src/ui/views/swimlane.rs` using the trait below.
    ```rust
    use ratatui::{Frame, layout::Rect};
    use crate::{
@@ -26,7 +26,6 @@ A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../
    impl CollabView for SequenceSwimlaneView {
        fn id(&self) -> &'static str { "swimlane" }
        fn aliases(&self) -> &'static [&'static str] { &["lanes", "seq"] }
-       fn quick_toggle_key(&self) -> Option<char> { Some('u') } // optional 1-key shortcut!
        fn short_label(&self) -> &'static str { "swimlane" }
        fn topology_tag(&self) -> &'static str { "Top Deck" }
        fn title(&self) -> &'static str { "Sequence Swimlane Timeline" }
@@ -61,7 +60,7 @@ A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../
 
 3. Add the new handle to [`CollabViewHandle::ALL`](../src/app/mod.rs) and adjust the view count in [the headless tests](../tests/headless_render.rs). Check the key against [the workspace keymap](../src/app/keymap.rs) and existing view shortcuts. Update the board names in the CLI help and the two READMEs.
 
-Try `--board swimlane` or `--board lanes`, then check the view in `--list` and the `s` switcher. Use `u` for the shortcut in this example and `b` or `B` to cycle through views.
+Try `--board swimlane` or `--board lanes`, then check the view in `--list` and the `s` switcher. Use `b` or `B` to cycle through views. The optional `quick_toggle_key` must be unique. World Tree uses `u`.
 
 ## 2. Adding a New Terminal Tiling Strategy (`TilingStrategy`)
 
@@ -91,23 +90,34 @@ Start with a question the report answers, such as which check is holding up deli
 
 ## 5. Adding a Custom Startup Mission via TOML (No Recompile)
 
-Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. See [the custom mission example](../examples/custom_mission.toml). Press `s` then `3` to find the mission. To run it alongside the built-in partners, use `--board atlas --config examples/custom_mission.toml`. It occupies the independent slot without adding any delivery requirements.
+Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. See [the custom mission example](../examples/custom_mission.toml). Press `s` then `3` to find the mission. To run it alongside the built-in partners, use `--board world --config examples/custom_mission.toml`. It occupies the independent slot without adding any delivery requirements.
 
-## 6. Editing the Time Atlas
+## 6. Editing World Tree scenes
 
-Each [scene](../src/content/atlas/scenes.rs) places three teams on each page. The first three slots share an organization. The scene fixes the tour order, warm-up times, animated motif and delivery routes. Use `imbusy --list --scene cutover` to inspect an example.
+Each [scene](../src/content/atlas/scenes.rs) assigns six numbered projects to fixed branch tips. Matching company names share a root. Only declared file routes create dependencies. Each scene sets the tour order, warm-up times, animated motif and delivery routes. Use `imbusy --list --scene cutover` to inspect an example.
 
 1. Put six project briefs in one module, following [the festival](../src/content/atlas/scenes/festival.rs). Keep project IDs and ticket prefixes unique. Give each of the 24 roles a short name, a full assignment and a matching [file](../src/content/atlas/reports.rs). Inspect a team with `imbusy --list --mission live-cast`.
 2. Connect the zero-based slots with `send(from, to, file, stage)`. Routes must form an acyclic graph. A relay with incoming routes waits for all inputs before exporting. Use a shared final team for a joint release, or follow Meridian for independent projects.
 3. Add `.risk(...)` to a route for a repair. A rebuild runs at the sender. A replay or resync runs at the receiver. Rollback needs multiple incoming files to revoke. Keep incident text short enough for the compact header. Commands and files are simulated.
-4. Register the scene in `SCENES`. For new artwork, add a motif in [emblems.rs](../src/ui/views/atlas/book/emblems.rs). Check the scene order, expected incident count and task totals in the tests when adding a cast.
+4. Register the scene in `SCENES`. For new artwork, extend [sky.rs](../src/ui/views/world/canopy/sky.rs) and [palette.rs](../src/ui/views/world/palette.rs). Check the scene order, expected incident count and task totals in the tests when adding a cast.
 
 Run the integration tests and check the result at 80×24 and 144×40.
 
 ```sh
 cargo test --locked --test scene_catalog --test scene_simulation --test scene_controls
-cargo test --locked --test atlas_simulation --test time_atlas
-cargo run --release --locked -- --scene festival --cue resync --seed 42 -n 8
+cargo test --locked --test atlas_simulation --test world_tree --test world_graph
+cargo run --release --locked -- --config examples/world.toml --seed 42
 ```
 
-Use `make preview-atlas` to regenerate the [Meridian spread](../assets/preview-atlas.svg). The [scene reel](../assets/scenes.gif) combines 200 frames exported with `--dump-svg` at 100 ms intervals across the four joint releases.
+Use `make preview-world` to regenerate the [festival split](../assets/preview-world.svg), [eclipse join](../assets/preview-join.svg) and [rollback](../assets/preview-rollback.svg). Use `make preview` for the full set of SVGs. Check that the project numbers in every file row match the branch tips, the three festival inputs arrive before the join, and rollback clears both receipts.
+
+The [scene reel](../assets/scenes.gif) uses `--config config/config.example.toml --board world -n 24 --seed 42 --theme ink --width 144 --height 40`. Each segment runs for 32 frames. Start `--advance-ms` at the value shown, add 100 ms per frame and export with `--dump-svg`. Play the resulting frames at 10 FPS.
+
+| Scene | Selection | Start (ms) |
+| --- | --- | ---: |
+| `festival` | `--cue fork` | 350 |
+| `eclipse` | `--cue join` | 0 |
+| `meridian` | `--mission night-rail` | 6200 |
+| `cutover` | `--cue rollback` | 1100 |
+| `cutover` | `--cue rollback` | 7200 |
+| `skyward` | `--cue release` | 0 |

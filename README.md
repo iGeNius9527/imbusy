@@ -10,11 +10,11 @@
 
 **imbusy** is an offline terminal screensaver that simulates teams of coding agents. Watch them write patches, break tests and hand off files across six projects. No API keys, model calls or real deployments. The commands on screen are fictional.
 
-![Four scenes in Time Atlas. Teams rebuild an eclipse mosaic, sync concert captions, roll back a database migration and replay a multiplayer session.](assets/scenes.gif)
+![World Tree animates a festival split, an eclipse mosaic, independent rail work, a database rollback and a game launch.](assets/scenes.gif)
 
-Four stages are ready to go live. Audio and lighting have checked in, but the broadcast is stuck at **99%**. The captions are eight frames late. Press `.` to see who gets the next call.
+One beat goes out to three teams. Sound and lighting are ready, but the broadcast is stuck at **99%**. The captions are eight frames late. Follow the three branches back to `live-cast` to see which file finally gets the show on air.
 
-[Watch the ocean handoff](assets/atlas.gif) · [Open a still frame](assets/preview-atlas.svg) · [See 20 panes](assets/preview-swarm20.svg) · [Try the light theme](assets/preview-kanban-light.svg)
+[See the split](assets/preview-world.svg) · [Trace a join](assets/preview-join.svg) · [Watch a rollback in the light theme](assets/preview-rollback.svg) · [Inspect a single team](assets/imbusy.gif)
 
 ## Quick start
 
@@ -25,18 +25,19 @@ cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
 imbusy --showcase -n 8 --seed 42
 ```
 
-Already cloned the project? [Run from source](#build-from-source) without installing. Once built, `imbusy` runs offline. The interface is in English. Use a truecolor terminal and a monospace font with Braille glyphs. **80×24** fits six teams and up to seven delivery routes. **144×40** also fits the selected agent’s report and recovery checklist.
+Already cloned the project? [Run from source](#build-from-source) without installing. Once built, `imbusy` runs offline. The interface is in English. Use a truecolor terminal and a monospace font with Braille glyphs. **80×24** fits six teams and up to seven delivery routes. **144×40** leaves room for progress bars and individual agent indicators. Press `Enter` to see the full report or recovery checklist.
 
 | First things to try | Keys |
 | --- | --- |
-| Pause and step to the next incident or release | `Space`, then `.` |
+| Pause and jump to a split or join | `Space`, then `,` |
+| Step to the next incident or release | `.` |
 | Pick a scene and start it from the beginning | `e`, then `↑` `↓` and `Enter` |
 | Inspect a team and open an agent’s report | `←` `→`, then `↑` `↓` and `Enter` |
-| Return to the atlas or quit from the main screen | `Esc` or `q` |
+| Close a report, return to World Tree or quit | `Esc`, `u` or `q` |
 
 ### Choose a scene
 
-`--showcase` opens on the eclipse. The camera follows the agent handling each incident, switches to the reviewer and moves on when all six teams ship. Press `x` to stop or resume the showcase. Prefer the concert in the preview? Run `imbusy --scene festival --cue resync` to start eight frames behind.
+`--showcase` opens on the eclipse. The camera follows splits and joins, gives priority to the people handling a repair, then moves on when all six teams ship. Press `x` to stop or resume the showcase. Prefer the concert in the preview? Run `imbusy --scene festival --cue resync` to start eight frames behind.
 
 | Scene | What to watch | Jump in |
 | --- | --- | --- |
@@ -48,28 +49,24 @@ Already cloned the project? [Run from source](#build-from-source) without instal
 
 The five scenes span **30 projects**. Each of the first four has four organizations and two incidents that cross team boundaries. Together they include **576 distinct assignments** across 24 projects. Set `-n 24` to see 144 agents at once or `-n 1` to have a single agent per team handle both repair and review.
 
-In the first four scenes, `--cue incident` jumps to the first cross-project failure. `--cue release` works in all five. Seeking advances the simulation and preserves file versions and task history. Press `e` to browse scenes and `Esc` to return without restarting.
+Use `--cue fork` to start at a split or `--cue release` for the outcome in all five scenes. The first four also support `--cue join` for a complete input set and `--cue incident` for the first cross-project failure. Seeking advances the simulation and preserves file versions and task history. Press `e` to browse scenes and `Esc` to return without restarting.
 
-### Follow a file across the fold
+### Read the World Tree
 
-Running `imbusy` opens **Time Atlas** on Meridian. To tour just that scene, use the timed camera.
+Run `imbusy` to open **World Tree** on Meridian, or start at the festival’s first split with the [144-agent preset](examples/world.toml).
 
 ```sh
-imbusy --tour -n 8 --seed 42
+imbusy --board world --scene festival --cue fork -n 24 --seed 42
 ```
 
-That gives you eight agents per project, 48 in all. Without `-n`, the initial team size is randomly chosen between 2 and 20. Press `o` to toggle the tour. It changes projects every nine simulated seconds. Use `←` `→` to take over, `↑` `↓` to pin an agent and `Enter` to inspect its report.
+1. **Start at the roots.** `AFTERGLOW · 1 2 3` means one organization owns three projects. Click the name to cycle through them. A shared root says who owns the work. Each numbered branch has its own progress and a ring of dots for its agents.
+2. **Follow a file.** `FORK → 2 3 4` means `beat-grid` sends timing data to three teams. Click a file or either project number in its row. The strip below the roots shows the sender, file and receiver. `RELAY` marks a team that takes input and sends work on.
+3. **Catch the join.** Press `Space`, then `,`. The camera stops when `live-cast` has all three inputs. `JOIN 2/3` means one is still missing. `99% HOLD` means local work is done and the merge needs a delivery. Press `?` for the legend.
+4. **Compare an independent release.** Run `imbusy --mission night-rail`. This `SOLO` project can ship while its neighbor `tidal-core` sends `currents.bin` to `reef-atlas` and `tides.csv` to `port-flow`.
 
-Watch **Current vectors** at the top left. A test catches the current flipping at longitude 180°. The reef team on the right has finished every task, yet the project is at **99% HOLD**. When the retry passes, follow the gold spark across the fold. The page turns just in time to see the reef team receive `currents.bin` and merge.
+Use `1`–`6` to select a branch, `↑` `↓` to pin an agent and `Enter` to read its report. Press `Esc` to close the report. Press `y` for the selected team’s dependency tree and `u` to return. The other projects keep running unless paused.
 
-| Left page · Meridian | Delivery | Right page · Partners |
-| --- | --- | --- |
-| `tidal-core` combines drifting buoy readings | `currents.bin` current vectors | Pelagos stitches sonar surveys in `reef-atlas` |
-| `tidal-core` publishes tide tables | `tides.csv` tide windows | Pelagos schedules piers and cranes in `port-flow` |
-| `star-vault` matches stars across glass plates | `stars.arrow` star catalog | Parallax syncs 12 projectors in `lumen-dome` |
-| `night-rail` plans overnight connections | Independent release | Keeps running through partner delays |
-
-Each bundle of colored strands tracks a team. Solid lines trace completed work and dashes show what remains. Click a project or either end of a handoff to focus that team. Press `y` for its dependency tree and `a` to return to the atlas. The other projects keep moving in the background.
+Without `-n`, each team starts with the same random size between 2 and 20. Use `imbusy --tour -n 8 --seed 42` for a 48-agent tour. Press `o` to toggle the timed camera, which changes projects every nine simulated seconds.
 
 ### Watch a single team
 
@@ -79,7 +76,9 @@ imbusy -n 10 --board stories --mission nebula-db --seed 42
 
 Watch [**Batch writes**](assets/imbusy.gif). A checksum mismatch turns the task red and blocks five downstream tasks. Press `Space`, then `w` to see the blocked column or `i` to inspect the issue list. Press `Space` again to watch the [retry](assets/preview-retry.svg). The rest of the team keeps working.
 
-Starting with `--board stories` or another single-team view runs one project. The eight standalone missions and custom missions open in the tree by default. Selecting one in Time Atlas puts it in Meridian’s independent `night-rail` slot.
+With more than eight agents, or when a team of three or more would crowd the screen, [Story Tree](assets/preview-blocked.svg) hides the tiled logs. Pick a numbered task, press `Enter` for its report or press `l` to open tiles.
+
+Starting with `--board stories` or another single-team view runs one project. The eight standalone missions and custom missions open in the dependency tree by default. Selecting one in World Tree places it in Meridian’s independent `night-rail` slot.
 
 ## How busy do you want to look?
 
@@ -108,7 +107,7 @@ The same simulation drives all nine views. Switch between the dependency tree, b
 
 | View | What you see |
 | --- | --- |
-| [`atlas`](assets/preview-atlas.svg) | Six concurrent projects across three or four organizations and their deliveries |
+| [`world`](assets/preview-world.svg) | Six projects across three or four organizations, from independent work to shared releases |
 | [`stories`](assets/preview.svg) | The dependency tree from the first task to the merge |
 | [`book`](assets/preview-book.svg) | Two banks of tasks linked down the middle |
 | [`observatory`](assets/preview-observatory.svg) | A wide map of the whole team |
@@ -126,22 +125,24 @@ The same simulation drives all nine views. Switch between the dependency tree, b
 | --- | --- |
 | `Space` | Pause or resume |
 | `e` or `s` then `6` | Browse scenes. Start fresh with `Enter`, cancel with `Esc` |
-| `x` / `o` | Follow incidents across scenes or tour the current cast on a timer. Press again to stop |
+| `x` / `o` | Follow splits, joins and repairs across scenes or tour the current cast on a timer. Press again to stop |
 | `n` / `N` | Start the next or previous scene |
 | `.` | Step to the next incident or release, or the next handoff in Meridian. Works while paused |
-| `a` | Toggle the atlas and dependency tree |
-| `←` `→` / `↑` `↓` | Change projects or pin agents in the atlas. Move focus on other boards |
+| `,` | Jump to the next split or join, even while paused |
+| `u` | Open World Tree or switch back to Story Tree |
+| `1`–`6` | Pick a project in World Tree. In a report, numbers select agents |
+| `←` `→` / `↑` `↓` | Change projects or pin agents in World Tree. Move focus on other boards |
 | `Tab` / `Shift+Tab` | Focus the next or previous agent |
-| `z` or `Enter` | Zoom in or return to the split view |
+| `z` or `Enter` | Open the selected report or return to the previous view |
 | `y` / `w` / `i` / `f` | Tree, board, issues or workflow |
 | `b` / `B` | Cycle through all nine views |
 | `s` | Open the switcher. Preview with arrows, apply with `Enter`, cancel with `Esc` |
 | `p` / `P` | Change the focused pane’s report |
-| `m` / `l` | Change the mission or the layout. From the atlas, `l` opens the team in tiles |
+| `m` / `l` | Change the mission or the layout. From World Tree or a collapsed Story Tree, `l` opens the team in tiles |
 | `+` / `-` / `r` | Add or remove an agent, or reroll the selected team |
 | `d` / `t` | Toggle light and dark or cycle through the themes |
 | `[` / `]` | Slow down or speed up |
-| `PgUp` / `PgDn` / `End` | Scroll the log or return to live events. In the atlas, `End` also follows the active task |
+| `PgUp` / `PgDn` / `End` | Scroll the log or return to live events. In World Tree, `End` also follows the active task |
 | `?` / `q` | Show help or quit from the main screen |
 
 Click a pane to focus it and scroll to read earlier events. For a single report, press `z` then `c`. Press `c` then `z` to restore the workspace.
@@ -161,12 +162,12 @@ The executable is `./target/release/imbusy` on macOS and Linux, or `.\target\rel
 
 ### Customize a demo or save a screenshot
 
-Try the [custom mission](examples/custom_mission.toml) or the [showcase preset](examples/showcase.toml) from the repository root. The last two commands write an SVG of the rollback or ocean handoff to the specified file and exit.
+Try a [custom mission](examples/custom_mission.toml), the [showcase](examples/showcase.toml) or the [festival split](examples/world.toml) from the repository root. The last two commands export a rollback and a split to SVG files and exit.
 
 ```sh
 cargo run --release --locked -- --config examples/custom_mission.toml
 cargo run --release --locked -- --config examples/showcase.toml --scene cutover --cue rollback --seed 42 --width 144 --height 40 --dump-svg rollback.svg
-cargo run --release --locked -- --tour -n 8 --seed 42 --width 144 --height 40 --advance-ms 8050 --dump-svg busy.svg
+cargo run --release --locked -- --config examples/world.toml --seed 42 --width 154 --height 44 --advance-ms 1100 --dump-svg world.svg
 ```
 
 Use `--seed` for repeatable exports. With a fixed seed, the simulation clock starts at `00:00:00`. Use `--advance-ms` to capture the same moment again.

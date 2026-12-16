@@ -1,4 +1,4 @@
-.PHONY: all build release run stealth test lint fmt check bench preview preview-atlas clean
+.PHONY: all build release run stealth test lint fmt check bench preview preview-world clean
 
 all: lint test release
 
@@ -30,10 +30,12 @@ bench:
 # Keep personal defaults (especially use_cwd) out of published screenshots.
 PREVIEW = cargo run --release --locked -- --config config/config.example.toml
 
-preview-atlas:
-	$(PREVIEW) -n 8 --board atlas --tour --mission tidal-core --theme ink --seed 42 --advance-ms 8050 --width 144 --height 40 --dump-svg assets/preview-atlas.svg
+preview-world:
+	$(PREVIEW) -n 24 --board world --scene festival --cue fork --theme ink --seed 42 --advance-ms 1100 --width 154 --height 44 --dump-svg assets/preview-world.svg
+	$(PREVIEW) -n 24 --board world --scene eclipse --cue join --theme ink --seed 42 --advance-ms 490 --width 154 --height 44 --dump-svg assets/preview-join.svg
+	$(PREVIEW) -n 24 --board world --scene cutover --cue rollback --theme light --seed 42 --advance-ms 2400 --width 144 --height 40 --dump-svg assets/preview-rollback.svg
 
-preview: preview-atlas
+preview: preview-world
 	$(PREVIEW) -n 2 --layout grid --board minimal --personas patch,sidebar --mission nebula-db --seed 9 --advance-ms 19200 --width 226 --height 34 --dump-svg assets/preview-review.svg
 	$(PREVIEW) -n 10 --board stories --mission nebula-db --seed 42 --advance-ms 4000 --width 176 --height 48 --dump-svg assets/preview-blocked.svg
 	$(PREVIEW) -n 10 --board issues --mission nebula-db --seed 42 --advance-ms 6500 --width 164 --height 44 --dump-svg assets/preview-retry.svg

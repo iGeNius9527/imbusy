@@ -22,6 +22,7 @@ Press `Space` to pause, `Enter` to inspect the active report and `Esc` to return
 | --- | --- |
 | A standalone project | Copy the [sample TOML](examples/custom_mission.toml) and run it with `--config`. |
 | A scene or handoff | Follow a file from [the scene registry](src/content/atlas/scenes.rs) to the [delivery state machine](src/sim/atlas/delivery.rs). |
+| World Tree | Follow the [project relationships](src/collab/world.rs) into the [renderer](src/ui/views/world/mod.rs). Try the [festival preset](examples/world.toml) and step through a split and a join with `,`. |
 | A task or report | Compare the [festival roles](src/content/atlas/scenes/festival.rs) with the [report catalog](src/agents/catalog.rs). |
 | Views and themes | See the [extension guide](docs/EXTENDING.md) and test light and dark palettes. |
 
@@ -37,7 +38,7 @@ cargo doc --locked --no-deps
 ```
 
 - Add a regression test for changed behavior. For rendering or simulation changes, `cargo run --release --locked --example bench_resource` compares one team, the Meridian tour and the showcase. It excludes terminal I/O.
-- For UI work, try 80×24 and 144×40. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview` to regenerate the tracked SVGs when needed and review the diff.
+- For UI work, try 80×24 and 144×40. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview-world` for World Tree or `make preview` for the full set of SVGs. Review the diff.
 - Use fictional data and original layouts, copy and artwork. Keep real sessions, vendor logos and product screenshots out of previews. Identify the source, revision, license and redistribution terms of any third-party material. The [packaging script](scripts/package_release.py) includes license notices for each build target.
 - Update both [English](README.md) and [Chinese](README.zh-CN.md) instructions when commands or shortcuts change. Include the steps a reviewer can use to reproduce the result.
 

@@ -15,11 +15,12 @@ layout = "bento"
 board = "world"
 
 # Select a six-team scene (meridian, eclipse, festival, cutover or skyward).
-# Uncomment a cue to start at a live event, e.g. rollback in cutover.
+# A cue jumps to a live event. Try fork in festival, join in eclipse,
+# or rollback in cutover. Run imbusy --list --scene <name> for all cues.
 # scene = "cutover"
 # cue = "rollback"
 
-# Follow incidents and switch scenes after each joint release. Toggle with x.
+# Follow forks, joins and repairs through release, then switch scenes. Toggle with x.
 showcase = false
 
 # Follow each project for nine simulated seconds. Toggle with `o`.

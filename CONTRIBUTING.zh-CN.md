@@ -22,6 +22,7 @@ cargo run --release --locked -- --scene festival --cue resync -n 8 --seed 42
 | --- | --- |
 | 独立项目 | 复制[示例 TOML](examples/custom_mission.toml)，用 `--config` 加载。 |
 | 协作场景或文件交接 | 从[场景定义](src/content/atlas/scenes.rs)选一个文件，跟到[交付状态机](src/sim/atlas/delivery.rs)。 |
+| 世界树 | 对照[项目关系](src/collab/world.rs)和[渲染逻辑](src/ui/views/world/mod.rs)。试试[音乐节配置](examples/world.toml)，按英文逗号 `,` 在分流和汇合点之间跳转。 |
 | 角色任务或报告 | 对照[音乐节角色分工](src/content/atlas/scenes/festival.rs)和[报告目录](src/agents/catalog.rs)。 |
 | 视图和配色 | 参考[扩展指南](docs/EXTENDING.md)，分别检查深色和浅色主题。 |
 
@@ -36,8 +37,8 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
-- 行为有变化时补上回归测试。改动渲染或模拟逻辑后，可以运行 `cargo run --release --locked --example bench_resource`，比较单团队、Meridian 定时翻页和跨场景巡演的耗时。结果不含终端输出时间。
-- 界面改动请在 80×24 和 144×40 下试用。检查字符对齐、键盘导航，以及全屏报告与导出图里的 `DEMO` 标识。需要更新仓库内的 SVG 时，运行 `make preview` 并检查差异。
+- 行为有变化时补上回归测试。改动渲染或模拟逻辑后，可以运行 `cargo run --release --locked --example bench_resource`，比较单团队、Meridian 定时巡览和跨场景巡演的耗时。结果不含终端输出时间。
+- 界面改动请在 80×24 和 144×40 下试用。检查字符对齐、键盘导航，以及全屏报告与导出图里的 `DEMO` 标识。用 `make preview-world` 更新世界树预览，或用 `make preview` 更新全部 SVG，再检查差异。
 - 使用虚构数据与原创布局、文案和图形。请勿把真实会话、厂商标志和产品截图放进预览。引入第三方材料时，注明来源、版本、许可与再分发条件。[打包脚本](scripts/package_release.py)会按目标平台收集许可声明。
 - 命令或快捷键变更时，同步更新[中文说明](README.zh-CN.md)和[英文说明](README.md)。在拉取请求里附上复现步骤，便于他人验证。
 
