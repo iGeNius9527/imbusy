@@ -1,0 +1,10 @@
+# Run with imbusy --config examples/showcase.toml --seed 42
+# Six teams of eight workers. Follow incidents and stay for the joint release.
+board = "atlas"
+agents = 8
+theme = "ink"
+showcase = true
+
+# Uncomment both lines to open during a rollback.
+# scene = "cutover"
+# cue = "rollback"

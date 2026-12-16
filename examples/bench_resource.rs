@@ -5,15 +5,17 @@ use imbusy::{app::App, cli::CliArgs, config::ResolvedConfig, ui};
 use ratatui::{Terminal, backend::TestBackend};
 
 fn main() {
-    for view in ["stories", "atlas"] {
-        benchmark(view);
-    }
+    benchmark("stories", &["--board", "stories", "--mission", "nebula-db"]);
+    benchmark("atlas", &["--tour", "--scene", "meridian"]);
+    benchmark("showcase", &["--showcase", "--scene", "eclipse"]);
 }
 
-fn benchmark(view: &str) {
-    let mut cli = CliArgs::parse_from(["imbusy", "-n", "20", "--seed", "2026", "--board", view]);
-    cli.tour = view == "atlas";
-    cli.mission = Some(if cli.tour { "tidal-core" } else { "nebula-db" }.into());
+fn benchmark(view: &str, args: &[&str]) {
+    let cli = CliArgs::parse_from(
+        ["imbusy", "-n", "20", "--seed", "2026"]
+            .into_iter()
+            .chain(args.iter().copied()),
+    );
     let cfg = ResolvedConfig::load(&cli).expect("valid config");
     let mut app = App::from_config(cfg);
     let teams = app

@@ -14,6 +14,14 @@ layout = "bento"
 # "book", "observatory", "dock", "kanban", "issues", "workflow" and "minimal".
 board = "atlas"
 
+# Select a six-team scene (meridian, eclipse, festival, cutover or skyward).
+# Uncomment a cue to start at a live event, e.g. rollback in cutover.
+# scene = "cutover"
+# cue = "rollback"
+
+# Follow incidents and switch scenes after each joint release. Toggle with x.
+showcase = false
+
 # Follow each project for nine simulated seconds. Toggle with `o`.
 tour = false
 
@@ -21,7 +29,8 @@ tour = false
 theme = "ink"
 
 # Default startup mission slug (can reference built-in or `[[custom_missions]]` below)
-mission = "tidal-core"
+# Leave this unset to start with the scene's opening team.
+# mission = "tidal-core"
 
 # Optional task report IDs (omit to choose by mission and task type):
 # personas = ["outline", "panel", "steps", "compact", "sidebar", "journal", "cards", "queue", "rail", "patch", "shell", "thread"]
