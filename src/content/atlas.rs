@@ -1,8 +1,11 @@
-//! The six repositories in the time atlas. Each is also a standalone mission.
+//! Repository briefs for the time atlas. Each is also a standalone mission.
 //! Keep the brief, examples and checks together so reports tell the same story
 //! as the collaboration map.
 
 mod reports;
+mod scenes;
+
+pub use scenes::*;
 
 use super::{CheckScenario, MissionKind, MissionSpec, PipelineStage, STARTUP_ROLES, TaskName};
 
@@ -73,7 +76,7 @@ pub const NOTES: &[&str] = &[
 
 impl MissionSpec {
     pub fn project(&self) -> Option<&'static Project> {
-        PROJECTS.iter().find(|p| p.id == self.id)
+        all_projects().find(|p| p.id == self.id)
     }
 }
 
