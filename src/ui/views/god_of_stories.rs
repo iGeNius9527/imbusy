@@ -12,6 +12,7 @@ use ratatui::{
 };
 
 use crate::{
+    action::{AppAction, UiHitMap},
     collab::{CollabNode, CollabSnapshot, CollabStageLayout, CollabView, NodeLifecycle},
     sim::{StoryBeatKind, TaskAlert},
     theme::ThemePalette,
@@ -27,6 +28,7 @@ type Curve = [(f32, f32); 4];
 
 const ROMAN: [&str; 6] = ["I", "II", "III", "IV", "V", "VI"];
 const TAU: f32 = std::f32::consts::TAU;
+pub(crate) const MAX_TILED_TASKS: usize = 8;
 
 /// The default task dependency view.
 pub struct GodOfStoriesView;
@@ -67,9 +69,15 @@ impl CollabView for GodOfStoriesView {
         "Follow task dependencies from the first handoff to the merge into main"
     }
 
-    fn stage_layout(&self, stage_rect: Rect, _agent_count: usize) -> CollabStageLayout {
-        if stage_rect.height >= 18 && stage_rect.width >= 60 {
-            let height = (stage_rect.height * 54 / 100).clamp(14, 30);
+    fn stage_layout(&self, stage_rect: Rect, agent_count: usize) -> CollabStageLayout {
+        let height = (u32::from(stage_rect.height) * 54 / 100).clamp(14, 30) as u16;
+        // Budget for a title, a few lines of work and a footer per report.
+        // With a large team the leaves and the focused task are enough.
+        let columns = usize::from(stage_rect.width / 28);
+        let rows = usize::from(stage_rect.height.saturating_sub(height) / 7);
+        if agent_count > MAX_TILED_TASKS || (agent_count > 2 && agent_count > columns * rows) {
+            CollabStageLayout::TaskTree
+        } else if stage_rect.height >= 18 && stage_rect.width >= 60 {
             CollabStageLayout::TopDeck { height }
         } else {
             CollabStageLayout::AgentsOnly
@@ -393,11 +401,16 @@ fn leaf_label(
     ink: &StoryInk,
     theme: &ThemePalette,
     budget: usize,
+    numbered: bool,
 ) -> Vec<(String, Style)> {
     let (name_c, suffix) = if let Some(alert) = node.alert {
         (
             crate::ui::alert_color(alert, theme),
-            format!(" {}", alert.label()),
+            if numbered && matches!(alert, TaskAlert::Blocked(_)) && !node.is_focused {
+                String::new()
+            } else {
+                format!(" {}", alert.label())
+            },
         )
     } else {
         match node.lifecycle {
@@ -427,11 +440,29 @@ fn leaf_label(
         name_style = name_style.add_modifier(Modifier::BOLD);
     }
     if node.is_focused {
-        name_style = name_style.add_modifier(Modifier::UNDERLINED);
+        if numbered {
+            let accent = theme.adapt_accent(node.accent);
+            name_style = name_style.bg(accent).fg(theme.pill_fg_on(accent));
+        } else {
+            name_style = name_style.add_modifier(Modifier::UNDERLINED);
+        }
     }
     let mut parts = Vec::new();
     let mut left = budget;
-    if budget > display_width(node.task.short) + display_width(&suffix) + display_width(node.glyph)
+    if numbered && budget >= 8 {
+        let color = theme.adapt_accent(node.accent);
+        let style = if node.is_focused {
+            Style::default()
+                .bg(color)
+                .fg(theme.pill_fg_on(color))
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(theme.fg_muted)
+        };
+        parts.push((format!("{:02} ", node.slot_id), style));
+        left -= 3;
+    } else if budget
+        > display_width(node.task.short) + display_width(&suffix) + display_width(node.glyph)
     {
         parts.push((
             format!("{} ", node.glyph),
@@ -486,7 +517,7 @@ fn build_geometry(
     let mut label_w_max = 0u16;
     for n in &snap.nodes {
         let budget = usize::from(c0.saturating_sub(9)).min(25);
-        let l = leaf_label(n, ink, theme, budget);
+        let l = leaf_label(n, ink, theme, budget, snap.nodes.len() > MAX_TILED_TASKS);
         let w: usize = l.iter().map(|(s, _)| display_width(s)).sum();
         label_w_max = label_w_max.max(w as u16);
         labels.push(l);
@@ -591,6 +622,73 @@ pub fn render_god_of_stories(
     area: Rect,
     snap: &CollabSnapshot<'_>,
     theme: &ThemePalette,
+) {
+    draw_tree(frame, area, snap, theme, None);
+}
+
+pub(crate) fn render_focused(
+    frame: &mut Frame,
+    area: Rect,
+    ctx: &crate::ui::context::UiFrameContext<'_>,
+    hits: &mut UiHitMap,
+) {
+    let theme = ctx.theme;
+    let node = &ctx.snapshot.nodes[ctx.focused];
+    let worker = &ctx.workers[ctx.focused];
+    if area.width < 40 || area.height < 11 {
+        crate::ui::pane::render_agent_pane(frame, area, worker, ctx.snapshot.mission, true, theme);
+        hits.register(area, AppAction::ToggleZoom);
+        return;
+    }
+    let tree = Rect::new(area.x, area.y, area.width, area.height - 1);
+    draw_tree(frame, tree, ctx.snapshot, theme, Some(hits));
+    let r = Rect::new(area.x, tree.bottom(), area.width, 1);
+    let (label, ink) = crate::ui::pane::state(worker, theme);
+    let base = Style::default().bg(theme.panel_bg).fg(theme.fg);
+    let mut line = Line::from(vec![
+        Span::styled(
+            format!(" {:02}/{} ", node.slot_id, ctx.workers.len()),
+            base.bg(ink)
+                .fg(theme.pill_fg_on(ink))
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled(
+            format!("  {}  ", node.handle),
+            base.fg(theme.fg_bright).add_modifier(Modifier::BOLD),
+        ),
+        Span::styled(format!("{label}  "), base.fg(ink)),
+    ]);
+    let hint = if ctx.stealth {
+        ""
+    } else if r.width >= 78 {
+        "  ↑↓ agent   Enter report "
+    } else {
+        " Enter "
+    };
+    let w = usize::from(r.width).saturating_sub(display_width(hint));
+    let task = node.task.fitting(w.saturating_sub(line.width()));
+    line.push_span(Span::styled(task, base));
+    if display_width(node.short_file) + line.width() + 5 <= w {
+        line.push_span(Span::styled(
+            format!("  ·  {}", node.short_file),
+            base.fg(theme.fg_muted),
+        ));
+    }
+    frame.render_widget(Block::default().style(base), r);
+    frame.render_widget(crate::agents::chrome::fit(line, w), r);
+    frame.render_widget(
+        Line::styled(hint, base.fg(theme.accent_primary)).right_aligned(),
+        r,
+    );
+    hits.register(r, AppAction::ToggleZoom);
+}
+
+fn draw_tree(
+    frame: &mut Frame,
+    area: Rect,
+    snap: &CollabSnapshot<'_>,
+    theme: &ThemePalette,
+    hits: Option<&mut UiHitMap>,
 ) {
     if area.width < 40 || area.height < 10 {
         return;
@@ -714,6 +812,25 @@ pub fn render_god_of_stories(
 
     let geom = build_geometry(snap, canvas_rect.width, canvas_rect.height, &ink, theme);
     paint_tree(frame.buffer_mut(), canvas_rect, snap, &geom, &ink, theme);
+    if let Some(hits) = hits {
+        for leaf in &geom.leaves {
+            if !leaf.show_label {
+                continue;
+            }
+            let start = if leaf.side < 0 {
+                leaf.col.saturating_sub(leaf.label_w + 1)
+            } else {
+                leaf.col
+            };
+            let r = Rect::new(
+                canvas_rect.x + start,
+                canvas_rect.y + leaf.row,
+                leaf.label_w + 2,
+                1,
+            );
+            hits.register(r.intersection(canvas_rect), AppAction::FocusPane(leaf.node));
+        }
+    }
 
     if show_book {
         render_book_of_time(frame, book_rect, snap, &geom, &ink, theme);

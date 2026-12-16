@@ -642,7 +642,7 @@ impl App {
             AppAction::SelectLayout(idx) => {
                 self.layout_mode = LayoutMode::from_index(idx);
                 self.zoomed = false;
-                if self.on_map() {
+                if self.tiles_hidden() {
                     self.select_board(CollabViewHandle::Minimal);
                 }
                 self.set_toast("TILING", self.layout_mode.label().to_string());
@@ -840,7 +840,7 @@ impl App {
                 self.synergy_mode = CollabViewHandle::from_index(sw.committed_view_idx);
                 if sw.cursor < BUILTIN_LAYOUTS.len() {
                     self.zoomed = false;
-                    if self.on_map() {
+                    if self.tiles_hidden() {
                         self.synergy_mode = CollabViewHandle::Minimal;
                     }
                     self.layout_mode = LayoutMode::from_index(sw.cursor);
@@ -965,8 +965,16 @@ impl App {
         }
     }
 
+    fn tiles_hidden(&self) -> bool {
+        self.on_map()
+            || (self.synergy_mode == CollabViewHandle::Stories
+                && (self.sim.workers.len() > ui::views::god_of_stories::MAX_TILED_TASKS
+                    || (!self.last_pane_rects.is_empty()
+                        && self.last_pane_rects.iter().all(|r| r.is_empty()))))
+    }
+
     fn move_focus(&mut self, dir: NavDirection) {
-        if self.zoomed || self.last_pane_rects.len() <= 1 {
+        if self.zoomed || self.last_pane_rects.len() <= 1 || self.tiles_hidden() {
             if !self.sim.workers.is_empty() {
                 self.focused = match dir {
                     NavDirection::Right | NavDirection::Down => {

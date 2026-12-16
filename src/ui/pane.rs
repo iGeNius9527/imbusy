@@ -27,7 +27,7 @@ fn badge(theme: &ThemePalette, color: Color) -> Style {
         .add_modifier(Modifier::BOLD)
 }
 
-fn state(worker: &AgentWorker, theme: &ThemePalette) -> (String, Color) {
+pub(super) fn state(worker: &AgentWorker, theme: &ThemePalette) -> (String, Color) {
     if let Some(alert) = worker.alert {
         return (alert.label().into(), alert_color(alert, theme));
     }

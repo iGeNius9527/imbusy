@@ -379,3 +379,40 @@ fn all_six_branch_shortcuts_work_with_no_agent_tiles_or_moving_logs() {
     assert_eq!(a.synergy_mode, SynergyMode::World);
     assert_eq!(a.atlas.as_ref().unwrap().active(), 5);
 }
+#[test]
+fn story_tree_trades_crowded_transcripts_for_clickable_task_leaves() {
+    let mut a = app("24", &["--board", "stories", "--mission", "nebula-db"]);
+    for (w, h) in [(80, 24), (144, 40), (210, 60)] {
+        let screen = render(&mut a, w, h);
+        assert!(screen.contains("DEPENDENCY TREE") && screen.contains("Enter report"));
+        assert!(a.hit_map.pane_rects.iter().all(|r| r.is_empty()));
+        for idx in 0..24 {
+            let (x, y) = (2..h - 2)
+                .flat_map(|y| (0..w).map(move |x| (x, y)))
+                .find(|&(x, y)| a.hit_map.hit_test_action(x, y) == Some(AppAction::FocusPane(idx)))
+                .unwrap_or_else(|| panic!("missing leaf {idx} at {w}x{h}"));
+            click(&mut a, x, y);
+            assert_eq!(a.focused, idx);
+        }
+    }
+    key(&mut a, KeyCode::Down);
+    assert_eq!(a.focused, 0);
+    key(&mut a, KeyCode::Up);
+    assert_eq!(a.focused, 23);
+    key(&mut a, KeyCode::Enter);
+    render(&mut a, 144, 40);
+    assert!(a.zoomed && !a.hit_map.pane_rects[23].is_empty());
+    key(&mut a, KeyCode::Esc);
+    render(&mut a, 144, 40);
+    key(&mut a, KeyCode::Char('l'));
+    assert_eq!(a.synergy_mode, SynergyMode::Minimal);
+
+    let mut small = app("6", &["--board", "stories"]);
+    for (w, h, hidden) in [(144, 44, false), (80, 24, true), (144, 44, false)] {
+        render(&mut small, w, h);
+        assert_eq!(
+            small.hit_map.pane_rects.iter().all(|r| r.is_empty()),
+            hidden
+        );
+    }
+}

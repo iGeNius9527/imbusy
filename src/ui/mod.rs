@@ -153,6 +153,9 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
                 ctx.collab_view
                     .render(frame, spine_rect, ctx.snapshot, &hit_map.pane_rects, theme);
             }
+            CollabStageLayout::TaskTree if n_workers != 0 => {
+                views::god_of_stories::render_focused(frame, stage, ctx, hit_map);
+            }
             CollabStageLayout::TopDeck { height } => {
                 let split = Layout::default()
                     .direction(Direction::Vertical)
