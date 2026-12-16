@@ -349,3 +349,51 @@ fn named_cues_reach_the_same_revision_and_history_as_normal_playback() {
         }
     }
 }
+
+#[test]
+fn the_zoomed_report_keeps_the_partner_job_separate_from_local_work() {
+    let mut a = app(&["--cue", "rollback"]);
+    press(&mut a, KeyCode::Enter);
+    for (w, h) in [(144, 40), (80, 24)] {
+        let frame = render(&mut a, w, h);
+        for label in [
+            "1 RUN",
+            "ROLLBACK",
+            "Canary lag 920 ms",
+            "Restore primary and retry",
+            "LOCAL TASK",
+        ] {
+            assert!(frame.contains(label), "{label} in {frame}");
+        }
+        assert!(!frame.contains("CI ✓"));
+        assert!(frame.lines().next().unwrap().contains("8 agents"));
+    }
+    press(&mut a, KeyCode::Char('c'));
+    play(&mut a, 80);
+    for (w, h) in [(20, 6), (44, 14), (144, 40)] {
+        let frame = render(&mut a, w, h);
+        assert!(frame.contains("DEMO") && frame.contains("ROLLBACK"));
+        if h >= 14 {
+            assert!(frame.contains("@qa-fuzz"));
+        }
+    }
+    play(&mut a, 80);
+    assert!(!render(&mut a, 144, 40).contains(" INCIDENT "));
+}
+
+#[test]
+fn paused_camera_returns_to_the_current_incident_owner() {
+    let mut a = app(&["--cue", "rollback"]);
+    for expected in ["@storage", "@qa-fuzz"] {
+        press(&mut a, KeyCode::Char(' '));
+        assert!(a.paused);
+        press(&mut a, KeyCode::Right);
+        press(&mut a, KeyCode::Left);
+        assert_eq!(a.sim.workers[a.focused].role.handle, expected);
+        press(&mut a, KeyCode::Up);
+        press(&mut a, KeyCode::End);
+        assert_eq!(a.sim.workers[a.focused].role.handle, expected);
+        press(&mut a, KeyCode::Char(' '));
+        play(&mut a, 80);
+    }
+}

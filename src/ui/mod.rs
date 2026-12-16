@@ -107,7 +107,11 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
         let idx = ctx.focused.min(n_workers - 1);
         hit_map.pane_rects.fill(Rect::default());
         hit_map.pane_rects[idx] = stage;
-        if fullscreen {
+        if let Some(atlas) = &ctx.snapshot.atlas
+            && let Some(recovery) = atlas.projects[atlas.active].repair
+        {
+            views::atlas::render_zoom_recovery(frame, stage, ctx, atlas, recovery);
+        } else if fullscreen {
             pane::render_session(frame, stage, &ctx.workers[idx], mission, theme, true);
         } else {
             pane::render_agent_pane(frame, stage, &ctx.workers[idx], mission, true, theme);

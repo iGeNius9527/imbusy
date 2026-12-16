@@ -245,12 +245,20 @@ impl App {
             let mut projection = AtlasSnapshot::capture(atlas, &self.sim);
             projection.turn = self.turn;
             snapshot.atlas = Some(projection);
-        } else if let Some(atlas) = &self.atlas
-            && let Some(link) = atlas.waiting_for(atlas.active(), &self.sim)
-        {
-            let from = atlas.teams(&self.sim)[link.from].current_mission();
-            snapshot.headline = format!("Merge waiting for {} from {}", link.file, from.id);
-            snapshot.waiting_for_partner = true;
+        } else if let Some(atlas) = &self.atlas {
+            if let Some(link) = atlas.waiting_for(atlas.active(), &self.sim) {
+                let from = atlas.teams(&self.sim)[link.from].current_mission();
+                snapshot.headline = format!("Merge waiting for {} from {}", link.file, from.id);
+                snapshot.waiting_for_partner = true;
+            }
+            // A cross-team job can outlive the worker's original local gate.
+            // Keep the incident visible in a pinned report and on other boards.
+            if let Some(d) = atlas.recovery()
+                && d.owner(&atlas.teams(&self.sim))
+                    .is_some_and(|(slot, _)| slot == atlas.active())
+            {
+                snapshot.atlas = Some(AtlasSnapshot::capture(atlas, &self.sim));
+            }
         }
         let collab_view = self.synergy_mode.view();
 
@@ -714,7 +722,7 @@ impl App {
                 }
                 if self.on_map() {
                     self.following = true;
-                    self.focused = lead(&self.sim);
+                    self.focused = self.live_lead();
                     self.sim.workers[self.focused].scroll_up = 0;
                 }
             }

@@ -447,3 +447,85 @@ pub fn render_workspace(
     detail::render(frame, details, ctx, hits, atlas, &inks);
     footer(frame, row(area, area.height - 1), ctx, hits);
 }
+
+/// The current partner job and the pinned engineer's local record have
+/// separate lifetimes. Show both when a delivery fails after a local merge.
+pub(crate) fn render_zoom_recovery(
+    frame: &mut Frame,
+    area: Rect,
+    ctx: &UiFrameContext<'_>,
+    atlas: &AtlasSnapshot<'_>,
+    response: crate::collab::atlas::RecoverySummary,
+) {
+    let theme = ctx.theme;
+    let inks = Inks::new(theme, atlas.scene.motif);
+    let (job, transcript) = if area.width >= 100 && area.height >= 14 {
+        let w = (u32::from(area.width) * 2 / 5).clamp(42, 62) as u16;
+        (
+            Rect::new(area.x, area.y, w, area.height),
+            Rect::new(area.x + w, area.y, area.width - w, area.height),
+        )
+    } else {
+        let h = area.height.min(10);
+        (
+            Rect::new(area.x, area.y, area.width, h),
+            Rect::new(area.x, area.y + h, area.width, area.height - h),
+        )
+    };
+    band(frame, job, theme.panel_bg);
+    let title = Line::from(vec![
+        Span::styled(" DEMO ", badge(theme, color(inks.gold))),
+        Span::styled(
+            format!(" INCIDENT   {}", response.handle),
+            bold(theme.fg_bright),
+        ),
+    ]);
+    write(frame, row(job, 0), title);
+    let body = Rect::new(job.x, job.y + 1, job.width, job.height - 1);
+    handoffs::recovery_report(frame, body, response, atlas, theme, &inks);
+    if body.height >= 16 {
+        let target = atlas.projects[response.delivery.to].mission;
+        write(
+            frame,
+            row(body, 11),
+            Line::styled(
+                format!("  INPUTS TO {}", target.id.to_uppercase()),
+                bold(theme.fg_muted),
+            ),
+        );
+        for (i, d) in atlas
+            .links
+            .iter()
+            .filter(|d| d.to == response.delivery.to)
+            .enumerate()
+        {
+            let (status, ink) = handoffs::delivery_label(*d, atlas, theme, false);
+            let from = &atlas.projects[d.from].mission.id;
+            two_ends(
+                frame,
+                inset(row(body, 12 + i as u16), 1),
+                Line::styled(format!(" {from}  {}", d.file), fg(theme.fg)),
+                Line::styled(status, bold(ink)),
+            );
+        }
+    }
+    if transcript.height >= 2 {
+        let worker = &ctx.workers[ctx.focused];
+        let title = format!(
+            "  LOCAL TASK   {}  /  {}",
+            worker.role.handle, worker.task.title
+        );
+        write(
+            frame,
+            row(transcript, 0),
+            Line::styled(title, bold(theme.accent_secondary)),
+        );
+        let log = Rect::new(
+            transcript.x,
+            transcript.y + 1,
+            transcript.width,
+            transcript.height - 1,
+        );
+        crate::ui::pane::render_session(frame, log, worker, ctx.snapshot.mission, theme, false);
+    }
+}

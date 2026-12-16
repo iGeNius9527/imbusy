@@ -37,12 +37,22 @@ impl App {
                     .unwrap_or_else(|| Atlas::new(&self.sim)),
             );
             self.following = true;
-            self.focused = lead(&self.sim);
+            self.focused = self.live_lead();
         }
         self.preview_atlas = None;
         self.camera = Camera::Manual;
         self.turn = 0.;
         self.set_toast("VIEW", view.view().title().to_owned());
+    }
+
+    pub(super) fn live_lead(&self) -> usize {
+        self.atlas
+            .as_ref()
+            .and_then(|atlas| {
+                let (slot, worker) = atlas.recovery()?.owner(&atlas.teams(&self.sim))?;
+                (slot == atlas.active()).then_some(worker)
+            })
+            .unwrap_or_else(|| lead(&self.sim))
     }
 
     pub(super) fn select_project(&mut self, slot: usize) {
@@ -58,7 +68,7 @@ impl App {
         } else {
             1.
         };
-        self.focused = lead(&self.sim);
+        self.focused = self.live_lead();
         self.following = true;
         self.toast = None;
     }
@@ -91,7 +101,7 @@ impl App {
         self.preview_atlas = None;
         self.turn = if self.paused { 0. } else { 1. };
         self.following = true;
-        self.focused = lead(&self.sim);
+        self.focused = self.live_lead();
         self.toast = None;
     }
 
@@ -152,7 +162,7 @@ impl App {
             (_, false) => Camera::Tour(0),
         };
         self.following = true;
-        self.focused = lead(&self.sim);
+        self.focused = self.live_lead();
     }
 
     /// Run the normal six-team clock up to a real event. This also works
@@ -220,9 +230,6 @@ impl App {
             .position(|&slot| slot == atlas.active())
             .unwrap();
         let next = |step| order[(current + step) % PROJECT_COUNT];
-        let repair = atlas
-            .recovery()
-            .and_then(|d| d.owner(&atlas.teams(&self.sim)));
         match &mut self.camera {
             Camera::Manual => {}
             Camera::Tour(ms) => {
@@ -238,7 +245,10 @@ impl App {
                     return;
                 }
                 *ms = ms.saturating_add(dt_ms);
-                if let Some((slot, _)) = repair {
+                if let Some((slot, _)) = atlas
+                    .recovery()
+                    .and_then(|d| d.owner(&atlas.teams(&self.sim)))
+                {
                     *ms = 0;
                     self.select_project(slot);
                 } else if let Some(slot) =
@@ -256,9 +266,7 @@ impl App {
             }
         }
         if self.following {
-            self.focused = repair
-                .filter(|(slot, _)| self.atlas.as_ref().is_some_and(|a| a.active() == *slot))
-                .map_or_else(|| lead(&self.sim), |(_, worker)| worker);
+            self.focused = self.live_lead();
         }
     }
 }

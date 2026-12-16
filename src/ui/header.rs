@@ -46,7 +46,14 @@ pub fn render_header(
         .iter()
         .filter(|n| matches!(n.alert, Some(crate::sim::TaskAlert::Failed(_))))
         .count();
-    let active_cnt = snap.active_count.saturating_sub(stopped);
+    let response = snap
+        .atlas
+        .as_ref()
+        .and_then(|a| a.projects[a.active].repair);
+    let active_cnt = snap.atlas.as_ref().map_or_else(
+        || snap.active_count.saturating_sub(stopped),
+        |a| a.projects[a.active].running,
+    );
     let blocked = snap.blocked_count();
     let wait_cnt = snap.waiting_count + snap.sprinting_count;
 
@@ -74,12 +81,12 @@ pub fn render_header(
     let repo_badge = format!(" {} ", mission.repo_name);
     let mission_click_w = (display_width(&company_badge) + display_width(&repo_badge)) as u16;
 
-    let branch_badge = if left_avail_w >= 122 {
+    let mut branch_badge = if left_avail_w >= 122 {
         format!(" ⎇ {} ", truncate_to_width(&mission.branch, 22))
     } else {
         String::new()
     };
-    let sprint_badge = if left_avail_w >= 76 {
+    let mut sprint_badge = if left_avail_w >= 76 {
         format!("│ sprint-{} ", snap.sprint_number)
     } else {
         String::new()
@@ -91,11 +98,12 @@ pub fn render_header(
         format!("· {wait_cnt} WAIT ")
     };
     let incident = snap.incident();
-    let ci_ok_badge = match incident {
-        Some((_, alert)) => format!("CI {} ", alert.label()),
-        None => format!("CI ✓ {} ", snap.tests_passed),
+    let ci_ok_badge = match (response, incident) {
+        (Some(r), _) => format!("{} {}% ", r.job.label(), r.job.percent()),
+        (_, Some((_, alert))) => format!("CI {} ", alert.label()),
+        _ => format!("CI ✓ {} ", snap.tests_passed),
     };
-    let ci_diff_badge = if left_avail_w >= 100 {
+    let mut ci_diff_badge = if left_avail_w >= 100 && response.is_none() {
         format!("+{}/-{} ", snap.total_added, snap.total_removed)
     } else {
         String::new()
@@ -117,6 +125,16 @@ pub fn render_header(
         + display_width(&agents_txt);
     if left_avail_w >= 86 {
         fixed_cols += 2 + display_width(&ci_ok_badge) + display_width(&ci_diff_badge);
+    }
+
+    // Give the live status and roster priority over optional git metadata.
+    // Long branch names or late sprint counters can otherwise clip the last badge.
+    for badge in [&mut ci_diff_badge, &mut branch_badge, &mut sprint_badge] {
+        if fixed_cols <= left_avail_w as usize {
+            break;
+        }
+        fixed_cols -= display_width(badge);
+        badge.clear();
     }
 
     let mut row1_spans = vec![
@@ -171,7 +189,11 @@ pub fn render_header(
 
     if left_avail_w >= 86 {
         row1_spans.push(Span::styled("│ ", dim));
-        let ci_style = incident.map_or(ok, |(_, a)| ok.fg(crate::ui::alert_color(a, theme)));
+        let ci_style = if response.is_some() {
+            ok.fg(theme.warn)
+        } else {
+            incident.map_or(ok, |(_, a)| ok.fg(crate::ui::alert_color(a, theme)))
+        };
         row1_spans.push(Span::styled(ci_ok_badge, ci_style));
         row1_spans.push(Span::styled(
             ci_diff_badge,
@@ -261,6 +283,22 @@ pub fn render_header(
         return;
     }
 
+    if let Some(job) = response {
+        let line = Line::from(vec![
+            Span::styled(
+                format!(" {} ", job.job.label()),
+                base_bg.bg(theme.warn).fg(theme.pill_fg_on(theme.warn)),
+            ),
+            Span::styled(
+                format!("  {}  {}  ", job.handle, job.delivery.file),
+                base_bg,
+            ),
+            Span::styled(job.job.task(), ok.fg(theme.fg_bright)),
+            Span::styled(format!("   {}%", job.job.percent()), ok.fg(theme.warn)),
+        ]);
+        frame.render_widget(line, Rect::new(area.x, area.y + 1, area.width, 1));
+        return;
+    }
     // On failure, replace the milestone rail with the cause and affected work.
     if let Some((node, alert)) = incident {
         let color = crate::ui::alert_color(alert, theme);
