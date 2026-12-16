@@ -7,6 +7,7 @@
 3. **Add a Light or Dark Color Theme** (`ThemePalette` — single-point registration in `src/theme/mod.rs`).
 4. **Add a Task Report** (`PersonaSpec` — `src/agents/`).
 5. **Add a Custom Startup Mission via TOML** (zero recompile required).
+6. **Edit a Time Atlas scene** with six projects, release dependencies and recovery cues.
 
 ---
 
@@ -32,7 +33,7 @@ All collaboration UIs consume the read-only [`CollabSnapshot`](../src/collab/mod
    impl CollabView for SequenceSwimlaneView {
        fn id(&self) -> &'static str { "swimlane" }
        fn aliases(&self) -> &'static [&'static str] { &["lanes", "seq"] }
-       fn quick_toggle_key(&self) -> Option<char> { Some('e') } // optional 1-key shortcut!
+       fn quick_toggle_key(&self) -> Option<char> { Some('u') } // optional 1-key shortcut!
        fn short_label(&self) -> &'static str { "swimlane" }
        fn topology_tag(&self) -> &'static str { "Top Deck" }
        fn title(&self) -> &'static str { "Sequence Swimlane Timeline" }
@@ -62,7 +63,7 @@ All collaboration UIs consume the read-only [`CollabSnapshot`](../src/collab/mod
 
 That's it! The new view is **automatically**:
 - Accepted by `--board swimlane` (and aliases `--board lanes`) and `board = "swimlane"` in TOML;
-- Bound to hotkey `e` (if `quick_toggle_key()` returned `Some('e')`) and included in `b` / `B` cycling;
+- Bound to hotkey `u` (if `quick_toggle_key()` returned `Some('u')`) and included in `b` / `B` cycling;
 - Listed in `imbusy --list` and selectable with live background preview inside the **In-App Studio Switcher (`s`)**!
 
 ---
@@ -99,6 +100,19 @@ Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. S
 
 ## 6. Editing the Time Atlas
 
-The spread has three projects on each page. Keep the IDs and slot order in [the project catalog](../src/content/atlas.rs) consistent with the [delivery routes](../src/sim/atlas.rs) and [tour order](../src/app/atlas.rs). A role's task, file and [verification example](../src/content/atlas/reports.rs) should describe the same work. Commands are display strings only.
+Each [scene](../src/content/atlas/scenes.rs) places three teams on each page. The first three slots share an organization. The scene fixes the tour order, warm-up times, animated motif and delivery routes. Use `imbusy --list --scene cutover` to inspect an example.
 
-Run `cargo test --test atlas_simulation --test time_atlas` to check that a failed gate blocks its export, independent work continues, and a delivery can only be consumed once. Use `make preview-atlas` to regenerate the [sample spread](../assets/preview-atlas.svg). The [animated preview](../assets/atlas.gif) uses the same settings and samples the first 12 seconds at 100 ms intervals.
+1. Put six project briefs in one module, following [the festival](../src/content/atlas/scenes/festival.rs). Keep project IDs and ticket prefixes unique. Give each of the 24 roles a short name, a full assignment and a matching [file](../src/content/atlas/reports.rs). Inspect a team with `imbusy --list --mission live-cast`.
+2. Connect the zero-based slots with `send(from, to, file, stage)`. Routes must form an acyclic graph. A relay with incoming routes waits for all inputs before exporting. Use a shared final team for a joint release, or follow Meridian for independent projects.
+3. Add `.risk(...)` to a route for a repair. A rebuild runs at the sender. A replay or resync runs at the receiver. Rollback needs multiple incoming files to revoke. Keep incident text short enough for the compact header. Commands and files are simulated.
+4. Register the scene in `SCENES`. For new artwork, add a motif in [emblems.rs](../src/ui/views/atlas/book/emblems.rs). Check the scene order, expected incident count and task totals in the tests when adding a cast.
+
+Run the integration tests and check the result at 80×24 and 144×40.
+
+```sh
+cargo test --locked --test scene_catalog --test scene_simulation --test scene_controls
+cargo test --locked --test atlas_simulation --test time_atlas
+cargo run --release --locked -- --scene festival --cue resync --seed 42 -n 8
+```
+
+Use `make preview-atlas` to regenerate the [Meridian spread](../assets/preview-atlas.svg). The [scene reel](../assets/scenes.gif) combines 200 frames exported with `--dump-svg` at 100 ms intervals across the four joint releases.

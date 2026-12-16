@@ -10,7 +10,15 @@
 4. [`CollabSnapshot`](../src/collab/mod.rs) projects the selected team's tasks, dependency edges and stage progress. [`AtlasSnapshot`](../src/collab/atlas.rs) adds six summaries and the delivery routes. The displayed percentage averages worker progress and reserves the last percent for the merge. Automatic focus prioritizes a failed check, an arriving dependency, the active gate and then other active work.
 5. [Time Atlas](../src/ui/views/atlas/mod.rs) draws project cards around [a Braille canvas](../src/ui/views/atlas/book.rs). Each cell has two by four dots. The colored paths share cubic curves with the moving files. The number of strands scales with row count, grouping workers when needed. A returning gold wave marks a merge. The [detail area](../src/ui/views/atlas/detail.rs) uses the selected team's actual task report and event log.
 
-Keyboard and mouse events become [`AppAction`](../src/action.rs) values. The renderer rebuilds the hit map on every frame and isolates modal controls from the board beneath them. [`make bench`](../examples/bench_resource.rs) measures 2,000 frames for a single team and a six-team tour using an in-memory terminal. Its timings exclude terminal I/O.
+Keyboard and mouse events become [`AppAction`](../src/action.rs) values. The renderer rebuilds the hit map on every frame and isolates modal controls from the board beneath them. [`make bench`](../examples/bench_resource.rs) measures 2,000 frames for a single team, the Meridian tour and the cross-scene showcase using an in-memory terminal. Its timings exclude terminal I/O.
+
+## Scenes and release barriers
+
+The [scene registry](../src/content/atlas/scenes.rs) defines the six projects, warm-up times, camera order, routes and possible incidents in each scene. Meridian ships independent releases. In the other four scenes, a relay needs every input and a completed local merge before it can publish. A shipped team waits for the rest of the cast. After the final release the atlas keeps the outcome on screen for 4.5 simulated seconds, then starts a new round or moves on in showcase mode.
+
+A [delivery](../src/sim/atlas/delivery.rs) carries its revision and attempt number. A bad exposure goes back to the sender for a rebuild. Replay and resync validate a complete set at the receiver. Rollback withdraws every input to the affected team and sends the same revisions again. The owner hands the work to a reviewer halfway through the repair. The [checklist](../src/ui/views/atlas/handoffs.rs) and zoomed report keep this work separate from the original local task.
+
+The [camera](../src/app/atlas.rs) can tour on a fixed timer or follow live incidents until release. A cue advances the six simulations in 50 ms steps to the matching event, preserving history and pause state. Switching between teams in a scene preserves all six sessions. Confirming a scene selection starts a fresh cast.
 
 ## Read-only task reports
 
@@ -34,7 +42,7 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
 │   • `UiFrameContext` + `UiHitMap` (clickable header/footer pills & modals)  │
 │   • `views/` (`BUILTIN_COLLAB_VIEWS`: Atlas, Stories, Book, Kanban…)        │
 │   • `loom/` (`VectorCrtCanvas` reusable 2x4 High-PPI CRT/Plotter engine)    │
-│   • `switcher.rs` (5-tab Studio Switcher), `transcript.rs`, `highlight.rs`  │
+│   • `switcher.rs` (6-tab Studio Switcher), `transcript.rs`, `highlight.rs`  │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ (one-way)
                                        ▼
@@ -60,7 +68,7 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
 │   • `theme/`: 8 Dark & Light palettes + WCAG ~6:1 `adapt_accent`            │
 │   • `layout/`: `TilingStrategy` trait & `BUILTIN_LAYOUTS`                   │
 │   • `agents/`: 12 coding and 4 creative reports for simulated task events   │
-│   • `content/`: `CodeLang`, 14 missions, polyglot code/diff/RFC `.rodata`   │
+│   • `content/`: `CodeLang`, 38 missions, polyglot code/diff/RFC `.rodata`   │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,7 +76,8 @@ The report ID selects a summary. `EventFormat` selects how actions are printed. 
 
 ```text
 src/
-├── main.rs              # Thin binary entrypoint, `--list` catalog & `--dump-svg` dispatch
+├── main.rs              # Thin binary entrypoint, terminal & `--dump-svg` dispatch
+├── catalog.rs           # `--list` overview, scene routes and mission tasks
 ├── lib.rs               # Library root for integration tests & benchmarks
 ├── action.rs            # `AppAction`, `SwitcherTab`, `SwitchToast` & `UiHitMap` hit-testing
 ├── cli.rs               # Pure declarative Clap CLI flags (zero internal module imports)
@@ -78,7 +87,7 @@ src/
 │   └── mod.rs           # Layer-0 Unicode display-width, truncation & path helpers
 ├── app/
 │   ├── mod.rs           # `App` state reducer (`dispatch`), polarity memory & event loop
-│   ├── atlas.rs         # Shared simulation clock, tour and manual selection
+│   ├── atlas.rs         # Simulation clock, event cues, camera and team selection
 │   ├── keymap.rs        # Stateless keyboard & mouse -> `AppAction` translator
 │   └── switcher.rs      # `SwitcherSession` live-preview & rollback state machine
 ├── collab/
@@ -101,19 +110,22 @@ src/
 │   ├── chrome.rs        # Session telemetry, shared colors and cell-width helpers
 │   └── chrome/          # Report summaries, transfer meters and event formats
 ├── content/
-│   ├── atlas.rs         # Six partner projects and their domain examples
+│   ├── atlas.rs         # Meridian, role definitions and catalog lookup
+│   ├── atlas/scenes.rs  # Five casts, delivery routes and scripted incidents
+│   ├── atlas/scenes/    # Four sets of six projects with 24 assignments each
 │   ├── atlas/reports.rs # Per-role files and checks
 │   ├── tasks.rs         # Mission-specific short names, task titles and retry scenarios
 │   ├── modality.rs      # ★ `AgentModality` (Code/Text/Image/Video/Audio) & `ModalityTelemetry`
 │   ├── multimodal.rs    # ★ Screenplay, diffusion keyframe, cinema shot & audio stem corpus
 │   ├── lang.rs          # `CodeLang` enum (13 languages & formats)
-│   ├── missions.rs      # 12 engineering and 2 studio missions including the atlas
+│   ├── missions.rs      # 30 atlas projects and eight standalone missions
 │   ├── snippets.rs      # Idiomatic code & unified diff blocks
 │   ├── docs.rs          # RFCs, ADRs, ASCII diagrams & benchmark tables
 │   └── thoughts.rs      # Reasoning traces, verification commands & self-healing fixes
 ├── sim/                 # Pure headless simulation (zero `ratatui` or `theme` imports!)
 │   ├── mod.rs           # `Simulation` coordinator & team/mission mutators
-│   ├── atlas.rs         # Teams, versioned deliveries and merge barriers
+│   ├── atlas.rs         # Teams, delivery routing, release barriers and rounds
+│   ├── atlas/delivery.rs # Version, repair timing, owner and retry state
 │   ├── dag.rs           # Multi-wave causal `SprintDag` (`G1..G5`)
 │   ├── progress.rs      # Zeno exponential-asymptotic progression + completion sprint
 │   ├── rng.rs           # Deterministic Xoshiro256++ PRNG
@@ -122,7 +134,7 @@ src/
 └── ui/
     ├── mod.rs           # Single-snapshot `render_workspace` stage compositor
     ├── context.rs       # Read-only `UiFrameContext` & `SwitcherModalView`
-    ├── switcher.rs      # ★ Interactive 5-Tab In-App Studio Switcher Modal
+    ├── switcher.rs      # ★ Interactive 6-Tab In-App Studio Switcher Modal
     ├── header.rs        # Command Deck, clickable Switcher pills & sprint timeline
     ├── overlays.rs      # Help and task report catalog
     ├── pane.rs          # Task title, state, activity log and handoff progress

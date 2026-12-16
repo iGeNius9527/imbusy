@@ -8,7 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- [Time Atlas](assets/atlas.gif) shows six engineering projects across three organizations. Colored threads follow each team's progress, gold sparks carry versioned files and a pulse marks each merge.
+- [Four new Time Atlas scenes](assets/scenes.gif) follow an eclipse, a live festival, a database migration and a multiplayer launch. They add 24 projects, 576 role assignments, 27 handoff routes and eight cross-project incidents.
+- Repairs can rebuild a file, resync streams, replay a check or roll back a whole set of inputs. The active task, reviewer, held dependencies and release outcome appear in the atlas and in the recovery report.
+- Choose a scene with `e` or `--scene`. Follow a full release with `x` or `--showcase`. Press `.` to step between events or use `--cue` to start at a specific event. A [sample configuration](examples/showcase.toml) opens the showcase.
+- `--list --scene <id>` prints a delivery map with playable cues. `--list --mission <id>` shows assignments by stage and accepts a team size with `-n`.
+- [Meridian Works](assets/atlas.gif), the default Time Atlas scene, shows six engineering projects across three organizations. Colored threads follow each team's progress, gold sparks carry versioned files and a pulse marks each merge.
 - `--tour` and `o` turn the page every nine simulated seconds. Select a project or delivery with the mouse, use the arrow keys to change projects and pin agents, or press `End` to follow the active task.
 - The `stories` view shows a dependency tree, a stage index and an activity log. Press `y` to open it for the current project.
 - **Story Beats chronicle (`sim::StoryBeat`)**: timestamped `StoryBegins` / `ChapterSealed` / `NexusEvent` / `MainlineWeave` beats exposed through `CollabSnapshot::beats`.
@@ -22,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report summaries count recorded edits. Scrolling back hides later command outcomes.
 - Binary archives now include project licenses and target-specific dependency notices. The full Apache 2.0 text replaces the incomplete copy.
 - The ninth view, `atlas`, opens by default. Existing missions and custom missions still start in `stories` unless a board or tour is requested. Press `a` to open the atlas. The initial agent count applies to each project and subsequent team changes affect the selected project.
-- Rust callers can advance the full session with `App::advance`. Simulations share the mission catalog through `Arc<[MissionSpec]>`. The benchmark now exercises a single project and the six-project tour.
+- Rust callers can advance the full session with `App::advance`. Simulations share the mission catalog through `Arc<[MissionSpec]>`. The benchmark exercises a single project, the six-project tour and the incident showcase.
 
 ## [0.1.0] - 2026-12-08
 

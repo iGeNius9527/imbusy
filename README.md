@@ -8,28 +8,45 @@
 
 </div>
 
-Put `imbusy` on your second monitor and go get coffee. The agents have just reversed a current in the Pacific. By the time you get back, they’ll have fixed the math and shipped the data to a reef survey team across the page. The night trains will have kept running throughout.
+Put `imbusy` on your second monitor and go get coffee. Four stages are about to go live. You get back to find the audio and lighting teams ready, the broadcast stuck at **99%** and three teams waiting for the next downbeat. The captions are eight frames late.
 
 **Your actual backlog will be exactly where you left it.**
 
-![Six teams work across the Time Atlas. A failed check recovers and a gold spark carries ocean data across the fold to the reef team.](assets/atlas.gif)
+![A 20-second cut of four terminal scenes showing eclipse reconstruction, a live caption resync, a database rollback and a co-op replay.](assets/scenes.gif)
 
-`imbusy` is a deliberately useless terminal screensaver. It fills your screen with scrolling code, diffs, test results and a surprisingly busy dependency tree. Everything runs locally from scripted scenarios. **Zero LLM calls, zero API keys, zero tokens.** The agents never execute the commands on screen or edit your project.
+`imbusy` is an offline terminal screensaver. Local scripts simulate the code, commands, tests and file deliveries. **Zero LLM calls, zero API keys, zero tokens.** The agents never execute the commands on screen or edit your project.
 
-[Zoom in on the atlas](assets/preview-atlas.svg) · [See all 20 panes](assets/preview-swarm20.svg) · [Try the light theme](assets/preview-kanban-light.svg)
+[Watch the ocean handoff](assets/atlas.gif) · [Zoom in on the atlas](assets/preview-atlas.svg) · [See all 20 panes](assets/preview-swarm20.svg) · [Try the light theme](assets/preview-kanban-light.svg)
 
 ## Quick start
 
-Grab [Rust and Cargo](https://rustup.rs/) (Rust 1.88 or newer) and open a terminal. Install once, then run it whenever your second monitor looks suspiciously empty.
+Install [Rust and Cargo](https://rustup.rs/) (Rust 1.88 or newer). From the repository root, run the showcase.
 
 ```sh
-cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
-imbusy
+cargo run --release --locked -- --showcase -n 8 --seed 42
 ```
 
-The default view is **Time Atlas**. Use a truecolor terminal and a monospace font with Braille glyphs. All six projects and three delivery routes fit at 80×24. At 144×40 you can also read the live code and delivery log. Press `Space` to freeze the action and `q` to quit. Once built, it runs offline.
+Run `cargo install --locked --path .` once to use the short `imbusy` commands below from any directory. Once built, it runs offline. Use a truecolor terminal and a monospace font with Braille glyphs. **80×24** fits all six projects and up to seven delivery routes. At **144×40** you can also follow the live code, recovery checklist and handoff status side by side.
+
+### Choose a scene
+
+`--showcase` opens on the eclipse and follows each incident from the first responder to the reviewer. The camera stays in the scene until all six projects ship. Press `Space` to pause, then `.` to step to the next incident or release. Press `Enter` for a full task report, `Esc` to return and `q` to quit.
+
+| Scene | What to watch | Jump in |
+| --- | --- | --- |
+| `eclipse` Chasing Totality | Twelve observatories build a single mosaic. Rebuild the exposures and trace a seam to station 07. | `imbusy --scene eclipse --cue rebuild` |
+| `festival` Midnight Encore | Four stages share a beat. Sync captions with sound and lighting, then recover missing segment 218. | `imbusy --scene festival --cue resync` |
+| `cutover` The Last Write | Resolve a key collision across 64 shards. A 920 ms canary lag forces the team to withdraw both inputs and retry. | `imbusy --scene cutover --cue rollback` |
+| `skyward` Isles of Zephyr | Two peers disagree on the world state. Replay tick 6144 and align the lobby clock before 128 explorers join. | `imbusy --scene skyward --cue replay` |
+| `meridian` Meridian Works | Deliver buoy readings to two teams while night trains ship independently and the planetarium waits for its star catalog. | `imbusy --scene meridian --cue handoff` |
+
+Five scenes span **30 projects**. Each of the first four brings four organizations through two cross-project incidents. Their 24 projects have 24 distinct assignments each, **576 in all**. Try `-n 24` for 144 agents at once, or `-n 1` to see a single agent per team cover both repair and review. Run `imbusy --list` to see the full catalog, including eight standalone missions.
+
+Press `e` to browse scenes. `Enter` starts a fresh cast and `Esc` keeps your session. Back on the atlas, use the left and right arrows to switch teams. Use `--cue incident` for the first cross-project failure or `--cue release` for the final delivery. Seeking advances the simulation, preserving file versions and task history. A [showcase config](examples/showcase.toml) is also available.
 
 ### Follow a file across the fold
+
+Running `imbusy` opens **Time Atlas** on Meridian. To tour just that scene, use the timed camera.
 
 ```sh
 imbusy --tour -n 8 --seed 42
@@ -70,8 +87,10 @@ imbusy -n 2 --layout grid --board minimal --personas patch,sidebar --mission neb
 # An entire film studio, just in time for the launch
 imbusy --mission lumina-film --board workflow --theme light
 
-# Browse every built-in view, palette, mission and report
+# Browse the catalog, then inspect a scene and its release team
 imbusy --list
+imbusy --list --scene cutover
+imbusy --list --mission zone-flip -n 24
 ```
 
 Use `--eco` to cap rendering at 8 FPS. Add `--use-cwd` to borrow the current folder name and Git branch as labels. Leave it off when sharing a screen if those names are private. The `DEMO` label stays visible, even with `--stealth` hiding the shortcuts.
@@ -83,7 +102,7 @@ The same simulation drives all nine views. Switch between the dependency tree, b
 
 | View | What you see |
 | --- | --- |
-| [`atlas`](assets/preview-atlas.svg) | Six concurrent projects across three organizations and their deliveries |
+| [`atlas`](assets/preview-atlas.svg) | Six concurrent projects across three or four organizations and their deliveries |
 | [`stories`](assets/preview.svg) | The dependency tree from the first task to the merge |
 | [`book`](assets/preview-book.svg) | Two banks of tasks linked down the middle |
 | [`observatory`](assets/preview-observatory.svg) | A wide map of the whole team |
@@ -100,7 +119,11 @@ The same simulation drives all nine views. Switch between the dependency tree, b
 | Key | Action |
 | --- | --- |
 | `Space` | Pause or resume |
-| `a` / `o` | Toggle the atlas or start and stop the tour |
+| `e` or `s` then `6` | Browse scenes. Start fresh with `Enter`, cancel with `Esc` |
+| `x` / `o` | Follow incidents across scenes or tour the current cast on a timer. Press again to stop |
+| `n` / `N` | Start the next or previous scene |
+| `.` | Step to the next incident or release, or the next handoff in Meridian. Works while paused |
+| `a` | Toggle the atlas and dependency tree |
 | `←` `→` / `↑` `↓` | Change projects or pin agents in the atlas. Move focus on other boards |
 | `Tab` / `Shift+Tab` | Focus the next or previous agent |
 | `z` or `Enter` | Zoom in or return to the split view |
@@ -125,7 +148,7 @@ With Git, Rust 1.88+ and Cargo installed, run these commands from a terminal.
 git clone https://github.com/iGeNius9527/imbusy.git
 cd imbusy
 cargo build --release --locked
-cargo run --release --locked -- --tour -n 8 --seed 42
+cargo run --release --locked -- --showcase -n 8 --seed 42
 ```
 
 The executable is `./target/release/imbusy` on macOS and Linux, or `.\target\release\imbusy.exe` on Windows. Run it directly or use `cargo install --locked --path .` to put `imbusy` on your Cargo bin path.
@@ -136,6 +159,7 @@ From the repository root, try the [sample mission](examples/custom_mission.toml)
 
 ```sh
 cargo run --release --locked -- --config examples/custom_mission.toml
+cargo run --release --locked -- --config examples/showcase.toml --scene cutover --cue rollback --seed 42 --width 144 --height 40 --dump-svg rollback.svg
 cargo run --release --locked -- --tour -n 8 --seed 42 --width 144 --height 40 --advance-ms 8050 --dump-svg busy.svg
 ```
 
