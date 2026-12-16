@@ -95,6 +95,7 @@ fn exports_cannot_bypass_a_failed_gate_or_merge_before_delivery() {
         }
         waiting |= atlas.waiting_for(3, teams[3]).is_some();
         match first.state {
+            DeliveryState::Repairing(_) => panic!("Meridian does not inject delivery failures"),
             DeliveryState::Waiting => assert!(!tide.dag_state.is_done()),
             DeliveryState::InTransit(_) => {
                 departure.get_or_insert(atlas.elapsed_ms);

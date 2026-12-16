@@ -29,6 +29,15 @@ pub const MAX_DEFAULT_AGENTS: usize = 20;
 pub const HARD_MAX_AGENTS: usize = 24;
 pub const MERGE_HOLD_MS: u32 = 1_100;
 
+/// A project either awaits inputs, may merge, or has joined a shared release
+/// and must keep that revision on display until the rest of the teams finish.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MergeGate {
+    Waiting,
+    Ready,
+    Parked,
+}
+
 /// Top-level multi-agent startup cluster simulation state driven by a causal `SprintDag`.
 pub struct Simulation {
     pub rng: FastRng,
@@ -470,12 +479,12 @@ impl Simulation {
     /// Steps the Chrono-Loom comets, wakes up agents whose unlocking comet physically arrived,
     /// advances active workers, and triggers multi-agent fan-out bursts when Key Gates finish!
     pub fn tick(&mut self, dt_ms: u32) -> bool {
-        self.tick_project(dt_ms, true)
+        self.tick_project(dt_ms, MergeGate::Ready)
     }
 
     /// A partner's export is a prerequisite for merging, not for starting
     /// independent local work. Only the atlas coordinates that extra barrier.
-    fn tick_project(&mut self, dt_ms: u32, can_merge: bool) -> bool {
+    fn tick_project(&mut self, dt_ms: u32, gate: MergeGate) -> bool {
         if dt_ms == 0 {
             return false;
         }
@@ -517,7 +526,11 @@ impl Simulation {
         // 2. If all waves converged into `main`, hold the golden Mainline Convergence state briefly
         // before launching the next Sprint Wave (`G1`)!
         if self.dag.convergence_hold_ms > 0 {
-            self.dag.convergence_hold_ms = self.dag.convergence_hold_ms.saturating_sub(dt_ms);
+            self.dag.convergence_hold_ms = self
+                .dag
+                .convergence_hold_ms
+                .saturating_sub(dt_ms)
+                .max(u32::from(gate == MergeGate::Parked));
             if self.dag.convergence_hold_ms == 0 {
                 self.start_next_sprint_wave();
                 any_dirty = true;
@@ -584,7 +597,7 @@ impl Simulation {
         }
 
         // 5. Check Fan-In Mainline Convergence Barrier (when on the final wave(s) and every agent is `GateDone`!)
-        if can_merge
+        if gate == MergeGate::Ready
             && self.dag.next_downstream_waves().is_empty()
             && !self.workers.is_empty()
             && self.workers.iter().all(|w| w.dag_state.is_done())

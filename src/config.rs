@@ -139,11 +139,8 @@ impl ResolvedConfig {
                     valid.join(", ")
                 )
             })?,
-            None if mission_query.is_none_or(|id| {
-                crate::content::atlas::PROJECTS
-                    .iter()
-                    .any(|p| p.id.eq_ignore_ascii_case(id))
-            }) =>
+            None if mission_query
+                .is_none_or(|id| crate::content::atlas::Scene::locate(id).is_some()) =>
             {
                 find_collab_view_index("atlas").expect("built-in atlas view")
             }

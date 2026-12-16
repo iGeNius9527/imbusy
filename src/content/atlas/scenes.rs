@@ -64,6 +64,9 @@ pub struct Scene {
     pub objective: &'static str,
     pub outcome: &'static str,
     pub projects: &'static [Project; 6],
+    /// The last team seals the joint release. Independent portfolios keep
+    /// shipping at their own pace and have no shared final gate.
+    pub finale: Option<usize>,
     pub routes: &'static [Route],
     pub tour: [usize; 6],
     pub warmup_ms: [u32; 6],
@@ -195,6 +198,7 @@ pub static SCENES: [Scene; 5] = [
         objective: "Ship the ocean, rail and planetarium releases",
         outcome: "Ocean, rail and sky releases delivered",
         projects: &PROJECTS,
+        finale: None,
         routes: &[
             send(0, 3, "currents.bin", CoreEngine),
             send(0, 4, "tides.csv", ApiSdk),
@@ -210,6 +214,7 @@ pub static SCENES: [Scene; 5] = [
         objective: "Stack 12 observatories into one eclipse mosaic",
         outcome: "Corona mosaic published with its shadow track",
         projects: &eclipse::PROJECTS,
+        finale: Some(5),
         routes: &[
             send(0, 3, "track.csv", CoreEngine),
             send(1, 3, "cloud.tif", ApiSdk),
@@ -236,6 +241,7 @@ pub static SCENES: [Scene; 5] = [
         objective: "Take four stages live on a single beat",
         outcome: "Encore cut ready in six languages",
         projects: &festival::PROJECTS,
+        finale: Some(5),
         routes: &[
             send(0, 1, "beat.ltc", CoreEngine),
             send(0, 2, "tempo.mid", CoreEngine),
@@ -263,6 +269,7 @@ pub static SCENES: [Scene; 5] = [
         objective: "Move 64 shards without losing a write",
         outcome: "All 64 shards agree on the new primary",
         projects: &cutover::PROJECTS,
+        finale: Some(5),
         routes: &[
             send(0, 3, "tail.wal", ApiSdk),
             send(1, 3, "base.parq", CoreEngine),
@@ -290,6 +297,7 @@ pub static SCENES: [Scene; 5] = [
         objective: "Open a floating world to 128 explorers",
         outcome: "All islands open for co-op exploration",
         projects: &skyward::PROJECTS,
+        finale: Some(5),
         routes: &[
             send(0, 1, "map.vox", CoreEngine),
             send(0, 3, "chunks.bin", ApiSdk),

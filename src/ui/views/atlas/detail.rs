@@ -300,6 +300,9 @@ pub(super) fn delivery_label(
             format!("SENDING {:>2}%", ms * 100 / TRANSIT_MS),
             theme.accent_primary,
         ),
+        DeliveryState::Repairing(job) => {
+            (format!("{} {}%", job.label(), job.percent()), theme.warn)
+        }
         DeliveryState::Received => ("RECEIVED".into(), theme.ok),
         DeliveryState::Integrated => ("MERGED".into(), theme.ok),
     }
@@ -426,6 +429,7 @@ fn exchanges(
             let time = item.at_ms / 1000;
             let (verb, ink) = match d.state {
                 DeliveryState::InTransit(_) => ("Sent", theme.accent_primary),
+                DeliveryState::Repairing(job) => (job.label(), theme.warn),
                 DeliveryState::Received => ("Received", theme.ok),
                 DeliveryState::Integrated => ("Merged", theme.ok),
                 DeliveryState::Waiting => continue,

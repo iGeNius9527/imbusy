@@ -64,8 +64,15 @@ impl App {
     pub(super) fn select_mission(&mut self, idx: usize) {
         let idx = idx % self.sim.missions.len();
         self.tour_ms = None;
-        self.select_project(Atlas::slot(&self.sim.missions[idx].id));
+        let (scene, slot) = Atlas::location(&self.sim.missions[idx].id);
+        let switching = self.atlas.as_ref().is_some_and(|a| a.scene.id != scene.id);
+        if !switching {
+            self.select_project(slot);
+        }
         if self.sim.select_mission(idx) {
+            if switching {
+                self.atlas = Some(Atlas::new(&self.sim));
+            }
             self.focused = if self.on_map() {
                 self.following = true;
                 lead(&self.sim)

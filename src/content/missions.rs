@@ -609,6 +609,6 @@ pub fn builtin_missions() -> Vec<MissionSpec> {
             ],
         },
     ];
-    missions.extend(super::atlas::PROJECTS.iter().map(|p| p.mission()));
+    missions.extend(super::atlas::all_projects().map(|p| p.mission()));
     missions
 }

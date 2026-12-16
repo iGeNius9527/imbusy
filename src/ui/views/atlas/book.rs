@@ -470,7 +470,7 @@ impl Geometry {
     }
 
     fn couriers(&self, canvas: &mut VectorCrtCanvas, atlas: &AtlasSnapshot<'_>, inks: &Inks) {
-        for link in atlas.links {
+        for link in &atlas.links {
             let DeliveryState::InTransit(ms) = link.state else {
                 continue;
             };

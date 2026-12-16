@@ -853,6 +853,10 @@ impl AgentWorker {
         }
     }
 
+    pub(super) fn note_partner_task(&mut self, detail: String) {
+        self.push_row(TranscriptRow::ThinkingTrace(detail));
+    }
+
     pub(super) fn note_partner_merge(&mut self, repo: &str, file: &str, version: u32) {
         self.push_row(TranscriptRow::ThinkingTrace(format!(
             "Merged {file} v{version} from {repo}."

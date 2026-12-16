@@ -4,10 +4,10 @@
 use std::collections::VecDeque;
 
 use crate::{
-    content::{MissionSpec, TaskName},
+    content::{MissionSpec, TaskName, atlas::Scene},
     sim::{
         HARD_MAX_AGENTS, MERGE_HOLD_MS, Simulation, TaskAlert,
-        atlas::{Atlas, Delivery, Exchange, PROJECT_COUNT, ROUTE_COUNT},
+        atlas::{Atlas, Delivery, Exchange, PROJECT_COUNT},
     },
 };
 
@@ -56,7 +56,12 @@ pub fn lead(sim: &Simulation) -> usize {
 pub struct AtlasSnapshot<'a> {
     pub projects: [ProjectSummary<'a>; PROJECT_COUNT],
     pub active: usize,
-    pub links: [Delivery; ROUTE_COUNT],
+    pub scene: &'static Scene,
+    pub links: Vec<Delivery>,
+    pub recovery: Option<(Delivery, usize, usize)>,
+    pub shipped: [bool; PROJECT_COUNT],
+    pub round: u32,
+    pub completed_at: Option<u64>,
     pub history: &'a VecDeque<Exchange>,
     pub elapsed_ms: u64,
     /// Signed fraction of a page turn remaining. Zero when the spread is still.
@@ -124,12 +129,24 @@ impl<'a> AtlasSnapshot<'a> {
             .count();
         Self {
             active: atlas.active(),
-            links: atlas.links.map(|mut link| {
-                if let Some(wave) = link.export_gate(teams[link.from]) {
-                    link.stage = wave.stage;
-                }
-                link
-            }),
+            scene: atlas.scene,
+            recovery: atlas
+                .recovery()
+                .and_then(|d| d.owner(&teams).map(|(slot, worker)| (*d, slot, worker))),
+            shipped: atlas.shipped,
+            round: atlas.round,
+            completed_at: atlas.completed_at,
+            links: atlas
+                .links
+                .iter()
+                .copied()
+                .map(|mut link| {
+                    if let Some(wave) = link.export_gate(teams[link.from]) {
+                        link.stage = wave.stage;
+                    }
+                    link
+                })
+                .collect(),
             history: &atlas.history,
             elapsed_ms: atlas.elapsed_ms,
             turn: 0.,
