@@ -35,7 +35,7 @@ theme = "ink"
 # Optional task report IDs (omit to choose by mission and task type):
 # personas = ["outline", "panel", "steps", "compact", "sidebar", "journal", "cards", "queue", "rail", "patch", "shell", "thread"]
 
-# Streaming speed multiplier (0.25 .. 4.0) and redraw frame cap (4 .. 60)
+# Initial speed multiplier (0.2 to 5.0) and redraw frame cap (4 to 60 FPS)
 speed = 1.0
 fps = 20
 

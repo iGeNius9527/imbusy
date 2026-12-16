@@ -8,16 +8,16 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-/// `imbusy` — Zero-token multi-agent coding TUI theater & pluggable collaboration UI lab.
+/// Command-line options for the offline multi-agent terminal simulator.
 #[derive(Debug, Clone, Parser)]
 #[command(
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Watch six projects exchange releases in the time atlas, or follow one team in read-only reports, dependency graphs and shared boards. All work is simulated locally. No external agents run."
+    long_about = "Watch six simulated teams exchange files, recover from failures and ship a release in Time Atlas. Everything runs offline. Try --showcase -n 8 --seed 42 for a guided tour."
 )]
 pub struct CliArgs {
-    /// Pin the initial number of simulated agents per project.
+    /// Set the initial number of simulated agents per project (1 to 24).
     #[arg(short = 'n', long = "agents")]
     pub agents: Option<usize>,
 
@@ -70,7 +70,7 @@ pub struct CliArgs {
     #[arg(long = "personas", value_delimiter = ',')]
     pub personas: Vec<String>,
 
-    /// Simulation streaming speed multiplier (`0.25` .. `4.0`).
+    /// Initial simulation speed multiplier (0.2 to 5.0).
     #[arg(long = "speed")]
     pub speed: Option<f32>,
 
@@ -78,7 +78,7 @@ pub struct CliArgs {
     #[arg(long = "fps")]
     pub fps: Option<u16>,
 
-    /// Ultra-low-power screensaver mode (8 FPS, gentler token cadence).
+    /// Cap rendering at 8 FPS and slow down playback.
     #[arg(long = "eco")]
     pub eco: bool,
 
@@ -114,7 +114,7 @@ pub struct CliArgs {
     #[arg(long = "height", default_value_t = 48)]
     pub height: u16,
 
-    /// List the catalog. Add --scene for handoffs or --mission for assignments.
+    /// List the catalog. Try --list --scene cutover or --list --mission zone-flip.
     #[arg(long = "list")]
     pub list: bool,
 }

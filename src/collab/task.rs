@@ -28,7 +28,7 @@ impl TaskPriority {
     }
 }
 
-/// Issue-tracker projection of one [`CollabNode`] for issue list collaboration UIs.
+/// An issue rendered from a single [`CollabNode`](crate::collab::CollabNode).
 #[derive(Debug, Clone)]
 pub struct TaskTicket<'a> {
     pub node_idx: usize,

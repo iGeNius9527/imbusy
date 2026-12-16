@@ -31,8 +31,8 @@ pub(crate) fn alert_color(
     }
 }
 
-/// Pure decoupled workspace renderer consuming a single [`UiFrameContext`] & [`CollabSnapshot`]
-/// and populating [`UiHitMap`] for mouse interaction without touching [`crate::app::App`].
+/// Draws the [`CollabSnapshot`](crate::collab::CollabSnapshot) in this
+/// [`UiFrameContext`] and rebuilds the [`UiHitMap`] for mouse input.
 pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
     let area = frame.area();
     let theme = ctx.theme;

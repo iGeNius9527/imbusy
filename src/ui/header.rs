@@ -1,7 +1,7 @@
-//! 2-row Startup Command Deck, Interactive Switcher Pills & Sacred Timeline Milestone Rail.
+//! Project status, view controls and milestones for the selected team.
 //!
-//! Consumes [`UiFrameContext`] & [`CollabSnapshot`] directly (zero [`crate::app::App`] coupling)
-//! and registers mouse-clickable switcher pills into [`UiHitMap`].
+//! Reads the [`CollabSnapshot`](crate::collab::CollabSnapshot) from the
+//! [`UiFrameContext`] and registers clickable controls in [`UiHitMap`].
 
 use ratatui::{
     Frame,
