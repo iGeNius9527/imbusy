@@ -202,6 +202,10 @@ fn previewing_the_map_never_adds_dependencies_to_a_standalone_project() {
     for confirm in [false, true] {
         a.dispatch(AppAction::OpenSwitcher(Some(SwitcherTab::CollabViews)));
         key(&mut a, KeyCode::Up);
+        assert_eq!(a.synergy_mode, SynergyMode::World);
+        render(&mut a, 144, 40);
+        assert!(a.atlas.is_none());
+        key(&mut a, KeyCode::Up);
         assert_eq!(a.synergy_mode, SynergyMode::Atlas);
         render(&mut a, 144, 40);
         assert!(a.atlas.is_none());

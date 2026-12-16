@@ -9,6 +9,8 @@ use super::CollabSnapshot;
 pub enum CollabStageLayout {
     /// Full-window project map with a selected team and a live report.
     Atlas,
+    /// Full-window World Tree with one branch per project, without tiled logs.
+    WorldTree,
     /// Open-Book split: `Left Agent Terminals │ Center Collaboration Spine │ Right Agent Terminals`.
     CenterSpine { width: u16 },
     /// Widescreen top collaboration deck (`height` rows) above tiled live task panes.

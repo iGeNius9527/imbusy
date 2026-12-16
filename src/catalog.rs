@@ -185,7 +185,7 @@ fn all(out: &mut impl Write) -> io::Result<()> {
 
     writeln!(
         out,
-        "\nTime Atlas scenes ({}) · --scene <id> or --showcase",
+        "\nTime Atlas and World Tree scenes ({}) · --scene <id> or --showcase",
         SCENES.len()
     )?;
     for scene in &SCENES {

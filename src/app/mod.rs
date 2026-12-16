@@ -41,7 +41,7 @@ const TOAST_DURATION_MS: u32 = 1_750;
 /// Extensible handle indexing into [`BUILTIN_COLLAB_VIEWS`].
 ///
 /// Provides named constants for the built-in paradigms (`Stories`, `Book`, `Observatory`, `Kanban`,
-/// `Jira`, `Workflow`, `Dock`, `Minimal`, `Atlas`) while automatically supporting any newly registered [`CollabView`] without enum edits.
+/// `Jira`, `Workflow`, `Dock`, `Minimal`, `Atlas`, `World`) while automatically supporting any newly registered [`CollabView`] without enum edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CollabViewHandle(pub usize);
 
@@ -58,7 +58,9 @@ impl CollabViewHandle {
 
     pub const Atlas: Self = Self(8);
 
-    pub const ALL: [Self; 9] = [
+    pub const World: Self = Self(9);
+
+    pub const ALL: [Self; 10] = [
         Self::Stories,
         Self::Book,
         Self::Observatory,
@@ -68,7 +70,12 @@ impl CollabViewHandle {
         Self::Dock,
         Self::Minimal,
         Self::Atlas,
+        Self::World,
     ];
+
+    pub fn is_portfolio(self) -> bool {
+        self.view().perspective() == crate::collab::CollabPerspective::Portfolio
+    }
 
     #[inline]
     pub fn index(self) -> usize {
@@ -179,7 +186,7 @@ impl App {
         };
 
         let synergy_mode = CollabViewHandle::from_index(cfg.view_idx);
-        let following = synergy_mode == CollabViewHandle::Atlas;
+        let following = synergy_mode.is_portfolio();
         let focused = if following { lead(&sim) } else { 0 };
         let atlas = following.then(|| Atlas::new(&sim));
         let mut app = Self {
@@ -365,7 +372,8 @@ impl App {
         let mission = self.sim.current_mission();
         let title = if self.on_map() {
             format!(
-                "imbusy demo — Time Atlas · {} · {} / {}",
+                "imbusy demo — {} · {} · {} / {}",
+                self.synergy_mode.view().title(),
                 self.current_scene().title,
                 mission.company,
                 mission.id
@@ -403,6 +411,17 @@ impl App {
     pub fn handle_key(&mut self, key: KeyEvent) {
         let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
         if let Some(action) = keymap::map_key_event(key, self.show_help, sw_tab) {
+            // The numbered markers on the World Tree are projects.
+            // A zoomed report keeps its usual worker shortcuts.
+            if self.synergy_mode == CollabViewHandle::World
+                && self.on_map()
+                && let AppAction::FocusPane(slot) = action
+            {
+                if slot < crate::sim::atlas::PROJECT_COUNT {
+                    self.dispatch(AppAction::FocusProject(slot));
+                }
+                return;
+            }
             self.dispatch(action);
         }
     }

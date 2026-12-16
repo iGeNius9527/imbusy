@@ -21,10 +21,11 @@ pub(super) enum Camera {
 
 impl App {
     pub(super) fn on_map(&self) -> bool {
-        self.synergy_mode == CollabViewHandle::Atlas && !self.zoomed
+        self.synergy_mode.is_portfolio() && !self.zoomed
     }
 
     pub(super) fn select_board(&mut self, view: CollabViewHandle) {
+        let keep_camera = self.on_map() && view.is_portfolio();
         self.zoomed = false;
         self.synergy_mode = view;
         if self.on_map() && self.atlas.is_none() {
@@ -37,7 +38,9 @@ impl App {
             self.focused = self.live_lead();
         }
         self.preview_atlas = None;
-        self.camera = Camera::Manual;
+        if !keep_camera {
+            self.camera = Camera::Manual;
+        }
         self.turn = 0.;
         self.set_toast("VIEW", view.view().title().to_owned());
     }
@@ -105,7 +108,9 @@ impl App {
             .position(|m| m.id == scene.projects[0].id)
             .expect("built-in scene has an opening project");
         self.zoomed = false;
-        self.synergy_mode = CollabViewHandle::Atlas;
+        if !self.synergy_mode.is_portfolio() {
+            self.synergy_mode = CollabViewHandle::Atlas;
+        }
         self.load_cast(idx);
         self.camera = if autoplay {
             Camera::Showcase(0)
@@ -143,10 +148,16 @@ impl App {
         self.set_toast("MISSION", format!("{} / {}", m.company, m.repo_name));
     }
 
-    pub(super) fn toggle_camera(&mut self, showcase: bool) {
-        if !self.on_map() {
+    fn return_to_map(&mut self) {
+        if self.synergy_mode.is_portfolio() {
+            self.zoomed = false;
+        } else {
             self.select_board(CollabViewHandle::Atlas);
         }
+    }
+
+    pub(super) fn toggle_camera(&mut self, showcase: bool) {
+        self.return_to_map();
         self.camera = match (self.camera, showcase) {
             (Camera::Showcase(_), true) | (Camera::Tour(_), false) => Camera::Manual,
             (_, true) => Camera::Showcase(0),
@@ -159,9 +170,7 @@ impl App {
     /// Run the normal six-team clock up to a real event. This also works
     /// while paused and leaves every transcript available for inspection.
     pub(super) fn seek_cue(&mut self, cue: Option<Cue>) {
-        if !self.on_map() {
-            self.select_board(CollabViewHandle::Atlas);
-        }
+        self.return_to_map();
         if cue.is_none()
             && matches!(self.camera, Camera::Showcase(_))
             && self
@@ -181,7 +190,16 @@ impl App {
             } else if cue.is_none() {
                 continue;
             }
-            if let Some((slot, worker)) = atlas.cue_target(&self.sim, cue) {
+            let target = atlas.cue_target(&self.sim, cue).or_else(|| {
+                if cue.is_none() && self.synergy_mode == CollabViewHandle::World {
+                    atlas
+                        .cue_target(&self.sim, Some(Cue::Join))
+                        .or_else(|| atlas.cue_target(&self.sim, Some(Cue::Fork)))
+                } else {
+                    None
+                }
+            });
+            if let Some((slot, worker)) = target {
                 self.select_project(slot);
                 self.turn = 0.;
                 self.toast = None;

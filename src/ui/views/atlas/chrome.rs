@@ -14,17 +14,24 @@ pub(super) fn header(
     let w = area.width;
     band(frame, area, theme.header_bg);
     let gold = color(inks.gold);
-    let title = if w >= 100 {
-        "  T I M E   A T L A S  "
-    } else {
-        " TIME ATLAS "
+    let world = ctx.collab_view.id() == "world";
+    let title = match (world, w >= 100) {
+        (true, true) => "  W O R L D   T R E E  ",
+        (true, false) => " WORLD TREE ",
+        (false, true) => "  T I M E   A T L A S  ",
+        (false, false) => " TIME ATLAS ",
     };
     let demo = if w >= 68 { " imbusy  DEMO " } else { " DEMO " };
     let mut left = Line::from(vec![
         Span::styled(demo, badge(theme, gold)),
         Span::styled(title, bold(gold)),
     ]);
-    if frame.area().height < 25 && w >= 40 {
+    if world && (52..100).contains(&w) {
+        left.push_span(Span::styled(
+            format!("  {} orgs  {} agents", atlas.orgs, atlas.agents),
+            fg(theme.fg),
+        ));
+    } else if frame.area().height < 25 && w >= 40 && !world {
         left.push_span(Span::styled(
             format!(" {} ", atlas.scene.id.to_uppercase()),
             bold(theme.fg_bright),
@@ -378,6 +385,11 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         return;
     }
     let compact = area.width < 109;
+    let (map_key, map_name) = if ctx.collab_view.id() == "world" {
+        ("a", "atlas")
+    } else {
+        ("u", "world")
+    };
     let buttons = [
         (
             "←→",
@@ -417,6 +429,14 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
                 "showcase"
             },
             AppAction::ToggleShowcase,
+        ),
+        (
+            map_key,
+            map_name,
+            AppAction::QuickToggleCollabView(
+                crate::ui::views::collab_view_by_quick_key(map_key.chars().next().unwrap())
+                    .unwrap_or(0),
+            ),
         ),
         (
             "y",
@@ -460,7 +480,9 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         .map(|(key, label, _)| display_width(key) as u16 + 1 + display_width(label) as u16 + gap);
     let mut required = 1 + widths.iter().sum::<u16>() - gap;
     // Both playback modes and the next event must fit at 80 columns.
-    for key in ["End", "d", "y", "s", "n", ".", "Space", "↑↓", "Enter", "o"] {
+    for key in [
+        "End", "d", "y", "s", "n", map_key, ".", "Space", "↑↓", "Enter", "o",
+    ] {
         if required <= area.width {
             break;
         }

@@ -186,7 +186,7 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
     assert_eq!(app.sim.workers.len(), 14);
 
     // 2. Verify dynamic plugin registries resolve all built-in IDs and aliases cleanly
-    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 9);
+    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 10);
     assert_eq!(
         find_collab_view_index("atlas"),
         Some(SynergyMode::Atlas.index())

@@ -36,6 +36,7 @@ fn headless_renders_across_counts_layouts_synergy_modes_themes_and_tiny_terminal
             app.theme_idx = theme_i;
             for s_mode in [
                 SynergyMode::Atlas,
+                SynergyMode::World,
                 SynergyMode::Stories,
                 SynergyMode::Book,
                 SynergyMode::Observatory,
@@ -88,7 +89,7 @@ fn headless_renders_across_counts_layouts_synergy_modes_themes_and_tiny_terminal
     assert!(svg_stories.contains("START"));
 
     // Verify Light theme aliases & Kanban / Jira / Workflow view snapshots
-    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 9);
+    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 10);
     let light_idx = find_theme_index("light").expect("light theme must exist");
     assert!(ALL_THEMES[light_idx].is_light);
     assert_eq!(find_theme_index("daylight"), Some(light_idx));

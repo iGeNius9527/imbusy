@@ -49,16 +49,17 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         return;
     }
 
-    if !ctx.zoomed
-        && matches!(
-            ctx.collab_view.stage_layout(area, n_workers),
-            CollabStageLayout::Atlas
-        )
-        && let Some(atlas) = &ctx.snapshot.atlas
-    {
-        views::atlas::render_workspace(frame, area, ctx, hit_map, atlas);
-    } else {
-        render_project(frame, area, ctx, hit_map);
+    match (
+        &ctx.snapshot.atlas,
+        ctx.collab_view.stage_layout(area, n_workers),
+    ) {
+        (Some(atlas), CollabStageLayout::Atlas) if !ctx.zoomed => {
+            views::atlas::render_workspace(frame, area, ctx, hit_map, atlas);
+        }
+        (Some(atlas), CollabStageLayout::WorldTree) if !ctx.zoomed => {
+            views::world::render_workspace(frame, area, ctx, hit_map, atlas);
+        }
+        _ => render_project(frame, area, ctx, hit_map),
     }
 
     if ctx.switcher.is_some() || ctx.show_help {

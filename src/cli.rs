@@ -14,7 +14,7 @@ use clap::Parser;
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Watch six simulated teams exchange files, recover from failures and ship a release in Time Atlas. Everything runs offline. Try --showcase -n 8 --seed 42 for a guided tour."
+    long_about = "Watch six simulated teams exchange files, recover from failures and ship a release in Time Atlas or World Tree. Everything runs offline. Try --showcase -n 8 --seed 42 for a guided tour."
 )]
 pub struct CliArgs {
     /// Set the initial number of simulated agents per project (1 to 24).
@@ -33,7 +33,7 @@ pub struct CliArgs {
     #[arg(short = 'l', long = "layout")]
     pub layout: Option<String>,
 
-    /// Collaboration view (`atlas`, `stories`, `book`, `observatory`, `kanban`, `issues`, `workflow`, `dock`, `minimal`).
+    /// Collaboration view (`atlas`, `world`, `stories`, `book`, `observatory`, `kanban`, `issues`, `workflow`, `dock`, `minimal`).
     #[arg(
         short = 'b',
         long = "board",
@@ -54,7 +54,7 @@ pub struct CliArgs {
     #[arg(long, conflicts_with = "tour")]
     pub showcase: bool,
 
-    /// Tour the Time Atlas, following each project for nine simulated seconds.
+    /// Tour the portfolio, following each project for nine simulated seconds.
     #[arg(long)]
     pub tour: bool,
 

@@ -5,6 +5,7 @@ mod book;
 mod chrome;
 mod detail;
 mod handoffs;
+pub mod world;
 
 use chrome::{chapter, footer, header, headline};
 

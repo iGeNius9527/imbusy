@@ -350,7 +350,7 @@ pub fn render_header(
                 base_bg.bg(theme.warn).fg(theme.pill_fg_on(theme.warn)),
             ),
             Span::styled(format!("  {}  ", snap.headline), base_bg),
-            Span::styled("a  Time Atlas", muted),
+            Span::styled("u  World Tree   a  Time Atlas", muted),
         ]);
         frame.render_widget(line, Rect::new(area.x, area.y + 1, area.width, 1));
         return;

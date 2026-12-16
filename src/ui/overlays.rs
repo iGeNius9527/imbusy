@@ -85,9 +85,9 @@ pub fn render_help_modal(
         .fg(theme.accent_secondary)
         .add_modifier(Modifier::BOLD);
 
-    let mut controls = vec![Line::styled(" TIME ATLAS", sec)];
+    let mut controls = vec![Line::styled(" WORLD TREE  /  TIME ATLAS", sec)];
     for (keys, label) in [
-        ("a / y", "Atlas / dependency tree"),
+        ("u / a / y", "World Tree / Atlas / tasks"),
         ("← →", "Change project"),
         ("↑ ↓ / Tab", "Pin an agent"),
         ("End", "Follow the active task"),
