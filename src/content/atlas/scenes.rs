@@ -68,6 +68,47 @@ impl Route {
     }
 }
 
+/// A bookmark is matched against simulated events, never a frame number.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cue {
+    Handoff,
+    Incident,
+    Repair(Recovery),
+    Release,
+}
+
+impl std::str::FromStr for Cue {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value.to_ascii_lowercase().as_str() {
+            "handoff" => Ok(Self::Handoff),
+            "incident" => Ok(Self::Incident),
+            "release" => Ok(Self::Release),
+            "rebuild" => Ok(Self::Repair(Recovery::Rebuild)),
+            "resync" => Ok(Self::Repair(Recovery::Resync)),
+            "rollback" => Ok(Self::Repair(Recovery::Rollback)),
+            "replay" => Ok(Self::Repair(Recovery::Replay)),
+            _ => Err(format!(
+                "unknown cue '{value}'. Choose handoff, incident, rebuild, resync, rollback, replay or release"
+            )),
+        }
+    }
+}
+
+impl Cue {
+    pub fn available_in(self, scene: &Scene) -> bool {
+        match self {
+            Self::Handoff => !scene.routes.is_empty(),
+            Self::Release => true,
+            Self::Incident => scene.routes.iter().any(|r| r.incident.is_some()),
+            Self::Repair(kind) => scene
+                .routes
+                .iter()
+                .any(|r| r.incident.is_some_and(|i| i.kind == kind)),
+        }
+    }
+}
+
 pub struct Scene {
     pub id: &'static str,
     pub title: &'static str,

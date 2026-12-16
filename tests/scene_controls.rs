@@ -275,3 +275,77 @@ fn every_scene_retains_its_cast_routes_and_recovery_details_when_resized() {
         assert!(saw_repair && saw_release);
     }
 }
+
+#[test]
+fn live_cues_seek_by_event_across_seeds_team_sizes_and_while_paused() {
+    for s in &SCENES[1..] {
+        for n in [1, 8, 24] {
+            let mut cfg = config(&["--scene", s.id]).unwrap();
+            cfg.exact_agents = Some(n);
+            cfg.seed = Some(200 + n as u64);
+            let mut a = App::from_config(cfg);
+            a.paused = true;
+            let mut expected = s
+                .routes
+                .iter()
+                .filter_map(|r| r.incident)
+                .collect::<Vec<_>>();
+            let mut last = 0;
+            for _ in 0..2 {
+                press(&mut a, KeyCode::Char('.'));
+                assert!(a.paused && !a.advance(1000));
+                let atlas = a.atlas.as_ref().unwrap();
+                let d = atlas.recovery().unwrap();
+                let repair = d.repair().unwrap();
+                assert_eq!(repair.elapsed_ms, 0);
+                assert!(atlas.elapsed_ms > last);
+                last = atlas.elapsed_ms;
+                expected.retain(|i| i.kind != repair.incident.kind);
+                let owner = d.owner(&atlas.teams(&a.sim)).unwrap();
+                assert_eq!((atlas.active(), a.focused), owner);
+            }
+            assert!(expected.is_empty());
+            press(&mut a, KeyCode::Char('.'));
+            let atlas = a.atlas.as_ref().unwrap();
+            assert_eq!(atlas.completed_at, Some(atlas.elapsed_ms));
+            assert_eq!(atlas.active(), s.finale.unwrap());
+            assert!(atlas.elapsed_ms > last);
+        }
+    }
+}
+
+#[test]
+fn named_cues_reach_the_same_revision_and_history_as_normal_playback() {
+    assert!(
+        config(&["--scene", "eclipse", "--cue", "rollback"])
+            .unwrap_err()
+            .contains("cutover")
+    );
+    assert!(config(&["--cue", "not-a-cue"]).is_err());
+    assert_eq!(scene(&app(&["--cue", "rollback"])), "cutover");
+    for s in &SCENES {
+        let mut queries = vec!["handoff", "release"];
+        queries.extend(
+            s.routes
+                .iter()
+                .filter_map(|r| r.incident.map(|i| i.kind.label())),
+        );
+        for cue in queries {
+            let a = app(&["--scene", s.id, "--cue", cue]);
+            let atlas = a.atlas.as_ref().unwrap();
+            assert!(
+                atlas
+                    .cue_target(&a.sim, Some(cue.parse().unwrap()))
+                    .is_some(),
+                "{cue}"
+            );
+            let mut b = app(&["--scene", s.id]);
+            play(&mut b, (atlas.elapsed_ms / 50) as usize);
+            let played = b.atlas.as_ref().unwrap();
+            assert_eq!(atlas.links, played.links);
+            assert_eq!(atlas.history, played.history);
+            assert_eq!(atlas.shipped, played.shipped);
+            assert_eq!(atlas.round, 1);
+        }
+    }
+}

@@ -4,7 +4,7 @@
 use super::{App, CollabViewHandle};
 use crate::{
     collab::atlas::lead,
-    content::atlas::{SCENES, Scene},
+    content::atlas::{Cue, SCENES, Scene},
     sim::{
         Simulation,
         atlas::{Atlas, PROJECT_COUNT},
@@ -153,6 +153,46 @@ impl App {
         };
         self.following = true;
         self.focused = lead(&self.sim);
+    }
+
+    /// Run the normal six-team clock up to a real event. This also works
+    /// while paused and leaves every transcript available for inspection.
+    pub(super) fn seek_cue(&mut self, cue: Option<Cue>) {
+        if !self.on_map() {
+            self.select_board(CollabViewHandle::Atlas);
+        }
+        if cue.is_none()
+            && matches!(self.camera, Camera::Showcase(_))
+            && self
+                .atlas
+                .as_ref()
+                .is_some_and(|a| a.completed_at.is_some())
+        {
+            self.cycle_scene(false, true);
+            return;
+        }
+        let Some(atlas) = &mut self.atlas else { return };
+        // Guard a live key press against a malformed future scene. Current
+        // graphs finish comfortably within three simulated minutes.
+        for step in 0..=3_600 {
+            if step > 0 {
+                atlas.tick(&mut self.sim, 50);
+            } else if cue.is_none() {
+                continue;
+            }
+            if let Some((slot, worker)) = atlas.cue_target(&self.sim, cue) {
+                self.select_project(slot);
+                self.turn = 0.;
+                self.toast = None;
+                self.following = true;
+                self.focused = worker.unwrap_or_else(|| lead(&self.sim));
+                if let Camera::Tour(ms) | Camera::Showcase(ms) = &mut self.camera {
+                    *ms = 0;
+                }
+                return;
+            }
+        }
+        self.set_toast("CUE", "No event found in the next three minutes".into());
     }
 
     /// Shared clock for the TUI, exported frames and headless playback.

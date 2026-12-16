@@ -93,6 +93,7 @@ pub fn render_help_modal(
         ("End", "Follow the active task"),
         ("e / n / N", "Scenes / next / prev"),
         ("x", "Start or stop showcase"),
+        (".", "Jump to the next cue"),
         ("o", "Start or stop the tour"),
         ("Enter / z", "Open or close report"),
         ("Space", "Pause or play"),
@@ -109,7 +110,9 @@ pub fn render_help_modal(
         ("[ / ]", "Slower / faster"),
         ("c", "Hide shortcuts"),
     ] {
-        if inner.height < 22 && matches!(keys, "g / w" | "i / f") {
+        if (inner.height < 23 && matches!(keys, "g / w" | "i / f"))
+            || (inner.height < 21 && keys == "l / v")
+        {
             continue;
         }
         controls.push(Line::from(vec![

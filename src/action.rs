@@ -124,6 +124,7 @@ pub enum AppAction {
     FocusProject(usize),
     ToggleTour,
     ToggleShowcase,
+    NextCue,
     SelectScene(usize),
     CycleScene {
         reverse: bool,

@@ -10,7 +10,7 @@ use crate::{
     cli::CliArgs,
     content::{
         MissionKind, MissionSpec,
-        atlas::{SCENES, Scene},
+        atlas::{Cue, SCENES, Scene},
         builtin_missions,
     },
     layout::{BUILTIN_LAYOUTS, LayoutMode, find_layout_index},
@@ -30,6 +30,7 @@ pub struct FileConfig {
     pub tour: Option<bool>,
     pub scene: Option<String>,
     pub showcase: Option<bool>,
+    pub cue: Option<String>,
     pub theme: Option<String>,
     pub mission: Option<String>,
     pub personas: Option<Vec<String>>,
@@ -72,6 +73,7 @@ pub struct ResolvedConfig {
     pub view_idx: usize,
     pub tour: bool,
     pub showcase: bool,
+    pub cue: Option<Cue>,
     pub theme_idx: usize,
     pub missions: Vec<MissionSpec>,
     pub mission_idx: usize,
@@ -136,6 +138,14 @@ impl ResolvedConfig {
         } else {
             (file_cfg.scene.as_deref(), file_cfg.mission.as_deref())
         };
+        let cue_query = cli.cue.as_deref().or_else(|| {
+            if cli.scene.is_some() || cli.mission.is_some() {
+                None
+            } else {
+                file_cfg.cue.as_deref()
+            }
+        });
+        let cue = cue_query.map(str::parse::<Cue>).transpose()?;
         let showcase = cli.showcase || (!cli.tour && file_cfg.showcase.unwrap_or(false));
         let tour = !showcase && (cli.tour || file_cfg.tour.unwrap_or(false));
         let scene = match scene_query {
@@ -143,6 +153,13 @@ impl ResolvedConfig {
                 let valid = SCENES.iter().map(|s| s.id).collect::<Vec<_>>().join(", ");
                 format!("unknown scene '{q}'. Available scenes: {valid}")
             })?),
+            None if mission_query.is_none()
+                && matches!(cue, Some(Cue::Repair(_) | Cue::Incident)) =>
+            {
+                SCENES
+                    .iter()
+                    .find(|s| cue.is_some_and(|c| c.available_in(s)))
+            }
             None if showcase && mission_query.is_none() => Scene::find("eclipse"),
             None => None,
         };
@@ -150,9 +167,12 @@ impl ResolvedConfig {
         let board_query = cli
             .board
             .as_deref()
-            .or((cli.tour || cli.showcase || cli.scene.is_some()).then_some("atlas"))
+            .or(
+                (cli.tour || cli.showcase || cli.scene.is_some() || cli.cue.is_some())
+                    .then_some("atlas"),
+            )
             .or(file_cfg.board.as_deref())
-            .or((tour || showcase).then_some("atlas"));
+            .or((tour || showcase || cue.is_some()).then_some("atlas"));
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -274,6 +294,26 @@ impl ResolvedConfig {
             ));
         }
 
+        if let Some(cue) = cue {
+            if BUILTIN_COLLAB_VIEWS[view_idx].id() != "atlas" {
+                return Err("--cue requires the atlas board".into());
+            }
+            let scene = Scene::locate(&missions[mission_idx].id).map_or(&SCENES[0], |(s, _)| s);
+            if !cue.available_in(scene) {
+                let available = SCENES
+                    .iter()
+                    .filter(|s| cue.available_in(s))
+                    .map(|s| s.id)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                return Err(format!(
+                    "cue '{}' is unavailable in '{}'. Try {available}",
+                    cue_query.unwrap_or_default(),
+                    scene.id
+                ));
+            }
+        }
+
         let persona_list = if !cli.personas.is_empty() {
             Some(&cli.personas)
         } else {
@@ -321,6 +361,7 @@ impl ResolvedConfig {
             view_idx,
             tour,
             showcase,
+            cue,
             theme_idx,
             missions,
             mission_idx,

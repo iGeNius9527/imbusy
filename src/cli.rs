@@ -46,6 +46,10 @@ pub struct CliArgs {
     #[arg(long)]
     pub scene: Option<String>,
 
+    /// Start at a handoff, incident, rebuild, resync, rollback, replay or release.
+    #[arg(long)]
+    pub cue: Option<String>,
+
     /// Follow incident owners and play the next scene after each release.
     #[arg(long, conflicts_with = "tour")]
     pub showcase: bool,

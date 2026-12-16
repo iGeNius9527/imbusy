@@ -7,7 +7,7 @@ mod delivery;
 use std::collections::VecDeque;
 
 use super::{MergeGate, Simulation};
-use crate::content::atlas::{PROJECTS, Recovery, SCENES, Scene};
+use crate::content::atlas::{Cue, PROJECTS, Recovery, SCENES, Scene};
 
 pub use delivery::{Delivery, DeliveryState, Repair, TRANSIT_MS};
 
@@ -127,6 +127,36 @@ impl Atlas {
             .zip(self.scene.routes)
             .find(|(d, r)| r.incident.is_some() && d.repair().is_some())
             .map(|(d, _)| d)
+    }
+
+    /// The first tick of a story event is a bookmark. A named cue can
+    /// target a particular repair, while interactive stepping stops at
+    /// each incident and the release. Meridian steps through exports.
+    pub fn cue_target(
+        &self,
+        foreground: &Simulation,
+        cue: Option<Cue>,
+    ) -> Option<(usize, Option<usize>)> {
+        if matches!(cue, None | Some(Cue::Release)) && self.completed_at == Some(self.elapsed_ms) {
+            return Some((self.scene.finale.unwrap_or(self.active), None));
+        }
+        if cue == Some(Cue::Handoff) || (cue.is_none() && self.scene.finale.is_none()) {
+            let d = self
+                .links
+                .iter()
+                .find(|d| d.state == DeliveryState::InTransit(0))?;
+            return Some((d.from, None));
+        }
+        let d = self.recovery()?;
+        let job = d.repair()?;
+        if job.elapsed_ms != 0
+            || !matches!(cue, None | Some(Cue::Incident))
+                && cue != Some(Cue::Repair(job.incident.kind))
+        {
+            return None;
+        }
+        let (slot, worker) = d.owner(&self.teams(foreground))?;
+        Some((slot, Some(worker)))
     }
 
     pub fn tick(&mut self, foreground: &mut Simulation, dt_ms: u32) -> bool {

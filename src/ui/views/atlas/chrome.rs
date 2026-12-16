@@ -400,6 +400,7 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
             AppAction::OpenSwitcher(Some(SwitcherTab::Scenes)),
         ),
         ("n", "next", AppAction::CycleScene { reverse: false }),
+        (".", "cue", AppAction::NextCue),
         (
             "x",
             if ctx.showcasing {
@@ -453,7 +454,7 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         .map(|(key, label, _)| display_width(key) as u16 + 1 + display_width(label) as u16 + gap);
     let mut required = 1 + widths.iter().sum::<u16>() - gap;
     // Keep the tour, help and quit controls reachable at 80 columns.
-    for key in ["End", "d", "y", "s", "n", "Space", "↑↓", "Enter", "o"] {
+    for key in ["End", "d", "y", "s", "n", ".", "Space", "↑↓", "Enter", "o"] {
         if required <= area.width {
             break;
         }

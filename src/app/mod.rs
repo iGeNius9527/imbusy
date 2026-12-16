@@ -182,7 +182,7 @@ impl App {
         let following = synergy_mode == CollabViewHandle::Atlas;
         let focused = if following { lead(&sim) } else { 0 };
         let atlas = following.then(|| Atlas::new(&sim));
-        Self {
+        let mut app = Self {
             scene_seed: sim.seed,
             scene_agents: initial_count,
             sim,
@@ -218,7 +218,11 @@ impl App {
             preferred_light_theme_idx,
             toast: None,
             dirty: true,
+        };
+        if let Some(cue) = cfg.cue {
+            app.seek_cue(Some(cue));
         }
+        app
     }
 
     #[inline]
@@ -522,6 +526,7 @@ impl App {
             }
             AppAction::ToggleTour => self.toggle_camera(false),
             AppAction::ToggleShowcase => self.toggle_camera(true),
+            AppAction::NextCue => self.seek_cue(None),
             AppAction::SelectScene(idx) => self.open_scene(idx, false),
             AppAction::CycleScene { reverse } => self.cycle_scene(reverse, false),
 

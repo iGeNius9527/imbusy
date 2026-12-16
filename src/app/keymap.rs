@@ -81,6 +81,7 @@ pub fn map_key_event(
         KeyCode::Char(' ') => Some(AppAction::TogglePause),
         KeyCode::Char('o') => Some(AppAction::ToggleTour),
         KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
+        KeyCode::Char('.') => Some(AppAction::NextCue),
         KeyCode::Char('e') => Some(AppAction::OpenSwitcher(Some(SwitcherTab::Scenes))),
         KeyCode::Char('n') => Some(AppAction::CycleScene { reverse: false }),
         KeyCode::Char('N') => Some(AppAction::CycleScene { reverse: true }),
