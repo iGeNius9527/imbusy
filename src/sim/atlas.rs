@@ -141,6 +141,43 @@ impl Atlas {
                 .find(|d| d.state == DeliveryState::InTransit(0))?;
             return Some((d.from, None));
         }
+        if cue == Some(Cue::Fork) {
+            // Stop as a producer opens its first path. A resend after a
+            // rollback is part of the original fork.
+            let d = self.links.iter().find(|d| {
+                d.state == DeliveryState::InTransit(0)
+                    && d.attempt == 1
+                    && self.scene.outputs(d.from) > 1
+                    && self.links.iter().filter(|p| p.from == d.from).all(|p| {
+                        matches!(
+                            p.state,
+                            DeliveryState::Waiting | DeliveryState::InTransit(0)
+                        )
+                    })
+            })?;
+            return Some((d.from, None));
+        }
+        if cue == Some(Cue::Join) {
+            // A receipt that immediately triggers a repair is not a join.
+            // Check the settled mailboxes after the whole tick, so replay
+            // and resync can complete an input set as well.
+            let d = self
+                .history
+                .iter()
+                .rev()
+                .take_while(|e| e.at_ms == self.elapsed_ms)
+                .map(|e| &e.delivery)
+                .find(|d| {
+                    d.state == DeliveryState::Received
+                        && self.scene.inputs(d.to) > 1
+                        && self
+                            .links
+                            .iter()
+                            .filter(|p| p.to == d.to)
+                            .all(|p| p.state == DeliveryState::Received)
+                })?;
+            return Some((d.to, None));
+        }
         let d = self.recovery()?;
         let job = d.repair()?;
         if job.elapsed_ms != 0

@@ -72,6 +72,8 @@ impl Route {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cue {
     Handoff,
+    Fork,
+    Join,
     Incident,
     Repair(Recovery),
     Release,
@@ -82,6 +84,8 @@ impl std::str::FromStr for Cue {
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value.to_ascii_lowercase().as_str() {
             "handoff" => Ok(Self::Handoff),
+            "fork" | "split" => Ok(Self::Fork),
+            "join" => Ok(Self::Join),
             "incident" => Ok(Self::Incident),
             "release" => Ok(Self::Release),
             "rebuild" => Ok(Self::Repair(Recovery::Rebuild)),
@@ -89,7 +93,7 @@ impl std::str::FromStr for Cue {
             "rollback" => Ok(Self::Repair(Recovery::Rollback)),
             "replay" => Ok(Self::Repair(Recovery::Replay)),
             _ => Err(format!(
-                "unknown cue '{value}'. Choose handoff, incident, rebuild, resync, rollback, replay or release"
+                "unknown cue '{value}'. Choose handoff, fork, join, incident, rebuild, resync, rollback, replay or release"
             )),
         }
     }
@@ -99,6 +103,8 @@ impl Cue {
     pub fn available_in(self, scene: &Scene) -> bool {
         match self {
             Self::Handoff => !scene.routes.is_empty(),
+            Self::Fork => scene.routes.iter().any(|r| scene.outputs(r.from) > 1),
+            Self::Join => scene.routes.iter().any(|r| scene.inputs(r.to) > 1),
             Self::Release => true,
             Self::Incident => scene.routes.iter().any(|r| r.incident.is_some()),
             Self::Repair(kind) => scene
@@ -125,6 +131,14 @@ pub struct Scene {
 }
 
 impl Scene {
+    pub fn inputs(&self, slot: usize) -> usize {
+        self.routes.iter().filter(|r| r.to == slot).count()
+    }
+
+    pub fn outputs(&self, slot: usize) -> usize {
+        self.routes.iter().filter(|r| r.from == slot).count()
+    }
+
     pub fn find(id: &str) -> Option<&'static Self> {
         SCENES.iter().find(|s| s.id.eq_ignore_ascii_case(id))
     }

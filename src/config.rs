@@ -154,7 +154,7 @@ impl ResolvedConfig {
                 format!("unknown scene '{q}'. Available scenes: {valid}")
             })?),
             None if mission_query.is_none()
-                && matches!(cue, Some(Cue::Repair(_) | Cue::Incident)) =>
+                && matches!(cue, Some(Cue::Repair(_) | Cue::Incident | Cue::Join)) =>
             {
                 SCENES
                     .iter()

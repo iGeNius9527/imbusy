@@ -11,6 +11,16 @@ use crate::{
     },
 };
 
+/// A compact, bounded status for each agent, including the background teams.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WorkerState {
+    #[default]
+    Queued,
+    Running,
+    Done,
+    Attention,
+}
+
 pub struct ProjectSummary<'a> {
     pub mission: &'a MissionSpec,
     pub total: usize,
@@ -19,6 +29,7 @@ pub struct ProjectSummary<'a> {
     pub blocked: usize,
     pub progress: f32,
     pub worker_progress: [f32; HARD_MAX_AGENTS],
+    pub workers: [WorkerState; HARD_MAX_AGENTS],
     pub task: TaskName,
     pub alert: Option<TaskAlert>,
     pub repair: Option<RecoverySummary>,
@@ -121,11 +132,22 @@ impl<'a> AtlasSnapshot<'a> {
             let mut progress = 0.;
             let repair = recovery.filter(|r| r.slot == i);
             let mut worker_progress = [0.; HARD_MAX_AGENTS];
+            let mut states = [WorkerState::Queued; HARD_MAX_AGENTS];
             for (i, worker) in workers.iter().enumerate() {
                 worker_progress[i] = worker.progress_value();
                 progress += worker_progress[i];
                 completed += usize::from(worker.dag_state.is_done());
-                if repair.is_some_and(|job| job.worker == i) {
+                let repairing = repair.is_some_and(|job| job.worker == i);
+                states[i] = if repairing || worker.alert.is_some() {
+                    WorkerState::Attention
+                } else if worker.dag_state.is_done() {
+                    WorkerState::Done
+                } else if worker.dag_state.is_active() || worker.dag_state.is_unlocking() {
+                    WorkerState::Running
+                } else {
+                    WorkerState::Queued
+                };
+                if repairing {
                     running += 1;
                 } else {
                     blocked += usize::from(matches!(worker.alert, Some(TaskAlert::Blocked(_))));
@@ -150,6 +172,7 @@ impl<'a> AtlasSnapshot<'a> {
                 blocked,
                 progress,
                 worker_progress,
+                workers: states,
                 task: owner.task,
                 alert: owner.alert,
                 repair,

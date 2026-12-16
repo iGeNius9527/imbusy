@@ -24,6 +24,7 @@ pub mod atlas;
 pub mod task;
 pub mod view;
 pub mod workflow;
+pub mod world;
 
 use ratatui::style::Color;
 

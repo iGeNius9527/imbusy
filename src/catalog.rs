@@ -10,7 +10,7 @@ use imbusy::{
     config::ResolvedConfig,
     content::{
         MissionKind, MissionSpec, PipelineStage,
-        atlas::{SCENES, Scene},
+        atlas::{Cue, SCENES, Scene},
         builtin_missions,
     },
     layout::BUILTIN_LAYOUTS,
@@ -58,7 +58,13 @@ fn brief(out: &mut impl Write, scene: &Scene) -> io::Result<()> {
     for p in scene.projects {
         writeln!(out, "  {:<12}  {:<12}  {}", p.id, p.company, p.goal)?;
     }
-    writeln!(out, "\nHANDOFFS   ·   --cue handoff")?;
+    write!(out, "\nHANDOFFS   ·   --cue handoff")?;
+    for (cue, name) in [(Cue::Fork, "fork"), (Cue::Join, "join")] {
+        if cue.available_in(scene) {
+            write!(out, "   ·   --cue {name}")?;
+        }
+    }
+    writeln!(out)?;
     for route in scene.routes {
         let from = scene.projects[route.from].id;
         let to = scene.projects[route.to].id;
