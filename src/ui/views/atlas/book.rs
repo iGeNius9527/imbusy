@@ -259,8 +259,8 @@ impl Geometry {
                 4,
             );
             line(canvas, (x(1.), top), (x(1.), bottom + 3.), gold(0.53), 2);
-            for i in 0..3 {
-                let y = self.paths[i][0].1;
+            for page in &self.paths[..3] {
+                let y = page[0].1;
                 line(canvas, (x(1.), y), (x(1.07), y), gold(0.86), 4);
             }
             let saddle = [
