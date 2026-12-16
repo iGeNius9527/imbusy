@@ -190,6 +190,13 @@ impl Atlas {
         Some((slot, Some(worker)))
     }
 
+    /// A shared camera target for guided playback and single-step navigation.
+    pub fn junction_target(&self, foreground: &Simulation) -> Option<usize> {
+        self.cue_target(foreground, Some(Cue::Join))
+            .or_else(|| self.cue_target(foreground, Some(Cue::Fork)))
+            .map(|(slot, _)| slot)
+    }
+
     pub fn tick(&mut self, foreground: &mut Simulation, dt_ms: u32) -> bool {
         if dt_ms == 0 {
             return false;

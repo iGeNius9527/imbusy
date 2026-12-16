@@ -50,7 +50,7 @@ pub struct CliArgs {
     #[arg(long)]
     pub cue: Option<String>,
 
-    /// Follow incident owners and play the next scene after each release.
+    /// Follow forks, joins and repairs, then play the next scene after release.
     #[arg(long, conflicts_with = "tour")]
     pub showcase: bool,
 

@@ -1,10 +1,12 @@
 //! One unit is a Braille dot. All geometry is tied to the terminal or to
 //! a branch index. Only light, wind and the simulated transfers move.
 mod paths;
+mod sky;
 
 use std::f32::consts::{PI, TAU};
 
 use super::*;
+use crate::content::atlas::Motif;
 use crate::{
     collab::atlas::WorkerState,
     ui::loom::{
@@ -81,7 +83,7 @@ impl Tree<'_> {
             .atlas
             .completed_at
             .map(|start| (self.atlas.elapsed_ms - start) as f32 / 4500.);
-        b.sky(release);
+        b.sky(release, self.atlas.scene.motif);
         for (order, root) in self.roots().enumerate() {
             let x = self.root_x(area, order);
             b.root((x - area.x) as f32 * 2. + 0.5, root);
@@ -134,7 +136,7 @@ impl Brush<'_> {
         self.glow(p, 3.5 * size, color, 0.14);
     }
 
-    fn sky(&mut self, release: Option<f32>) {
+    fn sky(&mut self, release: Option<f32>, motif: Motif) {
         let center = (self.w * 0.5, self.h * 0.36);
         let radius = (self.h * 0.325).min(self.w * 0.20);
         self.glow(center, radius * 1.7, self.ink.gold, 0.046);
@@ -159,7 +161,7 @@ impl Brush<'_> {
                 self.glow(p, 6., self.amber, 0.1);
             }
         }
-        self.crown(radius, center);
+        self.crown(radius, center, motif);
         if let Some(t) = release {
             for i in 0..120 {
                 let a = noise(i, 1) * TAU;
@@ -260,24 +262,26 @@ impl Brush<'_> {
         self.star(knot, (h * 0.03).clamp(1.5, 5.), self.ink.gold, 7);
     }
 
-    fn crown(&mut self, radius: f32, center: Point) {
+    fn crown(&mut self, radius: f32, center: Point, motif: Motif) {
         let w = self.w;
         let h = self.h;
         let amber = self.amber;
-        // The tallest fork passes in front of an eclipsed disc.
+        // Keep the emblem above the file paths so its meaning stays distinct.
         let sun = (0.5 * w, center.1 - radius * 0.45);
         let r = 0.34 * radius;
         let n = (r * 9.) as usize;
-        self.glow(sun, r * 2.8, amber, 0.14);
+        self.glow(sun, r * 2.8, self.ink.gold, 0.11);
         for i in 0..n {
             let a = TAU * i as f32 / n as f32;
-            let size = r * (1. + noise(i, 79).powi(4) * 0.52);
+            let corona = if motif == Motif::Eclipse { 0.88 } else { 0.26 };
+            let size = r * (1. + noise(i, 79).powi(4) * corona);
             for k in r.ceil() as usize..=size.ceil() as usize {
                 let light = 1. - (k as f32 - r) / (r * 0.48);
                 self.dot(orbit(sun, a, k as f32), self.shade(amber, light), 3);
             }
             self.dot(orbit(sun, a, r), mix_rgb(amber, self.ink.light, 0.45), 4);
         }
+        self.emblem(motif, sun, r);
         let glint = orbit(sun, self.clock * 0.22 - 1.2, r);
         self.star(glint, (r * 0.24).clamp(1.5, 4.), amber, 5);
         for dir in [-1., 1.] {

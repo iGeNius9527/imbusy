@@ -158,6 +158,7 @@ impl<'a> Tree<'a> {
         self.paint(frame, area, theme, &tips);
         self.labels(frame, area, theme, hits, &tips);
         self.routes(frame, area, theme, hits, &tips);
+        self.event(frame, area, theme, hits, &tips);
     }
 }
 

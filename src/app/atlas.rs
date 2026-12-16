@@ -181,9 +181,7 @@ impl App {
                 continue;
             }
             let target = if junction {
-                atlas
-                    .cue_target(&self.sim, Some(Cue::Join))
-                    .or_else(|| atlas.cue_target(&self.sim, Some(Cue::Fork)))
+                atlas.junction_target(&self.sim).map(|slot| (slot, None))
             } else {
                 atlas.cue_target(&self.sim, cue)
             };
@@ -249,6 +247,9 @@ impl App {
                 } else if let Some(slot) =
                     atlas.scene.finale.filter(|_| atlas.completed_at.is_some())
                 {
+                    self.select_project(slot);
+                } else if let Some(slot) = atlas.junction_target(&self.sim) {
+                    *ms = 0;
                     self.select_project(slot);
                 } else if *ms >= SHOWCASE_STOP_MS {
                     *ms %= SHOWCASE_STOP_MS;

@@ -21,6 +21,16 @@ pub fn render_help_modal(
     theme: &ThemePalette,
     hit_map: &mut UiHitMap,
 ) {
+    render_help_for_board(frame, area, theme, hit_map, false);
+}
+
+pub(super) fn render_help_for_board(
+    frame: &mut Frame,
+    area: Rect,
+    theme: &ThemePalette,
+    hit_map: &mut UiHitMap,
+    world: bool,
+) {
     let modal_w = 94u16.min(area.width.saturating_sub(4));
     let modal_h = 27u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
@@ -85,7 +95,14 @@ pub fn render_help_modal(
         .fg(theme.accent_secondary)
         .add_modifier(Modifier::BOLD);
 
-    let mut controls = vec![Line::styled(" WORLD TREE  ·  1–6 projects", sec)];
+    let mut controls = vec![Line::styled(
+        if world {
+            " WORLD TREE  ·  1–6 projects"
+        } else {
+            " VIEWS AND CONTROLS"
+        },
+        sec,
+    )];
     for (keys, label) in [
         ("u / y", "World Tree / task tree"),
         ("← →", "Change project"),
@@ -125,6 +142,45 @@ pub fn render_help_modal(
         return;
     }
 
+    if world {
+        let mut guide = vec![Line::styled(" READING THE TREE", sec)];
+        for (symbol, label) in [
+            ("Roots", "One per company"),
+            ("Branches", "One per project"),
+            ("Orbits", "One dot per agent"),
+            ("1 → 4", "File from 1 to 4"),
+            ("SOLO", "Independent release"),
+            ("FORK", "One sender, many teams"),
+            ("JOIN 2/3", "Two of three inputs in"),
+            ("RELAY", "Sends after merge"),
+            ("HOLD", "Waiting for a file"),
+        ] {
+            guide.push(Line::from(vec![
+                Span::styled(format!(" {symbol:<10}"), key),
+                Span::styled(label, txt),
+            ]));
+        }
+        guide.push(Line::default());
+        guide.push(Line::styled(" TASK REPORTS  ·  READ ONLY", sec));
+        for pair in ALL_PERSONAS.chunks(2) {
+            let mut line = Line::default();
+            for p in pair {
+                line.push_span(Span::styled(
+                    format!(" {:<15}", p.id),
+                    Style::default().fg(theme.adapt_accent(p.accent)),
+                ));
+            }
+            guide.push(line);
+        }
+        if cols[1].height >= 23 {
+            guide.push(Line::default());
+            guide.push(Line::styled(" Click a file to find its partner.", txt));
+            guide.push(Line::styled(" Click a root to cycle its projects.", txt));
+        }
+        frame.render_widget(Paragraph::new(guide), cols[1]);
+        return;
+    }
+
     let mut personas = vec![
         Line::from(vec![Span::styled(" TASK REPORTS  ·  READ ONLY", sec)]),
         Line::raw(""),
@@ -154,7 +210,7 @@ pub fn render_help_modal(
         personas.extend([
             Line::default(),
             Line::styled(" HOLD  Waiting for a partner", sec),
-            Line::styled(" Gold spark  File in transit", txt),
+            Line::styled(" Spark  File in transit", txt),
         ]);
     }
     frame.render_widget(Paragraph::new(personas), cols[1]);

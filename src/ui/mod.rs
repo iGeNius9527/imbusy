@@ -66,7 +66,13 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
     if let Some(sw) = &ctx.switcher {
         switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
     } else if ctx.show_help {
-        overlays::render_help_modal(frame, area, theme, hit_map);
+        overlays::render_help_for_board(
+            frame,
+            area,
+            theme,
+            hit_map,
+            !ctx.zoomed && ctx.snapshot.atlas.is_some(),
+        );
     }
 }
 

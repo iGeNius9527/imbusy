@@ -65,7 +65,7 @@ impl Tree<'_> {
             let left = Line::from(vec![
                 Span::styled(format!("{marker}{spacing}"), bold(arrow)),
                 Span::styled((d.from + 1).to_string(), bold(ink(d.from))),
-                Span::styled(format!("{spacing}→{spacing}"), bold(arrow)),
+                Span::styled(if compact { "›" } else { " → " }, bold(arrow)),
                 Span::styled((d.to + 1).to_string(), bold(ink(d.to))),
                 Span::styled(
                     format!(" {spacing}{}", d.file),
@@ -95,5 +95,84 @@ impl Tree<'_> {
                 AppAction::FocusProject(d.to),
             );
         }
+    }
+}
+impl Tree<'_> {
+    /// One short caption beside the branch where an exchange changes
+    /// course. Keep its position steady while the packet moves.
+    pub(super) fn event(
+        &self,
+        frame: &mut Frame,
+        area: Rect,
+        theme: &ThemePalette,
+        hits: &mut UiHitMap,
+        tips: &[Tip; PROJECT_COUNT],
+    ) {
+        if area.width < 76 || area.height < 19 {
+            return;
+        }
+        let atlas = self.atlas;
+        let active = atlas.active;
+        let branch = self.world.branches[active];
+        let output = self.world.paths.iter().any(|p| {
+            p.delivery.from == active
+                && p.delivery.attempt == 1
+                && matches!(p.delivery.state, DeliveryState::InTransit(_))
+        });
+        let joined = branch.incoming > 1
+            && branch.incoming == branch.accepted
+            && self
+                .world
+                .paths
+                .iter()
+                .any(|p| p.delivery.to == active && p.arrival_ms.is_some_and(|age| age < 1600));
+        let (slot, text, ink) = if atlas.completed_at.is_some() {
+            (
+                atlas.scene.finale.unwrap_or(active),
+                "6/6 SHIPPED".into(),
+                theme.ok,
+            )
+        } else if let Some(r) = atlas.recovery {
+            let label = if r.job.verifying() {
+                "VERIFY".to_owned()
+            } else if r.job.incident.kind == crate::content::atlas::Recovery::Rollback {
+                format!("{} REVOKED", self.world.branches[r.delivery.to].incoming)
+            } else {
+                r.job.label().to_owned()
+            };
+            (r.slot, label, theme.warn)
+        } else if joined {
+            (active, format!("JOINED {0}/{0}", branch.incoming), theme.ok)
+        } else if branch.outgoing > 1 && output {
+            (
+                active,
+                format!("FORK {}/{}", branch.sent, branch.outgoing),
+                color(self.inks.tracks[active]),
+            )
+        } else if let Some(p) = self.world.spotlight.map(|i| self.world.paths[i])
+            && matches!(p.delivery.state, DeliveryState::InTransit(_))
+        {
+            let d = p.delivery;
+            (
+                d.to,
+                format!("{} → {}", d.from + 1, d.to + 1),
+                color(self.inks.gold),
+            )
+        } else {
+            return;
+        };
+        let tip = tips[slot];
+        let label = format!(" {text} ");
+        let width = display_width(&label) as u16;
+        let gap = (area.height / 7).clamp(4, 9);
+        let x = if slot < 3 {
+            tip.x + gap
+        } else {
+            tip.x - gap - width
+        };
+        let y = tip.y + if slot % 3 == 2 { 1 } else { 0 };
+        let r = Rect::new(x, y, width, 1);
+        write(frame, r, Line::styled(label, badge(theme, ink)));
+        hits.register(r, AppAction::FocusProject(slot));
     }
 }

@@ -303,7 +303,10 @@ impl Tree<'_> {
                     format!("Next · {}", job.review())
                 }
             } else if dest.incoming > 1 {
-                format!("{}/{} inputs received", dest.accepted, dest.incoming)
+                format!(
+                    "{} · {}/{} inputs received",
+                    to.mission.id, dest.accepted, dest.incoming
+                )
             } else if path.cross_org {
                 "Cross-org".into()
             } else {

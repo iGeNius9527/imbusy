@@ -249,6 +249,9 @@ fn common_terminal_size_shows_the_tour_controls_and_help() {
         "Pin an agent",
         "Hide shortcuts",
         "TASK REPORTS",
+        "READING THE TREE",
+        "Two of three inputs in",
+        "Independent release",
     ] {
         assert!(help.contains(text), "missing {text} in {help}");
     }
@@ -415,4 +418,43 @@ fn story_tree_trades_crowded_transcripts_for_clickable_task_leaves() {
             hidden
         );
     }
+}
+#[test]
+fn the_guided_camera_visits_live_forks_and_joins_before_the_release() {
+    use imbusy::content::atlas::SCENES;
+    for s in &SCENES[1..] {
+        let mut a = app("16", &["--scene", s.id, "--showcase"]);
+        let mut observed = 0;
+        for _ in 0..3600 {
+            a.advance(50);
+            let atlas = a.atlas.as_ref().unwrap();
+            if atlas.completed_at.is_some() {
+                break;
+            }
+            if let Some(slot) = atlas.junction_target(&a.sim)
+                && atlas.recovery().is_none()
+            {
+                assert_eq!(slot, atlas.active());
+                observed += 1;
+            }
+        }
+        assert!(observed > 0, "no visible junction in {}", s.id);
+    }
+}
+
+#[test]
+fn repair_withdraws_files_until_the_same_versions_are_resent() {
+    let mut a = app("24", &["--cue", "rollback"]);
+    let view = render(&mut a, 80, 24);
+    assert!(view.contains("2 REVOKED") && view.contains("JOIN 0/2"));
+    assert!(!view.contains("JOINED 2/2"));
+    play(&mut a, 3900);
+    assert!(render(&mut a, 80, 24).contains("VERIFY"));
+    play(&mut a, 3750);
+    let view = render(&mut a, 144, 40);
+    assert!(view.contains("RETRY") && !view.contains("REVOKED"));
+    play(&mut a, 2550);
+    assert!(render(&mut a, 144, 40).contains("JOINED 2/2"));
+    play(&mut a, 200);
+    assert!(render(&mut a, 144, 40).contains("6/6 SHIPPED"));
 }

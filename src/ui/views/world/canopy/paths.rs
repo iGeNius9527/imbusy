@@ -101,6 +101,23 @@ impl Brush<'_> {
                 };
                 Some(StrokeInk::new(color, 1., depth))
             });
+            // A chevron on the path disambiguates direction even for
+            // paused frames and terminals without color.
+            if related || matches!(d.state, InTransit(_) | Repairing(_)) {
+                let reverse = d
+                    .repair()
+                    .is_some_and(|r| r.incident.kind == Recovery::Rollback);
+                let pos = if reverse { 0.35 } else { 0.65 };
+                let p = at(curve, pos);
+                let q = at(curve, pos + if reverse { 0.03 } else { -0.03 });
+                let a = (q.1 - p.1).atan2(q.0 - p.0);
+                let length = (self.h * 0.026).clamp(2., 5.) as usize;
+                for side in [-0.62, 0.62] {
+                    for k in 0..=length {
+                        self.dot(orbit(p, a + side, k as f32), base, depth);
+                    }
+                }
+            }
             match d.state {
                 InTransit(ms) => {
                     let t = ms as f32 / TRANSIT_MS as f32;
