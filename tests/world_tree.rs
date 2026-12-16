@@ -476,3 +476,41 @@ fn narrow_captions_keep_both_ends_of_the_rollback_visible() {
         assert!(screen.contains("ROLLBACK"));
     }
 }
+#[test]
+fn a_small_team_keeps_its_numbers_and_resizes_behind_the_layout_menu() {
+    let mut a = app("6", &["--board", "stories", "--mission", "nebula-db"]);
+    let compact = render(&mut a, 80, 24);
+    assert!(compact.contains("01 Log format"));
+    assert!(compact.contains("02 Batch writes"));
+
+    key(&mut a, KeyCode::Char('s'));
+    render(&mut a, 80, 24);
+    key(&mut a, KeyCode::Char('5'));
+    render(&mut a, 144, 44);
+    key(&mut a, KeyCode::Enter);
+    assert_eq!(a.synergy_mode, SynergyMode::Stories);
+    render(&mut a, 144, 44);
+    assert!(a.hit_map.pane_rects.iter().all(|r| !r.is_empty()));
+
+    key(&mut a, KeyCode::Char('s'));
+    render(&mut a, 144, 44);
+    key(&mut a, KeyCode::Char('5'));
+    render(&mut a, 80, 24);
+    key(&mut a, KeyCode::Enter);
+    assert_eq!(a.synergy_mode, SynergyMode::Minimal);
+}
+
+#[test]
+fn help_uses_the_visible_board_while_a_repair_is_in_progress() {
+    let mut a = app("16", &["--cue", "rollback"]);
+    key(&mut a, KeyCode::Char('y'));
+    key(&mut a, KeyCode::Char('?'));
+    let team = render(&mut a, 144, 40);
+    assert!(team.contains("VIEWS AND CONTROLS") && team.contains("Select an agent"));
+    assert!(!team.contains("Change project"));
+    assert!(!team.contains("READING THE TREE"));
+    key(&mut a, KeyCode::Esc);
+    key(&mut a, KeyCode::Char('u'));
+    key(&mut a, KeyCode::Char('?'));
+    assert!(render(&mut a, 144, 40).contains("READING THE TREE"));
+}

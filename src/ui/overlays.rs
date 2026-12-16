@@ -105,9 +105,30 @@ pub(super) fn render_help_for_board(
     )];
     for (keys, label) in [
         ("u / y", "World Tree / task tree"),
-        ("← →", "Change project"),
-        ("↑ ↓ / Tab", "Pin an agent"),
-        ("End", "Follow the active task"),
+        (
+            "← →",
+            if world {
+                "Change project"
+            } else {
+                "Move focus"
+            },
+        ),
+        (
+            "↑ ↓ / Tab",
+            if world {
+                "Pin an agent"
+            } else {
+                "Select an agent"
+            },
+        ),
+        (
+            "End",
+            if world {
+                "Follow the active task"
+            } else {
+                "Return to live events"
+            },
+        ),
         ("e / n / N", "Scenes / next / prev"),
         ("x", "Start or stop showcase"),
         (", / .", "Fork or join / next cue"),

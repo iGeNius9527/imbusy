@@ -49,14 +49,14 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         return;
     }
 
-    match (
-        &ctx.snapshot.atlas,
-        ctx.collab_view.stage_layout(area, n_workers),
-    ) {
-        (Some(atlas), CollabStageLayout::WorldTree) if !ctx.zoomed => {
-            views::world::render_workspace(frame, area, ctx, hit_map, atlas);
-        }
-        _ => render_project(frame, area, ctx, hit_map),
+    // A selected team's report can also carry a recovery snapshot.
+    // Show the World Tree legend only when its canvas is visible.
+    let world = !ctx.zoomed
+        && ctx.collab_view.stage_layout(area, n_workers) == CollabStageLayout::WorldTree;
+    if world && let Some(atlas) = &ctx.snapshot.atlas {
+        views::world::render_workspace(frame, area, ctx, hit_map, atlas);
+    } else {
+        render_project(frame, area, ctx, hit_map);
     }
 
     if ctx.switcher.is_some() || ctx.show_help {
@@ -66,22 +66,11 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
     if let Some(sw) = &ctx.switcher {
         switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
     } else if ctx.show_help {
-        overlays::render_help_for_board(
-            frame,
-            area,
-            theme,
-            hit_map,
-            !ctx.zoomed && ctx.snapshot.atlas.is_some(),
-        );
+        overlays::render_help_for_board(frame, area, theme, hit_map, world);
     }
 }
 
-fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
-    let theme = ctx.theme;
-    let n_workers = ctx.workers.len();
-    // Stealth + zoom shows only the selected task report. Keep the same switcher and help
-    // overlays and hit testing as in a normal split.
-    let fullscreen = ctx.zoomed && ctx.stealth;
+pub(crate) fn project_regions(area: Rect, fullscreen: bool) -> [Rect; 3] {
     let header_h = if fullscreen {
         0
     } else if area.height >= 20 {
@@ -91,20 +80,25 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     };
     let footer_h = u16::from(!fullscreen);
 
-    let vertical = Layout::default()
+    Layout::default()
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(header_h),
             Constraint::Min(3),
             Constraint::Length(footer_h),
         ])
-        .split(area);
+        .areas(area)
+}
 
+fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
+    let theme = ctx.theme;
+    let n_workers = ctx.workers.len();
+    let fullscreen = ctx.zoomed && ctx.stealth;
+    let [header, stage, footer] = project_regions(area, fullscreen);
     if !fullscreen {
-        header::render_header(frame, vertical[0], ctx, hit_map);
+        header::render_header(frame, header, ctx, hit_map);
     }
 
-    let stage = vertical[1];
     let mission = ctx.snapshot.mission;
 
     if ctx.zoomed && n_workers > 0 {
@@ -191,7 +185,7 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     if !fullscreen {
         views::render_footer_ribbon(
             frame,
-            vertical[2],
+            footer,
             ctx.snapshot,
             ctx.collab_view.short_label(),
             ctx.stealth,

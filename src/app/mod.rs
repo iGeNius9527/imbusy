@@ -19,7 +19,7 @@ use ratatui::{
 use crate::{
     action::{AppAction, SwitchToast, SwitcherTab, UiHitMap},
     collab::{
-        CollabSnapshot, CollabView,
+        CollabSnapshot, CollabStageLayout, CollabView,
         atlas::{AtlasSnapshot, lead},
     },
     config::ResolvedConfig,
@@ -130,6 +130,7 @@ pub struct App {
     pub speed: f32,
     pub fps: u16,
     pub should_quit: bool,
+    last_area: Option<Rect>,
     pub last_pane_rects: Vec<Rect>,
     pub hit_map: UiHitMap,
 
@@ -212,6 +213,7 @@ impl App {
             speed: cfg.speed,
             fps: cfg.fps,
             should_quit: false,
+            last_area: None,
             last_pane_rects: Vec::new(),
             hit_map: UiHitMap::default(),
             switcher: None,
@@ -305,6 +307,7 @@ impl App {
         };
 
         ui::render_workspace(frame, &ctx, &mut self.hit_map);
+        self.last_area = Some(frame.area());
         self.last_pane_rects.clone_from(&self.hit_map.pane_rects);
     }
 
@@ -966,11 +969,17 @@ impl App {
     }
 
     fn tiles_hidden(&self) -> bool {
-        self.on_map()
-            || (self.synergy_mode == CollabViewHandle::Stories
-                && (self.sim.workers.len() > ui::views::god_of_stories::MAX_TILED_TASKS
-                    || (!self.last_pane_rects.is_empty()
-                        && self.last_pane_rects.iter().all(|r| r.is_empty()))))
+        if self.synergy_mode != CollabViewHandle::Stories {
+            return self.on_map();
+        }
+        // A modal deliberately clears the pointer targets and a zoomed
+        // report has just one. Ask the normal layout at the latest size.
+        let n = self.sim.workers.len();
+        let Some(area) = self.last_area else {
+            return n > ui::views::god_of_stories::MAX_TILED_TASKS;
+        };
+        let [_, stage, _] = ui::project_regions(area, false);
+        self.synergy_mode.view().stage_layout(stage, n) == CollabStageLayout::TaskTree
     }
 
     fn move_focus(&mut self, dir: NavDirection) {

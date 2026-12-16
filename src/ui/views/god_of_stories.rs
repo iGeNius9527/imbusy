@@ -487,6 +487,7 @@ fn build_geometry(
     rows: u16,
     ink: &StoryInk,
     theme: &ThemePalette,
+    numbered: bool,
 ) -> TreeGeom {
     let tiers = build_tiers(snap, rows);
     let depth_n = tiers.len().max(1);
@@ -517,7 +518,7 @@ fn build_geometry(
     let mut label_w_max = 0u16;
     for n in &snap.nodes {
         let budget = usize::from(c0.saturating_sub(9)).min(25);
-        let l = leaf_label(n, ink, theme, budget, snap.nodes.len() > MAX_TILED_TASKS);
+        let l = leaf_label(n, ink, theme, budget, numbered);
         let w: usize = l.iter().map(|(s, _)| display_width(s)).sum();
         label_w_max = label_w_max.max(w as u16);
         labels.push(l);
@@ -810,7 +811,14 @@ fn draw_tree(
     let canvas_rect = Rect::new(inner.x + book_w, inner.y, canvas_w, inner.height);
     let story_rect = Rect::new(inner.x + book_w + canvas_w, inner.y, story_w, inner.height);
 
-    let geom = build_geometry(snap, canvas_rect.width, canvas_rect.height, &ink, theme);
+    let geom = build_geometry(
+        snap,
+        canvas_rect.width,
+        canvas_rect.height,
+        &ink,
+        theme,
+        hits.is_some(),
+    );
     paint_tree(frame.buffer_mut(), canvas_rect, snap, &geom, &ink, theme);
     if let Some(hits) = hits {
         for leaf in &geom.leaves {
