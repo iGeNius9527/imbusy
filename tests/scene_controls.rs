@@ -148,7 +148,7 @@ fn browsing_canceling_and_mouse_selection_keep_six_teams_in_the_same_scene() {
 fn pause_and_manual_inspection_take_precedence_over_showcase() {
     let mut a = app(&["--mission", "nebula-db"]);
     press(&mut a, KeyCode::Char('n'));
-    assert_eq!(a.synergy_mode, SynergyMode::Atlas);
+    assert_eq!(a.synergy_mode, SynergyMode::World);
     assert_eq!(scene(&a), "eclipse");
     press(&mut a, KeyCode::Char('x'));
     play(&mut a, 82);
@@ -204,7 +204,7 @@ fn a_held_team_can_follow_each_input_to_its_live_sender() {
             .find_map(|(y, r)| {
                 let i = r.find(name)?;
                 let x = r[..i].chars().count();
-                (x > 50 && x < 106).then_some((y, x))
+                Some((y, x))
             })
             .unwrap_or_else(|| panic!("{name} in {frame}"));
         assert_eq!(
@@ -328,7 +328,10 @@ fn named_cues_reach_the_same_revision_and_history_as_normal_playback() {
     assert!(config(&["--cue", "not-a-cue"]).is_err());
     assert_eq!(scene(&app(&["--cue", "rollback"])), "cutover");
     for s in &SCENES {
-        let mut queries = vec!["handoff", "release"];
+        let mut queries = vec!["handoff", "fork", "release"];
+        if s.finale.is_some() {
+            queries.push("join");
+        }
         queries.extend(
             s.routes
                 .iter()

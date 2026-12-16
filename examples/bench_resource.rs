@@ -6,7 +6,7 @@ use ratatui::{Terminal, backend::TestBackend};
 
 fn main() {
     benchmark("stories", &["--board", "stories", "--mission", "nebula-db"]);
-    benchmark("atlas", &["--tour", "--scene", "meridian"]);
+    benchmark("world", &["--tour", "--scene", "meridian"]);
     benchmark("showcase", &["--showcase", "--scene", "eclipse"]);
 }
 

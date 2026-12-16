@@ -82,6 +82,11 @@ pub fn map_key_event(
         KeyCode::Char('o') => Some(AppAction::ToggleTour),
         KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
         KeyCode::Char('.') => Some(AppAction::NextCue),
+        KeyCode::Char(',') => Some(AppAction::NextJunction),
+        // Keep the former portfolio shortcut working for existing users.
+        KeyCode::Char('a' | 'A') => {
+            collab_view_by_quick_key('u').map(AppAction::QuickToggleCollabView)
+        }
         KeyCode::Char('e') => Some(AppAction::OpenSwitcher(Some(SwitcherTab::Scenes))),
         KeyCode::Char('n') => Some(AppAction::CycleScene { reverse: false }),
         KeyCode::Char('N') => Some(AppAction::CycleScene { reverse: true }),

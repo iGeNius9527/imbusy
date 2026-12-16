@@ -1,5 +1,5 @@
-//! A scene fixes the cast and the exchange graph. The first three teams
-//! share the left page. A relay can publish only after merging its inputs.
+//! A scene fixes the cast and the exchange graph. A relay can publish
+//! only after merging its inputs.
 use super::{PROJECTS, PipelineStage, Project, check};
 use PipelineStage::{ApiSdk, CoreEngine, QaInfra};
 

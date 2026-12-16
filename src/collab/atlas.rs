@@ -85,8 +85,6 @@ pub struct AtlasSnapshot<'a> {
     pub completed_at: Option<u64>,
     pub history: &'a VecDeque<Exchange>,
     pub elapsed_ms: u64,
-    /// Signed fraction of a page turn remaining. Zero when the spread is still.
-    pub turn: f32,
     pub orgs: usize,
     pub agents: usize,
     pub running: usize,
@@ -212,7 +210,6 @@ impl<'a> AtlasSnapshot<'a> {
                 .collect(),
             history: &atlas.history,
             elapsed_ms: atlas.elapsed_ms,
-            turn: 0.,
             orgs,
             agents: projects.iter().map(|p| p.total).sum(),
             running: projects.iter().map(|p| p.running).sum(),

@@ -1,10 +1,40 @@
-//! World Tree. The same six live teams as Time Atlas, with a full-height
-//! canopy and just one line about the selected engineer.
+//! World Tree. Six live projects share a full-height canopy and a single
+//! line about the selected engineer.
 
 mod canopy;
 mod labels;
+mod routes;
 
-use super::*;
+mod chrome;
+mod handoffs;
+mod palette;
+
+use chrome::{chapter, footer, header, headline};
+pub(crate) use handoffs::render_zoom_recovery;
+use palette::{Inks, color};
+
+use ratatui::{
+    Frame,
+    layout::Rect,
+    style::{Color, Modifier, Style},
+    text::{Line, Span},
+    widgets::Block,
+};
+
+use crate::{
+    action::{AppAction, SwitcherTab, UiHitMap},
+    agents::chrome::fit,
+    collab::{
+        CollabPerspective, CollabSnapshot, CollabStageLayout, CollabView,
+        atlas::{AtlasSnapshot, ProjectSummary},
+    },
+    layout::NavDirection,
+    sim::atlas::{DeliveryState, TRANSIT_MS},
+    theme::ThemePalette,
+    ui::context::UiFrameContext,
+    util::display_width,
+};
+
 use crate::collab::world::WorldTree;
 use crate::sim::atlas::PROJECT_COUNT;
 
@@ -15,7 +45,18 @@ impl CollabView for WorldTreeView {
         "world"
     }
     fn aliases(&self) -> &'static [&'static str] {
-        &["world-tree", "worldtree", "word-tree", "wordtree", "word"]
+        &[
+            "world-tree",
+            "worldtree",
+            "word-tree",
+            "word tree",
+            "wordtree",
+            "word",
+            "portfolio",
+            "atlas",
+            "time-atlas",
+            "time atlas",
+        ]
     }
     fn quick_toggle_key(&self) -> Option<char> {
         Some('u')
@@ -116,6 +157,7 @@ impl<'a> Tree<'a> {
         let tips = std::array::from_fn(|i| Tip::layout(area, i));
         self.paint(frame, area, theme, &tips);
         self.labels(frame, area, theme, hits, &tips);
+        self.routes(frame, area, theme, hits, &tips);
     }
 }
 
@@ -129,7 +171,7 @@ pub fn render_workspace(
     let tree = Tree::new(atlas, ctx.theme);
     header(frame, row(area, 0), ctx, hits, atlas, &tree.inks);
     let top = if area.height >= 12 {
-        if ctx.snapshot.incident().is_some() || atlas.recovery.is_some() {
+        if ctx.touring || ctx.snapshot.incident().is_some() || atlas.recovery.is_some() {
             headline(frame, row(area, 1), ctx, atlas, &tree.inks);
         } else {
             chapter(frame, row(area, 1), ctx, hits, atlas, &tree.inks);
@@ -146,5 +188,68 @@ pub fn render_workspace(
     if details != 0 {
         tree.crossing(frame, row(area, bottom - 2), ctx.theme, hits);
         tree.worker(frame, row(area, bottom - 1), ctx, hits);
+    }
+}
+
+fn fg(c: Color) -> Style {
+    Style::default().fg(c)
+}
+fn bold(c: Color) -> Style {
+    fg(c).add_modifier(Modifier::BOLD)
+}
+fn badge(theme: &ThemePalette, ink: Color) -> Style {
+    bold(theme.pill_fg_on(ink)).bg(ink)
+}
+
+fn band(frame: &mut Frame, area: Rect, bg: Color) {
+    frame.render_widget(Block::default().style(Style::default().bg(bg)), area);
+}
+
+fn row(area: Rect, y: u16) -> Rect {
+    Rect::new(area.x, area.y + y, area.width, 1)
+}
+
+fn inset(area: Rect, x: u16) -> Rect {
+    Rect::new(
+        area.x + x,
+        area.y,
+        area.width.saturating_sub(2 * x),
+        area.height,
+    )
+}
+
+fn write(frame: &mut Frame, area: Rect, line: Line<'static>) {
+    if !area.is_empty() {
+        frame.render_widget(fit(line, area.width as usize), area);
+    }
+}
+
+fn two_ends(frame: &mut Frame, area: Rect, left: Line<'static>, right: Line<'static>) {
+    let w = right.width().min(usize::from(area.width)) as u16;
+    write(
+        frame,
+        Rect::new(area.x, area.y, area.width.saturating_sub(w + 1), 1),
+        left,
+    );
+    write(frame, Rect::new(area.right() - w, area.y, w, 1), right);
+}
+
+fn pct(p: &ProjectSummary<'_>) -> u8 {
+    (p.progress * 100.).round() as u8
+}
+
+fn state(p: &ProjectSummary<'_>, theme: &ThemePalette) -> (&'static str, Color) {
+    if let Some(job) = p.repair {
+        (job.job.label(), theme.warn)
+    } else if let Some(a) = p.alert {
+        (a.label(), crate::ui::alert_color(a, theme))
+    } else if p.progress >= 1. {
+        ("MERGED", theme.ok)
+    } else if p.waiting_for.is_some() {
+        ("HOLD", theme.warn)
+    } else if p.running == 0 {
+        ("SYNC", theme.accent_secondary)
+    } else {
+        ("ACTIVE", theme.ok)
     }
 }

@@ -53,9 +53,9 @@ fn play(app: &mut App, ms: u32) {
 }
 
 #[test]
-fn atlas_is_the_default_and_old_launch_commands_still_work() {
+fn world_tree_is_the_default_and_old_launch_commands_still_work() {
     let default = app("8", &[]);
-    assert_eq!(default.synergy_mode, SynergyMode::Atlas);
+    assert_eq!(default.synergy_mode, SynergyMode::World);
     assert_eq!(default.sim.current_mission().id, "tidal-core");
     let snapshot = AtlasSnapshot::capture(default.atlas.as_ref().unwrap(), &default.sim);
     assert_eq!((snapshot.orgs, snapshot.agents), (3, 48));
@@ -157,7 +157,7 @@ fn inspecting_an_agent_stops_the_tour_and_preserves_the_live_team() {
 }
 
 #[test]
-fn cards_and_routes_select_the_correct_project_and_modals_block_clicks() {
+fn branches_and_routes_select_the_correct_project_and_modals_block_clicks() {
     let mut a = app("8", &[]);
     play(&mut a, 8050);
     render(&mut a, 152, 44);
@@ -170,8 +170,10 @@ fn cards_and_routes_select_the_correct_project_and_modals_block_clicks() {
             .collect::<Vec<_>>()
     };
     let reef = positions(&a, 3);
-    let (x, y) = reef[0];
-    assert!(y < 20);
+    let (x, y) = reef
+        .into_iter()
+        .find(|&(_, y)| (18..28).contains(&y))
+        .expect("reef branch");
     key(&mut a, KeyCode::Char('s'));
     render(&mut a, 152, 44);
     click(&mut a, x, y);
@@ -187,12 +189,17 @@ fn cards_and_routes_select_the_correct_project_and_modals_block_clicks() {
     let (x, y) = *positions(&a, 0).last().unwrap();
     assert!(y > 25);
     click(&mut a, x, y);
-    let pane = a.hit_map.pane_rects[3];
-    click(&mut a, pane.x + 1, pane.y);
+    render(&mut a, 152, 44);
+    assert!(a.hit_map.pane_rects.iter().all(|r| r.is_empty()));
+    let (x, y) = (0..152)
+        .map(|x| (x, 42))
+        .find(|&(x, y)| a.hit_map.hit_test_action(x, y) == Some(AppAction::FocusPane(3)))
+        .expect("worker marker");
+    click(&mut a, x, y);
     assert_eq!(a.sim.current_mission().id, "tidal-core");
     assert_eq!(a.focused, 3);
     render(&mut a, 17, 5);
-    assert!(a.hit_map.hit_test_pane(pane.x + 1, pane.y).is_none());
+    assert!(a.hit_map.hit_test_action(x, y).is_none());
 }
 
 #[test]
@@ -203,10 +210,6 @@ fn previewing_the_map_never_adds_dependencies_to_a_standalone_project() {
         a.dispatch(AppAction::OpenSwitcher(Some(SwitcherTab::CollabViews)));
         key(&mut a, KeyCode::Up);
         assert_eq!(a.synergy_mode, SynergyMode::World);
-        render(&mut a, 144, 40);
-        assert!(a.atlas.is_none());
-        key(&mut a, KeyCode::Up);
-        assert_eq!(a.synergy_mode, SynergyMode::Atlas);
         render(&mut a, 144, 40);
         assert!(a.atlas.is_none());
         if confirm {
@@ -222,7 +225,7 @@ fn previewing_the_map_never_adds_dependencies_to_a_standalone_project() {
     key(&mut a, KeyCode::Down);
     assert_eq!(a.synergy_mode, SynergyMode::Minimal);
     key(&mut a, KeyCode::Esc);
-    assert_eq!(a.synergy_mode, SynergyMode::Atlas);
+    assert_eq!(a.synergy_mode, SynergyMode::World);
     key(&mut a, KeyCode::Char('l'));
     assert_eq!(a.synergy_mode, SynergyMode::Minimal);
 }
@@ -252,7 +255,7 @@ fn common_terminal_size_shows_the_tour_controls_and_help() {
 }
 
 #[test]
-fn the_compact_spread_keeps_all_projects_and_routes_and_scales_to_144_workers() {
+fn the_compact_tree_keeps_all_projects_and_routes_and_scales_to_144_workers() {
     for n in ["1", "2", "8", "24"] {
         let mut a = app(n, &["--tour", "--stealth"]);
         play(&mut a, 9400);
@@ -281,4 +284,98 @@ fn the_compact_spread_keeps_all_projects_and_routes_and_scales_to_144_workers() 
             }
         }
     }
+}
+#[test]
+fn one_portfolio_view_accepts_legacy_configs_and_world_tree_spellings() {
+    use imbusy::{collab::CollabPerspective, ui::views::BUILTIN_COLLAB_VIEWS};
+    let portfolios = BUILTIN_COLLAB_VIEWS
+        .iter()
+        .filter(|v| v.perspective() == CollabPerspective::Portfolio)
+        .map(|v| (v.id(), v.title()))
+        .collect::<Vec<_>>();
+    assert_eq!(portfolios, [("world", "World Tree")]);
+    for slug in [
+        "world",
+        "world-tree",
+        "word",
+        "word-tree",
+        "portfolio",
+        "atlas",
+        "time-atlas",
+        "Time Atlas",
+    ] {
+        let mut a = app("8", &["--board", slug, "--scene", "festival"]);
+        assert_eq!(a.synergy_mode, SynergyMode::World);
+        let svg = a.render_svg_snapshot(84, 24);
+        assert!(svg.contains("World Tree"));
+        assert!(!svg.contains("Time Atlas"));
+    }
+}
+
+#[test]
+fn junction_key_traces_a_fork_into_a_join_without_unpausing() {
+    use imbusy::sim::atlas::DeliveryState;
+    for n in ["1", "8", "24"] {
+        let mut a = app(n, &["--scene", "festival"]);
+        key(&mut a, KeyCode::Char(' '));
+        key(&mut a, KeyCode::Char(','));
+        let atlas = a.atlas.as_ref().unwrap();
+        assert_eq!(atlas.active(), 0);
+        assert_eq!(
+            atlas
+                .links
+                .iter()
+                .filter(|p| p.state == DeliveryState::InTransit(0))
+                .count(),
+            // With one worker all three exports share the same gate.
+            if n == "1" { 3 } else { 2 }
+        );
+        let fork = render(&mut a, 144, 40);
+        assert!(fork.contains("FORK") && fork.contains("PAUSED"));
+        key(&mut a, KeyCode::Char(','));
+        let atlas = a.atlas.as_ref().unwrap();
+        assert_eq!(atlas.active(), 4);
+        assert_eq!(AtlasSnapshot::capture(atlas, &a.sim).inputs(4), (3, 3));
+        let join = render(&mut a, 144, 40);
+        assert!(join.contains("JOIN 3/3"));
+        assert!(a.paused);
+        assert_eq!(render(&mut a, 144, 40), join);
+    }
+}
+
+#[test]
+fn all_six_branch_shortcuts_work_with_no_agent_tiles_or_moving_logs() {
+    let mut a = app(
+        "24",
+        &["--showcase", "--scene", "cutover", "--cue", "rollback"],
+    );
+    for (width, height) in [(80, 24), (144, 40), (226, 64)] {
+        let view = render(&mut a, width, height);
+        for d in &a.atlas.as_ref().unwrap().links {
+            assert!(view.contains(d.file), "{width} lost {}", d.file);
+        }
+        assert!(view.contains("144 agents") && view.contains("ROLLBACK"));
+        assert!(a.hit_map.pane_rects.iter().all(|p| p.is_empty()));
+        assert!(!view.contains("DELIVERY LOG") && !view.contains("RECENT EVENTS"));
+    }
+    for i in 0..6 {
+        key(&mut a, KeyCode::Char((b'1' + i as u8) as char));
+        assert_eq!(a.atlas.as_ref().unwrap().active(), i);
+        key(&mut a, KeyCode::Up);
+        let idx = a.focused;
+        let normal = render(&mut a, 144, 40);
+        assert!(normal.contains(a.sim.workers[idx].role.handle));
+        key(&mut a, KeyCode::Enter);
+        render(&mut a, 144, 40);
+        assert!(!a.hit_map.pane_rects[idx].is_empty());
+        key(&mut a, KeyCode::Esc);
+        assert_eq!(a.focused, idx);
+        assert_eq!(a.synergy_mode, SynergyMode::World);
+        assert_eq!(render(&mut a, 144, 40), normal);
+    }
+    key(&mut a, KeyCode::Char('y'));
+    assert_eq!(a.synergy_mode, SynergyMode::Stories);
+    key(&mut a, KeyCode::Char('u'));
+    assert_eq!(a.synergy_mode, SynergyMode::World);
+    assert_eq!(a.atlas.as_ref().unwrap().active(), 5);
 }

@@ -36,7 +36,7 @@ fn in_app_switcher_live_preview_revert_commit_and_polarity_memory() {
     let cfg = ResolvedConfig::load(&cli).expect("valid config");
     let mut app = App::from_config(cfg);
 
-    assert_eq!(app.synergy_mode, SynergyMode::Atlas);
+    assert_eq!(app.synergy_mode, SynergyMode::World);
     app.handle_event(key_ev(KeyCode::Char('y')));
     assert_eq!(app.synergy_mode, SynergyMode::Stories);
     assert_eq!(app.theme_idx, 0);
@@ -186,10 +186,10 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
     assert_eq!(app.sim.workers.len(), 14);
 
     // 2. Verify dynamic plugin registries resolve all built-in IDs and aliases cleanly
-    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 10);
+    assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 9);
     assert_eq!(
-        find_collab_view_index("atlas"),
-        Some(SynergyMode::Atlas.index())
+        find_collab_view_index("world"),
+        Some(SynergyMode::World.index())
     );
     assert_eq!(find_collab_view_index("stories"), Some(0));
     assert_eq!(find_collab_view_index("loki"), Some(0));

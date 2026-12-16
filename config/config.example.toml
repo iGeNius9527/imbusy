@@ -10,9 +10,9 @@ max_agents = 16
 # Default tiling engine: "bento" | "grid" | "spotlight"
 layout = "bento"
 
-# Use "atlas" for six concurrent teams. Single-team views include "stories",
+# Use "world" for six concurrent teams. Single-team views include "stories",
 # "book", "observatory", "dock", "kanban", "issues", "workflow" and "minimal".
-board = "atlas"
+board = "world"
 
 # Select a six-team scene (meridian, eclipse, festival, cutover or skyward).
 # Uncomment a cue to start at a live event, e.g. rollback in cutover.

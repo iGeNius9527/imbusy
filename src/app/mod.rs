@@ -41,7 +41,7 @@ const TOAST_DURATION_MS: u32 = 1_750;
 /// Extensible handle indexing into [`BUILTIN_COLLAB_VIEWS`].
 ///
 /// Provides named constants for the built-in paradigms (`Stories`, `Book`, `Observatory`, `Kanban`,
-/// `Jira`, `Workflow`, `Dock`, `Minimal`, `Atlas`, `World`) while automatically supporting any newly registered [`CollabView`] without enum edits.
+/// `Jira`, `Workflow`, `Dock`, `Minimal`, `World`) while automatically supporting any newly registered [`CollabView`] without enum edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CollabViewHandle(pub usize);
 
@@ -56,11 +56,9 @@ impl CollabViewHandle {
     pub const Dock: Self = Self(6);
     pub const Minimal: Self = Self(7);
 
-    pub const Atlas: Self = Self(8);
+    pub const World: Self = Self(8);
 
-    pub const World: Self = Self(9);
-
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 9] = [
         Self::Stories,
         Self::Book,
         Self::Observatory,
@@ -69,7 +67,6 @@ impl CollabViewHandle {
         Self::Workflow,
         Self::Dock,
         Self::Minimal,
-        Self::Atlas,
         Self::World,
     ];
 
@@ -119,7 +116,6 @@ pub struct App {
     camera: Camera,
     scene_seed: u64,
     scene_agents: usize,
-    turn: f32,
     following: bool,
     pub min_agents: usize,
     pub max_agents: usize,
@@ -202,7 +198,6 @@ impl App {
             } else {
                 Camera::Manual
             },
-            turn: 0.,
             following,
             min_agents: cfg.min_agents,
             max_agents: cfg.max_agents,
@@ -249,9 +244,7 @@ impl App {
                 self.preview_atlas
                     .get_or_insert_with(|| Atlas::new(&self.sim))
             });
-            let mut projection = AtlasSnapshot::capture(atlas, &self.sim);
-            projection.turn = self.turn;
-            snapshot.atlas = Some(projection);
+            snapshot.atlas = Some(AtlasSnapshot::capture(atlas, &self.sim));
         } else if let Some(atlas) = &self.atlas {
             if let Some(link) = atlas.waiting_for(atlas.active(), &self.sim) {
                 let from = atlas.teams(&self.sim)[link.from].current_mission();
@@ -554,6 +547,7 @@ impl App {
             AppAction::ToggleTour => self.toggle_camera(false),
             AppAction::ToggleShowcase => self.toggle_camera(true),
             AppAction::NextCue => self.seek_cue(None),
+            AppAction::NextJunction => self.seek_event(None, true),
             AppAction::SelectScene(idx) => self.open_scene(idx, false),
             AppAction::CycleScene { reverse } => self.cycle_scene(reverse, false),
 

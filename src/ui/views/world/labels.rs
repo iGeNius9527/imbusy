@@ -23,7 +23,7 @@ impl Tree<'_> {
             (0, 0) => "SOLO".into(),
             (0, 1) => format!("SEND →{outputs}"),
             (0, _) => format!("FORK →{outputs}"),
-            (1, 0) => format!("RECV ←{inputs}"),
+            (1, 0) => format!("FROM{inputs}"),
             (1, 1) => format!("RELAY{inputs} →{outputs}"),
             (_, 0) => format!("JOIN {}/{} ←{inputs}", b.accepted, b.incoming),
             (_, 1) => format!("JOIN {}/{} →{outputs}", b.accepted, b.incoming),
@@ -181,13 +181,14 @@ impl Tree<'_> {
                 .copied()
                 .find(|&i| active && i > self.atlas.active)
                 .unwrap_or(root);
-            let count = slots.len();
             let w = area.width / self.atlas.orgs as u16;
-            let label = if w >= 20 {
-                format!(" ◇ {name} ×{count} ")
-            } else {
-                format!(" {name} ")
-            };
+            let mut label = format!(" {name} ");
+            if display_width(&label) + 1 + 2 * slots.len() <= w as usize {
+                label.push('·');
+                for &slot in &slots {
+                    label.push_str(&format!(" {}", slot + 1));
+                }
+            }
             let len = (display_width(&label) as u16).min(w);
             let x = self.root_x(area, order).saturating_sub(len / 2);
             let r = Rect::new(x, area.bottom() - 1, len, 1);
@@ -296,9 +297,13 @@ impl Tree<'_> {
         let mut right = Line::default();
         if area.width >= 94 {
             let hint = if let Some(job) = d.repair() {
-                job.incident.failure.to_owned()
+                if job.verifying() {
+                    "Verifying".to_owned()
+                } else {
+                    format!("Next · {}", job.review())
+                }
             } else if dest.incoming > 1 {
-                format!("{}/{} inputs", dest.accepted, dest.incoming)
+                format!("{}/{} inputs received", dest.accepted, dest.incoming)
             } else if path.cross_org {
                 "Cross-org".into()
             } else {

@@ -167,19 +167,15 @@ impl ResolvedConfig {
         let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0].id));
         let portfolio =
             |idx: usize| BUILTIN_COLLAB_VIEWS[idx].perspective() == CollabPerspective::Portfolio;
-        // Explicit scene controls can override a configured single-project
-        // view. Keep the user's choice of portfolio for either map.
-        let configured = file_cfg.board.as_deref();
         let board_query = cli
             .board
             .as_deref()
-            .or(configured.filter(|id| find_collab_view_index(id).is_some_and(portfolio)))
             .or(
                 (cli.tour || cli.showcase || cli.scene.is_some() || cli.cue.is_some())
-                    .then_some("atlas"),
+                    .then_some("world"),
             )
-            .or(configured)
-            .or((tour || showcase || cue.is_some()).then_some("atlas"));
+            .or(file_cfg.board.as_deref())
+            .or((tour || showcase || cue.is_some()).then_some("world"));
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -189,13 +185,13 @@ impl ResolvedConfig {
                 )
             })?,
             None if mission_query.is_none_or(|id| Scene::locate(id).is_some()) => {
-                find_collab_view_index("atlas").expect("built-in atlas view")
+                find_collab_view_index("world").expect("built-in world view")
             }
             None => 0,
         };
 
         if cli.showcase && !portfolio(view_idx) {
-            return Err("--showcase requires the atlas or world board".to_owned());
+            return Err("--showcase requires the world board".to_owned());
         }
 
         let theme_query = cli.theme.as_deref().or(file_cfg.theme.as_deref());
@@ -279,7 +275,7 @@ impl ResolvedConfig {
             None if portfolio(view_idx) => missions
                 .iter()
                 .position(|m| m.id == crate::content::atlas::PROJECTS[0].id)
-                .expect("built-in atlas mission"),
+                .expect("built-in world mission"),
             None => 0,
         };
 
@@ -303,7 +299,7 @@ impl ResolvedConfig {
 
         if let Some(cue) = cue {
             if !portfolio(view_idx) {
-                return Err("--cue requires the atlas or world board".into());
+                return Err("--cue requires the world board".into());
             }
             let scene = Scene::locate(&missions[mission_idx].id).map_or(&SCENES[0], |(s, _)| s);
             if !cue.available_in(scene) {

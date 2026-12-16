@@ -1,4 +1,4 @@
-//! Keep the foreground team live when moving between the atlas and a board.
+//! Keep the foreground team live when moving between the World Tree and a board.
 //! Opening a modal stops the camera. Inspecting a worker also ends autoplay.
 
 use super::{App, CollabViewHandle};
@@ -10,7 +10,6 @@ use crate::{
 
 const TOUR_STOP_MS: u32 = 9_000;
 const SHOWCASE_STOP_MS: u32 = 5_000;
-const TURN_MS: f32 = 850.;
 
 #[derive(Clone, Copy)]
 pub(super) enum Camera {
@@ -41,7 +40,6 @@ impl App {
         if !keep_camera {
             self.camera = Camera::Manual;
         }
-        self.turn = 0.;
         self.set_toast("VIEW", view.view().title().to_owned());
     }
 
@@ -57,17 +55,9 @@ impl App {
 
     pub(super) fn select_project(&mut self, slot: usize) {
         let Some(atlas) = &mut self.atlas else { return };
-        let old = atlas.active();
         if !atlas.focus(&mut self.sim, slot) {
             return;
         }
-        self.turn = if self.paused || !self.on_map() {
-            0.
-        } else if (slot + PROJECT_COUNT - old) % PROJECT_COUNT > PROJECT_COUNT / 2 {
-            -1.
-        } else {
-            1.
-        };
         self.focused = self.live_lead();
         self.following = true;
         self.toast = None;
@@ -93,7 +83,6 @@ impl App {
         self.sim = self.sim.new_team(self.scene_seed, self.scene_agents, idx);
         self.atlas = Some(Atlas::new(&self.sim));
         self.preview_atlas = None;
-        self.turn = if self.paused { 0. } else { 1. };
         self.following = true;
         self.focused = self.live_lead();
         self.toast = None;
@@ -109,7 +98,7 @@ impl App {
             .expect("built-in scene has an opening project");
         self.zoomed = false;
         if !self.synergy_mode.is_portfolio() {
-            self.synergy_mode = CollabViewHandle::Atlas;
+            self.synergy_mode = CollabViewHandle::World;
         }
         self.load_cast(idx);
         self.camera = if autoplay {
@@ -122,9 +111,6 @@ impl App {
     pub(super) fn cycle_scene(&mut self, reverse: bool, autoplay: bool) {
         let offset = if reverse { SCENES.len() - 1 } else { 1 };
         self.open_scene(self.current_scene().index() + offset, autoplay);
-        if reverse {
-            self.turn = -self.turn;
-        }
     }
 
     pub(super) fn select_mission(&mut self, idx: usize) {
@@ -152,7 +138,7 @@ impl App {
         if self.synergy_mode.is_portfolio() {
             self.zoomed = false;
         } else {
-            self.select_board(CollabViewHandle::Atlas);
+            self.select_board(CollabViewHandle::World);
         }
     }
 
@@ -170,6 +156,10 @@ impl App {
     /// Run the normal six-team clock up to a real event. This also works
     /// while paused and leaves every transcript available for inspection.
     pub(super) fn seek_cue(&mut self, cue: Option<Cue>) {
+        self.seek_event(cue, false);
+    }
+
+    pub(super) fn seek_event(&mut self, cue: Option<Cue>, junction: bool) {
         self.return_to_map();
         if cue.is_none()
             && matches!(self.camera, Camera::Showcase(_))
@@ -190,18 +180,15 @@ impl App {
             } else if cue.is_none() {
                 continue;
             }
-            let target = atlas.cue_target(&self.sim, cue).or_else(|| {
-                if cue.is_none() && self.synergy_mode == CollabViewHandle::World {
-                    atlas
-                        .cue_target(&self.sim, Some(Cue::Join))
-                        .or_else(|| atlas.cue_target(&self.sim, Some(Cue::Fork)))
-                } else {
-                    None
-                }
-            });
+            let target = if junction {
+                atlas
+                    .cue_target(&self.sim, Some(Cue::Join))
+                    .or_else(|| atlas.cue_target(&self.sim, Some(Cue::Fork)))
+            } else {
+                atlas.cue_target(&self.sim, cue)
+            };
             if let Some((slot, worker)) = target {
                 self.select_project(slot);
-                self.turn = 0.;
                 self.toast = None;
                 self.following = true;
                 self.focused = worker.unwrap_or_else(|| lead(&self.sim));
@@ -224,7 +211,6 @@ impl App {
         };
         let previous_round = atlas.round;
         atlas.tick(&mut self.sim, dt_ms);
-        self.turn = self.turn.signum() * (self.turn.abs() - dt_ms as f32 / TURN_MS).max(0.);
         if self.on_map() && self.switcher.is_none() && !self.show_help {
             self.advance_camera(dt_ms, previous_round);
         }

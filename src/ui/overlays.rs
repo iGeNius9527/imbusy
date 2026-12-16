@@ -85,15 +85,15 @@ pub fn render_help_modal(
         .fg(theme.accent_secondary)
         .add_modifier(Modifier::BOLD);
 
-    let mut controls = vec![Line::styled(" WORLD TREE  /  TIME ATLAS", sec)];
+    let mut controls = vec![Line::styled(" WORLD TREE  ·  1–6 projects", sec)];
     for (keys, label) in [
-        ("u / a / y", "World Tree / Atlas / tasks"),
+        ("u / y", "World Tree / task tree"),
         ("← →", "Change project"),
         ("↑ ↓ / Tab", "Pin an agent"),
         ("End", "Follow the active task"),
         ("e / n / N", "Scenes / next / prev"),
         ("x", "Start or stop showcase"),
-        (".", "Jump to the next cue"),
+        (", / .", "Fork or join / next cue"),
         ("o", "Start or stop the tour"),
         ("Enter / z", "Open or close report"),
         ("Space", "Pause or play"),

@@ -73,9 +73,7 @@ impl SwitcherTab {
     pub fn subtitle(self) -> &'static str {
         match self {
             Self::Scenes => "Start a fresh scene with Enter. Esc keeps the current six teams.",
-            Self::CollabViews => {
-                "World Tree and Time Atlas show six projects. Other views follow one team."
-            }
+            Self::CollabViews => "World Tree shows six projects. Other views follow one team.",
             Self::Themes => {
                 "Switch High-Contrast Light & Dark palettes (press [d] anytime for 1-key Light/Dark)"
             }
@@ -125,6 +123,7 @@ pub enum AppAction {
     ToggleTour,
     ToggleShowcase,
     NextCue,
+    NextJunction,
     SelectScene(usize),
     CycleScene {
         reverse: bool,

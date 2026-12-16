@@ -53,9 +53,6 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         &ctx.snapshot.atlas,
         ctx.collab_view.stage_layout(area, n_workers),
     ) {
-        (Some(atlas), CollabStageLayout::Atlas) if !ctx.zoomed => {
-            views::atlas::render_workspace(frame, area, ctx, hit_map, atlas);
-        }
         (Some(atlas), CollabStageLayout::WorldTree) if !ctx.zoomed => {
             views::world::render_workspace(frame, area, ctx, hit_map, atlas);
         }
@@ -111,7 +108,7 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
         if let Some(atlas) = &ctx.snapshot.atlas
             && let Some(recovery) = atlas.projects[atlas.active].repair
         {
-            views::atlas::render_zoom_recovery(frame, stage, ctx, atlas, recovery);
+            views::world::render_zoom_recovery(frame, stage, ctx, atlas, recovery);
         } else if fullscreen {
             pane::render_session(frame, stage, &ctx.workers[idx], mission, theme, true);
         } else {
