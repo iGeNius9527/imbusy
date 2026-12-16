@@ -265,6 +265,10 @@ fn every_scene_retains_its_cast_routes_and_recovery_details_when_resized() {
                         assert!(view.contains(s.outcome));
                     }
                     assert!(view.contains("e scenes"));
+                    assert!(
+                        view.lines().last().unwrap().contains(". cue"),
+                        "{w}x{h} in {view}"
+                    );
                 }
             }
             if released {

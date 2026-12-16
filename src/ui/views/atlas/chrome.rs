@@ -386,12 +386,18 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         ),
         (
             "↑↓",
-            "agent",
+            if area.width < 83 { "pin" } else { "agent" },
             AppAction::MoveFocusSpatial(NavDirection::Down),
         ),
         (
             "Enter",
-            if compact { "zoom" } else { "report" },
+            if area.width < 83 {
+                "log"
+            } else if compact {
+                "zoom"
+            } else {
+                "report"
+            },
             AppAction::ToggleZoom,
         ),
         (
@@ -453,7 +459,7 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
     let mut widths = buttons
         .map(|(key, label, _)| display_width(key) as u16 + 1 + display_width(label) as u16 + gap);
     let mut required = 1 + widths.iter().sum::<u16>() - gap;
-    // Keep the tour, help and quit controls reachable at 80 columns.
+    // Both playback modes and the next event must fit at 80 columns.
     for key in ["End", "d", "y", "s", "n", ".", "Space", "↑↓", "Enter", "o"] {
         if required <= area.width {
             break;
