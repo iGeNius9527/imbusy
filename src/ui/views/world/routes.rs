@@ -96,10 +96,9 @@ impl Tree<'_> {
             );
         }
     }
-}
-impl Tree<'_> {
-    /// One short caption beside the branch where an exchange changes
-    /// course. Keep its position steady while the packet moves.
+
+    /// Anchor status changes to the branch. A relay can start sending
+    /// within a single tick of the final receipt, so keep both visible.
     pub(super) fn event(
         &self,
         frame: &mut Frame,
@@ -126,13 +125,20 @@ impl Tree<'_> {
                 .paths
                 .iter()
                 .any(|p| p.delivery.to == active && p.arrival_ms.is_some_and(|age| age < 1600));
+        let fork = branch.outgoing > 1 && output;
+        let fork_label = || format!("FORK {}/{}", branch.sent, branch.outgoing);
+        let branch_ink = color(self.inks.tracks[active]);
+        // Unrelated repairs still have the alert bar and the file row.
+        let repair = atlas
+            .recovery
+            .filter(|r| r.slot == active || !(joined || fork));
         let (slot, text, ink) = if atlas.completed_at.is_some() {
             (
                 atlas.scene.finale.unwrap_or(active),
                 "6/6 SHIPPED".into(),
                 theme.ok,
             )
-        } else if let Some(r) = atlas.recovery {
+        } else if let Some(r) = repair {
             let label = if r.job.verifying() {
                 "VERIFY".to_owned()
             } else if r.job.incident.kind == crate::content::atlas::Recovery::Rollback {
@@ -143,12 +149,8 @@ impl Tree<'_> {
             (r.slot, label, theme.warn)
         } else if joined {
             (active, format!("JOINED {0}/{0}", branch.incoming), theme.ok)
-        } else if branch.outgoing > 1 && output {
-            (
-                active,
-                format!("FORK {}/{}", branch.sent, branch.outgoing),
-                color(self.inks.tracks[active]),
-            )
+        } else if fork {
+            (active, fork_label(), branch_ink)
         } else if let Some(p) = self.world.spotlight.map(|i| self.world.paths[i])
             && matches!(p.delivery.state, DeliveryState::InTransit(_))
         {
@@ -162,17 +164,23 @@ impl Tree<'_> {
             return;
         };
         let tip = tips[slot];
-        let label = format!(" {text} ");
-        let width = display_width(&label) as u16;
         let gap = (area.height / 7).clamp(4, 9);
-        let x = if slot < 3 {
-            tip.x + gap
-        } else {
-            tip.x - gap - width
+        let y = tip.y + u16::from(slot % 3 == 2);
+        let mut mark = |text: String, ink, row| {
+            let label = format!(" {text} ");
+            let width = display_width(&label) as u16;
+            let x = if slot < 3 {
+                tip.x + gap
+            } else {
+                tip.x - gap - width
+            };
+            let r = Rect::new(x, row, width, 1);
+            write(frame, r, Line::styled(label, badge(theme, ink)));
+            hits.register(r, AppAction::FocusProject(slot));
         };
-        let y = tip.y + if slot % 3 == 2 { 1 } else { 0 };
-        let r = Rect::new(x, y, width, 1);
-        write(frame, r, Line::styled(label, badge(theme, ink)));
-        hits.register(r, AppAction::FocusProject(slot));
+        mark(text, ink, y);
+        if joined && fork && repair.is_none() && atlas.completed_at.is_none() {
+            mark(fork_label(), branch_ink, y + 1);
+        }
     }
 }

@@ -61,7 +61,7 @@ imbusy --board world --scene festival --cue fork -n 24 --seed 42
 
 1. **Start at the roots.** `AFTERGLOW · 1 2 3` means one organization owns three projects. Click the name to cycle through them. A shared root says who owns the work. Each numbered branch has its own progress and a ring of dots for its agents.
 2. **Follow a file.** `FORK → 2 3 4` means `beat-grid` sends timing data to three teams. Click a file or either project number in its row. The strip below the roots shows the sender, file and receiver. `RELAY` marks a team that takes input and sends work on.
-3. **Catch the join.** Press `Space`, then `,`. The camera stops when `live-cast` has all three inputs. `JOIN 2/3` means one is still missing. `99% HOLD` means local work is done and the merge needs a delivery. Press `?` for the legend.
+3. **Catch the join.** Press `Space`, then `,`. The camera stops when `live-cast` has all three inputs. `JOIN 2/3` means one is still missing. `99% HOLD` means local work is done and the merge needs a delivery. Press `?` for the legend. In the [eclipse scene](assets/preview-join.svg), `umbra-map` receives two files and immediately passes work to two other teams. Its branch shows both `JOINED 2/2` and `FORK 2/2`.
 4. **Compare an independent release.** Run `imbusy --mission night-rail`. This `SOLO` project can ship while its neighbor `tidal-core` sends `currents.bin` to `reef-atlas` and `tides.csv` to `port-flow`.
 
 Use `1`–`6` to select a branch, `↑` `↓` to pin an agent and `Enter` to read its report. Press `Esc` to close the report. Press `y` for the selected team’s dependency tree and `u` to return. The other projects keep running unless paused.

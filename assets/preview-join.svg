@@ -1969,16 +1969,8 @@
   <rect x="874.8" y="463.0" width="17.2" height="17.4" fill="#100f1b"/>
   <rect x="891.6" y="463.0" width="8.8" height="17.4" fill="#100e1b"/>
   <rect x="900.0" y="463.0" width="8.8" height="17.4" fill="#100e1a"/>
-  <rect x="908.4" y="463.0" width="17.2" height="17.4" fill="#0f0e1a"/>
-  <rect x="925.2" y="463.0" width="8.8" height="17.4" fill="#0f0e1b"/>
-  <rect x="933.6" y="463.0" width="8.8" height="17.4" fill="#100f1c"/>
-  <rect x="942.0" y="463.0" width="8.8" height="17.4" fill="#11121f"/>
-  <rect x="950.4" y="463.0" width="8.8" height="17.4" fill="#141623"/>
-  <rect x="958.8" y="463.0" width="8.8" height="17.4" fill="#181b27"/>
-  <rect x="967.2" y="463.0" width="8.8" height="17.4" fill="#1d212c"/>
-  <rect x="975.6" y="463.0" width="8.8" height="17.4" fill="#212731"/>
-  <rect x="984.0" y="463.0" width="8.8" height="17.4" fill="#262d36"/>
-  <rect x="992.4" y="463.0" width="8.8" height="17.4" fill="#2b323b"/>
+  <rect x="908.4" y="463.0" width="8.8" height="17.4" fill="#0f0e1a"/>
+  <rect x="916.8" y="463.0" width="84.3" height="17.4" fill="#69ddf4"/>
   <rect x="1000.8" y="463.0" width="8.8" height="17.4" fill="#2f373f"/>
   <rect x="1009.2" y="463.0" width="8.8" height="17.4" fill="#333d44"/>
   <rect x="1017.6" y="463.0" width="8.8" height="17.4" fill="#39464d"/>
@@ -8331,26 +8323,7 @@
   <circle cx="906.30" cy="477.88" r="1.22" fill="#64d1e7"/>
   <circle cx="910.50" cy="477.88" r="1.22" fill="#64d1e7"/>
   <circle cx="914.70" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="918.90" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="923.10" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="927.30" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="931.50" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="935.70" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="939.90" cy="477.88" r="1.22" fill="#64d1e7"/>
-  <circle cx="944.10" cy="477.88" r="1.22" fill="#64d2e8"/>
-  <circle cx="948.30" cy="477.88" r="1.22" fill="#64d2e8"/>
-  <circle cx="952.50" cy="477.88" r="1.22" fill="#67d8ee"/>
-  <circle cx="956.70" cy="477.88" r="1.22" fill="#67d8ee"/>
-  <circle cx="960.90" cy="477.88" r="1.22" fill="#69ddf4"/>
-  <circle cx="965.10" cy="477.88" r="1.22" fill="#69ddf4"/>
-  <circle cx="973.50" cy="465.12" r="1.22" fill="#c49146"/>
-  <circle cx="973.50" cy="469.38" r="1.22" fill="#c49146"/>
-  <circle cx="973.50" cy="473.62" r="1.22" fill="#c49146"/>
-  <circle cx="977.70" cy="477.88" r="1.22" fill="#c49146"/>
-  <circle cx="986.10" cy="477.88" r="1.22" fill="#64d2e8"/>
-  <circle cx="990.30" cy="477.88" r="1.22" fill="#64d2e8"/>
-  <circle cx="994.50" cy="465.12" r="1.22" fill="#468ea1"/>
-  <circle cx="994.50" cy="469.38" r="1.22" fill="#468ea1"/>
+  <text x="925.2" y="476.0" xml:space="preserve" class="t b" fill="#10121a">FORK 2/2 </text>
   <circle cx="1007.10" cy="465.12" r="1.22" fill="#69ddf4"/>
   <circle cx="1011.30" cy="473.62" r="1.22" fill="#69ddf4"/>
   <circle cx="1019.70" cy="465.12" r="1.22" fill="#62cce3"/>

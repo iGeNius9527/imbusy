@@ -514,3 +514,24 @@ fn help_uses_the_visible_board_while_a_repair_is_in_progress() {
     key(&mut a, KeyCode::Char('?'));
     assert!(render(&mut a, 144, 40).contains("READING THE TREE"));
 }
+#[test]
+fn a_relay_can_display_the_join_and_the_next_split_together() {
+    for n in ["1", "8", "24"] {
+        let mut a = app(n, &["--scene", "eclipse", "--cue", "join"]);
+        let join = render(&mut a, 80, 24);
+        assert!(join.contains("JOINED 2/2"));
+        assert!(!join.contains("FORK 2/2"));
+        key(&mut a, KeyCode::Char(','));
+        for (width, height) in [(76, 24), (80, 40), (144, 40)] {
+            let view = render(&mut a, width, height);
+            assert!(view.contains("JOINED 2/2") && view.contains("FORK 2/2"));
+            assert!(view.contains("solar-time") && view.contains("umbra-map"));
+            if n == "1" {
+                assert!(view.contains("REBUILD"));
+            }
+        }
+        play(&mut a, 1_750);
+        let later = render(&mut a, 144, 40);
+        assert!(later.contains("FORK 2/2") && !later.contains("JOINED 2/2"));
+    }
+}
