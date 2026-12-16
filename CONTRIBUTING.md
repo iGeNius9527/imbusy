@@ -1,43 +1,46 @@
-# Contributing to `imbusy`
+# Contributing to imbusy
 
-Thank you for helping make `imbusy` the sharpest, lightest multi-agent TUI theater in the open-source ecosystem!
+[简体中文](CONTRIBUTING.zh-CN.md) · [README](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Extension guide](docs/EXTENDING.md)
 
-## Quick Setup
+A good demo makes it easy to see who is working, who is waiting and what will unblock the team. Contributions can be as small as a clearer task name or a narrow-terminal fix.
 
-```bash
+## Run a reproducible scene
+
+Install Git and Rust 1.88 or newer with Cargo. This example opens a concert broadcast with captions eight frames behind the music.
+
+```sh
 git clone https://github.com/iGeNius9527/imbusy.git
 cd imbusy
-cargo test
-cargo run --release
+cargo run --release --locked -- --scene festival --cue resync -n 8 --seed 42
 ```
 
-## Contribution Ideas
+Press `Space` to pause, `Enter` to inspect the active report and `Esc` to return. To report a bug, include the command, version or commit, operating system, terminal, dimensions in columns and rows, and the keys you pressed. Describe what you expected and what happened. Please redact private paths, branch names and account details. For sensitive issues, see [SECURITY.md](SECURITY.md).
 
-- **Task reports** with original summaries, activity logs and file comparisons. See [`docs/EXTENDING.md`](docs/EXTENDING.md).
-- **Polyglot Code & Diff Corpus**: Idiomatic, domain-authentic unified diff patches and architecture diagrams.
-- **Startup Mission Packs**: Cohesive engineering epics with realistic milestones and file artifacts.
-- **Themes & Layout Modes**: High-contrast dark/light terminal themes or new tiling algorithms.
+## Where to start
 
-## Engineering Standards
+| Change | Useful starting point |
+| --- | --- |
+| A standalone project | Copy the [sample TOML](examples/custom_mission.toml) and run it with `--config`. |
+| A scene or handoff | Follow a file from [the scene registry](src/content/atlas/scenes.rs) to the [delivery state machine](src/sim/atlas/delivery.rs). |
+| A task or report | Compare the [festival roles](src/content/atlas/scenes/festival.rs) with the [report catalog](src/agents/catalog.rs). |
+| Views and themes | See the [extension guide](docs/EXTENDING.md) and test light and dark palettes. |
 
-1. **Zero `unsafe` Code**: `#![forbid(unsafe_code)]` is enforced across the crate.
-2. **Zero Network / Zero Subprocesses**: `imbusy` must remain 100% offline and deterministic. Do not add HTTP clients, async runtimes, or shell command execution.
-3. **Bounded `O(1)` Memory**: Never introduce unbounded `Vec` history buffers; all long-running streams must use bounded ring buffers.
-4. **Terminal Font Safety**: Avoid ambiguous-width emojis in borders and aligned columns. All glyphs are validated by `tests/simulation_determinism.rs`.
-5. **Pre-PR Verification**:
-   ```bash
-   make fmt
-   make lint
-   make test
-   make bench
-   ```
+Keep the running simulator offline. Commands, patches and test results are display data. Use the seeded simulation clock for playback, cap long-running histories and keep the crate’s `unsafe_code` prohibition in place.
 
-## Task reports and previews
+## Before opening a pull request
 
-Choose a name that describes the work shown. Keep reports read-only, use simulated data and preserve the demo label. Design the layout, text, colors and interaction together. Avoid recreating a specific client under a different name. Links to a public reference and a description of the interaction are helpful. Avoid submitting vendor logos, welcome art, copied code, product screenshots or captured sessions. For third-party material, explain the source, revision, license and redistribution terms before inclusion.
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-targets
+cargo doc --locked --no-deps
+```
 
-Generate previews with `make preview` using the built-in missions. Check that no real account, project or billing data appears. The release workflow includes both project licenses and dependency notices via [the packaging script](scripts/package_release.py).
+- Add a regression test for changed behavior. For rendering or simulation changes, `cargo run --release --locked --example bench_resource` compares one team, the Meridian tour and the showcase. It excludes terminal I/O.
+- For UI work, try 80×24 and 144×40. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview` to regenerate the tracked SVGs when needed and review the diff.
+- Use fictional data and original layouts, copy and artwork. Keep real sessions, vendor logos and product screenshots out of previews. Identify the source, revision, license and redistribution terms of any third-party material. The [packaging script](scripts/package_release.py) includes license notices for each build target.
+- Update both [English](README.md) and [Chinese](README.zh-CN.md) instructions when commands or shortcuts change. Include the steps a reviewer can use to reproduce the result.
 
 ## License
 
-By contributing to `imbusy`, you agree that your contributions will be available under **MIT OR Apache-2.0** at the recipient’s option.
+By contributing to imbusy, you agree that your contributions will be available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at the recipient’s option.

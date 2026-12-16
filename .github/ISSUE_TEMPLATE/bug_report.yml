@@ -6,12 +6,18 @@ body:
     id: summary
     attributes:
       label: What happened?
+      description: Include the steps to reproduce and what you expected. Remove personal paths, branch names and private data from screenshots or logs.
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: OS, Terminal Emulator & Viewport Size
-      placeholder: "macOS 15, Ghostty 1.1, 160x45, imbusy -n 18 --seed 42"
+      label: OS, terminal and window size
+      placeholder: "macOS, Terminal, 144x40"
     validations:
       required: true
+  - type: input
+    id: command
+    attributes:
+      label: Version or commit and launch command
+      placeholder: "imbusy --scene festival --cue resync -n 8 --seed 42"

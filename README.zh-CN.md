@@ -4,33 +4,39 @@
 
 **你负责摸鱼，终端负责看起来很忙。消耗 0 个 Token。**
 
-[English](README.md) · [快速上手](#快速上手) · [从源码构建](#从源码构建) · [常用快捷键](#常用快捷键)
+[English](README.md) · [快速上手](#快速上手) · [演示场景](#演示场景) · [快捷键](#常用快捷键) · [参与贡献](CONTRIBUTING.zh-CN.md)
 
 </div>
 
-把 `imbusy` 放到副屏上，去接杯水。走之前，四个舞台准备同时开演。回来时音频和灯光已经就位，直播却卡在 **99%**。原来字幕慢了 8 帧，三支团队正在等下一个重拍。
+**imbusy** 是一款离线终端屏保，模拟多支编程 Agent 团队并行开发。看它们写补丁、排查失败的测试，在六个项目之间交接文件。无需 API Key，不调用大模型，也不会执行屏幕里的命令或真的发布项目。
 
-**你真正要做的需求，依然安稳地躺在待办里。**
+![时间之书的四个场景。多个团队重建日食图像、同步音乐节字幕、回滚数据库迁移，再重放一段联机游戏。](assets/scenes.gif)
 
-![日全食底片重建、音乐节字幕同步、数据库回滚和浮空岛联机回放的 20 秒终端实录剪辑](assets/scenes.gif)
-
-`imbusy` 是个离线终端屏保。屏幕上的代码、命令、测试和文件交接都由本地剧本模拟。**无需 API Key，不调用大模型，消耗 0 个 Token。** 它不会执行演示里的命令，也不会修改你的项目。
+四个舞台准备开演。音频、灯光都已就绪，直播却卡在 **99%**。原来字幕慢了 8 帧。按下英文句号 `.`，看看下一棒交给谁。
 
 [看洋流交接动画](assets/atlas.gif) · [放大看时间之书](assets/preview-atlas.svg) · [看 20 个窗口一起忙](assets/preview-swarm20.svg) · [看看浅色主题](assets/preview-kanban-light.svg)
 
 ## 快速上手
 
-安装 [Rust 和 Cargo](https://rustup.rs/)（Rust 1.88 或更高版本），在仓库根目录运行以下命令。
+安装 Git 和 [Rust 工具链](https://rustup.rs/)（Rust 1.88 或更高版本，含 Cargo），在任意目录运行下面两条命令。第一条从 GitHub 安装当前版本，第二条让 **48 个模拟 Agent** 开始巡演。
 
 ```sh
-cargo run --release --locked -- --showcase -n 8 --seed 42
+cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
+imbusy --showcase -n 8 --seed 42
 ```
 
-要在任意目录使用下面的 `imbusy` 命令，可先运行 `cargo install --locked --path .`。构建完成后可以离线运行。建议使用真彩色终端和支持盲文点阵的等宽字体。**80×24** 能看全六个项目和最多七条交接路线。**144×40** 还能同时查看代码、修复清单和交接状态。
+已经克隆仓库的话，也可以[从源码直接运行](#从源码构建)。构建完成后即可离线使用。程序界面目前为英文。建议选择真彩色终端和支持盲文点阵的等宽字体。**80×24** 能看全六支团队和最多七条交接路线。**144×40** 还能同屏查看选中 Agent 的报告与修复清单。
 
-### 五个场景，选一场开演
+| 先试试这几步 | 按键 |
+| --- | --- |
+| 暂停，再跳到下一次故障或发布 | 空格，再按 `.` |
+| 选一个场景，从头开始 | `e` 打开菜单，`↑` `↓` 选择，回车确认 |
+| 选团队，打开一个 Agent 的报告 | `←` `→` 选团队，`↑` `↓` 选人，回车查看 |
+| 返回总览，或从主界面退出 | `Esc` 返回，`q` 退出 |
 
-`--showcase` 从日全食开始，镜头会跟着故障负责人和复核人走。六个项目全部交付后，才会翻到下一场。想慢慢看，按空格暂停，再按英文句号 `.` 跳到下一个故障或发布。按 `Enter` 查看当前任务报告，`Esc` 返回，`q` 退出。
+### 演示场景
+
+`--showcase` 从日全食开始。镜头先跟着处理故障的 Agent，再转向复核人，等六支团队全部交付后才进入下一场。按 `x` 停止或继续巡演。想直接看预览里的音乐节，运行 `imbusy --scene festival --cue resync`，从字幕慢了 8 帧的那一刻开始。
 
 | 场景 | 看哪段协作 | 直接进现场 |
 | --- | --- | --- |
@@ -40,9 +46,9 @@ cargo run --release --locked -- --showcase -n 8 --seed 42
 | `skyward` 浮空群岛 | 联机两端的世界状态不一致，从第 6144 步重放，校准大厅时钟后开放 128 人联机 | `imbusy --scene skyward --cue replay` |
 | `meridian` 海陆星图 | 浮标数据交给海图和码头团队，夜车独立发版，天文馆等待新星表 | `imbusy --scene meridian --cue handoff` |
 
-五个场景共 **30 个项目**。前四个场景各有 4 家机构、6 支团队和两次跨项目故障。它们的 24 个项目各有 24 项不同的角色任务，共 **576 项**。用 `-n 24` 看满编的 144 个 Agent，或用 `-n 1` 看每个团队如何由一个 Agent 兼顾修复和复核。另有 8 个独立剧本，运行 `imbusy --list` 查看全部。
+五个场景共 **30 个项目**。前四个场景各有 4 家机构、6 支团队和两次跨项目故障。它们的 24 个项目各有 24 项不同的角色任务，共 **576 项**。用 `-n 24` 看满编的 144 个 Agent，或用 `-n 1` 看每个团队如何由一个 Agent 兼顾修复和复核。
 
-按 `e` 浏览场景，按回车从头开始，按 `Esc` 保留当前进度。回到总览后，用左右方向键切换团队。指定 `--cue incident` 可直达首次跨项目故障，`--cue release` 可看最终交付。跳转会推进模拟时钟，保留沿途的交接版本和任务记录。也可以直接加载[巡演配置](examples/showcase.toml)。
+前四个场景可用 `--cue incident` 直达首次跨项目故障。五个场景都支持用 `--cue release` 跳到最终交付。跳转会推进模拟时钟，保留沿途的交接版本和任务记录。按 `e` 浏览场景，再按 `Esc` 可保留当前进度。
 
 ### 跟着一个文件翻页
 
@@ -73,7 +79,7 @@ imbusy -n 10 --board stories --mission nebula-db --seed 42
 
 留意 [**Batch writes**](assets/imbusy.gif)。日志回放时校验和对不上，这个任务会变红，5 个下游任务跟着阻塞。按空格暂停，按 `w` 查看看板，或按 `i` 查看工单。再按空格，观察[自动重试](assets/preview-retry.svg)。没受牵连的任务会继续推进。
 
-启动时指定 `--board stories` 等单团队视图，只运行一个项目。单独指定旧剧本或自定义剧本也会沿用依赖树。在时间之书里选择这类剧本时，它会替换 `night-rail` 所在的独立位置。
+启动时指定 `--board stories` 等单团队视图，只运行一个项目。8 个独立剧本和自定义剧本默认打开依赖树。在时间之书里选中这些剧本时，会占用 Meridian 中 `night-rail` 的独立位置。
 
 ## 今天想显得有多忙？
 
@@ -93,7 +99,7 @@ imbusy --list --scene cutover
 imbusy --list --mission zone-flip -n 24
 ```
 
-`--eco` 把刷新率限制在 8 FPS，适合在副屏常驻。加上 `--use-cwd` 可以用当前目录名和 Git 分支做演示标签。分享屏幕前，请留意这些名称是否适合公开。用 `--stealth` 隐藏快捷键时，仍会保留 `DEMO` 标识。
+`--eco` 将刷新率限制在 8 FPS 并放慢播放。`--stealth` 隐藏快捷键，同时保留 `DEMO` 标识。公开演示建议使用内置场景。`--use-cwd` 可能在屏幕和 SVG 截图中显示当前目录名和 Git 分支。分享前请检查配置里的 `use_cwd` 和自定义名称。
 
 <details>
 <summary><b>展开查看 9 种协作视图和截图</b></summary>
@@ -155,7 +161,7 @@ macOS 和 Linux 的可执行文件在 `./target/release/imbusy`，Windows 在 `.
 
 ### 自定义剧本和导出截图
 
-在仓库根目录试试[自定义剧本](examples/custom_mission.toml)，或直接导出 SVG 截图。后两条命令分别捕捉切主回滚和洋流数据穿过书脊的瞬间，直接写入 SVG。
+在仓库根目录试试[自定义剧本](examples/custom_mission.toml)或[巡演配置](examples/showcase.toml)。后两条命令分别捕捉切主回滚和洋流数据穿过书脊的瞬间，将画面写入指定的 SVG 文件后退出。
 
 ```sh
 cargo run --release --locked -- --config examples/custom_mission.toml
@@ -163,7 +169,9 @@ cargo run --release --locked -- --config examples/showcase.toml --scene cutover 
 cargo run --release --locked -- --tour -n 8 --seed 42 --width 144 --height 40 --advance-ms 8050 --dump-svg busy.svg
 ```
 
-常用设置见[配置模板](config/config.example.toml)。`--dump-svg` 会写入指定路径。运行 `imbusy --help` 查看全部参数。
+需要复现截图时，用 `--seed` 固定随机种子。模拟时钟会从 `00:00:00` 开始，再用 `--advance-ms` 推进到指定时刻。
+
+常用设置见[配置模板](config/config.example.toml)。用 `--config <路径>` 指定 TOML 文件。省略时，程序会查找 `$XDG_CONFIG_HOME/imbusy/config.toml`。未设置 `XDG_CONFIG_HOME` 时，会查找 `$HOME/.config/imbusy/config.toml`。运行 `imbusy --help` 查看全部参数。
 
 ## 只读任务视图
 
@@ -195,6 +203,6 @@ cargo run --release --locked -- --tour -n 8 --seed 42 --width 144 --height 40 --
 
 ## 参与贡献与开源协议
 
-[贡献指南](CONTRIBUTING.md) · [架构设计](docs/ARCHITECTURE.md) · [添加任务和视图](docs/EXTENDING.md) · [界面与发布审查](docs/AGENT-REVIEW.zh-CN.md)
+[贡献指南](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [架构设计（英文）](docs/ARCHITECTURE.md) · [添加任务和视图（英文）](docs/EXTENDING.md) · [安全问题反馈（英文）](SECURITY.md)
 
-本项目独立开发，与第三方编程工具厂商无关联。你可以选择 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 协议使用本项目。第三方组件沿用其各自的许可条款。
+画面中的团队和事件均为虚构。本项目独立开发，与第三方编程工具厂商无关联。你可以选择 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 协议使用本项目。第三方组件沿用其各自的许可条款。

@@ -1,24 +1,17 @@
 # Extending `imbusy`
 
-`imbusy` is architected around **high cohesion, low coupling, and single-point Open-Closed plugin registries**. Every major dimension can be extended cleanly without touching unrelated modules:
-
-1. **Add a New Multi-Agent Collaboration UI Paradigm** (`CollabView` — **single-point registration** in `src/ui/views/mod.rs`; zero edits to `cli.rs`, `config.rs`, `app/`, or `switcher.rs`!).
-2. **Add a New Terminal Tiling Strategy** (`TilingStrategy` — single-point registration in `src/layout/mod.rs`).
-3. **Add a Light or Dark Color Theme** (`ThemePalette` — single-point registration in `src/theme/mod.rs`).
-4. **Add a Task Report** (`PersonaSpec` — `src/agents/`).
-5. **Add a Custom Startup Mission via TOML** (zero recompile required).
-6. **Edit a Time Atlas scene** with six projects, release dependencies and recovery cues.
-
----
+Start with the smallest change that fits your demo. A new standalone mission needs a [TOML file](../examples/custom_mission.toml). Team dependencies, reports, layouts and themes live in the Rust registries below. See the [contribution guide](../CONTRIBUTING.md) for tests and preview conventions.
 
 ## 1. Building a New Multi-Agent Collaboration UI View (`CollabView`)
 
-All collaboration UIs consume the read-only [`CollabSnapshot`](../src/collab/mod.rs) — choosing whichever built-in projection lens fits best:
-- **Story-Tree Lens** (`snapshot.nodes`, `logical_distance_to_main`, `snapshot.edges`, plus [`VectorCrtCanvas`](../src/ui/loom/vector_canvas.rs) for High-PPI `2×4` subpixel curves);
-- **Task / Issue Lens** (`imbusy::collab::project_task_tickets(snapshot)` for `NEB-342` ticket keys, `P0..P2` priorities, story points & `BLOCKED BY` links);
-- **Workflow / Dataflow Lens** (`imbusy::collab::project_workflow_columns(snapshot)` for multi-stage typed `IN`/`OUT` modality ports and inter-stage pipes).
+A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../src/collab/mod.rs). Choose the data that fits your view.
 
-### Two-Step Recipe (Zero Edits to `cli.rs`, `config.rs`, or `app/`)
+- `snapshot.nodes` and `snapshot.edges` describe a dependency graph. [VectorCrtCanvas](../src/ui/loom/vector_canvas.rs) draws curves at two by four dots per cell.
+- `project_task_tickets` supplies issue keys, priorities, estimates and blocking dependencies.
+- `project_workflow_columns` groups tasks by stage and exposes typed inputs and outputs.
+- `snapshot.atlas` contains the six project summaries and their file deliveries when the atlas is active.
+
+### Register a collaboration view
 
 1. **Create `src/ui/views/swimlane.rs`**:
    ```rust
@@ -49,24 +42,26 @@ All collaboration UIs consume the read-only [`CollabSnapshot`](../src/collab/mod
 
        fn render(
            &self,
-           frame: &mut Frame,
-           area: Rect,
-           snapshot: &CollabSnapshot<'_>,
+           _frame: &mut Frame,
+           _area: Rect,
+           _snapshot: &CollabSnapshot<'_>,
            _pane_rects: &[Rect],
-           theme: &ThemePalette,
+           _theme: &ThemePalette,
        ) {
-           // Render statelessly using `snapshot.nodes`, `snapshot.edges`, and `theme`!
+           // Draw the stage using the nodes, edges and theme passed in.
        }
    }
    ```
-2. **Append `&SWIMLANE_VIEW` to `BUILTIN_COLLAB_VIEWS` in [`src/ui/views/mod.rs`](../src/ui/views/mod.rs)**.
+2. In [the view registry](../src/ui/views/mod.rs), declare the module and an instance before adding `&SWIMLANE_VIEW` to the end of `BUILTIN_COLLAB_VIEWS`. Keep existing indices stable.
 
-That's it! The new view is **automatically**:
-- Accepted by `--board swimlane` (and aliases `--board lanes`) and `board = "swimlane"` in TOML;
-- Bound to hotkey `u` (if `quick_toggle_key()` returned `Some('u')`) and included in `b` / `B` cycling;
-- Listed in `imbusy --list` and selectable with live background preview inside the **In-App Studio Switcher (`s`)**!
+   ```rust
+   pub mod swimlane;
+   pub static SWIMLANE_VIEW: swimlane::SequenceSwimlaneView = swimlane::SequenceSwimlaneView;
+   ```
 
----
+3. Add the new handle to [`CollabViewHandle::ALL`](../src/app/mod.rs) and adjust the view count in [the headless tests](../tests/headless_render.rs). Check the key against [the workspace keymap](../src/app/keymap.rs) and existing view shortcuts. Update the board names in the CLI help and the two READMEs.
+
+Try `--board swimlane` or `--board lanes`, then check the view in `--list` and the `s` switcher. Use `u` for the shortcut in this example and `b` or `B` to cycle through views.
 
 ## 2. Adding a New Terminal Tiling Strategy (`TilingStrategy`)
 

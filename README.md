@@ -4,33 +4,39 @@
 
 **Look busy. Spend zero tokens.**
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Build from source](#build-from-source) · [Shortcuts](#keyboard-shortcuts)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Scenes](#choose-a-scene) · [Shortcuts](#keyboard-shortcuts) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
-Put `imbusy` on your second monitor and go get coffee. Four stages are about to go live. You get back to find the audio and lighting teams ready, the broadcast stuck at **99%** and three teams waiting for the next downbeat. The captions are eight frames late.
+**imbusy** is an offline terminal screensaver that simulates teams of coding agents. Watch them write patches, break tests and hand off files across six projects. No API keys, model calls or real deployments. The commands on screen are fictional.
 
-**Your actual backlog will be exactly where you left it.**
+![Four scenes in Time Atlas. Teams rebuild an eclipse mosaic, sync concert captions, roll back a database migration and replay a multiplayer session.](assets/scenes.gif)
 
-![A 20-second cut of four terminal scenes showing eclipse reconstruction, a live caption resync, a database rollback and a co-op replay.](assets/scenes.gif)
+Four stages are ready to go live. Audio and lighting have checked in, but the broadcast is stuck at **99%**. The captions are eight frames late. Press `.` to see who gets the next call.
 
-`imbusy` is an offline terminal screensaver. Local scripts simulate the code, commands, tests and file deliveries. **Zero LLM calls, zero API keys, zero tokens.** The agents never execute the commands on screen or edit your project.
-
-[Watch the ocean handoff](assets/atlas.gif) · [Zoom in on the atlas](assets/preview-atlas.svg) · [See all 20 panes](assets/preview-swarm20.svg) · [Try the light theme](assets/preview-kanban-light.svg)
+[Watch the ocean handoff](assets/atlas.gif) · [Open a still frame](assets/preview-atlas.svg) · [See 20 panes](assets/preview-swarm20.svg) · [Try the light theme](assets/preview-kanban-light.svg)
 
 ## Quick start
 
-Install [Rust and Cargo](https://rustup.rs/) (Rust 1.88 or newer). From the repository root, run the showcase.
+Install Git and [Rust with Cargo](https://rustup.rs/) (Rust 1.88 or newer). Run these commands from any directory to install the current version from GitHub and start a tour with **48 simulated agents**.
 
 ```sh
-cargo run --release --locked -- --showcase -n 8 --seed 42
+cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
+imbusy --showcase -n 8 --seed 42
 ```
 
-Run `cargo install --locked --path .` once to use the short `imbusy` commands below from any directory. Once built, it runs offline. Use a truecolor terminal and a monospace font with Braille glyphs. **80×24** fits all six projects and up to seven delivery routes. At **144×40** you can also follow the live code, recovery checklist and handoff status side by side.
+Already cloned the project? [Run from source](#build-from-source) without installing. Once built, `imbusy` runs offline. The interface is in English. Use a truecolor terminal and a monospace font with Braille glyphs. **80×24** fits six teams and up to seven delivery routes. **144×40** also fits the selected agent’s report and recovery checklist.
+
+| First things to try | Keys |
+| --- | --- |
+| Pause and step to the next incident or release | `Space`, then `.` |
+| Pick a scene and start it from the beginning | `e`, then `↑` `↓` and `Enter` |
+| Inspect a team and open an agent’s report | `←` `→`, then `↑` `↓` and `Enter` |
+| Return to the atlas or quit from the main screen | `Esc` or `q` |
 
 ### Choose a scene
 
-`--showcase` opens on the eclipse and follows each incident from the first responder to the reviewer. The camera stays in the scene until all six projects ship. Press `Space` to pause, then `.` to step to the next incident or release. Press `Enter` for a full task report, `Esc` to return and `q` to quit.
+`--showcase` opens on the eclipse. The camera follows the agent handling each incident, switches to the reviewer and moves on when all six teams ship. Press `x` to stop or resume the showcase. Prefer the concert in the preview? Run `imbusy --scene festival --cue resync` to start eight frames behind.
 
 | Scene | What to watch | Jump in |
 | --- | --- | --- |
@@ -40,9 +46,9 @@ Run `cargo install --locked --path .` once to use the short `imbusy` commands be
 | `skyward` Isles of Zephyr | Two peers disagree on the world state. Replay tick 6144 and align the lobby clock before 128 explorers join. | `imbusy --scene skyward --cue replay` |
 | `meridian` Meridian Works | Deliver buoy readings to two teams while night trains ship independently and the planetarium waits for its star catalog. | `imbusy --scene meridian --cue handoff` |
 
-Five scenes span **30 projects**. Each of the first four brings four organizations through two cross-project incidents. Their 24 projects have 24 distinct assignments each, **576 in all**. Try `-n 24` for 144 agents at once, or `-n 1` to see a single agent per team cover both repair and review. Run `imbusy --list` to see the full catalog, including eight standalone missions.
+The five scenes span **30 projects**. Each of the first four has four organizations and two incidents that cross team boundaries. Together they include **576 distinct assignments** across 24 projects. Set `-n 24` to see 144 agents at once or `-n 1` to have a single agent per team handle both repair and review.
 
-Press `e` to browse scenes. `Enter` starts a fresh cast and `Esc` keeps your session. Back on the atlas, use the left and right arrows to switch teams. Use `--cue incident` for the first cross-project failure or `--cue release` for the final delivery. Seeking advances the simulation, preserving file versions and task history. A [showcase config](examples/showcase.toml) is also available.
+In the first four scenes, `--cue incident` jumps to the first cross-project failure. `--cue release` works in all five. Seeking advances the simulation and preserves file versions and task history. Press `e` to browse scenes and `Esc` to return without restarting.
 
 ### Follow a file across the fold
 
@@ -73,7 +79,7 @@ imbusy -n 10 --board stories --mission nebula-db --seed 42
 
 Watch [**Batch writes**](assets/imbusy.gif). A checksum mismatch turns the task red and blocks five downstream tasks. Press `Space`, then `w` to see the blocked column or `i` to inspect the issue list. Press `Space` again to watch the [retry](assets/preview-retry.svg). The rest of the team keeps working.
 
-Starting with `--board stories` or another single-team view runs one project. Earlier missions and custom missions still open in the tree by default. Choosing one in the atlas replaces `night-rail` in the independent slot.
+Starting with `--board stories` or another single-team view runs one project. The eight standalone missions and custom missions open in the tree by default. Selecting one in Time Atlas puts it in Meridian’s independent `night-rail` slot.
 
 ## How busy do you want to look?
 
@@ -93,7 +99,7 @@ imbusy --list --scene cutover
 imbusy --list --mission zone-flip -n 24
 ```
 
-Use `--eco` to cap rendering at 8 FPS. Add `--use-cwd` to borrow the current folder name and Git branch as labels. Leave it off when sharing a screen if those names are private. The `DEMO` label stays visible, even with `--stealth` hiding the shortcuts.
+`--eco` caps rendering at 8 FPS and slows playback. `--stealth` hides shortcuts and keeps the `DEMO` label visible. Use the built-in scenes for public demos. `--use-cwd` can show the current folder name and Git branch on screen and in SVGs. Check your configuration for `use_cwd` and private labels before sharing.
 
 <details>
 <summary><b>More views and screenshots</b></summary>
@@ -155,7 +161,7 @@ The executable is `./target/release/imbusy` on macOS and Linux, or `.\target\rel
 
 ### Customize a demo or save a screenshot
 
-From the repository root, try the [sample mission](examples/custom_mission.toml) or export an SVG without opening the interactive UI.
+Try the [custom mission](examples/custom_mission.toml) or the [showcase preset](examples/showcase.toml) from the repository root. The last two commands write an SVG of the rollback or ocean handoff to the specified file and exit.
 
 ```sh
 cargo run --release --locked -- --config examples/custom_mission.toml
@@ -163,7 +169,9 @@ cargo run --release --locked -- --config examples/showcase.toml --scene cutover 
 cargo run --release --locked -- --tour -n 8 --seed 42 --width 144 --height 40 --advance-ms 8050 --dump-svg busy.svg
 ```
 
-See the [configuration template](config/config.example.toml) for defaults. `--dump-svg` writes to the path you supply. `imbusy --help` lists all options.
+Use `--seed` for repeatable exports. With a fixed seed, the simulation clock starts at `00:00:00`. Use `--advance-ms` to capture the same moment again.
+
+See the [configuration template](config/config.example.toml) for available settings. Use `--config <path>` to load a TOML file. Otherwise, `imbusy` looks for `$XDG_CONFIG_HOME/imbusy/config.toml` if `XDG_CONFIG_HOME` is set, or `$HOME/.config/imbusy/config.toml` if it is unset. Run `imbusy --help` for all options.
 
 ## Read-only task reports
 
@@ -195,6 +203,6 @@ The `lumina-film` and `nova-keynote` missions also include `script`, `image`, `v
 
 ## Contributing and license
 
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Adding a mission or report](docs/EXTENDING.md) · [Interface review (Chinese)](docs/AGENT-REVIEW.zh-CN.md)
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Architecture](docs/ARCHITECTURE.md) · [Adding a mission or report](docs/EXTENDING.md) · [Security](SECURITY.md)
 
-An independent simulation, unaffiliated with coding tool vendors. Available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party components retain their own licenses.
+The teams and incidents are fictional. This project is independent of coding tool vendors. Available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party components retain their own licenses.
