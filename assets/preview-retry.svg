@@ -1695,11 +1695,13 @@
   <text x="160.8" y="782.0" xml:space="preserve" class="t b" fill="#f4f7fa">·</text>
   <text x="177.6" y="782.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batch writes </text>
   <text x="286.8" y="782.0" xml:space="preserve" class="t b" fill="#f4f7fa">·</text>
-  <text x="303.6" y="782.0" xml:space="preserve" class="t b" fill="#f4f7fa">5 blocked</text>
-  <text x="379.2" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">s</text>
-  <text x="387.6" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:switch </text>
-  <text x="454.8" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">b</text>
-  <text x="463.2" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:view </text>
+  <text x="303.6" y="782.0" xml:space="preserve" class="t b" fill="#f4f7fa">5</text>
+  <text x="312.0" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">s</text>
+  <text x="320.4" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:switch </text>
+  <text x="387.6" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">b</text>
+  <text x="396.0" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:view </text>
+  <text x="446.4" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">a</text>
+  <text x="454.8" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:atlas </text>
   <text x="513.6" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">y</text>
   <text x="522.0" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">:tree </text>
   <text x="572.4" y="782.0" xml:space="preserve" class="t b" fill="#7ad8d4">g</text>

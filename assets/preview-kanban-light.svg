@@ -240,7 +240,7 @@
   <text x="1042.8" y="51.0" xml:space="preserve" class="t" fill="#8c908d">│</text>
   <text x="1059.6" y="51.0" xml:space="preserve" class="t b" fill="#0f131a">10 agents </text>
   <text x="1143.6" y="51.0" xml:space="preserve" class="t" fill="#656a69">·</text>
-  <text x="1160.4" y="51.0" xml:space="preserve" class="t" fill="#656a69">15:39:57</text>
+  <text x="1160.4" y="51.0" xml:space="preserve" class="t" fill="#656a69">00:00:03</text>
   <text x="1252.8" y="51.0" xml:space="preserve" class="t b" fill="#135f68">❖</text>
   <text x="1269.6" y="51.0" xml:space="preserve" class="t b" fill="#135f68">kanban-flow </text>
   <text x="1370.4" y="51.0" xml:space="preserve" class="t b" fill="#135f68">▾</text>
@@ -2695,10 +2695,12 @@
   <text x="160.8" y="850.0" xml:space="preserve" class="t b" fill="#0f131a">Batch writes </text>
   <text x="270.0" y="850.0" xml:space="preserve" class="t b" fill="#0f131a">·</text>
   <text x="286.8" y="850.0" xml:space="preserve" class="t b" fill="#0f131a">5 blocked </text>
-  <text x="480.0" y="850.0" xml:space="preserve" class="t b" fill="#135f68">s</text>
-  <text x="488.4" y="850.0" xml:space="preserve" class="t" fill="#656a69">:switch </text>
-  <text x="555.6" y="850.0" xml:space="preserve" class="t b" fill="#135f68">b</text>
-  <text x="564.0" y="850.0" xml:space="preserve" class="t" fill="#656a69">:view </text>
+  <text x="412.8" y="850.0" xml:space="preserve" class="t b" fill="#135f68">s</text>
+  <text x="421.2" y="850.0" xml:space="preserve" class="t" fill="#656a69">:switch </text>
+  <text x="488.4" y="850.0" xml:space="preserve" class="t b" fill="#135f68">b</text>
+  <text x="496.8" y="850.0" xml:space="preserve" class="t" fill="#656a69">:view </text>
+  <text x="547.2" y="850.0" xml:space="preserve" class="t b" fill="#135f68">a</text>
+  <text x="555.6" y="850.0" xml:space="preserve" class="t" fill="#656a69">:atlas </text>
   <text x="614.4" y="850.0" xml:space="preserve" class="t b" fill="#135f68">y</text>
   <text x="622.8" y="850.0" xml:space="preserve" class="t" fill="#656a69">:tree </text>
   <text x="673.2" y="850.0" xml:space="preserve" class="t b" fill="#135f68">g</text>

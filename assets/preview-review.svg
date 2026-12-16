@@ -168,7 +168,7 @@
   <text x="1353.6" y="51.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
   <text x="1370.4" y="51.0" xml:space="preserve" class="t b" fill="#f4f7fa">2 agents </text>
   <text x="1446.0" y="51.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
-  <text x="1462.8" y="51.0" xml:space="preserve" class="t" fill="#9eacb9">15:40:10</text>
+  <text x="1462.8" y="51.0" xml:space="preserve" class="t" fill="#9eacb9">00:00:19</text>
   <text x="1723.2" y="51.0" xml:space="preserve" class="t b" fill="#7ad8d4">❖</text>
   <text x="1740.0" y="51.0" xml:space="preserve" class="t b" fill="#7ad8d4">minimal </text>
   <text x="1807.2" y="51.0" xml:space="preserve" class="t b" fill="#7ad8d4">▾</text>
@@ -1279,10 +1279,12 @@
   <text x="102.0" y="612.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batch log writes with checksums </text>
   <text x="370.8" y="612.0" xml:space="preserve" class="t b" fill="#f4f7fa">→</text>
   <text x="387.6" y="612.0" xml:space="preserve" class="t b" fill="#f4f7fa">main </text>
-  <text x="900.0" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">s</text>
-  <text x="908.4" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:switch </text>
-  <text x="975.6" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">b</text>
-  <text x="984.0" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:view </text>
+  <text x="832.8" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">s</text>
+  <text x="841.2" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:switch </text>
+  <text x="908.4" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">b</text>
+  <text x="916.8" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:view </text>
+  <text x="967.2" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">a</text>
+  <text x="975.6" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:atlas </text>
   <text x="1034.4" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">y</text>
   <text x="1042.8" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">:tree </text>
   <text x="1093.2" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">g</text>
