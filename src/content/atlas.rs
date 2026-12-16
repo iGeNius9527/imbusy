@@ -1,4 +1,4 @@
-//! Repository briefs for the time atlas. Each is also a standalone mission.
+//! Repository briefs for the multi-project simulation. Each is also a standalone mission.
 //! Keep the brief, examples and checks together so reports tell the same story
 //! as the collaboration map.
 

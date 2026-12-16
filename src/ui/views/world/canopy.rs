@@ -79,10 +79,9 @@ impl Tree<'_> {
                 4. * (tip.y - area.y) as f32 + 1.5,
             )
         });
-        let release = self
-            .atlas
-            .completed_at
-            .map(|start| (self.atlas.elapsed_ms - start) as f32 / 4500.);
+        let release = self.atlas.completed_at.map(|start| {
+            (self.atlas.elapsed_ms - start) as f32 / crate::sim::atlas::OUTCOME_MS as f32
+        });
         b.sky(release, self.atlas.scene.motif);
         for (order, root) in self.roots().enumerate() {
             let x = self.root_x(area, order);

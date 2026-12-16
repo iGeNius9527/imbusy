@@ -7,7 +7,7 @@ impl Tree<'_> {
         area.x + ((2 * order + 1) * area.width as usize / (2 * self.atlas.orgs)) as u16
     }
 
-    fn relation(&self, i: usize) -> String {
+    fn relation(&self, i: usize, budget: usize) -> String {
         let b = self.world.branches[i];
         let mut inputs = String::new();
         let mut outputs = String::new();
@@ -19,7 +19,7 @@ impl Tree<'_> {
                 inputs.push_str(&format!(" {}", d.from + 1));
             }
         }
-        match (b.incoming, b.outgoing) {
+        let full = match (b.incoming, b.outgoing) {
             (0, 0) => "SOLO".into(),
             (0, 1) => format!("SEND →{outputs}"),
             (0, _) => format!("FORK →{outputs}"),
@@ -28,6 +28,15 @@ impl Tree<'_> {
             (_, 0) => format!("JOIN {}/{} ←{inputs}", b.accepted, b.incoming),
             (_, 1) => format!("JOIN {}/{} →{outputs}", b.accepted, b.incoming),
             _ => format!("JOIN {}/{} ↗{outputs}", b.accepted, b.incoming),
+        };
+        if display_width(&full) <= budget {
+            return full;
+        }
+        match (b.incoming, b.outgoing) {
+            (2.., _) => format!("JOIN {}/{}", b.accepted, b.incoming),
+            (_, 2..) => format!("FORK {}/{}", b.sent, b.outgoing),
+            (1, 1) => format!("{} →{outputs}", inputs.trim()),
+            _ => full,
         }
     }
 
@@ -57,14 +66,18 @@ impl Tree<'_> {
                 ),
                 Span::styled(format!(" {:<11}", p.mission.id), bold(theme.fg_bright)),
             ]);
-            if r.width >= 42 {
+            if r.width >= 42 && text.width() + 25 <= r.width as usize {
                 text.push_span(Span::styled(
                     format!(" {:<10}", p.mission.company),
                     fg(theme.fg_muted),
                 ));
             }
             if r.width >= 34 {
-                text.push_span(Span::styled(format!(" {}", self.relation(i)), fg(ink)));
+                let budget = (r.width as usize).saturating_sub(text.width() + 6);
+                text.push_span(Span::styled(
+                    format!(" {}", self.relation(i, budget)),
+                    fg(ink),
+                ));
             }
             two_ends(
                 frame,
@@ -124,7 +137,10 @@ impl Tree<'_> {
             );
             let (status, tint) = state(p, theme);
             let org = if r.height == 2 {
-                self.relation(i)
+                self.relation(
+                    i,
+                    (r.width as usize).saturating_sub(display_width(status) + 1),
+                )
             } else {
                 p.mission.company.clone()
             };
@@ -138,7 +154,7 @@ impl Tree<'_> {
                 write(
                     frame,
                     row(r, 2),
-                    Line::styled(self.relation(i), bold(accent)),
+                    Line::styled(self.relation(i, r.width.into()), bold(accent)),
                 );
             }
             if r.height >= 4 && p.blocked > 0 {
@@ -266,32 +282,42 @@ impl Tree<'_> {
                 },
             ),
         ));
-        let long = area.width >= 112;
-        let endpoint = |p: &ProjectSummary<'_>| {
-            if long {
-                format!("{}/{}", p.mission.company, p.mission.id)
-            } else if area.width >= 63 {
-                p.mission.id.clone()
-            } else {
-                p.mission.ticket_prefix.clone()
-            }
-        };
         let version = match d.revision {
             Some(v) if d.state != DeliveryState::Waiting && area.width >= 74 => format!(" v{v}"),
             _ => String::new(),
         };
+        // Fall back to the same branch numbers used on the tree. Keep both
+        // ends visible together, including when the repair label grows.
+        let file = format!("{}{version}", d.file);
+        let space = if area.width >= 74 { " " } else { "" };
+        let arrow = format!("{space} → {space}");
+        let room = (area.width as usize).saturating_sub(
+            line.width()
+                + display_width(&file)
+                + display_width(&state)
+                + 2 * display_width(&arrow)
+                + 5,
+        );
+        let names = display_width(&from.mission.id) + display_width(&to.mission.id);
+        let companies = display_width(&from.mission.company) + display_width(&to.mission.company);
+        let endpoint = |p: &ProjectSummary<'_>, slot: usize| {
+            if area.width >= 112 && names + companies + 2 <= room {
+                format!("{}/{}", p.mission.company, p.mission.id)
+            } else if names <= room {
+                p.mission.id.clone()
+            } else {
+                (slot + 1).to_string()
+            }
+        };
         line.push_span(Span::styled(
-            format!("  {} ", endpoint(from)),
+            format!(" {}", endpoint(from, d.from)),
             bold(color(self.inks.tracks[d.from])),
         ));
-        line.push_span(Span::styled(" → ", bold(gold)));
+        line.push_span(Span::styled(arrow.clone(), bold(gold)));
+        line.push_span(Span::styled(file, bold(theme.fg_bright)));
+        line.push_span(Span::styled(arrow, bold(gold)));
         line.push_span(Span::styled(
-            format!(" {}{version} ", d.file),
-            bold(theme.fg_bright),
-        ));
-        line.push_span(Span::styled(" → ", bold(gold)));
-        line.push_span(Span::styled(
-            format!(" {} ", endpoint(to)),
+            endpoint(to, d.to),
             bold(color(self.inks.tracks[d.to])),
         ));
         let mut right = Line::default();

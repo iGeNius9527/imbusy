@@ -458,3 +458,21 @@ fn repair_withdraws_files_until_the_same_versions_are_resent() {
     play(&mut a, 200);
     assert!(render(&mut a, 144, 40).contains("6/6 SHIPPED"));
 }
+#[test]
+fn narrow_captions_keep_both_ends_of_the_rollback_visible() {
+    let mut a = app("24", &["--cue", "rollback", "--showcase"]);
+    for (width, height, route) in [
+        (44, 14, "5 → trial.rpt → 6"),
+        (60, 18, "read-trial → trial.rpt → zone-flip"),
+        (68, 20, "read-trial → trial.rpt → zone-flip"),
+    ] {
+        let screen = render(&mut a, width, height);
+        let detail = screen.lines().nth_back(2).unwrap();
+        assert!(
+            detail.contains(route),
+            "{width} missing {route} in {detail}"
+        );
+        assert!(screen.contains("JOIN 0/2"));
+        assert!(screen.contains("ROLLBACK"));
+    }
+}
