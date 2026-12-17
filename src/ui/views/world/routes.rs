@@ -40,7 +40,7 @@ impl Tree<'_> {
         tips: &[Tip],
     ) {
         let count = self.world.paths.len();
-        if area.width < 76 || area.height < 18 {
+        if area.width < 54 || area.height < 18 {
             return;
         }
         let a = self.atlas;
@@ -56,7 +56,7 @@ impl Tree<'_> {
         let column_w = if cols == 1 {
             (area.width - 6).min(70)
         } else {
-            (area.width / 2 - 5).min(69)
+            (area.width / 2 - if area.width < 98 { 1 } else { 5 }).min(69)
         };
         let y = area.bottom() - rows.max(1) - if area.height >= 25 { 4 } else { 2 };
         if y < base {
@@ -94,6 +94,10 @@ impl Tree<'_> {
                 area.right() - column_w - 1
             };
             let r = Rect::new(x, y + i as u16 % rows, column_w, 1);
+            if area.width < 98 && cols == 2 {
+                self.compact_route(frame, r, i, t, hits);
+                continue;
+            }
             let show_both = wide || cols == 1;
             let near = [d.from, d.to].contains(&a.active);
             let item = if !(wide || cols == 1)
@@ -168,6 +172,57 @@ impl Tree<'_> {
         }
     }
 
+    fn compact_route(
+        &self,
+        frame: &mut Frame,
+        r: Rect,
+        i: usize,
+        t: &ThemePalette,
+        hits: &mut UiHitMap,
+    ) {
+        let d = self.atlas.links[i];
+        let state = match d.state {
+            DeliveryState::Waiting => "·".into(),
+            DeliveryState::InTransit(ms) => format!("{}%", ms * 100 / TRANSIT_MS),
+            DeliveryState::Repairing(_) => "!".into(),
+            DeliveryState::Received | DeliveryState::Integrated => "✓".into(),
+        };
+        let (_, tint) = route_status(self.lang, d, self.atlas, t);
+        let mut left = Line::styled(
+            if self.world.spotlight == Some(i) {
+                "▸ "
+            } else {
+                "  "
+            },
+            bold(t.fg_bright),
+        );
+        band(frame, r, color(self.inks.paper));
+        for project in [d.from, d.to] {
+            if project == d.to {
+                left.push_span(Span::styled(" → ", fg(t.fg_muted)));
+            }
+            let label = self.lang.project(self.atlas.projects[project].mission);
+            let hue = color(self.inks.tracks[project]);
+            let style = if [d.from, d.to].contains(&self.atlas.active) {
+                bold(hue)
+            } else {
+                fg(hue)
+            };
+            let x = r.x + left.width() as u16;
+            hits.register(
+                Rect::new(x, r.y, display_width(label) as u16, 1),
+                AppAction::FocusProject(project),
+            );
+            left.push_span(Span::styled(label.to_owned(), style));
+        }
+        two_ends(
+            frame,
+            r,
+            left,
+            Line::styled(format!("{state} "), bold(tint)),
+        );
+    }
+
     pub(super) fn crossing(
         &self,
         frame: &mut Frame,
@@ -200,24 +255,34 @@ impl Tree<'_> {
             let m = a.projects[idx].mission;
             format!("{} · {}", l.project(m), l.actor(m, worker))
         });
-        let full = names.iter().map(|s| display_width(s)).sum::<usize>()
-            + display_width(l.file(d.file))
-            + display_width(&status)
-            + 13
-            <= r.width as usize;
-        line.push_span("  ");
+        let names_only = pairs.map(|(idx, _)| l.project(a.projects[idx].mission).to_owned());
+        let file = l.file(d.file);
+        let widths = |names: &[String; 2]| names.iter().map(|s| display_width(s)).sum::<usize>();
+        let w = r.width as usize;
+        let status = format!(" {status}  ");
+        let budget = w.saturating_sub(display_width(&status) + 1);
+        let wide = format!("  →  {file}  →  ");
+        let compact = format!(" → {file} → ");
+        let (labels, arrow) = if widths(&names) + display_width(&wide) + 2 <= budget {
+            (&names, wide.as_str())
+        } else if widths(&names) + display_width(&compact) < budget {
+            (&names, compact.as_str())
+        } else if widths(&names_only) + display_width(&compact) < w {
+            (&names_only, compact.as_str())
+        } else {
+            (&names_only, " → ")
+        };
+        let show_status = widths(labels) + display_width(arrow) < budget;
+        if widths(labels) + display_width(arrow) + 2 <= budget {
+            line.push_span("  ");
+        } else {
+            line.push_span(" ");
+        }
         for (j, (project, worker)) in pairs.into_iter().enumerate() {
             if j == 1 {
-                line.push_span(Span::styled(
-                    format!("  →  {}  →  ", l.file(d.file)),
-                    bold(t.fg_bright),
-                ));
+                line.push_span(Span::styled(arrow.to_owned(), bold(t.fg_bright)));
             }
-            let label = if full {
-                names[j].clone()
-            } else {
-                l.project(a.projects[project].mission).to_owned()
-            };
+            let label = labels[j].clone();
             let x = r.x + line.width() as u16;
             let w = display_width(&label) as u16;
             line.push_span(Span::styled(label, bold(color(self.inks.tracks[project]))));
@@ -232,7 +297,7 @@ impl Tree<'_> {
             frame,
             r,
             line,
-            Line::styled(format!(" {status}  "), bold(tint)),
+            Line::styled(if show_status { status } else { String::new() }, bold(tint)),
         );
     }
 }

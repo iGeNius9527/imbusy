@@ -384,7 +384,8 @@ fn published_ids_are_unique_and_all_report_sizes_keep_the_demo_label() {
             assert!(screen.contains("imbusy · DEMO"), "{} {w}x{h}", p.id);
         }
         let svg = app.render_svg_snapshot(132, 38);
-        assert!(svg.contains(&format!("imbusy demo — {} ·", p.id)));
+        assert!(svg.contains("imbusy DEMO") && svg.contains("Work report"));
+        assert!(svg.contains(p.id), "missing report style {}", p.id);
     }
 }
 

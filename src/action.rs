@@ -72,14 +72,14 @@ impl SwitcherTab {
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::Scenes => "Start a fresh scene with Enter. Esc keeps the current six teams.",
-            Self::CollabViews => "World Tree shows six projects. Other views follow one team.",
+            Self::Scenes => "Choose an example. The current display mode stays the same.",
+            Self::CollabViews => {
+                "Press b to switch between Kanban and Explore. Extra views focus on one team."
+            }
             Self::Themes => {
                 "Switch High-Contrast Light & Dark palettes (press [d] anytime for 1-key Light/Dark)"
             }
-            Self::Missions => {
-                "Choose a project to open its scene. Other missions use a free Meridian slot."
-            }
+            Self::Missions => "Choose a project to inspect its active team.",
             Self::AgentPersonas => {
                 "Choose a task report for the focused pane (press [a] to shuffle all)"
             }
@@ -114,6 +114,9 @@ pub enum AppAction {
     SwitcherClickRow(usize),
 
     // --- Collaboration UI Paradigm Switching ---
+    SwitchMode,
+    BoardFilter(crate::collab::board::BoardFilter),
+    ToggleWorldFocus,
     SelectCollabView(usize),
     CycleCollabView {
         reverse: bool,

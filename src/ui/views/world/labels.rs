@@ -11,7 +11,7 @@ impl Tree<'_> {
         area.x + ((2 * order + 1) * area.width as usize / (2 * self.atlas.orgs)) as u16
     }
 
-    fn phase(&self, p: &ProjectSummary<'_>, t: &ThemePalette) -> (&'static str, Color) {
+    pub(super) fn phase(&self, p: &ProjectSummary<'_>, t: &ThemePalette) -> (&'static str, Color) {
         use ProjectPhase::*;
         let stage = p.phase();
         (
@@ -69,7 +69,7 @@ impl Tree<'_> {
         }
     }
 
-    fn activity(&self, i: usize) -> String {
+    pub(super) fn activity(&self, i: usize) -> String {
         let l = self.lang;
         let a = self.atlas;
         let p = &a.projects[i];
@@ -96,7 +96,7 @@ impl Tree<'_> {
         )
     }
 
-    fn relation(&self, i: usize) -> String {
+    pub(super) fn relation(&self, i: usize) -> String {
         let l = self.lang;
         let a = self.atlas;
         let p = &a.projects[i];
@@ -182,9 +182,24 @@ impl Tree<'_> {
             );
             if r.height >= 3 {
                 let mut what = self.activity(i);
-                let next = self.relation(i);
-                if display_width(&what) + 1 > r.width as usize && r.height == 3 {
-                    what = next.clone();
+                let mut next = self.relation(i);
+                if display_width(&next) + 1 > r.width as usize
+                    && self.world.branches[i].outgoing > 1
+                {
+                    next = format!(
+                        "→ {} {}",
+                        self.world.branches[i].outgoing,
+                        l.pick("teams", "个团队")
+                    );
+                }
+                if display_width(&what) + 1 > r.width as usize {
+                    what = if let Some(repair) = p.repair {
+                        l.repair(repair.job).to_owned()
+                    } else if let Some(d) = p.waiting_for {
+                        l.file(d.file).to_owned()
+                    } else {
+                        l.task(p.mission, p.lead).to_owned()
+                    };
                 }
                 write(
                     frame,

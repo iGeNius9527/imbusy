@@ -41,7 +41,7 @@ pub(super) fn render_help_for_board(
     let world = board == "world";
     let kanban = board == "kanban";
     let modal_w = 94u16.min(area.width.saturating_sub(4));
-    let modal_h = 22u16.min(area.height.saturating_sub(2));
+    let modal_h = 24u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
         return;
     }
@@ -96,16 +96,16 @@ pub(super) fn render_help_for_board(
         .add_modifier(Modifier::BOLD);
     let subtitle = match board {
         "world" => l.pick(
-            "World Tree   ·   Follow projects and deliveries",
-            "世界树   ·   看各个项目分别在做什么，哪些团队要互相交接",
+            "Explore   ·   Select a project on the left to see its tasks on the right",
+            "探索   ·   左侧世界树选项目，右侧故事树看该项目的任务与交接",
         ),
         "kanban" => l.pick(
             "Kanban   ·   Follow a card from the queue to completion",
             "看板   ·   从左往右看任务进度，选中卡片查看负责人和前后步骤",
         ),
         "stories" => l.pick(
-            "Task Tree   ·   Start at the bottom and read upward",
-            "任务树   ·   从下往上看，每个分支代表一项任务，星标表示关键任务",
+            "Explore   ·   Story Tree   ·   Read upward from the first task",
+            "探索   ·   故事树从下往上读，星标表示关键任务",
         ),
         _ => l.pick(
             "Task details   ·   These reports are simulated",
@@ -115,14 +115,31 @@ pub(super) fn render_help_for_board(
     let mut lines = vec![Line::styled(format!("  {subtitle}"), sec)];
     for (keys, text) in [
         (
-            "e",
-            l.pick("Choose one of five demos", "选择五种演示中的一种"),
+            "e / n / N",
+            l.pick(
+                "Choose a demo  /  next  /  previous",
+                "选择示例  /  下一个  /  上一个",
+            ),
         ),
         (
-            "u / y / w",
+            "w / u / b",
             l.pick(
-                "World Tree  /  Task Tree  /  Kanban",
-                "世界树  /  任务树  /  看板",
+                "Kanban  /  Explore  /  switch modes on the same task",
+                "看板  /  探索  /  保留当前任务切换模式",
+            ),
+        ),
+        (
+            "U / y / u",
+            l.pick(
+                "World Tree  /  Story Tree  /  show both",
+                "放大世界树  /  放大故事树  /  同时显示两棵树",
+            ),
+        ),
+        (
+            "f",
+            l.pick(
+                "Kanban filters   ·   All, Open, Needs attention, Review",
+                "看板筛选   ·   全部、未完成、需处理、待核对",
             ),
         ),
         (
@@ -149,7 +166,7 @@ pub(super) fn render_help_for_board(
         (
             "< / >",
             if world {
-                l.pick("Go to sender or recipient", "跳到发送人或接收人")
+                l.pick("Trace a handoff or adjacent task", "追踪项目交接或前后任务")
             } else {
                 l.pick("Previous or next owner", "查看上一步或下一步的负责人")
             },
@@ -173,10 +190,6 @@ pub(super) fn render_help_for_board(
         (
             "I",
             l.pick("Switch language  ·  中文", "切换语言  ·  English"),
-        ),
-        (
-            "n / N",
-            l.pick("Next demo  /  previous demo", "下一个示例  /  上一个示例"),
         ),
         (
             "x / o",
@@ -214,11 +227,13 @@ pub(super) fn render_help_for_board(
             Span::styled(text, txt),
         ]));
     }
-    if inner.height >= 20 {
+    if inner.height as usize > lines.len() + 1 {
         lines.push(Line::default());
+    }
+    if inner.height as usize > lines.len() {
         lines.push(Line::styled(
             l.pick(
-                "  Everything here is simulated locally. No agents, payments or orders are real.",
+                "  All work is simulated locally. No live agents, orders or payments.",
                 "  本地离线模拟。所有人员、任务、订单和付款记录均为虚构。",
             ),
             Style::default().fg(theme.fg_muted),

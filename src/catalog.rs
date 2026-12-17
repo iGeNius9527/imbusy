@@ -49,13 +49,7 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
 }
 
 fn brief(out: &mut impl Write, scene: &Scene, l: Language) -> io::Result<()> {
-    writeln!(
-        out,
-        "{}   ·   {}   ·   {}",
-        l.category(scene),
-        l.title(scene),
-        l.board(scene.board)
-    )?;
+    writeln!(out, "{}   ·   {}", l.category(scene), l.title(scene))?;
     writeln!(out, "{}\n", l.objective(scene))?;
     writeln!(
         out,
@@ -167,14 +161,18 @@ fn all(out: &mut impl Write, l: Language) -> io::Result<()> {
         "imbusy   ·   {}   ·   --scene <id>   ·   --showcase",
         l.pick("Choose a demo", "选择演示")
     )?;
+    writeln!(
+        out,
+        "{}    --mode kanban    ·    --mode explore",
+        l.pick("Display", "展示方式")
+    )?;
     for scene in &SCENES {
         writeln!(
             out,
-            "\n  {:<10}  {}   ·   {}   ·   {}",
+            "\n  {:<10}  {}   ·   {}",
             scene.id,
             l.category(scene),
-            l.title(scene),
-            l.board(scene.board)
+            l.title(scene)
         )?;
         writeln!(out, "              {}", l.objective(scene))?;
     }

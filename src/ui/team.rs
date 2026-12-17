@@ -181,6 +181,7 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
     let view =
         |ch| AppAction::QuickToggleCollabView(collab_view_by_quick_key(ch).unwrap_or_default());
     let trace = !world
+        || !ctx.world_only
         || ctx
             .snapshot
             .atlas
@@ -237,14 +238,30 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
             1,
         ),
     ]);
-    if !world {
-        keys.push(("u", l.pick("world", "世界树"), view('u'), 4));
-    }
-    if board || world {
-        keys.push(("y", l.pick("tree", "任务树"), view('y'), 6));
-    }
-    if !board {
-        keys.push(("w", l.pick("board", "看板"), view('w'), 3));
+    keys.push((
+        "b",
+        if board {
+            l.pick("explore", "探索")
+        } else {
+            l.pick("board", "看板")
+        },
+        AppAction::SwitchMode,
+        2,
+    ));
+    if world {
+        keys.push((
+            "U",
+            if ctx.world_only {
+                l.pick("both", "双树")
+            } else {
+                l.pick("world", "世界树")
+            },
+            AppAction::ToggleWorldFocus,
+            6,
+        ));
+        keys.push(("y", l.pick("story", "故事树"), view('y'), 6));
+    } else if !board {
+        keys.push(("u", l.pick("both", "双树"), view('u'), 4));
     }
     keys.push((
         "x",

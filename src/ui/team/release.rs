@@ -24,21 +24,39 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         tag(t, t.warn),
         open(SwitcherTab::Scenes),
     );
-    bar.link(
-        format!(" {} ", l.board(ctx.collab_view.id())),
-        strong(t.warn),
-        open(SwitcherTab::CollabViews),
-    );
-    let title = s
-        .atlas
-        .as_ref()
-        .filter(|a| a.projects.len() == 1)
-        .map_or_else(|| l.project(m), |a| l.title(a.scene));
-    bar.link(
-        format!("  {title}  "),
-        strong(t.fg_bright),
-        open(SwitcherTab::Missions),
-    );
+    let world = ctx.collab_view.id() == "world";
+    let kanban = ctx.collab_view.id() == "kanban";
+    for (key, title, selected) in [
+        ('w', l.board("kanban"), kanban),
+        ('u', l.board("explore"), !kanban),
+    ] {
+        let name = if ctx.stealth {
+            format!(" {title} ")
+        } else {
+            format!(" {key} {title} ")
+        };
+        bar.link(
+            name,
+            if selected {
+                tag(t, t.accent_primary)
+            } else {
+                strong(t.fg_muted)
+            },
+            AppAction::QuickToggleCollabView(collab_view_by_quick_key(key).unwrap()),
+        );
+    }
+    if !world && area.width >= 54 {
+        let title = s
+            .atlas
+            .as_ref()
+            .filter(|a| a.projects.len() == 1)
+            .map_or_else(|| l.project(m), |a| l.title(a.scene));
+        bar.link(
+            format!("  {title}  "),
+            strong(t.fg_bright),
+            open(SwitcherTab::Missions),
+        );
+    }
     let (mode, hue) = if ctx.paused {
         (l.pick("Paused", "已暂停"), t.warn)
     } else if ctx.showcasing {
@@ -48,8 +66,18 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
     } else {
         (l.pick("Live", "运行中"), t.ok)
     };
-    let time = if area.width >= 70 {
-        format!("   {}  ", s.clock_hms)
+    let time = if area.width >= 74 {
+        let stamp = s.atlas.as_ref().map_or_else(
+            || s.clock_hms.clone(),
+            |a| {
+                format!(
+                    "{:02}:{:02}",
+                    a.elapsed_ms / 60000,
+                    a.elapsed_ms / 1000 % 60
+                )
+            },
+        );
+        format!("  {stamp}  ")
     } else {
         String::new()
     };
@@ -60,22 +88,47 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         String::new()
     };
     let reserve = display_width(&badge) + display_width(&theme) + time.len();
-    let count = s.nodes.len();
-    let size = format!(
-        "  {count} {}  ",
-        if count == 1 {
-            l.pick("agent", "名助手")
+    let count = |n: usize, en: &str, zh: &str| {
+        if l == crate::content::Language::Zh {
+            format!("{n} {zh}")
         } else {
-            l.pick("agents", "名助手")
+            format!("{n} {en}{}", if n == 1 { "" } else { "s" })
         }
-    );
-    if bar.left() >= display_width(&size) + reserve {
-        bar.text(size, fg(t.fg));
-    }
-    if area.width >= 108 {
-        let company = l.company(&m.company);
-        if bar.left() > reserve + display_width(company) + 4 {
-            bar.text(format!("  ·  {company}"), fg(t.fg_muted));
+    };
+    if world && let Some(a) = &s.atlas {
+        let orgs = if l == crate::content::Language::Zh {
+            format!("{} 家公司", a.orgs)
+        } else if a.orgs == 1 {
+            "1 company".into()
+        } else {
+            format!("{} companies", a.orgs)
+        };
+        let projects = count(a.projects.len(), "project", "个项目");
+        let people = count(a.agents, "agent", "名助手");
+        for title in [
+            format!("   {orgs}   {projects}   {people}"),
+            format!("  {projects}  {people}"),
+            format!(" {people}"),
+        ] {
+            if bar.left() >= reserve + display_width(&title) {
+                bar.text(title, fg(t.fg));
+                break;
+            }
+        }
+        let active = format!("   {} {}", a.running, l.pick("working", "人工作中"));
+        if a.running > 0 && bar.left() > reserve + display_width(&active) {
+            bar.text(active, strong(t.ok));
+        }
+    } else {
+        let size = format!("  {}  ", count(s.nodes.len(), "agent", "名助手"));
+        if bar.left() >= display_width(&size) + reserve {
+            bar.text(size, fg(t.fg));
+        }
+        if area.width >= 108 {
+            let company = l.company(&m.company);
+            if bar.left() > reserve + display_width(company) + 4 {
+                bar.text(format!("  ·  {company}"), fg(t.fg_muted));
+            }
         }
     }
     bar.text(" ".repeat(bar.left().saturating_sub(reserve)), fg(t.fg));

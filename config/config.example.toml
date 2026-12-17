@@ -1,8 +1,10 @@
 # Copy to ~/.config/imbusy/config.toml or pass with --config.
-# Launches the partner demo. An explicit --scene selects its own board.
+# Pick a demo and a display mode independently. Press b to change modes.
 # scene = "rush"    # simple, software, parallel, handoff, rush
 # lang = "en"       # en or zh, press I to switch
-# board = "world"   # world, stories, kanban or a view from --list
+# mode = "explore"  # kanban or explore (World Tree and Story Tree together)
+# For older scripts or specialized reports, use board instead of mode.
+# board = "stories" # see --list for the full list
 # cue = "replay"    # see --list --scene rush
 # mission = "order-hub"
 

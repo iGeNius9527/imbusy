@@ -39,7 +39,7 @@ impl Language {
             .get(worker)
             .map_or("Task", |&r| m.task(r).short)
     }
-    pub fn project<'a>(self, m: &'a MissionSpec) -> &'a str {
+    pub fn project(self, m: &MissionSpec) -> &str {
         match m.id.as_str() {
             "store-video" => self.pick("Store video", "店铺短片"),
             "order-service" => self.pick("Order system", "订单系统"),
@@ -52,7 +52,7 @@ impl Language {
             _ => &m.repo_name,
         }
     }
-    pub fn company<'a>(self, name: &'a str) -> &'a str {
+    pub fn company(self, name: &str) -> &str {
         match name {
             "Shop" => self.pick("Shop", "商店"),
             "Bank" => self.pick("Bank", "银行"),
@@ -61,7 +61,7 @@ impl Language {
             _ => name,
         }
     }
-    pub fn goal<'a>(self, m: &'a MissionSpec) -> &'a str {
+    pub fn goal(self, m: &MissionSpec) -> &str {
         match m.id.as_str() {
             "store-video" => self.pick(
                 "Show the weekend offer on two mugs",
@@ -207,7 +207,8 @@ impl Language {
     pub fn board(self, id: &str) -> &'static str {
         match id {
             "kanban" => self.pick("Kanban", "看板"),
-            "stories" => self.pick("Task Tree", "任务树"),
+            "stories" => self.pick("Story Tree", "故事树"),
+            "explore" => self.pick("Explore", "探索"),
             _ => self.pick("World Tree", "世界树"),
         }
     }

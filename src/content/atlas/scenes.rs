@@ -126,7 +126,6 @@ pub struct Scene {
     /// Project ids may recur in different examples. Each example owns
     /// its schedule independently of the list of available projects.
     pub projects: &'static [&'static str],
-    pub board: &'static str,
     pub agents: usize,
     pub category: &'static str,
     /// The last team seals the joint release. Independent portfolios keep
@@ -278,7 +277,6 @@ pub static SCENES: [Scene; 5] = [
         objective: "Write, illustrate and edit a short shop video",
         outcome: "The shop video is ready to show",
         projects: &["store-video"],
-        board: "stories",
         agents: 3,
         finale: Some(0),
         routes: &[],
@@ -293,7 +291,6 @@ pub static SCENES: [Scene; 5] = [
         objective: "Fix duplicate orders when a customer clicks twice",
         outcome: "The fix is live. Each payment creates one order",
         projects: &["order-service"],
-        board: "kanban",
         agents: 8,
         finale: Some(0),
         routes: &[],
@@ -308,7 +305,6 @@ pub static SCENES: [Scene; 5] = [
         objective: "Prepare checkout, stock and delivery messages separately",
         outcome: "All three teams have finished their preparations",
         projects: &["order-hub", "stock-hold", "ship-notice"],
-        board: "world",
         agents: 5,
         finale: None,
         routes: &[],
@@ -323,7 +319,6 @@ pub static SCENES: [Scene; 5] = [
         objective: "The sales team sends the order list to the stock team",
         outcome: "The stock team has set the ordered items aside",
         projects: &["order-hub", "stock-hold"],
-        board: "world",
         agents: 5,
         finale: Some(1),
         routes: &[send(0, 1, "lines.csv", ApiSdk)],
@@ -334,7 +329,6 @@ pub static SCENES: [Scene; 5] = [
         id: "rush",
         title: "From order to delivery",
         category: "Partner companies",
-        board: "world",
         agents: 8,
         motif: Motif::Rush,
         objective: "Pack paid orders with stock and tell customers when they ship",

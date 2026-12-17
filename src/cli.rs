@@ -8,6 +8,26 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
+/// Two ways to read the same live work. The lower-level --board option
+/// remains available for focused reports and existing scripts.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum, serde::Deserialize, serde::Serialize,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum DisplayMode {
+    Kanban,
+    Explore,
+}
+
+impl DisplayMode {
+    pub fn board(self) -> &'static str {
+        match self {
+            Self::Kanban => "kanban",
+            Self::Explore => "world",
+        }
+    }
+}
+
 /// Command-line options for the offline multi-agent terminal simulator.
 #[derive(Debug, Clone, Parser)]
 #[command(
@@ -37,7 +57,11 @@ pub struct CliArgs {
     #[arg(short = 'l', long = "layout")]
     pub layout: Option<String>,
 
-    /// Collaboration view (`world`, `stories`, `book`, `observatory`, `kanban`, `issues`, `workflow`, `dock`, `minimal`).
+    /// Show status columns or linked World and Story trees. Press b to switch.
+    #[arg(long, value_enum, ignore_case = true, conflicts_with = "board")]
+    pub mode: Option<DisplayMode>,
+
+    /// Focused view for compatibility (`world`, `stories`, `book`, `observatory`, `kanban`, `issues`, `workflow`, `dock`, `minimal`).
     #[arg(
         short = 'b',
         long = "board",

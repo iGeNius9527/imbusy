@@ -57,11 +57,11 @@ impl CollabView for GodOfStoriesView {
     }
 
     fn short_label(&self) -> &'static str {
-        "task tree"
+        "story tree"
     }
 
     fn topology_tag(&self) -> &'static str {
-        "Task Tree"
+        "Story Tree"
     }
 
     fn title(&self) -> &'static str {
@@ -500,7 +500,7 @@ fn build_geometry(
     let mut labels: Vec<Vec<(String, Style)>> = Vec::with_capacity(snap.nodes.len());
     let mut label_w_max = 0u16;
     for n in &snap.nodes {
-        let budget = usize::from(c0.saturating_sub(9)).min(25);
+        let budget = usize::from(c0.saturating_sub(8)).min(25);
         let l = leaf_label(n, snap, ink, theme, budget, interactive);
         let w: usize = l.iter().map(|(s, _)| display_width(s)).sum();
         label_w_max = label_w_max.max(w as u16);
@@ -645,7 +645,18 @@ pub(crate) fn draw_tree(
     area: Rect,
     snap: &CollabSnapshot<'_>,
     theme: &ThemePalette,
+    hits: Option<&mut UiHitMap>,
+) {
+    render_story(frame, area, snap, theme, hits, false);
+}
+
+pub(super) fn render_story(
+    frame: &mut Frame,
+    area: Rect,
+    snap: &CollabSnapshot<'_>,
+    theme: &ThemePalette,
     mut hits: Option<&mut UiHitMap>,
+    linked: bool,
 ) {
     if area.width < 40 || area.height < 10 {
         return;
@@ -663,13 +674,21 @@ pub(crate) fn draw_tree(
     let l = snap.lang;
     let title_left = Line::from(vec![
         Span::styled(
-            format!(" ◆ {}  ", l.project(snap.mission)),
+            format!(
+                " ◆ {}  ·  {}  ",
+                l.board("stories"),
+                l.project(snap.mission)
+            ),
             Style::default()
                 .fg(StoryInk::c(ink.gold))
                 .add_modifier(Modifier::BOLD),
         ),
         Span::styled(
-            l.pick("Read from bottom to top ↑ ", "从下往上看 ↑ "),
+            if !linked && area.width >= 90 {
+                l.pick("Read from bottom to top ↑ ", "从下往上看 ↑ ")
+            } else {
+                "↑ "
+            },
             Style::default().fg(StoryInk::c(ink.alive)),
         ),
     ]);
@@ -724,6 +743,14 @@ pub(crate) fn draw_tree(
         }
     }
 
+    if linked && let Some(h) = hits.as_deref_mut() {
+        h.register(
+            crate::ui::team::row(area, 0),
+            AppAction::QuickToggleCollabView(
+                crate::ui::views::collab_view_by_quick_key('y').unwrap(),
+            ),
+        );
+    }
     let mut block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Double)
@@ -743,8 +770,12 @@ pub(crate) fn draw_tree(
     }
 
     // Column split: [Book of Time] │ [Tree canvas] │ [The Story So Far]
-    let show_story = inner.width >= 124;
-    let show_book = inner.width >= 84;
+    let show_story = if linked {
+        inner.width >= 108
+    } else {
+        inner.width >= 124
+    };
+    let show_book = !linked && inner.width >= 84;
     let book_w: u16 = if !show_book {
         0
     } else if inner.width >= 138 {
@@ -1426,7 +1457,11 @@ fn overlay_text(
     for tier in &g.tiers {
         let txt = format!(
             " {} ",
-            truncate_to_width(&tier.name, if g.cols > 85 { 16 } else { 10 })
+            if display_width(&tier.name) > 9 {
+                l.pick("Finish", "收尾")
+            } else {
+                &tier.name
+            }
         );
         let w = display_width(&txt) as u16;
         let x = bx + g.c0.saturating_sub(w / 2);
@@ -1528,6 +1563,20 @@ fn overlay_text(
             format!("{} · {}", l.pick("Goal", "目标"), l.goal(snap.mission))
         };
         let budget = usize::from(g.cols).saturating_sub(8);
+        let target = if display_width(&target) > budget
+            && !snap.waiting_for_partner
+            && snap.review.is_none()
+            && !snap.converging_to_main
+        {
+            let rule = l.rule(snap.mission);
+            if display_width(rule) <= budget {
+                rule.to_owned()
+            } else {
+                target
+            }
+        } else {
+            target
+        };
         let label = format!(" ✦ {} ✦ ", truncate_to_width(&target, budget));
         let crown_lit = snap.converging_to_main
             && snap

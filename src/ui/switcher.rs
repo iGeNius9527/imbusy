@@ -335,9 +335,22 @@ fn render_demo_menu(
                 bold,
             ),
         ]);
-        let board = l.board(scene.board);
-        let count = scene.agents * scene.projects.len();
-        let info = format!("{}  ·  {} {}  ", board, count, l.pick("agents", "名助手"));
+        let projects = scene.projects.len();
+        let count = ctx.scene_agents.unwrap_or(scene.agents) * projects;
+        let info = format!(
+            "{projects} {}  ·  {} {}  ",
+            if projects == 1 {
+                l.pick("project", "个项目")
+            } else {
+                l.pick("projects", "个项目")
+            },
+            count,
+            if count == 1 {
+                l.pick("agent", "名助手")
+            } else {
+                l.pick("agents", "名助手")
+            }
+        );
         let gap = w.saturating_sub(name.width() + display_width(&info));
         if gap >= 2 {
             name.push_span(Span::raw(" ".repeat(gap)));

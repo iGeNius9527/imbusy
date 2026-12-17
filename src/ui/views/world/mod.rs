@@ -1,7 +1,8 @@
-//! World Tree. Live projects share a full-height canopy and a single
-//! line about the selected engineer.
+//! Explore brings the project map and the selected team’s task tree together.
+//! Both panes share one snapshot and one selection.
 
 mod canopy;
+mod explore;
 mod labels;
 mod routes;
 mod summary;
@@ -10,7 +11,7 @@ mod chrome;
 mod handoffs;
 mod palette;
 
-use chrome::{chapter, footer, header, headline};
+use chrome::{chapter, footer, headline};
 pub(crate) use handoffs::render_zoom_recovery;
 use palette::{Inks, color};
 pub(crate) use routes::route_status;
@@ -47,6 +48,7 @@ impl CollabView for WorldTreeView {
     }
     fn aliases(&self) -> &'static [&'static str] {
         &[
+            "explore",
             "world-tree",
             "worldtree",
             "word-tree",
@@ -66,16 +68,16 @@ impl CollabView for WorldTreeView {
         CollabPerspective::Portfolio
     }
     fn short_label(&self) -> &'static str {
-        "world tree"
+        "explore"
     }
     fn topology_tag(&self) -> &'static str {
         "Full stage"
     }
     fn title(&self) -> &'static str {
-        "World Tree"
+        "Explore"
     }
     fn description(&self) -> &'static str {
-        "Trace parallel projects, shared roots and handoffs across companies"
+        "World Tree and Story Tree together, from partner companies to each task"
     }
     fn stage_layout(&self, _: Rect, _: usize) -> CollabStageLayout {
         CollabStageLayout::WorldTree
@@ -127,7 +129,7 @@ impl Tip {
             23..=27 => 4,
             _ => 5,
         };
-        let width = (area.width / 5).clamp(19, 31);
+        let width = (area.width / 5).clamp(if area.width < 66 { 17 } else { 20 }, 31);
         let gap = (area.width / 28).clamp(3, 7);
         let inset = (area.width as f32 * [0.19, 0.25, 0.346][level]) as u16;
         let inset = inset.max(width + gap + 1);
@@ -164,7 +166,7 @@ impl<'a> Tree<'a> {
     }
 
     fn draw(&self, frame: &mut Frame, area: Rect, theme: &ThemePalette, hits: &mut UiHitMap) {
-        if area.width < 60 || area.height < 13 {
+        if area.width < 54 || area.height < 13 {
             self.compact(frame, area, theme, hits);
             return;
         }
@@ -184,7 +186,7 @@ pub fn render_workspace(
     atlas: &AtlasSnapshot<'_>,
 ) {
     let tree = Tree::new(atlas, ctx.theme, ctx.snapshot.lang);
-    header(frame, row(area, 0), ctx, hits, atlas, &tree.inks);
+    crate::ui::team::header(frame, row(area, 0), ctx, hits);
     // Reserve space by viewport, never by the current event. A review or
     // incident must not move a project out from under the pointer.
     let wide = area.width >= 76;
@@ -192,6 +194,7 @@ pub fn render_workspace(
     let mut top = 1;
     if area.height >= 12 {
         if !extended
+            && !(atlas.projects.len() == 1 && wide && area.height >= 24)
             && (atlas.recovery.is_some()
                 || atlas.completed_at.is_some()
                 || ctx.snapshot.incident().is_some())
@@ -203,7 +206,11 @@ pub fn render_workspace(
         top += 1;
     }
     if wide && area.height >= 24 {
-        tree.overview(frame, row(area, top), ctx, hits);
+        if atlas.projects.len() == 1 {
+            crate::ui::team::status(frame, row(area, top), ctx, hits);
+        } else {
+            tree.overview(frame, row(area, top), ctx, hits);
+        }
         top += 1;
     }
     if extended && let Some(batch) = atlas.checkout() {
@@ -220,13 +227,24 @@ pub fn render_workspace(
         0
     };
     let stage = Rect::new(area.x, area.y + top, area.width, bottom - details - top);
-    if extended {
+    if extended && !atlas.links.is_empty() {
         let line = row(area, bottom - 3);
         band(frame, line, ctx.theme.header_bg);
         headline(frame, line, ctx, atlas, &tree.inks, false);
     }
-    tree.draw(frame, stage, ctx.theme, hits);
-    if details != 0 {
+    if ctx.world_only {
+        tree.draw(frame, stage, ctx.theme, hits);
+    } else {
+        tree.linked(frame, stage, ctx, hits);
+    }
+    if details != 0 && atlas.links.is_empty() {
+        crate::ui::team::focus(
+            frame,
+            Rect::new(area.x, stage.bottom(), area.width, details),
+            ctx,
+            hits,
+        );
+    } else if details != 0 {
         tree.crossing(frame, row(area, bottom - 2), ctx.theme, hits, extended);
         tree.worker(frame, row(area, bottom - 1), ctx, hits);
     }
@@ -243,6 +261,7 @@ fn badge(theme: &ThemePalette, ink: Color) -> Style {
 }
 
 fn band(frame: &mut Frame, area: Rect, bg: Color) {
+    frame.render_widget(ratatui::widgets::Clear, area);
     frame.render_widget(Block::default().style(Style::default().bg(bg)), area);
 }
 

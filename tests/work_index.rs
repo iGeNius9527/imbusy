@@ -57,8 +57,8 @@ fn a_frozen_search_finds_both_sides_of_a_receipt_and_traces_it_back() {
     let list = a.inbox.as_ref().unwrap();
     assert_eq!(list.results(), 1);
     let row = list.entry(0).unwrap();
-    assert_eq!(row.company, "Northdock");
-    assert!(row.files.contains("pay-guard"));
+    assert_eq!(row.company, "Warehouse");
+    assert!(row.files.contains("Payments"));
     let ticket = row.key.clone();
     key(&mut a, KeyCode::Enter);
     assert!(a.inbox.is_none());
@@ -91,7 +91,7 @@ fn inbox_owns_its_mouse_and_keyboard_and_respects_a_manual_pause() {
     assert!(a.paused && a.inbox.is_none());
     type_in(&mut a, "!zzz");
     a.handle_key(KeyEvent::new(KeyCode::Char('u'), KeyModifiers::CONTROL));
-    type_in(&mut a, "arrowpost");
+    type_in(&mut a, "courier");
     assert_eq!(a.inbox.as_ref().unwrap().results(), 24);
     key(&mut a, KeyCode::End);
     for (w, h) in [(40, 10), (80, 24), (150, 42)] {
@@ -141,10 +141,10 @@ fn the_named_world_path_has_clickable_owners_and_a_reconciled_batch() {
     for phrase in [
         "1,200 orders",
         "expected",
-        "inbox",
-        "pick-wave",
-        "pay-guard",
-        "auth.ndj",
+        "Find work",
+        "Packing",
+        "Payments",
+        "Receipts",
     ] {
         assert!(svg.contains(phrase), "{phrase}");
     }
@@ -168,14 +168,14 @@ fn the_named_world_path_has_clickable_owners_and_a_reconciled_batch() {
     let mut b = app(&["--scene", "rush", "--cue", "release"]);
     let frame = b.render_svg_snapshot(154, 44);
     assert_eq!(frame.matches("One notice per tracked parcel").count(), 1);
-    assert!(frame.contains("held back") && frame.contains("notified"));
+    assert!(frame.contains("114 on hold") && frame.contains("Notified 1,086"));
 }
 
 #[test]
 fn team_tree_traces_the_repair_crew_and_shows_the_actual_review_record() {
     let mut a = app(&["--scene", "rush", "--board", "stories", "--cue", "replay"]);
     let svg = a.render_svg_snapshot(80, 24);
-    assert!(svg.contains("@core-rs") && svg.contains("@qa-fuzz") && svg.contains("auth.ndj"));
+    assert!(svg.contains("Josh") && svg.contains("Rob") && svg.contains("Receipts"));
     assert!(!svg.contains("coherence"));
     let initial = a.focused;
     type_in(&mut a, ">");
@@ -191,6 +191,6 @@ fn team_tree_traces_the_repair_crew_and_shows_the_actual_review_record() {
     assert!(report.contains(check.acceptance.evidence));
     key(&mut b, KeyCode::Esc);
     let view = b.render_svg_snapshot(144, 40);
-    assert!(view.contains("CHANGES") && view.contains("RELEASE REVIEW"));
+    assert!(view.contains("Changes") && view.contains("Add evidence"));
     assert!(!view.contains("approved → main"));
 }

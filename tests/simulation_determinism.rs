@@ -10,20 +10,28 @@ use imbusy::{
 use unicode_width::UnicodeWidthStr;
 
 #[test]
-fn default_launch_and_reroll_always_open_2_to_20_split_windows() {
+fn a_configured_random_range_overrides_the_preset_on_launch_and_reroll() {
     let mut seen_min_band = false;
     let mut seen_mid_band = false;
     let mut seen_high_band = false;
 
     for seed in 1..=300u64 {
-        let cli = CliArgs::parse_from(["imbusy", "--seed", &seed.to_string()]);
+        let cli = CliArgs::parse_from([
+            "imbusy",
+            "--seed",
+            &seed.to_string(),
+            "--min-agents",
+            "3",
+            "--max-agents",
+            "19",
+        ]);
         let cfg = ResolvedConfig::load(&cli).expect("valid default config");
         let mut app = App::from_config(cfg);
 
         let n = app.sim.workers.len();
         assert!(
-            (2..=20).contains(&n),
-            "expected 2..=20 agents on seed {seed}, got {n}"
+            (3..=19).contains(&n),
+            "expected 3..=19 agents on seed {seed}, got {n}"
         );
         if n <= 5 {
             seen_min_band = true;
@@ -35,13 +43,13 @@ fn default_launch_and_reroll_always_open_2_to_20_split_windows() {
 
         app.reroll_agents();
         let rerolled = app.sim.workers.len();
-        assert!((2..=20).contains(&rerolled));
+        assert!((3..=19).contains(&rerolled));
         assert_ne!(rerolled, n, "reroll should change pane count");
     }
 
     assert!(
         seen_min_band && seen_mid_band && seen_high_band,
-        "random startup distribution should span the full 2..=20 range"
+        "random startup distribution should span the configured 3..=19 range"
     );
 }
 

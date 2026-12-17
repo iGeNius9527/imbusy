@@ -11,7 +11,7 @@ use imbusy::{
 
 fn team(seed: u64, count: usize) -> Simulation {
     let missions = builtin_missions();
-    let start = missions.iter().position(|m| m.id == "tidal-core").unwrap();
+    let start = missions.iter().position(|m| m.id == "order-hub").unwrap();
     Simulation::new(Some(seed), count, missions, start, vec![])
 }
 
@@ -78,7 +78,7 @@ fn cue(scene: &str, name: &str, board: &str, size: &str) -> App {
 #[test]
 fn reviewer_returns_to_the_same_author_and_approves_only_after_recheck() {
     for board in ["world", "stories", "kanban"] {
-        let mut app = cue("festival", "changes", board, "12");
+        let mut app = cue("software", "changes", board, "12");
         assert_eq!(app.synergy_mode.view().id(), board);
         let job = app.sim.pending_review().unwrap();
         let peer = job.reviewer.unwrap();

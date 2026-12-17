@@ -1,0 +1,358 @@
+//! A demo chooses the work. A display mode only projects that work.
+use clap::Parser;
+use imbusy::{
+    action::{AppAction, SwitcherTab},
+    app::{App, SynergyMode},
+    cli::CliArgs,
+    collab::{
+        CollabSnapshot,
+        atlas::AtlasSnapshot,
+        board::{Board, BoardFilter, WorkType},
+    },
+    config::ResolvedConfig,
+    content::{Language, atlas::SCENES},
+};
+use ratatui::{
+    Terminal,
+    backend::TestBackend,
+    crossterm::event::{KeyCode, KeyEvent, KeyModifiers},
+};
+
+fn start(args: &[&str]) -> App {
+    let cli = CliArgs::parse_from(
+        [
+            "imbusy",
+            "--config",
+            "config/config.example.toml",
+            "--seed",
+            "42",
+        ]
+        .into_iter()
+        .chain(args.iter().copied()),
+    );
+    App::from_config(ResolvedConfig::load(&cli).unwrap())
+}
+fn key(a: &mut App, code: KeyCode) {
+    a.handle_key(KeyEvent::new(code, KeyModifiers::NONE));
+}
+fn tap(a: &mut App, c: char) {
+    key(a, KeyCode::Char(c))
+}
+fn render(a: &mut App, w: u16, h: u16) -> String {
+    let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+    term.draw(|f| a.render_frame(f)).unwrap();
+    term.backend()
+        .buffer()
+        .content
+        .iter()
+        .map(|c| c.symbol())
+        .collect::<String>()
+}
+fn snapshot(a: &App) -> CollabSnapshot<'_> {
+    let mut snap = CollabSnapshot::capture(&a.sim, a.focused);
+    snap.atlas = a
+        .atlas
+        .as_ref()
+        .map(|at| AtlasSnapshot::capture(at, &a.sim));
+    snap.lang = a.lang;
+    snap
+}
+
+fn same_work(a: &App, b: &App) {
+    let x = a.atlas.as_ref().unwrap();
+    let y = b.atlas.as_ref().unwrap();
+    assert_eq!(
+        (x.scene.id, x.active(), x.round, x.elapsed_ms, a.focused),
+        (y.scene.id, y.active(), y.round, y.elapsed_ms, b.focused)
+    );
+    assert_eq!(x.links, y.links);
+    assert_eq!(x.history, y.history);
+    assert_eq!(x.orders, y.orders);
+    assert_eq!(x.shipped, y.shipped);
+    for (s, t) in x.teams(&a.sim).iter().zip(y.teams(&b.sim)) {
+        assert_eq!(s.current_mission().id, t.current_mission().id);
+        assert_eq!(
+            (s.seed, s.release_id(), s.review),
+            (t.seed, t.release_id(), t.review)
+        );
+        assert_eq!(s.workers.len(), t.workers.len());
+        for (m, n) in s.workers.iter().zip(&t.workers) {
+            assert_eq!(
+                (
+                    m.task,
+                    m.alert,
+                    &m.dag_state,
+                    m.task_progress_pct(),
+                    m.rows.len()
+                ),
+                (
+                    n.task,
+                    n.alert,
+                    &n.dag_state,
+                    n.task_progress_pct(),
+                    n.rows.len()
+                )
+            );
+        }
+    }
+}
+
+#[test]
+fn each_demo_can_start_in_either_mode_and_keep_its_seed_and_team_size() {
+    for demo in &SCENES {
+        let mut left = start(&["--mode", "kanban", "--scene", demo.id]);
+        let mut right = start(&["--scene", demo.id, "--mode", "explore"]);
+        assert_eq!(left.synergy_mode, SynergyMode::Kanban);
+        assert_eq!(right.synergy_mode, SynergyMode::World);
+        assert_eq!(left.sim.workers.len(), demo.agents);
+        assert_eq!(
+            left.atlas.as_ref().unwrap().teams(&left.sim).len(),
+            demo.projects.len()
+        );
+        for tick in 0..500 {
+            if tick % 73 == 0 {
+                same_work(&left, &right);
+                tap(&mut left, 'b');
+                same_work(&left, &right);
+                assert_eq!(
+                    left.render_svg_snapshot(126, 35),
+                    right.render_svg_snapshot(126, 35)
+                );
+                tap(&mut left, 'w');
+            }
+            left.advance(100);
+            right.advance(100);
+        }
+        same_work(&left, &right);
+    }
+}
+
+#[test]
+fn mode_is_independent_of_demo_selection_rotation_and_cue() {
+    for (mode, view) in [
+        ("kanban", SynergyMode::Kanban),
+        ("explore", SynergyMode::World),
+    ] {
+        let mut a = start(&["--scene", "simple", "--mode", mode]);
+        for s in &SCENES {
+            assert_eq!(a.atlas.as_ref().unwrap().scene.id, s.id);
+            assert_eq!(a.sim.workers.len(), s.agents);
+            assert_eq!(a.synergy_mode, view);
+            tap(&mut a, 'n');
+        }
+        tap(&mut a, 'N');
+        assert_eq!(a.atlas.as_ref().unwrap().scene.id, "rush");
+        tap(&mut a, 'e');
+        assert_eq!(a.switcher.as_ref().unwrap().active_tab, SwitcherTab::Scenes);
+        a.dispatch(AppAction::SwitcherClickRow(1));
+        assert_eq!(a.sim.current_mission().id, "order-service");
+        assert_eq!(a.synergy_mode, view);
+        tap(&mut a, '.');
+        assert!(a.sim.pending_review().is_some());
+        assert_eq!(a.synergy_mode, view);
+        let mut b = start(&["--mode", mode, "--showcase", "-n", "4"]);
+        for _ in 0..900 {
+            b.advance(50);
+            if b.atlas.as_ref().unwrap().scene.id != "simple" {
+                break;
+            }
+        }
+        assert_eq!(b.atlas.as_ref().unwrap().scene.id, "software");
+        assert_eq!(b.sim.workers.len(), 4);
+        assert_eq!(b.synergy_mode, view);
+    }
+}
+
+#[test]
+fn switching_during_a_handoff_preserves_a_pinned_worker_even_in_a_report() {
+    for cue in [
+        "fork", "join", "replay", "rebuild", "changes", "review", "release",
+    ] {
+        let mut a = start(&[
+            "--mode", "explore", "--scene", "rush", "--cue", cue, "-n", "24",
+        ]);
+        let mut b = start(&[
+            "--mode", "kanban", "--scene", "rush", "--cue", cue, "-n", "24",
+        ]);
+        for app in [&mut a, &mut b] {
+            tap(app, ' ');
+            app.dispatch(AppAction::FocusPane(19));
+        }
+        for c in ['w', 'w', 'b', 'U', 'y', 'u', 'u', 'b', 'u'] {
+            tap(&mut a, c);
+            assert_eq!(a.world_only, c == 'U');
+            same_work(&a, &b);
+            let view = render(&mut a, 152, 44);
+            assert!(
+                view.contains(a.lang.actor(a.sim.current_mission(), a.focused)),
+                "{cue} {c}"
+            );
+            assert!(a.paused && !a.advance(1000));
+        }
+        key(&mut a, KeyCode::Enter);
+        assert!(a.zoomed);
+        tap(&mut a, 'w');
+        assert!(!a.zoomed);
+        same_work(&a, &b);
+        tap(&mut a, ' ');
+        tap(&mut b, ' ');
+        for _ in 0..120 {
+            a.advance(50);
+            b.advance(50);
+        }
+        assert_eq!(a.focused, 19);
+        same_work(&a, &b);
+    }
+}
+
+#[test]
+fn both_trees_share_the_same_live_selection_and_every_leaf_can_be_clicked() {
+    for lang in ["en", "zh"] {
+        let mut a = start(&[
+            "--mode", "explore", "--scene", "rush", "--lang", lang, "-n", "24", "--cue", "replay",
+        ]);
+        for (w, h) in [(80, 24), (108, 28), (136, 36), (182, 52)] {
+            let text = render(&mut a, w, h).replace(' ', "");
+            for name in ["world", "stories"] {
+                assert!(text.contains(&a.lang.board(name).replace(' ', "")));
+            }
+            assert!(a.hit_map.pane_rects.iter().all(|r| r.is_empty()));
+            let target = |a: &App, action| {
+                (0..h)
+                    .flat_map(|y| (0..w).map(move |x| (x, y)))
+                    .find(|&(x, y)| a.hit_map.hit_test_action(x, y) == Some(action))
+                    .unwrap_or_else(|| panic!("missing {action:?} at {w}×{h} {lang}"))
+            };
+            let split = target(
+                &a,
+                AppAction::QuickToggleCollabView(SynergyMode::Stories.index()),
+            )
+            .0;
+            assert!(split > 0);
+            for project in 0..6 {
+                let (x, y) = target(&a, AppAction::FocusProject(project));
+                assert!(x < split);
+                a.dispatch(a.hit_map.hit_test_action(x, y).unwrap());
+                let screen = render(&mut a, w, h).replace(' ', "");
+                assert_eq!(a.atlas.as_ref().unwrap().active(), project);
+                assert!(screen.contains(&a.lang.project(a.sim.current_mission()).replace(' ', "")));
+                for i in 0..24 {
+                    let (x, y) = target(&a, AppAction::FocusPane(i));
+                    assert!(x >= split, "leaf {i} moved out of the story pane");
+                    a.dispatch(a.hit_map.hit_test_action(x, y).unwrap());
+                    assert_eq!(a.focused, i);
+                }
+            }
+            let left = target(&a, AppAction::ToggleWorldFocus);
+            a.dispatch(a.hit_map.hit_test_action(left.0, left.1).unwrap());
+            assert!(a.world_only);
+            key(&mut a, KeyCode::Esc);
+            assert!(!a.world_only);
+        }
+    }
+}
+
+#[test]
+fn language_and_mode_changes_preserve_the_same_incident_and_owner() {
+    let mut a = start(&["--scene", "software", "--mode", "kanban"]);
+    for _ in 0..36 {
+        a.advance(50);
+    }
+    tap(&mut a, ' ');
+    for (lang, actor, name) in [
+        (Language::En, "Leo", "Fix duplicates"),
+        (Language::Zh, "程浩", "修复重复下单"),
+    ] {
+        assert_eq!(lang, a.lang);
+        for c in ['w', 'u', 'y'] {
+            tap(&mut a, c);
+            let view = render(&mut a, 154, 42).replace(' ', "");
+            assert!(
+                view.contains(actor) && view.contains(&name.replace(' ', "")),
+                "{lang:?} {c}"
+            );
+            let s = snapshot(&a);
+            assert_eq!(WorkType::for_node(&s, &s.nodes[a.focused]), WorkType::Bug);
+            assert_eq!(s.blocked_count(), 4);
+        }
+        tap(&mut a, 'I');
+    }
+}
+
+#[test]
+fn visible_shortcuts_and_mouse_filters_use_the_same_selection() {
+    let mut a = start(&["--scene", "software", "--mode", "kanban"]);
+    for _ in 0..36 {
+        a.advance(50);
+    }
+    tap(&mut a, ' ');
+    let screen = render(&mut a, 144, 40);
+    for text in [
+        "Bug",
+        "Test",
+        "Task",
+        "To do",
+        "In development",
+        "Done",
+        "Needs attention 5",
+    ] {
+        assert!(screen.contains(text), "missing {text}");
+    }
+    let time = a.atlas.as_ref().unwrap().elapsed_ms;
+    for filter in [
+        BoardFilter::Open,
+        BoardFilter::Attention,
+        BoardFilter::Review,
+        BoardFilter::All,
+    ] {
+        tap(&mut a, 'f');
+        assert_eq!(a.board_filter, filter);
+        render(&mut a, 144, 40);
+        let b = Board::filtered(&snapshot(&a), filter);
+        let visible = b.lanes.iter().flatten().count();
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..visible {
+            assert!(b.contains(a.focused));
+            seen.insert(a.focused);
+            key(&mut a, KeyCode::Tab);
+        }
+        assert_eq!(seen.len(), visible);
+        let click = (0..144)
+            .find_map(|x| {
+                a.hit_map
+                    .hit_test_action(x, 3)
+                    .filter(|action| *action == AppAction::BoardFilter(filter))
+            })
+            .unwrap();
+        a.dispatch(click);
+        assert_eq!(a.board_filter, filter);
+        assert_eq!(a.atlas.as_ref().unwrap().elapsed_ms, time);
+    }
+    a.dispatch(AppAction::BoardFilter(BoardFilter::Attention));
+    a.dispatch(AppAction::FocusPane(0));
+    assert_eq!(a.board_filter, BoardFilter::All);
+    a.dispatch(AppAction::BoardFilter(BoardFilter::Open));
+    tap(&mut a, 'u');
+    assert_eq!(a.board_filter, BoardFilter::All);
+}
+
+#[test]
+fn empty_review_filter_never_opens_an_invisible_card_and_can_receive_new_work() {
+    let mut a = start(&["--scene", "software"]);
+    a.dispatch(AppAction::BoardFilter(BoardFilter::Review));
+    assert!(render(&mut a, 80, 24).contains("No matching tasks"));
+    key(&mut a, KeyCode::Enter);
+    assert!(!a.zoomed);
+    for _ in 0..400 {
+        a.advance(50);
+        let b = Board::filtered(&snapshot(&a), BoardFilter::Review);
+        if b.first().is_some() {
+            assert!(b.contains(a.focused));
+            assert!(!render(&mut a, 80, 24).contains("No matching tasks"));
+            key(&mut a, KeyCode::Esc);
+            assert_eq!(a.board_filter, BoardFilter::All);
+            return;
+        }
+    }
+    panic!("no card reached review");
+}

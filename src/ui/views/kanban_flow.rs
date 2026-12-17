@@ -8,7 +8,8 @@ use crate::{
     agents::chrome::fit,
     collab::{
         CollabNode, CollabPerspective, CollabSnapshot, CollabStageLayout, CollabView, FlowLane,
-        board::Board, work::Assignment,
+        board::{Board, BoardFilter, WorkType},
+        work::Assignment,
     },
     sim::TaskAlert,
     theme::ThemePalette,
@@ -47,7 +48,7 @@ impl CollabView for KanbanFlowView {
         "Full board"
     }
     fn title(&self) -> &'static str {
-        "Sprint Kanban Flow"
+        "Kanban"
     }
     fn description(&self) -> &'static str {
         "Trace queued work, active owners, release checks and completed tasks"
@@ -63,7 +64,7 @@ impl CollabView for KanbanFlowView {
         _: &[Rect],
         t: &ThemePalette,
     ) {
-        draw(frame, r, s, t, &mut UiHitMap::default());
+        draw(frame, r, s, t, &mut UiHitMap::default(), BoardFilter::All);
     }
 }
 
@@ -81,7 +82,17 @@ pub(crate) fn render_focused(
         _ => 3,
     };
     let board = Rect::new(area.x, area.y, area.width, area.height - lines);
-    draw(frame, board, ctx.snapshot, ctx.theme, hits);
+    let visible = draw(
+        frame,
+        board,
+        ctx.snapshot,
+        ctx.theme,
+        hits,
+        ctx.board_filter,
+    );
+    if !visible {
+        return;
+    }
     team::focus(
         frame,
         Rect::new(area.x, board.bottom(), area.width, lines),
@@ -96,18 +107,23 @@ fn draw(
     s: &CollabSnapshot<'_>,
     t: &ThemePalette,
     hits: &mut UiHitMap,
-) {
+    filter: BoardFilter,
+) -> bool {
     if area.height < 2 || area.width < 12 {
-        return;
+        return false;
     }
-    let lanes = Board::project(s);
+    let lanes = Board::filtered(s, filter);
     let w = area.width as usize;
     let l = s.lang;
     let mut title = Line::styled(
         format!("  {}   ", l.pick("Goal", "项目目标")),
         strong(t.accent_primary),
     );
-    let ready = lanes.lanes[3].len();
+    let ready = s
+        .nodes
+        .iter()
+        .filter(|n| s.assignment(n).lane(n) == FlowLane::MergedDone)
+        .count();
     let count = format!("{ready}/{} {} ", s.nodes.len(), l.pick("done", "已完成"));
     let space = w.saturating_sub(title.width() + display_width(&count) + 2);
     let goal = if let Some(a) = s
@@ -131,10 +147,30 @@ fn draw(
         title,
         Line::styled(count, strong(t.ok)),
     );
-    let body = Rect::new(area.x, area.y + 1, area.width, area.height - 1);
+    let top = if area.height >= 8 {
+        filters(frame, row(area, 1), s, t, hits, filter);
+        2
+    } else {
+        1
+    };
+    let body = Rect::new(area.x, area.y + top, area.width, area.height - top);
+    if lanes.first().is_none() {
+        let hint = if w >= 57 {
+            l.pick(
+                "No matching tasks   ·   Esc to show all tasks",
+                "没有符合条件的任务   ·   Esc 查看全部任务",
+            )
+        } else {
+            l.pick("No matches  ·  Esc clear", "无匹配任务  ·  Esc 清空")
+        };
+        let r = row(body, body.height / 2);
+        frame.render_widget(Line::styled(hint, strong(t.fg_muted)).centered(), r);
+        hits.register(r, AppAction::BoardFilter(BoardFilter::All));
+        return false;
+    }
     if body.width < 72 || body.height < 6 {
         compact(frame, body, s, t, hits, &lanes);
-        return;
+        return true;
     }
     let mut x = body.x;
     for (i, tickets) in lanes.lanes.iter().enumerate() {
@@ -151,6 +187,75 @@ fn draw(
             shared_input: None,
         };
         lane.draw(frame, r, tickets);
+    }
+    true
+}
+
+fn filters(
+    frame: &mut Frame,
+    r: Rect,
+    s: &CollabSnapshot<'_>,
+    t: &ThemePalette,
+    hits: &mut UiHitMap,
+    filter: BoardFilter,
+) {
+    let l = s.lang;
+    let w = r.width as usize;
+    let mut x = r.x;
+    fill(frame, r, t.composer_bg);
+    let mut chip = |text: &str, style, action| {
+        let len = display_width(text) as u16;
+        if len <= r.right().saturating_sub(x) {
+            let rect = Rect::new(x, r.y, len, 1);
+            frame.render_widget(Line::styled(text.to_owned(), style), rect);
+            hits.register(rect, action);
+            x += len;
+        }
+    };
+    chip(
+        if w >= 68 {
+            l.pick(" f Filters   ", " f 筛选   ")
+        } else {
+            " f "
+        },
+        strong(t.fg),
+        AppAction::BoardFilter(filter.next()),
+    );
+    for id in BoardFilter::ALL {
+        let label = match id {
+            BoardFilter::All => l.pick("All", "全部"),
+            BoardFilter::Open => l.pick("Open", "未完成"),
+            BoardFilter::Attention => l.pick("Needs attention", "需处理"),
+            BoardFilter::Review => l.pick("Review", "待核对"),
+        };
+        if w < 62 && filter != id {
+            continue;
+        }
+        let total = s.nodes.iter().filter(|n| id.includes(s, n.index)).count();
+        let color = if id == BoardFilter::Attention && total > 0 {
+            t.warn
+        } else {
+            t.accent_primary
+        };
+        let text = format!(" {label} {total} ");
+        let style = if id == filter {
+            tag(t, color)
+        } else if id == BoardFilter::Attention && total > 0 {
+            strong(color)
+        } else {
+            fg(t.fg_muted)
+        };
+        chip(&text, style, AppAction::BoardFilter(id));
+        if w > 86 {
+            chip("  ", fg(t.fg), AppAction::BoardFilter(id));
+        }
+    }
+    let right = l.pick(" ! Find work ", " ! 查找任务 ");
+    let n = display_width(right) as u16;
+    if n < r.right().saturating_sub(x) {
+        let rect = Rect::new(r.right() - n, r.y, n, 1);
+        frame.render_widget(Line::styled(right, strong(t.accent_primary)), rect);
+        hits.register(rect, AppAction::OpenInbox);
     }
 }
 

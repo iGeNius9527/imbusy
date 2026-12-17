@@ -101,42 +101,53 @@ fn chains_fan_in_once_per_round_even_on_small_teams_and_uneven_ticks() {
 }
 
 #[test]
-fn rollback_revokes_both_inputs_and_only_then_retries_the_same_versions() {
-    let (mut sim, mut atlas) = launch(Scene::find("cutover").unwrap(), 0, 8);
-    for _ in 0..1_600 {
+fn replay_and_rebuild_keep_the_valid_input_and_retry_the_same_version() {
+    let (mut sim, mut atlas) = launch(Scene::find("rush").unwrap(), 0, 8);
+    let mut fixed = Vec::new();
+    for _ in 0..2400 {
         atlas.tick(&mut sim, 50);
-        if let Some(trigger) = atlas.recovery()
-            && trigger.repair().unwrap().incident.kind == Recovery::Rollback
-        {
-            let to = trigger.to;
-            let inputs = atlas
-                .links
-                .iter()
-                .filter(|d| d.to == to)
-                .copied()
-                .collect::<Vec<_>>();
-            assert_eq!(inputs.len(), 2);
-            assert!(
-                inputs
-                    .iter()
-                    .all(|d| d.repair().is_some() && d.attempt == 1)
-            );
-            assert_eq!(trigger.file, "trial.rpt");
-            let duration = trigger.repair().unwrap().duration_ms;
-            for _ in 0..duration / 50 {
-                atlas.tick(&mut sim, 50);
-                assert!(!atlas.shipped[to]);
+        let Some(&trigger) = atlas.recovery() else {
+            continue;
+        };
+        let job = trigger.repair().unwrap();
+        let to = trigger.to;
+        let (owner, partner, resend) = match job.incident.kind {
+            Recovery::Replay => (to, "holds.csv", false),
+            Recovery::Rebuild => (trigger.from, "packed.csv", true),
+            unexpected => panic!("unexpected {unexpected:?}"),
+        };
+        let original = trigger.owner(&atlas.teams(&sim)).unwrap();
+        assert_eq!(original.0, owner);
+        assert_eq!(trigger.attempt, 1);
+        assert!(!trigger.accepted(atlas.orders));
+        let other = *atlas.links.iter().find(|d| d.file == partner).unwrap();
+        assert!(other.accepted(atlas.orders));
+        for _ in 0..job.duration_ms / 50 {
+            let d = *atlas.recovery().unwrap();
+            let (slot, worker) = d.owner(&atlas.teams(&sim)).unwrap();
+            assert_eq!(slot, owner);
+            assert_eq!(worker != original.1, d.repair().unwrap().verifying());
+            assert!(!atlas.shipped[to] && atlas.teams(&sim)[to].review.is_none());
+            assert!(atlas.links.contains(&other));
+            atlas.tick(&mut sim, 50);
+        }
+        let retry = *atlas.links.iter().find(|l| l.file == trigger.file).unwrap();
+        assert_eq!(retry.revision, trigger.revision);
+        assert_eq!(retry.attempt, 2);
+        assert_eq!(
+            retry.state,
+            if resend {
+                DeliveryState::InTransit(0)
+            } else {
+                DeliveryState::Received
             }
-            for d in inputs {
-                let retry = atlas.links.iter().find(|l| l.file == d.file).unwrap();
-                assert_eq!(retry.revision, d.revision);
-                assert_eq!(retry.attempt, 2);
-                assert_eq!(retry.state, DeliveryState::InTransit(0));
-            }
-            return;
+        );
+        fixed.push(trigger.file);
+        if fixed.len() == 2 {
+            break;
         }
     }
-    panic!("no rollback");
+    assert_eq!(fixed, ["auth.ndj", "track.csv"]);
 }
 
 #[test]

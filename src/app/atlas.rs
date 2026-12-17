@@ -24,23 +24,36 @@ impl App {
     }
 
     pub(super) fn select_board(&mut self, view: CollabViewHandle) {
-        let keep_camera = self.on_map() && view.is_portfolio();
+        let keep_camera = self.follows_work()
+            && matches!(
+                view,
+                CollabViewHandle::World | CollabViewHandle::Stories | CollabViewHandle::Kanban
+            );
+        if view != self.synergy_mode {
+            self.board_filter = Default::default();
+        }
         self.zoomed = false;
         self.synergy_mode = view;
+        self.world_only = false;
         if self.on_map() && self.atlas.is_none() {
             self.atlas = Some(
                 self.preview_atlas
                     .take()
                     .unwrap_or_else(|| Atlas::new(&self.sim)),
             );
-            self.following = true;
-            self.focused = self.live_lead();
+            if self.following {
+                self.focused = self.live_lead();
+            }
         }
         self.preview_atlas = None;
         if !keep_camera {
             self.camera = Camera::Manual;
         }
-        self.set_toast("VIEW", view.view().title().to_owned());
+        if self.follows_work() {
+            self.toast = None;
+        } else {
+            self.set_toast("VIEW", view.view().title().to_owned());
+        }
     }
 
     pub(super) fn live_lead(&self) -> usize {
@@ -58,6 +71,7 @@ impl App {
         if !atlas.focus(&mut self.sim, slot) {
             return;
         }
+        self.board_filter = Default::default();
         self.focused = self.live_lead();
         self.following = true;
         self.toast = None;
@@ -81,6 +95,7 @@ impl App {
     /// A scene change is a fresh cast. Seed and roster size come from launch,
     /// independent of which team the camera happened to be following.
     fn load_cast(&mut self, idx: usize, scene: &'static Scene) {
+        self.board_filter = Default::default();
         self.sim = self.sim.new_team(
             self.scene_seed,
             self.scene_agents.unwrap_or(scene.agents),
@@ -102,11 +117,7 @@ impl App {
             .position(|m| m.id == scene.projects[0])
             .expect("built-in scene has an opening project");
         self.zoomed = false;
-        self.synergy_mode = match scene.board {
-            "kanban" => CollabViewHandle::Kanban,
-            "stories" => CollabViewHandle::Stories,
-            _ => CollabViewHandle::World,
-        };
+        // Choosing or advancing the demo does not change the user’s display mode.
         self.load_cast(idx, scene);
         self.camera = if autoplay {
             Camera::Showcase(0)
@@ -123,6 +134,7 @@ impl App {
     pub(super) fn select_mission(&mut self, idx: usize) {
         let idx = idx % self.sim.missions.len();
         self.camera = Camera::Manual;
+        self.board_filter = Default::default();
         let id = &self.sim.missions[idx].id;
         let (scene, slot) = self
             .atlas
@@ -165,12 +177,10 @@ impl App {
     }
 
     pub(super) fn toggle_camera(&mut self, showcase: bool) {
-        if showcase
-            && matches!(
-                self.synergy_mode,
-                CollabViewHandle::Kanban | CollabViewHandle::Stories
-            )
-        {
+        if matches!(
+            self.synergy_mode,
+            CollabViewHandle::Kanban | CollabViewHandle::Stories
+        ) {
             self.zoomed = false;
             if self.atlas.is_none() {
                 self.atlas = Some(Atlas::new(&self.sim));
@@ -184,6 +194,7 @@ impl App {
             (_, false) => Camera::Tour(0),
         };
         self.following = true;
+        self.board_filter = Default::default();
         self.focused = self.live_lead();
     }
 
@@ -224,6 +235,7 @@ impl App {
             self.cycle_scene(false, true);
             return;
         }
+        self.board_filter = Default::default();
         let Some(atlas) = &mut self.atlas else { return };
         // An evidence request occurs once in each shuffled group of four
         // releases. Ordinary cues fit in a single release window.
@@ -265,11 +277,7 @@ impl App {
         };
         let previous_round = atlas.round;
         atlas.tick(&mut self.sim, dt_ms);
-        if !self.zoomed
-            && (self.on_map() || matches!(self.camera, Camera::Showcase(_)))
-            && self.switcher.is_none()
-            && !self.show_help
-        {
+        if !self.zoomed && self.follows_work() && self.switcher.is_none() && !self.show_help {
             self.advance_camera(dt_ms, previous_round);
         }
         self.update_lead();
@@ -325,6 +333,7 @@ impl App {
     }
 
     fn update_lead(&mut self) {
+        self.ensure_visible_card();
         if self.following && self.follows_work() && self.switcher.is_none() && !self.show_help {
             self.focused = self.live_lead();
         }

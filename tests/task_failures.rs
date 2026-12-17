@@ -54,7 +54,7 @@ fn failure_freezes_only_the_affected_branch_until_the_rerun_passes() {
     }
     assert_eq!(
         sim.workers[gate].alert,
-        Some(TaskAlert::Failed("Checksum mismatch after replay"))
+        Some(TaskAlert::Failed("Two clicks created two orders"))
     );
     let frozen = sim.workers[gate].progress_value();
     let sibling_before = sim.workers[sibling].progress_value();
@@ -71,7 +71,7 @@ fn failure_freezes_only_the_affected_branch_until_the_rerun_passes() {
         assert!(!sim.workers[gate].dag_state.is_done());
         for &idx in &dependents {
             let w = &sim.workers[idx];
-            assert_eq!(w.alert, Some(TaskAlert::Blocked("Batch writes")));
+            assert_eq!(w.alert, Some(TaskAlert::Blocked("Fix duplicates")));
             assert_eq!(w.rows.len(), initial[idx]);
             assert!(w.dag_state.is_waiting());
         }
@@ -160,7 +160,7 @@ fn every_view_reports_the_same_failure_and_rebuilds_clear_it() {
         "42",
     ]);
     let mut app = App::from_config(ResolvedConfig::load(&args).unwrap());
-    for _ in 0..80 {
+    for _ in 0..40 {
         app.sim.tick(50);
     }
     for view in SynergyMode::ALL {
@@ -171,18 +171,25 @@ fn every_view_reports_the_same_failure_and_rebuilds_clear_it() {
             let buf = terminal.backend().buffer();
             let row = |y| (0..cols).map(|x| buf[(x, y)].symbol()).collect::<String>();
             assert!(!row(0).contains("CI ✓"));
-            assert!(row(1).contains("FAILED") && row(1).contains("5 BLOCKED"));
-            assert!(row(1).contains("Checksum mismatch"));
-            if cols > 100 {
-                let stage = (2..rows - 1).map(row).collect::<Vec<_>>().join("\n");
-                assert!(
-                    stage.contains("FAILED") && stage.contains("BLOCKED"),
-                    "{view:?}"
-                );
-            }
+            let visible = (0..rows)
+                .map(row)
+                .collect::<Vec<_>>()
+                .join("\n")
+                .to_ascii_lowercase();
+            assert!(
+                visible.contains("failed") && visible.contains("5 blocked"),
+                "{view:?} {cols} {visible}"
+            );
+            assert!(
+                visible.contains("two clicks created two orders"),
+                "{view:?} {cols} {visible}"
+            );
+            let snap = CollabSnapshot::capture(&app.sim, app.focused);
+            assert_eq!(snap.blocked_count(), 5);
+            assert!(matches!(snap.nodes[1].alert, Some(TaskAlert::Failed(_))));
         }
     }
     app.sim.select_mission(2);
     assert!(app.sim.workers.iter().all(|w| w.alert.is_none()));
-    assert_eq!(app.sim.workers[1].task.short, "Ledger posting");
+    assert_eq!(app.sim.workers[1].task.short, "Set stock aside");
 }

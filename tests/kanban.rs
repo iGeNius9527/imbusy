@@ -104,7 +104,7 @@ fn arrows_skip_empty_lanes_and_the_selection_survives_board_changes() {
     assert_eq!(a.focused, last);
     key(&mut a, KeyCode::Char('y'));
     let svg = a.render_svg_snapshot(80, 24);
-    assert!(svg.contains("DEPENDENCY TREE"));
+    assert!(svg.contains("Story Tree"));
     assert_eq!(a.focused, last);
     for project in 0..6 {
         assert!(

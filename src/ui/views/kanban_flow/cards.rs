@@ -40,7 +40,9 @@ impl Lane<'_, '_> {
         let pct = a.percent(n).min(100);
         let badge = if r.height == 1 {
             name.to_owned()
-        } else if active && n.alert.is_none() {
+        } else if n.alert.is_some() || !matches!(a, Assignment::Build) {
+            l.status(a, n).to_owned()
+        } else if active {
             format!("{pct}%")
         } else if a.lane(n) == FlowLane::MergedDone {
             "✓".to_owned()
@@ -71,51 +73,57 @@ impl Lane<'_, '_> {
                 Span::styled(format!(" {body}"), style),
             ])
         };
-        let owner = label(
-            name,
+        let (kind, kind_ink) = match WorkType::for_node(s, n) {
+            WorkType::Bug => (l.pick("Bug", "缺陷"), t.err),
+            WorkType::Review => (l.pick("Review", "审核"), t.accent_secondary),
+            WorkType::Task => (l.pick("Task", "任务"), t.accent_primary),
+            WorkType::Test => (l.pick("Test", "测试"), t.ok),
+            WorkType::Delivery => (l.pick("Handoff", "交接"), t.warn),
+            WorkType::Release => (l.pick("Release", "上线"), t.accent_secondary),
+        };
+        let owner = Line::styled(
+            format!("{name} "),
             if selected {
                 strong(t.accent_primary)
             } else {
-                fg(t.fg)
+                fg(t.fg_bright)
             },
         );
-        let status = if !matches!(a, Assignment::Build) || n.alert.is_some() {
-            l.status(a, n)
-        } else if a.lane(n) == FlowLane::Blocked && r.height == 2 && self.shared_input.is_none() {
-            s.parent(n.index)
-                .map_or(l.status(a, n), |p| l.actor(s.mission, p.index))
+        let mut meta = Line::from(vec![
+            Span::styled("▏ ", fg(side)),
+            Span::styled(format!(" {kind} "), tag(t, kind_ink)),
+        ]);
+        let high = matches!(a, Assignment::Repair(_))
+            || n.alert
+                .is_some_and(|alert| !matches!(alert, TaskAlert::Blocked(_)))
+            || (n.is_wave_gatekeeper && active);
+        let priority = if high {
+            l.pick("  ↑ High", "  ↑ 高优先")
         } else {
-            l.stage(s.mission, n.stage)
+            ""
         };
-        let meta = if active && !show_badge && n.alert.is_none() {
-            format!("{pct}%")
-        } else if a.lane(n) == FlowLane::Blocked
-            && r.height == 2
-            && self.shared_input.is_none()
-            && matches!(a, Assignment::Build)
-            && n.alert.is_none()
-        {
-            format!("← {status}")
+        let warn = if n.alert.is_some() && !show_badge {
+            format!("  {}", l.status(a, n))
         } else {
-            status.into()
+            priority.to_owned()
         };
-        let right = if owner.width() + display_width(&meta) + 2 <= w {
-            Line::styled(
-                format!("{meta} "),
-                fg(if n.alert.is_some() || active {
-                    tint
-                } else {
-                    t.fg_muted
-                }),
-            )
-        } else {
-            Line::default()
-        };
-        paint_pair(frame, row(r, 1), owner, right);
+        if meta.width() + display_width(&warn) + owner.width() < w {
+            meta.push_span(Span::styled(warn, strong(t.warn)));
+        } else if high && meta.width() + owner.width() + 3 <= w {
+            meta.push_span(Span::styled(" ↑", strong(t.warn)));
+        }
+        paint_pair(frame, row(r, 1), meta, owner);
         if r.height < 3 {
             return;
         }
-        let (why, color) = self.detail(n, a);
+        let (mut why, mut color) = self.detail(n, a);
+        if n.alert.is_some() && !show_badge && !matches!(n.alert, Some(TaskAlert::Blocked(_))) {
+            why = l.status(a, n).to_owned();
+            color = tint;
+        } else if active && !show_badge && n.alert.is_none() && matches!(a, Assignment::Build) {
+            why = format!("{pct}%  {why}");
+            color = tint;
+        }
         let mut next = 2;
         if !why.is_empty() {
             frame.render_widget(fit(label(&why, fg(color)), w), row(r, next));

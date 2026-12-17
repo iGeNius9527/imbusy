@@ -82,10 +82,10 @@ fn headless_renders_across_counts_layouts_synergy_modes_themes_and_tiny_terminal
     // The sprint tree shows stages and the activity log alongside the dependency graph.
     app.synergy_mode = SynergyMode::Stories;
     let svg_stories = app.render_svg_snapshot(176, 48);
-    assert!(svg_stories.contains("DEPENDENCY TREE"));
-    assert!(svg_stories.contains("STAGE INDEX"));
-    assert!(svg_stories.contains("ACTIVITY LOG"));
-    assert!(svg_stories.contains("START"));
+    assert!(svg_stories.contains("Story Tree"));
+    assert!(svg_stories.contains("Stages"));
+    assert!(svg_stories.contains("Activity"));
+    assert!(svg_stories.contains("Start here"));
 
     // Verify Light theme aliases & Kanban / Jira / Workflow view snapshots
     assert_eq!(BUILTIN_COLLAB_VIEWS.len(), 9);
@@ -104,7 +104,8 @@ fn headless_renders_across_counts_layouts_synergy_modes_themes_and_tiny_terminal
         app.sim.workers.len()
     );
     let svg_kanban_light = app.render_svg_snapshot(168, 48);
-    assert!(svg_kanban_light.contains("SPRINT KANBAN FLOW"));
+    assert!(svg_kanban_light.contains("Kanban"));
+    assert!(svg_kanban_light.contains("To do") && svg_kanban_light.contains("Done"));
 }
 
 #[test]

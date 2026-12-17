@@ -161,11 +161,11 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
     let mut terminal = Terminal::new(backend).unwrap();
     terminal.draw(|f| app.render_frame(f)).unwrap();
 
-    // 1. Clicking company/repo badge on top-left `(col=4, row=0)` opens Switcher on Missions tab!
+    // 1. The DEMO badge opens the same chooser as e.
     app.handle_event(left_click(4, 0));
     assert_eq!(
         app.switcher.as_ref().map(|s| s.active_tab),
-        Some(SwitcherTab::Missions)
+        Some(SwitcherTab::Scenes)
     );
 
     // Render every single Switcher tab across compact & wide viewports to verify zero layout panics

@@ -22,6 +22,7 @@ use crate::{
     collab::{
         CollabSnapshot, CollabStageLayout, CollabView,
         atlas::{AtlasSnapshot, lead},
+        board::{Board, BoardFilter},
     },
     config::ResolvedConfig,
     layout::{BUILTIN_LAYOUTS, LayoutMode, NavDirection, navigate_spatial},
@@ -124,6 +125,8 @@ pub struct App {
     pub layout_mode: LayoutMode,
     pub theme_idx: usize,
     pub synergy_mode: CollabViewHandle,
+    pub world_only: bool,
+    pub board_filter: BoardFilter,
     pub focused: usize,
     pub zoomed: bool,
     pub paused: bool,
@@ -221,6 +224,8 @@ impl App {
             layout_mode: cfg.layout,
             theme_idx,
             synergy_mode,
+            world_only: false,
+            board_filter: BoardFilter::All,
             focused,
             zoomed: false,
             paused: false,
@@ -267,6 +272,7 @@ impl App {
                 self.preview_atlas
                     .get_or_insert_with(|| Atlas::new(&self.sim))
             });
+            snapshot.waiting_for_partner = atlas.waiting_for(atlas.active(), &self.sim).is_some();
             snapshot.atlas = Some(AtlasSnapshot::capture(atlas, &self.sim));
         } else if let Some(atlas) = &self.atlas {
             if let Some(link) = atlas.waiting_for(atlas.active(), &self.sim) {
@@ -305,6 +311,9 @@ impl App {
             mission_idx: self.sim.mission_idx,
             collab_view,
             view_idx: self.synergy_mode.index(),
+            scene_agents: self.scene_agents,
+            world_only: self.world_only,
+            board_filter: self.board_filter,
             layout: self.layout_mode,
             layout_seed: self.sim.layout_seed,
             theme,
@@ -386,7 +395,12 @@ impl App {
         let title = if self.on_map() {
             format!(
                 "imbusy DEMO  ·  {}  ·  {}  /  {}",
-                self.lang.pick("World Tree", "世界树"),
+                if self.world_only {
+                    self.lang.pick("World Tree", "世界树")
+                } else {
+                    self.lang
+                        .pick("Explore · World Tree + Story Tree", "探索 · 世界树与故事树")
+                },
                 self.lang.title(self.current_scene()),
                 self.lang.project(mission)
             )
@@ -394,15 +408,22 @@ impl App {
             let board = match self.synergy_mode {
                 _ if self.zoomed => self.lang.pick("Work report", "任务详情"),
                 CollabViewHandle::Kanban => self.lang.pick("Kanban", "任务看板"),
-                CollabViewHandle::Stories => self.lang.pick("Task tree", "任务树"),
+                CollabViewHandle::Stories => self.lang.pick("Story Tree", "故事树"),
                 _ => self.synergy_mode.label(),
             };
-            format!(
+            let mut title = format!(
                 "imbusy DEMO  ·  {}  /  {}  ·  {}",
                 self.lang.company(&mission.company),
                 self.lang.project(mission),
                 board
-            )
+            );
+            if self.zoomed
+                && self.stealth
+                && let Some(worker) = self.sim.workers.get(self.focused)
+            {
+                title.push_str(&format!("  ·  {}", worker.persona().id));
+            }
+            title
         };
         ui::svg_export::buffer_to_svg(terminal.backend().buffer(), self.theme(), &title)
     }
@@ -422,8 +443,17 @@ impl App {
             return;
         }
         let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
+        if sw_tab.is_none()
+            && !self.show_help
+            && !self.zoomed
+            && self.synergy_mode == CollabViewHandle::Kanban
+            && key.code == event::KeyCode::Char('f')
+        {
+            self.dispatch(AppAction::BoardFilter(self.board_filter.next()));
+            return;
+        }
         if let Some(action) = keymap::map_key_event(key, self.show_help, sw_tab) {
-            // The numbered markers on the World Tree are projects.
+            // The World Tree uses digits as project shortcuts.
             // A zoomed report keeps its usual worker shortcuts.
             if self.synergy_mode == CollabViewHandle::World
                 && self.on_map()
@@ -464,6 +494,7 @@ impl App {
             && matches!(
                 action,
                 AppAction::FocusPane(_)
+                    | AppAction::MoveFocusSpatial(_)
                     | AppAction::CycleFocus { .. }
                     | AppAction::ScrollPane { .. }
                     | AppAction::AddAgent
@@ -496,6 +527,10 @@ impl App {
                     self.show_help = false;
                 } else if self.zoomed {
                     self.zoomed = false;
+                } else if self.board_filter != BoardFilter::All {
+                    self.board_filter = BoardFilter::All;
+                } else if self.world_only {
+                    self.world_only = false;
                 } else if let Some(w) = self.sim.workers.get_mut(self.focused) {
                     w.scroll_up = 0;
                 }
@@ -551,6 +586,25 @@ impl App {
             }
 
             // --- Collaboration UI Paradigm ---
+            AppAction::BoardFilter(filter) => {
+                self.board_filter = filter;
+                self.camera = Camera::Manual;
+                self.following = false;
+                self.ensure_visible_card();
+            }
+            AppAction::SwitchMode => {
+                let next = if self.synergy_mode == CollabViewHandle::Kanban {
+                    CollabViewHandle::World
+                } else {
+                    CollabViewHandle::Kanban
+                };
+                self.select_board(next);
+            }
+            AppAction::ToggleWorldFocus => {
+                let expand = !self.on_map() || !self.world_only;
+                self.select_board(CollabViewHandle::World);
+                self.world_only = expand;
+            }
             AppAction::SelectCollabView(idx) => {
                 self.select_board(CollabViewHandle::from_index(idx))
             }
@@ -563,11 +617,21 @@ impl App {
             }
             AppAction::QuickToggleCollabView(target_idx) => {
                 let target = CollabViewHandle::from_index(target_idx);
-                self.select_board(if self.synergy_mode == target && !self.zoomed {
-                    CollabViewHandle::Stories
-                } else {
-                    target
-                });
+                self.select_board(
+                    if self.synergy_mode == target
+                        && !self.zoomed
+                        && !matches!(
+                            target,
+                            CollabViewHandle::Kanban
+                                | CollabViewHandle::World
+                                | CollabViewHandle::Stories
+                        )
+                    {
+                        CollabViewHandle::Stories
+                    } else {
+                        target
+                    },
+                );
             }
             AppAction::FocusProject(slot) => {
                 self.camera = Camera::Manual;
@@ -748,7 +812,13 @@ impl App {
             AppAction::FocusPane(target) => {
                 if target < self.sim.workers.len() {
                     self.focused = target;
+                    if self.filtering() && !self.board().contains(target) {
+                        self.board_filter = BoardFilter::All;
+                    }
                 }
+            }
+            AppAction::CycleFocus { reverse } if self.filtering() => {
+                self.focused = self.board().cycle(self.focused, reverse);
             }
             AppAction::CycleFocus { reverse } => {
                 let n = self.sim.workers.len();
@@ -791,6 +861,7 @@ impl App {
                 }
             }
             AppAction::SnapPaneToLiveTail => {
+                self.board_filter = BoardFilter::All;
                 if let Some(w) = self.sim.workers.get_mut(self.focused) {
                     w.scroll_up = 0;
                 }
@@ -800,6 +871,7 @@ impl App {
                     self.sim.workers[self.focused].scroll_up = 0;
                 }
             }
+            AppAction::ToggleZoom if self.filtering() && self.board().first().is_none() => {}
             AppAction::ToggleZoom => self.zoomed = !self.zoomed,
 
             // --- Playback & Stealth ---
@@ -820,6 +892,19 @@ impl App {
                 self.speed = (self.speed * factor).clamp(0.25, 4.0);
                 self.set_toast("SPEED", format!("{:.2}x stream cadence", self.speed));
             }
+        }
+        // A resized team or a report closed on another owner can leave
+        // the current filter without a visible selection.
+        if matches!(
+            action,
+            AppAction::ToggleZoom
+                | AppAction::EscapeOrCancel
+                | AppAction::SetAgentCount(_)
+                | AppAction::RemoveAgent
+                | AppAction::AddAgent
+                | AppAction::RerollAgents
+        ) {
+            self.ensure_visible_card();
         }
     }
 
@@ -1041,15 +1126,32 @@ impl App {
         self.synergy_mode.view().stage_layout(stage, n) == CollabStageLayout::TaskTree
     }
 
+    fn filtering(&self) -> bool {
+        self.synergy_mode == CollabViewHandle::Kanban
+            && !self.zoomed
+            && self.board_filter != BoardFilter::All
+    }
+    fn board(&self) -> Board {
+        let mut s = CollabSnapshot::capture(&self.sim, self.focused);
+        s.atlas = self
+            .atlas
+            .as_ref()
+            .map(|a| AtlasSnapshot::capture(a, &self.sim));
+        Board::filtered(&s, self.board_filter)
+    }
+    fn ensure_visible_card(&mut self) {
+        if self.filtering() {
+            let board = self.board();
+            if !board.contains(self.focused)
+                && let Some(next) = board.first()
+            {
+                self.focused = next;
+            }
+        }
+    }
     fn move_focus(&mut self, dir: NavDirection) {
         if !self.zoomed && self.synergy_mode == CollabViewHandle::Kanban {
-            let mut snapshot = CollabSnapshot::capture(&self.sim, self.focused);
-            snapshot.atlas = self
-                .atlas
-                .as_ref()
-                .map(|a| AtlasSnapshot::capture(a, &self.sim));
-            self.focused =
-                crate::collab::board::Board::project(&snapshot).neighbor(self.focused, dir);
+            self.focused = self.board().neighbor(self.focused, dir);
             return;
         }
         if self.zoomed || self.last_pane_rects.len() <= 1 || self.tiles_hidden() {

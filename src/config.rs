@@ -28,6 +28,7 @@ pub struct FileConfig {
     pub max_agents: Option<usize>,
     pub agents: Option<usize>,
     pub layout: Option<String>,
+    pub mode: Option<crate::cli::DisplayMode>,
     pub board: Option<String>,
     pub tour: Option<bool>,
     pub scene: Option<String>,
@@ -166,6 +167,11 @@ impl ResolvedConfig {
             })?),
             None if mission_query.is_none() && cue.is_some() => Some(DEFAULT_SCENE),
             None if showcase && mission_query.is_none() => Some(&SCENES[0]),
+            None if mission_query.is_none()
+                && (cli.mode.is_some() || (cli.board.is_none() && file_cfg.mode.is_some())) =>
+            {
+                Some(DEFAULT_SCENE)
+            }
             None => None,
         };
         let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0]));
@@ -173,17 +179,22 @@ impl ResolvedConfig {
             |idx: usize| BUILTIN_COLLAB_VIEWS[idx].perspective() == CollabPerspective::Portfolio;
         let preferred =
             scene.or_else(|| mission_query.and_then(|id| Scene::locate(id).map(|(s, _)| s)));
+        // The example never constrains the display mode. Use a familiar
+        // development board on first opening the software demo.
         let board_query = cli
-            .board
-            .as_deref()
-            .or(cli.tour.then_some("world"))
-            .or_else(|| {
-                (cli.scene.is_some() || cli.showcase || cli.cue.is_some())
-                    .then_some(preferred.map_or("world", |s| s.board))
-            })
+            .mode
+            .map(crate::cli::DisplayMode::board)
+            .or(cli.board.as_deref())
+            .or_else(|| file_cfg.mode.map(crate::cli::DisplayMode::board))
             .or(file_cfg.board.as_deref())
             .or(tour.then_some("world"))
-            .or_else(|| preferred.map(|s| s.board));
+            .or_else(|| {
+                preferred.map(|s| match s.id {
+                    "software" => "kanban",
+                    "simple" if scene.is_none() => "stories",
+                    _ => "world",
+                })
+            });
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -198,8 +209,11 @@ impl ResolvedConfig {
             None => 0,
         };
 
-        if cli.showcase && cli.board.is_some() && !portfolio(view_idx) {
-            return Err("--showcase requires the world board".to_owned());
+        if showcase
+            && !portfolio(view_idx)
+            && !matches!(BUILTIN_COLLAB_VIEWS[view_idx].id(), "kanban" | "stories")
+        {
+            return Err("--showcase requires kanban or explore mode".to_owned());
         }
 
         let theme_query = cli.theme.as_deref().or(file_cfg.theme.as_deref());

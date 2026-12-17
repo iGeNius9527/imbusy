@@ -29,6 +29,7 @@ impl App {
         } else if worker >= self.sim.workers.len() {
             return;
         }
+        self.board_filter = Default::default();
         self.following = false;
         self.camera = Camera::Manual;
         self.focused = worker;
@@ -38,6 +39,7 @@ impl App {
     pub(super) fn trace(&mut self, upstream: bool) {
         if self.on_map()
             && let Some(atlas) = &self.atlas
+            && !atlas.links.is_empty()
         {
             let snap = AtlasSnapshot::capture(atlas, &self.sim);
             let graph = WorldTree::project(&snap);
@@ -53,11 +55,14 @@ impl App {
                 let d = snap.links[link];
                 let (slot, idx) = snap.endpoints(d)[usize::from(!upstream)];
                 let message = format!(
-                    "{}  →  {}  →  {}    ·    Enter report",
-                    snap.projects[d.from].mission.id, d.file, snap.projects[d.to].mission.id
+                    "{}  →  {}  →  {}    ·    {}",
+                    self.lang.project(snap.projects[d.from].mission),
+                    self.lang.file(d.file),
+                    self.lang.project(snap.projects[d.to].mission),
+                    self.lang.pick("Enter report", "Enter 详情")
                 );
                 self.pin_assignment(slot, idx);
-                self.set_toast("HANDOFF", message);
+                self.set_toast(self.lang.pick("HANDOFF", "交接"), message);
                 return;
             }
         } else {
@@ -72,11 +77,11 @@ impl App {
             }
         }
         let text = if upstream {
-            "No upstream handoff"
+            self.lang.pick("No previous handoff", "没有上一步交接")
         } else {
-            "No downstream handoff"
+            self.lang.pick("No next handoff", "没有下一步交接")
         };
-        self.set_toast("HANDOFF", text.to_owned());
+        self.set_toast(self.lang.pick("HANDOFF", "交接"), text.to_owned());
     }
 
     pub(super) fn inbox_key(&mut self, key: KeyEvent) {
