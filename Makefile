@@ -3,29 +3,29 @@
 all: lint test release
 
 build:
-	cargo build
+	cargo build --locked
 
 release:
-	cargo build --release
+	cargo build --release --locked
 
 run:
-	cargo run --release
+	cargo run --release --locked
 
 stealth:
-	cargo run --release -- --stealth --use-cwd
+	cargo run --release --locked -- --stealth --use-cwd
 
 test:
-	cargo test --all-targets
+	cargo test --locked --all-targets
 
 lint:
 	cargo fmt --all -- --check
-	cargo clippy --all-targets -- -D warnings
+	cargo clippy --locked --all-targets -- -D warnings
 
 fmt:
 	cargo fmt --all
 
 bench:
-	cargo run --release --example bench_resource
+	cargo run --release --locked --example bench_resource
 
 # Keep personal defaults (especially use_cwd) out of published screenshots.
 PREVIEW = cargo run --release --locked -- --config config/config.example.toml

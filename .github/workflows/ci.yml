@@ -9,6 +9,17 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  minimum-rust:
+    name: Check minimum Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the minimum compiler declared in Cargo.toml
+        run: |
+          msrv=$(cargo +stable metadata --locked --no-deps --format-version 1 | jq -er '.packages[0].rust_version')
+          rustup toolchain install "$msrv" --profile minimal --no-self-update
+          cargo "+$msrv" test --locked --all-targets
+
   lint-and-test:
     name: Check (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -18,19 +29,18 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         if: matrix.os == 'ubuntu-latest'
         run: cargo fmt --all -- --check
       - name: Run Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run test suite
-        run: cargo test --all-targets
+        run: cargo test --locked --all-targets
       - name: Build release binary & smoke-test headless SVG snapshot
         run: |
-          cargo build --release
-          cargo run --release -- --list
-          cargo run --release -- -n 12 --seed 42 --dump-svg preview_ci.svg
+          cargo build --locked --release
+          cargo run --locked --release -- --list
+          cargo run --locked --release -- -n 12 --seed 42 --dump-svg preview_ci.svg

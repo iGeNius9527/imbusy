@@ -26,9 +26,11 @@ jobs:
             archive: imbusy-windows-x86_64.zip
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+      - name: Install the pinned toolchain, target and library notices
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add ${{ matrix.target }}
+          rustup component add rust-docs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
