@@ -6,11 +6,12 @@ A good demo makes it easy to see who is working, who is waiting and what will un
 
 ## Run a reproducible scene
 
-Install Git and Rust 1.88 or newer with Cargo. This example opens a concert broadcast with captions eight frames behind the music.
+Install Git and [rustup](https://rustup.rs/). The checkout uses [Rust 1.100.1](rust-toolchain.toml) with Clippy and rustfmt. This example opens a concert broadcast with captions eight frames behind the music.
 
 ```sh
 git clone https://github.com/iGeNius9527/imbusy.git
 cd imbusy
+rustup toolchain install --no-self-update
 cargo run --release --locked -- --scene festival --cue resync -n 8 --seed 42
 ```
 
@@ -37,6 +38,7 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
+- CI also tests the minimum Rust version in [Cargo.toml](Cargo.toml). To reproduce that check, install Rust 1.88.0 with `rustup toolchain install 1.88.0 --profile minimal` and run `cargo +1.88.0 test --locked --all-targets`.
 - Add a regression test for changed behavior. For rendering or simulation changes, `cargo run --release --locked --example bench_resource` compares one team, the Meridian tour and the showcase. It excludes terminal I/O.
 - For UI work, try 80×24 and 144×40. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview-world` for World Tree or `make preview` for the full set of SVGs. Review the diff.
 - Use fictional data and original layouts, copy and artwork. Keep real sessions, vendor logos and product screenshots out of previews. Identify the source, revision, license and redistribution terms of any third-party material. The [packaging script](scripts/package_release.py) includes license notices for each build target.

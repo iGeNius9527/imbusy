@@ -18,7 +18,7 @@
 
 ## 快速上手
 
-安装 Git 和 [Rust 工具链](https://rustup.rs/)（Rust 1.88 或更高版本，含 Cargo），在任意目录运行下面两条命令。第一条从 GitHub 安装当前版本，第二条让 **48 个模拟 Agent** 开始巡演。
+安装 Git 和[包含 Cargo 的 Rust 工具链](https://rustup.rs/)。发布版使用 Rust 1.100.1 构建，源码构建最低支持 Rust 1.88.0。在任意目录运行下面两条命令，从 GitHub 安装 imbusy 并让 **48 个模拟 Agent** 开始巡演。
 
 ```sh
 cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
@@ -149,7 +149,7 @@ imbusy --list --mission zone-flip -n 24
 
 ## 从源码构建
 
-准备好 Git、Rust 1.88+ 和 Cargo，在终端运行以下命令。
+进入仓库后，[rustup](https://rustup.rs/) 会按 [rust-toolchain.toml](rust-toolchain.toml) 选择 **Rust 1.100.1**，与 CI 和发布构建使用的版本一致。首次构建可能需要下载工具链，系统默认版本保持不变。
 
 ```sh
 git clone https://github.com/iGeNius9527/imbusy.git

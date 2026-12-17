@@ -6,11 +6,12 @@
 
 ## 复现一个场景
 
-准备好 Git、Rust 1.88 或更高版本和 Cargo。下面的命令会打开音乐节直播，字幕恰好落后音乐 8 帧。
+准备好 Git 和 [rustup](https://rustup.rs/)。仓库使用 [Rust 1.100.1](rust-toolchain.toml)，包含 Clippy 和 rustfmt。下面的命令会打开音乐节直播，字幕恰好落后音乐 8 帧。
 
 ```sh
 git clone https://github.com/iGeNius9527/imbusy.git
 cd imbusy
+rustup toolchain install --no-self-update
 cargo run --release --locked -- --scene festival --cue resync -n 8 --seed 42
 ```
 
@@ -37,6 +38,7 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
+- CI 还会测试 [Cargo.toml](Cargo.toml) 声明的最低 Rust 版本。要复现这项检查，先运行 `rustup toolchain install 1.88.0 --profile minimal`，再运行 `cargo +1.88.0 test --locked --all-targets`。
 - 行为有变化时补上回归测试。改动渲染或模拟逻辑后，可以运行 `cargo run --release --locked --example bench_resource`，比较单团队、Meridian 定时巡览和跨场景巡演的耗时。结果不含终端输出时间。
 - 界面改动请在 80×24 和 144×40 下试用。检查字符对齐、键盘导航，以及全屏报告与导出图里的 `DEMO` 标识。用 `make preview-world` 更新世界树预览，或用 `make preview` 更新全部 SVG，再检查差异。
 - 使用虚构数据与原创布局、文案和图形。请勿把真实会话、厂商标志和产品截图放进预览。引入第三方材料时，注明来源、版本、许可与再分发条件。[打包脚本](scripts/package_release.py)会按目标平台收集许可声明。

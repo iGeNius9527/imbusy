@@ -20,6 +20,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Changed
 
+- Development, CI and release builds now use [Rust 1.100.1](rust-toolchain.toml). The lockfile updates nine dependencies. CI and Make targets use the locked versions.
+- Patch reports build on Rust 1.88.0 again. CI now tests this minimum separately, including a regression test for additions without matching deletions.
 - World Tree (`world`) is the default. The two-page Time Atlas view has been removed. Existing `atlas` configurations and the `a` shortcut open World Tree. The eight standalone missions and custom missions still open in `stories` unless another view is requested. The initial agent count applies per project. Later adjustments affect only the selected team.
 - Task panes use read-only reports, with the same catalog in the switcher, full-screen reports and SVG exports. Scrolling back hides later command outcomes. See the [paired review](assets/preview-review.svg).
 - **Breaking change for existing configurations.** `--personas` and TOML `personas` now use [report IDs](README.md#read-only-task-reports). Replace product names with IDs such as `outline` and `patch`, or remove the filter. Existing theme aliases still work with the eight updated palettes.

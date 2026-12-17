@@ -18,7 +18,7 @@ One beat goes out to three teams. Sound and lighting are ready, but the broadcas
 
 ## Quick start
 
-Install Git and [Rust with Cargo](https://rustup.rs/) (Rust 1.88 or newer). Run these commands from any directory to install the current version from GitHub and start a tour with **48 simulated agents**.
+Install Git and [Rust with Cargo](https://rustup.rs/). We build releases with Rust 1.100.1 and support source builds from 1.88.0. Run these commands from any directory to install imbusy from GitHub and start a tour with **48 simulated agents**.
 
 ```sh
 cargo install --locked --git https://github.com/iGeNius9527/imbusy.git imbusy
@@ -149,7 +149,7 @@ Click a pane to focus it and scroll to read earlier events. For a single report,
 
 ## Build from source
 
-With Git, Rust 1.88+ and Cargo installed, run these commands from a terminal.
+In a checkout, [rustup](https://rustup.rs/) selects **Rust 1.100.1** from [rust-toolchain.toml](rust-toolchain.toml), the same version used for CI and release builds. The first build may download the toolchain. Your global default stays unchanged.
 
 ```sh
 git clone https://github.com/iGeNius9527/imbusy.git
