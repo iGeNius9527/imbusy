@@ -1,28 +1,27 @@
-# Run with: `imbusy --config examples/custom_mission.toml`
-
-min_agents = 6
-max_agents = 14
-layout = "bento"
+# imbusy --config examples/custom_mission.toml --seed 42
+# An optional user-defined project, outside the five built-in demos.
+mode = "kanban"
+agents = 8
 theme = "plum"
-mission = "chronos-agi"
+mission = "library-search"
+use_cwd = false
 
 [[custom_missions]]
-id = "chronos-agi"
-company = "ChronosLabs"
-repo_name = "chronos-orchestrator"
-branch = "feat/multi-agent-dag-v3"
-sprint_goal = "v3.0 Distributed Sandbox DAG & Zero-Copy Artifact Bus"
+id = "library-search"
+company = "City Library"
+repo_name = "Book search"
+branch = "fix/search-by-author"
+sprint_goal = "Find a book by title or author, even with extra spaces"
 milestones = [
-  "Lock protobuf v3 DAG handoff envelope & replay log",
-  "Implement Rust lock-free work-stealing agent scheduler",
-  "Ship TypeScript live flamegraph & Go webhook gateway",
-  "Pass 100k chaos fault-injection soak with < 1.5ms p99",
+  "Collect searches that return no results",
+  "Trim repeated spaces before matching titles",
+  "Include author names in search results",
+  "Check that title and author searches find the same book",
 ]
 artifacts = [
-  "docs/rfc-301-dag-handoff-protocol.md",
-  "crates/scheduler/src/work_steal.rs",
-  "pkg/webhook/dispatcher.go",
-  "console/src/views/DagFlamegraph.tsx",
-  "python/evals/test_replay_determinism.py",
-  "sql/202612_dag_checkpoints.sql",
+  "docs/book-search.md",
+  "src/search.rs",
+  "api/books.go",
+  "web/SearchResults.tsx",
+  "tests/test_books.py",
 ]

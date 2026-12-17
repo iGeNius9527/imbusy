@@ -92,6 +92,13 @@ impl App {
         )
     }
 
+    pub(super) fn current_demo(&self) -> Option<usize> {
+        let scene = self.current_scene();
+        scene
+            .contains(&self.sim.current_mission().id)
+            .then(|| scene.index())
+    }
+
     /// A scene change is a fresh cast. Seed and roster size come from launch,
     /// independent of which team the camera happened to be following.
     fn load_cast(&mut self, idx: usize, scene: &'static Scene) {
@@ -128,7 +135,11 @@ impl App {
 
     pub(super) fn cycle_scene(&mut self, reverse: bool, autoplay: bool) {
         let offset = if reverse { SCENES.len() - 1 } else { 1 };
-        self.open_scene(self.current_scene().index() + offset, autoplay);
+        let next = self.current_demo().map_or_else(
+            || if reverse { SCENES.len() - 1 } else { 0 },
+            |i| i + offset,
+        );
+        self.open_scene(next, autoplay);
     }
 
     pub(super) fn select_mission(&mut self, idx: usize) {

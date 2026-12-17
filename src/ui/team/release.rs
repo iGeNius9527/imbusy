@@ -49,7 +49,7 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         let title = s
             .atlas
             .as_ref()
-            .filter(|a| a.projects.len() == 1)
+            .filter(|a| a.projects.len() == 1 && a.scene.contains(&m.id))
             .map_or_else(|| l.project(m), |a| l.title(a.scene));
         bar.link(
             format!("  {title}  "),

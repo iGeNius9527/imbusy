@@ -215,10 +215,11 @@ impl App {
             first_theme_of_polarity(false)
         };
 
+        let custom = crate::content::atlas::Scene::locate(&sim.current_mission().id).is_none();
         let mut atlas =
-            (synergy_mode.is_portfolio() || (preset.is_some() && following)).then(|| {
-                preset.map_or_else(|| Atlas::new(&sim), |scene| Atlas::for_scene(&sim, scene))
-            });
+            (synergy_mode.is_portfolio() || ((preset.is_some() || custom) && following)).then(
+                || preset.map_or_else(|| Atlas::new(&sim), |scene| Atlas::for_scene(&sim, scene)),
+            );
         let scene_seed = sim.seed;
         if let Some(a) = &mut atlas
             && opening != selected
@@ -430,7 +431,10 @@ impl App {
                     self.lang
                         .pick("Explore · World Tree + Story Tree", "探索 · 世界树与故事树")
                 },
-                self.lang.title(self.current_scene()),
+                self.current_demo().map_or_else(
+                    || self.lang.company(&mission.company),
+                    |_| self.lang.title(self.current_scene())
+                ),
                 self.lang.project(mission)
             )
         } else {
@@ -1083,13 +1087,7 @@ impl App {
                 if sw.active_tab == SwitcherTab::Scenes {
                     // Choosing a new lens on the current demo keeps the running
                     // cast, its clock, and the viewer's pinned assignment.
-                    if self.atlas.as_ref().is_none_or(|a| {
-                        a.scene.index() != sw.cursor
-                            || !a
-                                .scene
-                                .projects
-                                .contains(&self.sim.current_mission().id.as_str())
-                    }) {
+                    if self.atlas.is_none() || self.current_demo() != Some(sw.cursor) {
                         self.open_scene(sw.cursor, false);
                     }
                     self.select_board(match sw.demo_mode {
@@ -1099,7 +1097,7 @@ impl App {
                 } else {
                     self.dispatch(AppAction::SelectMission(sw.cursor));
                 }
-                let scene = self.current_scene().index();
+                let scene = self.current_demo();
                 if let Some(s) = &mut self.switcher {
                     s.committed_view_idx = self.synergy_mode.index();
                     s.committed_scene_idx = scene;

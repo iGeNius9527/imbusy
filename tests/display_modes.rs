@@ -461,3 +461,38 @@ fn explicit_mode_and_agent_ranges_override_presets_without_overriding_each_other
     std::fs::remove_file(path).unwrap();
     assert!(CliArgs::try_parse_from(["imbusy", "--mode", "kanban", "--board", "world"]).is_err());
 }
+
+#[test]
+fn a_custom_project_uses_its_own_title_and_goal_in_both_modes() {
+    let config = |mode: &str| {
+        let cli = CliArgs::parse_from([
+            "imbusy",
+            "--config",
+            "examples/custom_mission.toml",
+            "--mode",
+            mode,
+            "--seed",
+            "42",
+        ]);
+        App::from_config(ResolvedConfig::load(&cli).unwrap())
+    };
+    let mut a = config("kanban");
+    let mut b = config("explore");
+    same_work(&a, &b);
+    for _ in 0..520 {
+        a.advance(50);
+        b.advance(50);
+    }
+    same_work(&a, &b);
+    for mode in ['u', 'w', 'u'] {
+        tap(&mut a, mode);
+        let svg = a.render_svg_snapshot(154, 42);
+        assert!(svg.contains("Book search") && svg.contains("Find a book by title"));
+        assert!(!svg.contains("Order system") && !svg.contains("double click"));
+    }
+    tap(&mut a, 'e');
+    assert!(a.switcher.as_ref().unwrap().committed_scene_idx.is_none());
+    key(&mut a, KeyCode::Esc);
+    tap(&mut a, 'n');
+    assert_eq!(a.atlas.unwrap().scene.id, "simple");
+}

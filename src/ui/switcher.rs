@@ -391,7 +391,7 @@ fn render_demo_menu(
         let mut name = Line::from(vec![
             Span::styled(if selected { " ▸ " } else { "   " }, accent),
             Span::styled(
-                if sw.committed_scene_idx == i {
+                if sw.committed_scene_idx == Some(i) {
                     "● "
                 } else {
                     "  "
@@ -406,7 +406,7 @@ fn render_demo_menu(
             .snapshot
             .atlas
             .as_ref()
-            .filter(|a| a.scene.id == scene.id)
+            .filter(|a| a.scene.id == scene.id && sw.committed_scene_idx == Some(i))
             .map_or_else(
                 || ctx.scene_agents.unwrap_or(scene.agents) * projects,
                 |a| a.agents,

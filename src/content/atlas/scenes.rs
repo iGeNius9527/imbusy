@@ -133,6 +133,11 @@ pub struct Scene {
 }
 
 impl Scene {
+    /// A custom project may reuse the solo schedule, but never its labels.
+    pub fn contains(&self, mission: &str) -> bool {
+        self.projects.contains(&mission)
+    }
+
     pub fn inputs(&self, slot: usize) -> usize {
         self.routes.iter().filter(|r| r.to == slot).count()
     }

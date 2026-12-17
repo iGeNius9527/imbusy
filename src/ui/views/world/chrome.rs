@@ -13,10 +13,21 @@ pub(super) fn chapter(
     let t = ctx.theme;
     let done = a.shipped.iter().filter(|&&p| p).count();
     let total = a.projects.len();
-    let title = format!("  {}   ", l.title(a.scene));
+    let m = ctx.snapshot.mission;
+    let builtin = a.scene.contains(&m.id);
+    let title = format!(
+        "  {}   ",
+        if builtin {
+            l.title(a.scene)
+        } else {
+            l.project(m)
+        }
+    );
     let summary = format!(" {done}/{total} {}  ", l.pick("done", "已完成"));
     let compact = l.pick("View projects", "查看项目");
-    let objective = if a.completed_at.is_some() {
+    let objective = if !builtin {
+        l.goal(m)
+    } else if a.completed_at.is_some() {
         l.outcome(a.scene)
     } else {
         l.objective(a.scene)
@@ -38,7 +49,8 @@ pub(super) fn chapter(
                 objective
             } else {
                 short
-            },
+            }
+            .to_owned(),
             fg(t.fg_bright),
         ));
     }
@@ -109,7 +121,9 @@ pub(super) fn headline(
         (
             l.pick("Complete", "交付完成"),
             t.ok,
-            if a.links.is_empty() {
+            if !a.scene.contains(&p.mission.id) {
+                l.rule(p.mission).to_owned()
+            } else if a.links.is_empty() {
                 l.outcome(a.scene).to_owned()
             } else {
                 format!(

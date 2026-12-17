@@ -126,11 +126,9 @@ fn draw(
         .count();
     let count = format!("{ready}/{} {} ", s.nodes.len(), l.pick("done", "已完成"));
     let space = w.saturating_sub(title.width() + display_width(&count) + 2);
-    let goal = if let Some(a) = s
-        .atlas
-        .as_ref()
-        .filter(|a| a.completed_at.is_some() && a.projects.len() == 1)
-    {
+    let goal = if let Some(a) = s.atlas.as_ref().filter(|a| {
+        a.completed_at.is_some() && a.projects.len() == 1 && a.scene.contains(&s.mission.id)
+    }) {
         l.outcome(a.scene)
     } else {
         l.goal(s.mission)
