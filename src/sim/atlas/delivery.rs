@@ -143,6 +143,11 @@ impl Delivery {
     /// A rebuild belongs to the sender. Other checks run where the inputs
     /// meet. Hand over to a second specialist midway through the repair.
     pub fn owner(self, teams: &[&Simulation]) -> Option<(usize, usize)> {
+        let (slot, pair) = self.crew(teams)?;
+        Some((slot, pair[usize::from(self.repair()?.verifying())]))
+    }
+
+    pub(crate) fn crew(self, teams: &[&Simulation]) -> Option<(usize, [usize; 2])> {
         let job = self.repair()?;
         let (team, role) = match job.incident.kind {
             Recovery::Rebuild => (self.from, "@storage"),
@@ -150,25 +155,11 @@ impl Delivery {
             Recovery::Rollback => (self.to, "@sre-infra"),
             Recovery::Replay => (self.to, "@core-rs"),
         };
-        let role = if job.verifying() { "@qa-fuzz" } else { role };
         let workers = &teams[team].workers;
-        let index = workers
-            .iter()
-            .position(|w| w.role.handle == role)
-            .or_else(|| {
-                if job.verifying() {
-                    return None;
-                }
-                workers.iter().position(|w| w.role.handle == "@storage")
-            })
-            .unwrap_or_else(|| {
-                if job.verifying() {
-                    workers.len() - 1
-                } else {
-                    0
-                }
-            });
-        Some((team, index))
+        let find = |name| workers.iter().position(|w| w.role.handle == name);
+        let fix = find(role).or_else(|| find("@storage")).unwrap_or(0);
+        let verify = find("@qa-fuzz").unwrap_or(workers.len() - 1);
+        Some((team, [fix, verify]))
     }
 
     pub(super) fn advance(&mut self, revision: Option<u32>, integrated: bool, dt_ms: u32) {

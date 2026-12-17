@@ -61,7 +61,11 @@ impl App {
                 return;
             }
         } else {
-            let snap = CollabSnapshot::capture(&self.sim, self.focused);
+            let mut snap = CollabSnapshot::capture(&self.sim, self.focused);
+            snap.atlas = self
+                .atlas
+                .as_ref()
+                .map(|a| AtlasSnapshot::capture(a, &self.sim));
             if let Some(worker) = snap.neighbor(self.focused, upstream) {
                 self.pin_assignment(self.atlas.as_ref().map_or(0, |a| a.active()), worker);
                 return;

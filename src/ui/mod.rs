@@ -7,6 +7,7 @@ pub mod overlays;
 pub mod pane;
 pub mod svg_export;
 pub mod switcher;
+pub(crate) mod team;
 pub mod transcript;
 pub mod views;
 
@@ -96,6 +97,10 @@ pub(crate) fn project_regions(area: Rect, fullscreen: bool) -> [Rect; 3] {
         .areas(area)
 }
 
+pub(crate) fn team_strip_fits(stage: Rect) -> bool {
+    stage.width >= 78 && stage.height >= 24
+}
+
 fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
     let theme = ctx.theme;
     let n_workers = ctx.workers.len();
@@ -106,6 +111,13 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     }
 
     let mission = ctx.snapshot.mission;
+    let focus_board = !ctx.zoomed && matches!(ctx.collab_view.id(), "stories" | "kanban");
+    let mut stage = stage;
+    if focus_board && ctx.snapshot.atlas.is_some() && team_strip_fits(stage) {
+        team::projects(frame, team::row(stage, 0), ctx, hit_map);
+        stage.y += 1;
+        stage.height -= 1;
+    }
 
     if ctx.zoomed && n_workers > 0 {
         let idx = ctx.focused.min(n_workers - 1);
@@ -115,6 +127,8 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
             && let Some(recovery) = atlas.projects[atlas.active].repair
         {
             views::world::render_zoom_recovery(frame, stage, ctx, atlas, recovery);
+        } else if let Some(job) = ctx.snapshot.review {
+            team::review_report(frame, stage, ctx, hit_map, job);
         } else if fullscreen {
             pane::render_session(frame, stage, &ctx.workers[idx], mission, theme, true);
         } else {
@@ -188,7 +202,9 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
         }
     }
 
-    if !fullscreen {
+    if focus_board {
+        team::footer(frame, footer, ctx, hit_map);
+    } else if !fullscreen {
         views::render_footer_ribbon(
             frame,
             footer,

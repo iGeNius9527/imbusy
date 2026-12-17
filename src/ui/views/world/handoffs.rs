@@ -82,7 +82,7 @@ fn recovery_report(
     }
 }
 
-pub(super) fn delivery_label(
+pub(crate) fn delivery_label(
     d: Delivery,
     atlas: &AtlasSnapshot<'_>,
     theme: &ThemePalette,

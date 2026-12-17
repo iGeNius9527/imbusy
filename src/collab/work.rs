@@ -1,11 +1,11 @@
 //! Shared answers to "who owns this", "what is waiting" and "where next".
 //! The boards consume these facts without inferring dependencies from position.
 use super::{
-    CollabNode, CollabSnapshot, NodeLifecycle,
-    atlas::{AtlasSnapshot, ProjectSummary},
+    CollabNode, CollabSnapshot, FlowLane, NodeLifecycle,
+    atlas::{AtlasSnapshot, ProjectSummary, RecoverySummary},
 };
 use crate::sim::{
-    AgentPhase, ReviewStage, Simulation, TaskAlert,
+    AgentPhase, ReleaseReview, ReviewStage, Simulation, TaskAlert,
     atlas::{Delivery, DeliveryState},
 };
 
@@ -111,7 +111,104 @@ impl AtlasSnapshot<'_> {
     }
 }
 
+/// One visible assignment per slot. A release duty may temporarily take
+/// precedence over a finished local ticket without changing its history.
+#[derive(Clone, Copy)]
+pub enum Assignment {
+    Build,
+    Intake(Delivery),
+    Repair(RecoverySummary),
+    Check(ReleaseReview),
+}
+
+impl Assignment {
+    pub fn for_worker(
+        project: Option<&ProjectSummary<'_>>,
+        review: Option<ReleaseReview>,
+        worker: usize,
+    ) -> Self {
+        if let Some(r) = project
+            .and_then(|p| p.repair)
+            .filter(|r| r.worker == worker)
+        {
+            Self::Repair(r)
+        } else if let Some(job) = review.filter(|job| job.owner() == worker) {
+            Self::Check(job)
+        } else if let Some(d) = project
+            .filter(|p| p.receiver == worker)
+            .and_then(|p| p.waiting_for)
+        {
+            Self::Intake(*d)
+        } else {
+            Self::Build
+        }
+    }
+
+    pub fn lane(self, node: &CollabNode<'_>) -> FlowLane {
+        match self {
+            Self::Intake(_) => FlowLane::Blocked,
+            Self::Repair(r) if !r.job.verifying() => FlowLane::InProgress,
+            Self::Check(j) if j.stage == ReviewStage::Changes => FlowLane::InProgress,
+            Self::Check(_) | Self::Repair(_) => FlowLane::VerifyingHandoff,
+            Self::Build
+                if matches!(
+                    node.alert,
+                    Some(TaskAlert::Failed(_) | TaskAlert::Retrying(_))
+                ) =>
+            {
+                FlowLane::InProgress
+            }
+            Self::Build => node.lane,
+        }
+    }
+
+    pub fn status(self, node: &CollabNode<'_>) -> &'static str {
+        match self {
+            Self::Build => node.status(),
+            Self::Intake(_) => "HOLD",
+            Self::Repair(r) => r.job.label(),
+            Self::Check(j) => j.stage.label(),
+        }
+    }
+
+    pub fn task(self, node: &CollabNode<'_>) -> &'static str {
+        match self {
+            Self::Build => node.task.short,
+            Self::Intake(d) => d.file,
+            Self::Repair(r) => r.delivery.file,
+            Self::Check(j) if j.stage == ReviewStage::Changes => "Add evidence",
+            Self::Check(_) => "Release check",
+        }
+    }
+
+    pub fn percent(self, node: &CollabNode<'_>) -> u32 {
+        match self {
+            Self::Repair(r) => r.job.percent(),
+            Self::Check(j) => j.percent(),
+            Self::Intake(_) => 0,
+            Self::Build => match node.lifecycle {
+                NodeLifecycle::Working { .. } => node.progress_pct.into(),
+                NodeLifecycle::Receiving { transfer_reach, .. } => (transfer_reach * 100.) as u32,
+                NodeLifecycle::Completed { .. } => 100,
+                NodeLifecycle::Blocked { .. } => 0,
+            },
+        }
+    }
+}
+
 impl<'a> CollabSnapshot<'a> {
+    pub fn assignment(&self, node: &CollabNode<'_>) -> Assignment {
+        Assignment::for_worker(
+            self.atlas.as_ref().map(|a| &a.projects[a.active]),
+            self.review,
+            node.index,
+        )
+    }
+
+    pub fn downstream(&self, worker: usize) -> Vec<&CollabNode<'a>> {
+        self.children(worker).collect()
+    }
+
     pub fn parent(&self, worker: usize) -> Option<&CollabNode<'a>> {
         self.edges
             .iter()
@@ -126,9 +223,22 @@ impl<'a> CollabSnapshot<'a> {
             .filter_map(|e| e.to_idx.map(|i| &self.nodes[i]))
     }
 
-    /// A review temporarily hands the work back and forth. It never rewrites
-    /// the original build graph, which is still visible in the tree.
+    pub fn repair_crew(&self, worker: usize) -> Option<RecoverySummary> {
+        let a = self.atlas.as_ref()?;
+        a.projects[a.active]
+            .repair
+            .filter(|r| r.crew.contains(&worker))
+    }
+
+    /// A review temporarily hands work back and forth without rewriting
+    /// the original local build graph.
     pub fn neighbor(&self, worker: usize, upstream: bool) -> Option<usize> {
+        if let Some(r) = self.repair_crew(worker) {
+            let [from, to] = r.crew;
+            if from != to && ((upstream && worker == to) || (!upstream && worker == from)) {
+                return Some(if upstream { from } else { to });
+            }
+        }
         if let Some(job) = self.review
             && let [Some(from), Some(to)] = job.handoff()
         {

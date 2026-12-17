@@ -2,6 +2,8 @@
 //! The trunk follows the critical path from the first stage to main.
 //! The left index and right event log share a single collaboration snapshot.
 
+mod ledger;
+
 use ratatui::{
     Frame,
     buffer::Buffer,
@@ -13,8 +15,10 @@ use ratatui::{
 
 use crate::{
     action::{AppAction, UiHitMap},
-    collab::{CollabNode, CollabSnapshot, CollabStageLayout, CollabView, NodeLifecycle},
-    sim::{StoryBeatKind, TaskAlert},
+    collab::{
+        CollabNode, CollabSnapshot, CollabStageLayout, CollabView, NodeLifecycle, work::Assignment,
+    },
+    sim::TaskAlert,
     theme::ThemePalette,
     ui::loom::{
         StrokeInk, VectorCrtCanvas, eval_cubic_bezier, hash2, mix_rgb, put_str_styled,
@@ -28,7 +32,7 @@ type Curve = [(f32, f32); 4];
 
 const ROMAN: [&str; 6] = ["I", "II", "III", "IV", "V", "VI"];
 const TAU: f32 = std::f32::consts::TAU;
-pub(crate) const MAX_TILED_TASKS: usize = 8;
+pub(crate) const MAX_TILED_TASKS: usize = 6;
 
 /// The default task dependency view.
 pub struct GodOfStoriesView;
@@ -58,7 +62,7 @@ impl CollabView for GodOfStoriesView {
     }
 
     fn topology_tag(&self) -> &'static str {
-        "Top Deck"
+        "Task Tree"
     }
 
     fn title(&self) -> &'static str {
@@ -66,7 +70,7 @@ impl CollabView for GodOfStoriesView {
     }
 
     fn description(&self) -> &'static str {
-        "Follow task dependencies from the first handoff to the merge into main"
+        "Follow the active task, its upstream file and the next owners through review"
     }
 
     fn stage_layout(&self, stage_rect: Rect, agent_count: usize) -> CollabStageLayout {
@@ -220,7 +224,6 @@ struct Tier {
     wake: f32,
     members: Vec<usize>,
     name: String,
-    gates: String,
 }
 
 struct Leaf {
@@ -267,7 +270,6 @@ fn build_tiers(snap: &CollabSnapshot<'_>, rows: u16) -> Vec<Tier> {
             wake: 0.0,
             members: Vec::new(),
             name: String::new(),
-            gates: String::new(),
         })
         .collect();
 
@@ -327,19 +329,14 @@ fn build_tiers(snap: &CollabSnapshot<'_>, rows: u16) -> Vec<Tier> {
         };
 
         let mut names: Vec<&str> = Vec::new();
-        let mut gates: Vec<&str> = Vec::new();
         for &i in &tier.members {
             let n = &snap.nodes[i];
             let s = stage_short(snap, n);
             if !names.contains(&s) {
                 names.push(s);
             }
-            if !gates.contains(&n.gate_label) {
-                gates.push(n.gate_label);
-            }
         }
         tier.name = names.join("·");
-        tier.gates = gates.join("+");
     }
 
     // Vertical placement: chapter I near the Throne (bottom), the last chapter near the Crown.
@@ -398,12 +395,18 @@ fn compute_seg_fill(snap: &CollabSnapshot<'_>, tiers: &[Tier]) -> Vec<f32> {
 
 fn leaf_label(
     node: &CollabNode<'_>,
+    work: Assignment,
     ink: &StoryInk,
     theme: &ThemePalette,
     budget: usize,
     numbered: bool,
 ) -> Vec<(String, Style)> {
-    let (name_c, suffix) = if let Some(alert) = node.alert {
+    let (name_c, suffix) = if !matches!(work, Assignment::Build) {
+        (
+            crate::ui::team::ink(theme, work, node),
+            format!(" {}", work.status(node)),
+        )
+    } else if let Some(alert) = node.alert {
         (
             crate::ui::alert_color(alert, theme),
             if numbered && matches!(alert, TaskAlert::Blocked(_)) && !node.is_focused {
@@ -415,10 +418,8 @@ fn leaf_label(
     } else {
         match node.lifecycle {
             NodeLifecycle::Completed { .. } => (StoryInk::c(ink.alive_dim), String::new()),
-            NodeLifecycle::Working {
-                reach, is_key_gate, ..
-            } => {
-                let pct = (reach / 0.85 * 96.0).clamp(1.0, 99.0) as u32;
+            NodeLifecycle::Working { is_key_gate, .. } => {
+                let pct = node.progress_pct;
                 (
                     StoryInk::c(if is_key_gate {
                         ink.gold
@@ -475,7 +476,7 @@ fn leaf_label(
     } else {
         String::new()
     };
-    let name = truncate_to_width(node.task.short, left.saturating_sub(display_width(&suffix)));
+    let name = truncate_to_width(work.task(node), left.saturating_sub(display_width(&suffix)));
     parts.push((name, name_style));
     parts.push((suffix, Style::default().fg(name_c)));
     parts
@@ -518,7 +519,7 @@ fn build_geometry(
     let mut label_w_max = 0u16;
     for n in &snap.nodes {
         let budget = usize::from(c0.saturating_sub(9)).min(25);
-        let l = leaf_label(n, ink, theme, budget, numbered);
+        let l = leaf_label(n, snap.assignment(n), ink, theme, budget, numbered);
         let w: usize = l.iter().map(|(s, _)| display_width(s)).sum();
         label_w_max = label_w_max.max(w as u16);
         labels.push(l);
@@ -634,54 +635,27 @@ pub(crate) fn render_focused(
     hits: &mut UiHitMap,
 ) {
     let theme = ctx.theme;
-    let node = &ctx.snapshot.nodes[ctx.focused];
     let worker = &ctx.workers[ctx.focused];
     if area.width < 40 || area.height < 11 {
         crate::ui::pane::render_agent_pane(frame, area, worker, ctx.snapshot.mission, true, theme);
         hits.register(area, AppAction::ToggleZoom);
         return;
     }
-    let tree = Rect::new(area.x, area.y, area.width, area.height - 1);
-    draw_tree(frame, tree, ctx.snapshot, theme, Some(hits));
-    let r = Rect::new(area.x, tree.bottom(), area.width, 1);
-    let (label, ink) = crate::ui::pane::state(worker, theme);
-    let base = Style::default().bg(theme.panel_bg).fg(theme.fg);
-    let mut line = Line::from(vec![
-        Span::styled(
-            format!(" {:02}/{} ", node.slot_id, ctx.workers.len()),
-            base.bg(ink)
-                .fg(theme.pill_fg_on(ink))
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(
-            format!("  {}  ", node.handle),
-            base.fg(theme.fg_bright).add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(format!("{label}  "), base.fg(ink)),
-    ]);
-    let hint = if ctx.stealth {
-        ""
-    } else if r.width >= 78 {
-        "  ↑↓ agent   Enter report "
+    let lines = if area.height >= 26 {
+        3
+    } else if area.height >= 16 {
+        2
     } else {
-        " Enter "
+        1
     };
-    let w = usize::from(r.width).saturating_sub(display_width(hint));
-    let task = node.task.fitting(w.saturating_sub(line.width()));
-    line.push_span(Span::styled(task, base));
-    if display_width(node.short_file) + line.width() + 5 <= w {
-        line.push_span(Span::styled(
-            format!("  ·  {}", node.short_file),
-            base.fg(theme.fg_muted),
-        ));
-    }
-    frame.render_widget(Block::default().style(base), r);
-    frame.render_widget(crate::agents::chrome::fit(line, w), r);
-    frame.render_widget(
-        Line::styled(hint, base.fg(theme.accent_primary)).right_aligned(),
-        r,
+    let tree = Rect::new(area.x, area.y, area.width, area.height - lines);
+    draw_tree(frame, tree, ctx.snapshot, theme, Some(hits));
+    crate::ui::team::focus(
+        frame,
+        Rect::new(area.x, tree.bottom(), area.width, lines),
+        ctx,
+        hits,
     );
-    hits.register(r, AppAction::ToggleZoom);
 }
 
 fn draw_tree(
@@ -689,7 +663,7 @@ fn draw_tree(
     area: Rect,
     snap: &CollabSnapshot<'_>,
     theme: &ThemePalette,
-    hits: Option<&mut UiHitMap>,
+    mut hits: Option<&mut UiHitMap>,
 ) {
     if area.width < 40 || area.height < 10 {
         return;
@@ -714,12 +688,16 @@ fn draw_tree(
                 .add_modifier(Modifier::BOLD),
         ),
         Span::styled(
-            "· task handoffs ",
+            "· read upward ↑ ",
             Style::default().fg(StoryInk::c(ink.alive_dim)),
         ),
     ]);
     let chapter_txt = if snap.converging_to_main {
-        "MERGING → MAIN".to_string()
+        "MERGED → MAIN".to_string()
+    } else if let Some(j) = snap.review {
+        format!("{} v{}", j.stage.label(), j.revision)
+    } else if snap.waiting_for_partner {
+        "WAITING FOR INPUTS".into()
     } else {
         format!(
             "STAGE {} of {}",
@@ -760,15 +738,14 @@ fn draw_tree(
         Span::styled("⚠ ", Style::default().fg(StoryInk::c(ink.nexus))),
         Span::styled("check failed ", Style::default().fg(ink.dim)),
     ]);
-    let coherence = 98.6 + (snap.anim_time * 0.37).sin().abs() * 1.3;
     let legend_right = Line::from(vec![
         Span::styled(
-            format!(" coherence {coherence:.1}% "),
-            Style::default().fg(StoryInk::c(ink.alive_dim)),
+            format!(" {}/{} tasks done ", snap.done_count, snap.nodes.len()),
+            Style::default().fg(StoryInk::c(ink.alive)),
         ),
         Span::styled("· ", Style::default().fg(ink.faint)),
         Span::styled(
-            format!("next merge #{} ", snap.next_weave_id),
+            format!("{} in transfer ", snap.sprinting_count),
             Style::default().fg(StoryInk::c(ink.gold)),
         ),
     ])
@@ -820,7 +797,7 @@ fn draw_tree(
         hits.is_some(),
     );
     paint_tree(frame.buffer_mut(), canvas_rect, snap, &geom, &ink, theme);
-    if let Some(hits) = hits {
+    if let Some(hits) = hits.as_deref_mut() {
         for leaf in &geom.leaves {
             if !leaf.show_label {
                 continue;
@@ -844,7 +821,7 @@ fn draw_tree(
         render_book_of_time(frame, book_rect, snap, &geom, &ink, theme);
     }
     if show_story {
-        render_story_so_far(frame, story_rect, snap, &geom, &ink, theme);
+        ledger::draw(frame, story_rect, snap, &ink, theme, hits);
     }
 }
 
@@ -888,6 +865,7 @@ fn paint_tree(
             snap.converging_to_main,
         );
     }
+    paint_focus(&mut cv, g, snap, ink);
     paint_crown(&mut cv, g, ink, t, flare, snap.converging_to_main);
     paint_shockwave(&mut cv, g, ink, flare, snap.converging_to_main);
     let _ = lit_tip;
@@ -897,6 +875,37 @@ fn paint_tree(
 }
 
 /// Background strokes are decorative and carry no task state.
+/// The selected task and its immediate source share a pool of light.
+/// Only the actual transfer animation travels along the handoff.
+fn paint_focus(cv: &mut VectorCrtCanvas, g: &TreeGeom, s: &CollabSnapshot<'_>, ink: &StoryInk) {
+    let Some(n) = s.nodes.iter().find(|n| n.is_focused) else {
+        return;
+    };
+    let source = s.neighbor(n.index, true);
+    let pulse = (s.anim_time * 2.3).sin() * 0.06 + 0.22;
+    for leaf in &g.leaves {
+        let focus = leaf.node == n.index;
+        if !focus && Some(leaf.node) != source {
+            continue;
+        }
+        let glow = if focus && matches!(n.alert, Some(TaskAlert::Failed(_))) {
+            ink.nexus_glow
+        } else if focus {
+            ink.gold_glow
+        } else {
+            ink.alive_glow
+        };
+        let curve = branch_curve(g, leaf);
+        let (x, y) = curve[3];
+        cv.add_glass_glow(x * 0.5, y * 0.25, if focus { 4.8 } else { 3. }, glow, pulse);
+        if !matches!(s.nodes[leaf.node].lifecycle, NodeLifecycle::Blocked { .. }) {
+            for (x, y) in &curve[..3] {
+                cv.add_glass_glow(*x * 0.5, *y * 0.25, 2.6, glow, pulse * 0.5);
+            }
+        }
+    }
+}
+
 fn paint_ghost_threads(cv: &mut VectorCrtCanvas, g: &TreeGeom, ink: &StoryInk, t: f32) {
     let ghost = if ink.is_light {
         (220, 213, 198)
@@ -1468,7 +1477,9 @@ fn overlay_text(
     for leaf in &g.leaves {
         let node = &snap.nodes[leaf.node];
         let nexus = node.nexus_heat > 0.02;
-        let (glyph, rgb) = if nexus || matches!(node.alert, Some(TaskAlert::Failed(_))) {
+        let (glyph, rgb) = if !matches!(snap.assignment(node), Assignment::Build) {
+            ("◆", ink.gold)
+        } else if nexus || matches!(node.alert, Some(TaskAlert::Failed(_))) {
             ("✖", ink.nexus)
         } else if matches!(node.alert, Some(TaskAlert::Blocked(_))) {
             ("!", ink.gold)
@@ -1513,17 +1524,34 @@ fn overlay_text(
         }
     }
 
-    // Crown label (row 0) — the milestone the story converges into.
-    let ms = &snap.mission.milestones;
-    let crown_lit = snap.converging_to_main || g.seg_fill.last().copied().unwrap_or(0.0) >= 0.999;
-    if !ms.is_empty() {
-        let done = ((snap.commits_landed as usize) / 3) % (ms.len() + 1);
-        let target = &ms[done.min(ms.len() - 1)];
-        let budget = usize::from(g.cols).saturating_sub(10).min(56);
-        let label = format!(
-            " ✦ MAIN · {} ✦ ",
-            truncate_to_width(target, budget.saturating_sub(14))
-        );
+    // A full local tree does not imply that the release is approved.
+    {
+        let target = if let Some(r) = snap
+            .atlas
+            .as_ref()
+            .and_then(|a| a.projects[a.active].repair)
+        {
+            format!("{} · {}", r.job.label(), r.delivery.file)
+        } else if let Some(d) = snap.receiving() {
+            format!("HOLD · awaiting {}", d.file)
+        } else if let Some(j) = snap.review {
+            let [from, to] = j
+                .handoff()
+                .map(|i| i.map_or("CI", |k| snap.nodes[k].handle));
+            format!("{} · {from} → {to}", j.stage.label())
+        } else if snap.converging_to_main {
+            format!("v{} approved → main", snap.release)
+        } else {
+            let check = snap.mission.acceptance().condition;
+            format!("GOAL · {check}")
+        };
+        let budget = usize::from(g.cols).saturating_sub(8);
+        let label = format!(" ✦ {} ✦ ", truncate_to_width(&target, budget));
+        let crown_lit = snap.converging_to_main
+            && snap
+                .atlas
+                .as_ref()
+                .is_none_or(|a| a.projects[a.active].repair.is_none());
         let w = display_width(&label) as u16;
         let x = bx + g.c0.saturating_sub(w / 2);
         let st = if crown_lit {
@@ -1566,11 +1594,6 @@ fn overlay_text(
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 // Side pages
 // ───────────────────────────────────────────────────────────────────────────────────────────────
-
-fn bar(frac: f32, width: usize) -> (String, String) {
-    let filled = ((frac.clamp(0.0, 1.0) * width as f32).round() as usize).min(width);
-    ("▰".repeat(filled), "▱".repeat(width - filled))
-}
 
 fn render_book_of_time(
     frame: &mut Frame,
@@ -1625,12 +1648,12 @@ fn render_book_of_time(
                 let p = if ti + 1 == g.tiers.len() {
                     tier.mean_progress
                 } else {
-                    tier.key_reach / 0.85
+                    tier.key_reach
                 };
                 (
                     "★",
                     StoryInk::c(ink.gold),
-                    format!("{:>2}%", (p * 96.0).clamp(1.0, 99.0) as u32),
+                    format!("{:>2}%", (p * 100.0).clamp(0.0, 99.0) as u32),
                 )
             }
             TierState::Awakening => ("↯", StoryInk::c(ink.revive), "handoff".to_string()),
@@ -1689,53 +1712,71 @@ fn render_book_of_time(
             Rect::new(inner.x, inner.y + row, inner.width, 1),
         );
 
-        // Second line: progress rune-bar (active) or member glyph roll.
-        let r2 = row + 1;
-        if r2 < inner.height && !tier_rows.contains(&r2) && r2 + 1 < inner.height {
-            let mut spans = vec![Span::raw("      ")];
-            if tier.state == TierState::Active {
-                let p = if ti + 1 == g.tiers.len() {
-                    tier.mean_progress
-                } else {
-                    tier.key_reach / 0.85
-                };
-                let (a, b) = bar(p, 6);
-                spans.push(Span::styled(a, Style::default().fg(StoryInk::c(ink.gold))));
-                spans.push(Span::styled(
-                    format!("{b} "),
-                    Style::default().fg(StoryInk::c(ink.gold_dim)),
-                ));
-            } else {
-                spans.push(Span::styled(
-                    format!("{} ", tier.gates),
-                    Style::default().fg(ink.faint),
-                ));
+        // The stage number maps to the tree. Show the people controlling
+        // the next handoff instead of repeating the terminal persona icons.
+        let cleared = tier
+            .members
+            .iter()
+            .filter(|&&i| matches!(snap.nodes[i].lifecycle, NodeLifecycle::Completed { .. }))
+            .count();
+        let owners = tier.members.iter().filter_map(|&i| {
+            let n = &snap.nodes[i];
+            n.is_wave_gatekeeper.then_some(n)
+        });
+        let end = tier_rows
+            .iter()
+            .copied()
+            .filter(|&r| r > row)
+            .min()
+            .unwrap_or(inner.height - 1);
+        for (i, n) in owners.enumerate() {
+            let y = row + 1 + i as u16;
+            if y >= end {
+                break;
             }
-            for &ni in &tier.members {
-                let n = &snap.nodes[ni];
-                let c = if matches!(n.lifecycle, NodeLifecycle::Blocked { .. }) {
-                    StoryInk::c(ink.ash)
-                } else {
-                    theme.adapt_accent(n.accent)
-                };
-                spans.push(Span::styled(n.glyph.to_string(), Style::default().fg(c)));
-            }
-            let line = Line::from(spans);
+            let text = format!("     {} {}", n.gate_label, n.handle);
             frame.render_widget(
-                Paragraph::new(line),
-                Rect::new(inner.x, inner.y + r2, inner.width, 1),
+                Line::styled(
+                    text,
+                    Style::default().fg(if n.is_focused {
+                        theme.accent_primary
+                    } else {
+                        theme.fg_muted
+                    }),
+                ),
+                crate::ui::team::row(inner, y),
             );
+        }
+        let y = row
+            + 1
+            + tier
+                .members
+                .iter()
+                .filter(|&&i| snap.nodes[i].is_wave_gatekeeper)
+                .count() as u16;
+        if y + 1 < end {
+            let count = tier.members.len();
+            let meter = Line::from(vec![
+                Span::styled("     ", Style::default()),
+                Span::styled("━".repeat(7 * cleared / count), Style::default().fg(gc)),
+                Span::styled(
+                    "─".repeat(7 - 7 * cleared / count),
+                    Style::default().fg(ink.rule),
+                ),
+                Span::styled(format!(" {cleared}/{count}"), Style::default().fg(ink.dim)),
+            ]);
+            frame.render_widget(meter, crate::ui::team::row(inner, y));
         }
     }
 
     // Throne footer aligned with the canvas Throne.
     let last = inner.height.saturating_sub(1);
     if !tier_rows.contains(&last) {
-        let alive = snap.done_count + snap.active_count + snap.sprinting_count;
+        let alive = snap.done_count;
         let line = Line::from(vec![
             Span::styled(" ◆ ", Style::default().fg(StoryInk::c(ink.gold))),
             Span::styled(
-                format!("{alive}/{} threads alive", snap.nodes.len()),
+                format!("{alive}/{} tasks done", snap.nodes.len()),
                 Style::default().fg(ink.dim),
             ),
         ]);
@@ -1744,299 +1785,4 @@ fn render_book_of_time(
             Rect::new(inner.x, inner.y + last, inner.width, 1),
         );
     }
-}
-
-fn actor_task(snap: &CollabSnapshot<'_>, beat: &crate::sim::StoryBeat) -> &'static str {
-    snap.nodes
-        .get(beat.actor_slot.saturating_sub(1))
-        .map_or(beat.actor_handle, |n| n.task.short)
-}
-
-fn render_story_so_far(
-    frame: &mut Frame,
-    rect: Rect,
-    snap: &CollabSnapshot<'_>,
-    g: &TreeGeom,
-    ink: &StoryInk,
-    theme: &ThemePalette,
-) {
-    let block = Block::default()
-        .borders(Borders::LEFT)
-        .border_type(BorderType::Plain)
-        .border_style(Style::default().fg(ink.rule))
-        .style(Style::default().bg(ink.panel_bg).fg(ink.text));
-    let inner = block.inner(rect);
-    frame.render_widget(block, rect);
-    if inner.width < 16 || inner.height < 4 {
-        return;
-    }
-    let w = usize::from(inner.width);
-    let max_rows = usize::from(inner.height);
-    let mut lines: Vec<Line<'static>> = Vec::with_capacity(max_rows);
-    let gold = Style::default().fg(StoryInk::c(ink.gold));
-    let gold_b = gold.add_modifier(Modifier::BOLD);
-
-    lines.push(Line::from(vec![Span::styled(" ◈ ACTIVITY LOG", gold_b)]));
-
-    // ── NOW focus block ──
-    let roman = |i: usize| ROMAN.get(i).copied().unwrap_or("∞");
-    let withering = snap
-        .nodes
-        .iter()
-        .filter(|n| matches!(n.lifecycle, NodeLifecycle::Blocked { .. }))
-        .count();
-    let frontier = focus_tier(&g.tiers);
-
-    if let Some((node, alert)) = snap.incident() {
-        let color = crate::ui::alert_color(alert, theme);
-        let badge = Style::default().fg(color).add_modifier(Modifier::BOLD);
-        lines.push(Line::styled(
-            truncate_to_width(&format!(" {} · {}", alert.label(), node.task.short), w),
-            badge,
-        ));
-        lines.push(Line::styled(
-            truncate_to_width(&format!("   {}", alert.detail()), w),
-            Style::default().fg(ink.text),
-        ));
-        let affected: Vec<_> = snap
-            .nodes
-            .iter()
-            .filter(|n| matches!(n.alert, Some(TaskAlert::Blocked(_))))
-            .collect();
-        if !affected.is_empty() {
-            lines.push(Line::styled(
-                format!(
-                    "   {} {} blocked",
-                    affected.len(),
-                    if affected.len() == 1 { "task" } else { "tasks" }
-                ),
-                gold_b,
-            ));
-            for child in affected.iter().take(3) {
-                lines.push(Line::styled(
-                    truncate_to_width(
-                        &format!("   ↳ {}", child.task.fitting(w.saturating_sub(5))),
-                        w,
-                    ),
-                    Style::default().fg(ink.dim),
-                ));
-            }
-        }
-    } else if snap.converging_to_main {
-        lines.push(Line::from(vec![
-            Span::styled(" ✦ WEAVING ", gold_b),
-            Span::styled("all stages → main", Style::default().fg(ink.text)),
-        ]));
-        lines.push(Line::from(vec![Span::styled(
-            format!("   merge #{} · all tasks complete", snap.next_weave_id),
-            Style::default().fg(StoryInk::c(ink.alive)),
-        )]));
-        let (a, _) = bar(1.0, 14);
-        lines.push(Line::from(vec![
-            Span::raw("   "),
-            Span::styled(a, gold),
-            Span::styled(" 100%", gold_b),
-        ]));
-    } else if let Some(fi) = frontier {
-        let tier = &g.tiers[fi];
-        if tier.state == TierState::Active {
-            lines.push(Line::from(vec![
-                Span::styled(
-                    " ▶ NOW ",
-                    Style::default()
-                        .fg(if ink.is_light {
-                            Color::Rgb(255, 250, 236)
-                        } else {
-                            Color::Rgb(26, 16, 2)
-                        })
-                        .bg(StoryInk::c(ink.gold))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    format!(" Stage {} · {}", roman(fi), tier.name),
-                    Style::default().fg(ink.text).add_modifier(Modifier::BOLD),
-                ),
-            ]));
-            let key = tier
-                .members
-                .iter()
-                .map(|&i| &snap.nodes[i])
-                .find(|n| matches!(n.lifecycle, NodeLifecycle::Working { .. }));
-            if let Some(n) = key {
-                let star = if n.is_key_gate() { "★" } else { "●" };
-                lines.push(Line::from(vec![
-                    Span::styled(format!("   {star} "), gold_b),
-                    Span::styled(
-                        format!("{} ", n.glyph),
-                        Style::default().fg(theme.adapt_accent(n.accent)),
-                    ),
-                    Span::styled(
-                        truncate_to_width(n.task.fitting(w.saturating_sub(8)), w.saturating_sub(8)),
-                        Style::default().fg(ink.text).add_modifier(Modifier::BOLD),
-                    ),
-                ]));
-            }
-            let p = if fi + 1 == g.tiers.len() {
-                tier.mean_progress
-            } else {
-                tier.key_reach / 0.85
-            };
-            let (a, b) = bar(p, 12);
-            lines.push(Line::from(vec![
-                Span::raw("   "),
-                Span::styled(a, gold),
-                Span::styled(b, Style::default().fg(StoryInk::c(ink.gold_dim))),
-                Span::styled(
-                    format!(" {:>2}%", (p * 96.0).clamp(1.0, 99.0) as u32),
-                    gold_b,
-                ),
-                Span::styled(
-                    if withering > 0 {
-                        format!("  ◷ {withering} withering")
-                    } else {
-                        "  → main".to_string()
-                    },
-                    Style::default().fg(StoryInk::c(ink.ash)),
-                ),
-            ]));
-        } else {
-            let (from_gate, artifact) = tier
-                .members
-                .iter()
-                .find_map(|&i| match &snap.nodes[i].lifecycle {
-                    NodeLifecycle::Receiving {
-                        from_gate,
-                        artifact,
-                        ..
-                    } => Some((*from_gate, (*artifact).to_string())),
-                    _ => None,
-                })
-                .unwrap_or(("G?", String::new()));
-            lines.push(Line::from(vec![
-                Span::styled(
-                    " ↯ HANDOFF ",
-                    Style::default()
-                        .fg(StoryInk::c(ink.revive))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    format!("Stage {} · {}", roman(fi), tier.name),
-                    Style::default().fg(ink.text).add_modifier(Modifier::BOLD),
-                ),
-            ]));
-            lines.push(Line::from(vec![Span::styled(
-                truncate_to_width(
-                    &format!("   ← {from_gate} delivered {artifact}"),
-                    w.saturating_sub(1),
-                ),
-                Style::default().fg(ink.dim),
-            )]));
-            lines.push(Line::from(vec![Span::styled(
-                format!("   {} tasks receiving work…", tier.members.len()),
-                Style::default().fg(StoryInk::c(ink.revive)),
-            )]));
-        }
-    }
-    lines.push(Line::from(vec![Span::styled(
-        format!(" {}", "┄".repeat(w.saturating_sub(2))),
-        Style::default().fg(ink.faint),
-    )]));
-
-    // ── Narrative beats (newest first) ──
-    let gate_to_chapter = |gate: &str| -> String {
-        snap.nodes
-            .iter()
-            .find(|n| n.gate_label == gate)
-            .map(|n| roman(n.topological_depth).to_string())
-            .unwrap_or_else(|| gate.to_string())
-    };
-    for (bi, beat) in snap.beats.iter().rev().enumerate() {
-        if lines.len() >= max_rows {
-            break;
-        }
-        let fresh = bi == 0;
-        let (icon, icon_c, head) = match beat.kind {
-            StoryBeatKind::StoryBegins => {
-                ("◈", ink.gold, format!("SPRINT {} · started", beat.count))
-            }
-            StoryBeatKind::ChapterSealed => (
-                "✓",
-                ink.alive,
-                format!(
-                    "Stage {} done · {} {}",
-                    gate_to_chapter(beat.gate_label),
-                    beat.actor_glyph,
-                    actor_task(snap, beat)
-                ),
-            ),
-            StoryBeatKind::NexusEvent => (
-                "⚠",
-                ink.nexus,
-                format!("FAILED · {}", actor_task(snap, beat)),
-            ),
-            StoryBeatKind::CheckRetry => (
-                "↻",
-                ink.revive,
-                format!("RETRY · {}", actor_task(snap, beat)),
-            ),
-            StoryBeatKind::CheckPassed => (
-                "✓",
-                ink.alive,
-                format!("PASSED · {}", actor_task(snap, beat)),
-            ),
-            StoryBeatKind::Review(stage) => (
-                "◆",
-                ink.gold,
-                format!("{} v{} · {}", stage.label(), beat.count, beat.actor_handle),
-            ),
-            StoryBeatKind::MainlineWeave => (
-                "✦",
-                ink.gold,
-                format!("MERGE #{} → main +{}✓", beat.actor_slot, beat.count),
-            ),
-        };
-        let detail = match beat.kind {
-            StoryBeatKind::ChapterSealed => {
-                format!("{} → releases {} tasks", beat.detail, beat.count)
-            }
-            _ => beat.detail.clone(),
-        };
-        let head_style = Style::default()
-            .fg(if fresh { ink.text } else { ink.dim })
-            .add_modifier(if fresh {
-                Modifier::BOLD
-            } else {
-                Modifier::empty()
-            });
-        lines.push(Line::from(vec![
-            Span::styled(
-                format!(" {} ", beat.clock_hms),
-                Style::default().fg(ink.faint),
-            ),
-            Span::styled(
-                format!("{icon} "),
-                Style::default()
-                    .fg(StoryInk::c(icon_c))
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(truncate_to_width(&head, w.saturating_sub(12)), head_style),
-        ]));
-        if lines.len() >= max_rows {
-            break;
-        }
-        let detail_c = if beat.kind == StoryBeatKind::NexusEvent {
-            mix_rgb(ink.nexus, ink.ash, 0.35)
-        } else {
-            mix_rgb(ink.ash, ink.ash_dim, 0.2)
-        };
-        lines.push(Line::from(vec![
-            Span::styled("          └ ", Style::default().fg(ink.faint)),
-            Span::styled(
-                truncate_to_width(&detail, w.saturating_sub(13)),
-                Style::default().fg(StoryInk::c(detail_c)),
-            ),
-        ]));
-    }
-    lines.truncate(max_rows);
-    frame.render_widget(Paragraph::new(lines), inner);
 }

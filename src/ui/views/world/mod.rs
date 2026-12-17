@@ -11,7 +11,7 @@ mod handoffs;
 mod palette;
 
 use chrome::{chapter, footer, header, headline};
-pub(crate) use handoffs::render_zoom_recovery;
+pub(crate) use handoffs::{delivery_label, render_zoom_recovery};
 use palette::{Inks, color};
 
 use ratatui::{

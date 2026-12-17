@@ -119,7 +119,7 @@ pub struct CollabNode<'a> {
     pub task: TaskName,
     pub alert: Option<TaskAlert>,
     pub slot_id: usize,
-    /// Sprint ticket identifier (e.g. `"NEB-241"`, `"LUM-243"`).
+    /// Sprint ticket identifier (e.g. `"NEB-1901"`, `"LUM-1903"`).
     pub ticket_key: String,
     pub handle: &'static str,
     pub role_title: &'static str,
@@ -144,6 +144,7 @@ pub struct CollabNode<'a> {
     pub active_file: &'a str,
     pub short_file: &'a str,
     pub phase: AgentPhase,
+    pub progress_pct: u8,
     pub spinner: &'static str,
     pub diff_added: u32,
     pub diff_removed: u32,
@@ -428,6 +429,7 @@ impl<'a> CollabSnapshot<'a> {
                 active_file: &w.active_file,
                 short_file: short_filename(&w.active_file),
                 phase: w.phase,
+                progress_pct: w.task_progress_pct(),
                 spinner,
                 diff_added: w.diff_added,
                 diff_removed: w.diff_removed,

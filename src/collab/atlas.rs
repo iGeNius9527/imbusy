@@ -76,6 +76,7 @@ pub fn lead(sim: &Simulation) -> usize {
 pub struct RecoverySummary {
     pub delivery: Delivery,
     pub job: Repair,
+    pub crew: [usize; 2],
     pub slot: usize,
     pub worker: usize,
     pub handle: &'static str,
@@ -117,6 +118,7 @@ impl<'a> AtlasSnapshot<'a> {
             let (slot, worker) = d.owner(&teams)?;
             Some(RecoverySummary {
                 delivery: *d,
+                crew: d.crew(&teams)?.1,
                 job: d.repair()?,
                 slot,
                 worker,

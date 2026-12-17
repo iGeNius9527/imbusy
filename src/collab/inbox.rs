@@ -1,6 +1,6 @@
 //! A small point-in-time work index, built only while the inbox is open.
 //! Index business terms and handoff endpoints, never the full transcripts.
-use super::{CollabSnapshot, atlas::AtlasSnapshot};
+use super::{CollabSnapshot, atlas::AtlasSnapshot, work::Assignment};
 use crate::sim::{ReviewStage, Simulation, TaskAlert, atlas::Atlas};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -66,8 +66,6 @@ impl Inbox {
     fn add_team(&mut self, team: &Simulation, project: usize, atlas: Option<&AtlasSnapshot<'_>>) {
         let snap = CollabSnapshot::capture(team, 0);
         let summary = atlas.map(|a| &a.projects[project]);
-        let repair = summary.and_then(|p| p.repair);
-        let hold = summary.and_then(|p| p.waiting_for);
         let m = snap.mission;
         for node in &snap.nodes {
             let worker = node.index;
@@ -87,27 +85,22 @@ impl Inbox {
                     }
                 }
             }
-            let mut status = node.status();
-            let mut task = node.task.short;
-            let (priority, detail) = if let Some(r) = repair.filter(|r| r.worker == worker) {
-                status = r.job.label();
-                task = r.delivery.file;
+            let assignment = Assignment::for_worker(summary, snap.review, worker);
+            let task = assignment.task(node);
+            let status = assignment.status(node);
+            let (priority, detail) = if let Assignment::Repair(r) = assignment {
                 (
                     Priority::Repair,
                     format!("{} · {}", r.job.incident.failure, r.job.task()),
                 )
-            } else if let Some(job) = snap.review.filter(|j| j.owner() == worker) {
-                status = job.stage.label();
-                task = "Release check";
+            } else if let Assignment::Check(job) = assignment {
                 let priority = if job.stage == ReviewStage::Changes {
                     Priority::Changes
                 } else {
                     Priority::Review
                 };
                 (priority, job.action().to_owned())
-            } else if let Some(link) = hold.filter(|_| team.release_owner() == worker) {
-                status = "HOLD";
-                task = link.file;
+            } else if let Assignment::Intake(link) = assignment {
                 (Priority::Hold, format!("Merge waits for {}", link.file))
             } else if let Some(alert) = node.alert {
                 if let TaskAlert::Blocked(cause) = alert {

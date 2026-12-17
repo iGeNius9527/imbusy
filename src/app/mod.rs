@@ -1011,7 +1011,10 @@ impl App {
         let Some(area) = self.last_area else {
             return n > ui::views::god_of_stories::MAX_TILED_TASKS;
         };
-        let [_, stage, _] = ui::project_regions(area, false);
+        let [_, mut stage, _] = ui::project_regions(area, false);
+        if self.atlas.is_some() && ui::team_strip_fits(stage) {
+            stage.height -= 1;
+        }
         self.synergy_mode.view().stage_layout(stage, n) == CollabStageLayout::TaskTree
     }
 

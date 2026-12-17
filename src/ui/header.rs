@@ -6,7 +6,7 @@
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Color, Modifier, Style},
+    style::{Modifier, Style},
     text::{Line, Span},
     widgets::Paragraph,
 };
@@ -17,7 +17,7 @@ use crate::{
     util::{display_width, truncate_to_width},
 };
 
-/// Renders the 2-row Startup Command Deck & Sacred Timeline Milestone Rail at the top of the viewport.
+/// Show the active project and the gates that govern this release.
 pub fn render_header(
     frame: &mut Frame,
     area: Rect,
@@ -51,7 +51,7 @@ pub fn render_header(
         .as_ref()
         .and_then(|a| a.projects[a.active].repair);
     let active_cnt = snap.atlas.as_ref().map_or_else(
-        || snap.active_count.saturating_sub(stopped),
+        || snap.active_count.saturating_sub(stopped) + usize::from(snap.review.is_some()),
         |a| a.projects[a.active].running,
     );
     let blocked = snap.blocked_count();
@@ -87,7 +87,7 @@ pub fn render_header(
         String::new()
     };
     let mut sprint_badge = if left_avail_w >= 76 {
-        format!("│ sprint-{} ", snap.sprint_number)
+        format!("│ v{} ", snap.release)
     } else {
         String::new()
     };
@@ -98,10 +98,13 @@ pub fn render_header(
         format!("· {wait_cnt} WAIT ")
     };
     let incident = snap.incident();
-    let ci_ok_badge = match (response, incident) {
-        (Some(r), _) => format!("{} {}% ", r.job.label(), r.job.percent()),
-        (_, Some((_, alert))) => format!("CI {} ", alert.label()),
-        _ => format!("CI ✓ {} ", snap.tests_passed),
+    let ci_ok_badge = match (response, incident, snap.review) {
+        (Some(r), _, _) => format!("{} {}% ", r.job.label(), r.job.percent()),
+        (_, Some((_, alert)), _) => format!("CI {} ", alert.label()),
+        _ if snap.waiting_for_partner => "HOLD ".into(),
+        (_, _, Some(j)) => format!("{} {}% ", j.stage.label(), j.percent()),
+        _ if snap.converging_to_main => format!("v{} MERGED ", snap.release),
+        _ => format!("{} checks ", snap.tests_passed),
     };
     let mut ci_diff_badge = if left_avail_w >= 100 && response.is_none() {
         format!("+{}/-{} ", snap.total_added, snap.total_removed)
@@ -167,7 +170,7 @@ pub fn render_header(
     }
 
     let spare_for_goal = (left_avail_w as usize).saturating_sub(fixed_cols + 4);
-    if spare_for_goal >= 10 {
+    if spare_for_goal >= 22 {
         row1_spans.push(Span::styled(
             format!(
                 "· {} ",
@@ -189,7 +192,7 @@ pub fn render_header(
 
     if left_avail_w >= 86 {
         row1_spans.push(Span::styled("│ ", dim));
-        let ci_style = if response.is_some() {
+        let ci_style = if response.is_some() || snap.waiting_for_partner || snap.review.is_some() {
             ok.fg(theme.warn)
         } else {
             incident.map_or(ok, |(_, a)| ok.fg(crate::ui::alert_color(a, theme)))
@@ -355,94 +358,10 @@ pub fn render_header(
         frame.render_widget(line, Rect::new(area.x, area.y + 1, area.width, 1));
         return;
     }
-    let ms_count = mission.milestones.len().max(1);
-    let done_ms = ((snap.commits_landed as usize) / 3) % (ms_count + 1);
-    let per_ms_budget = ((area.width as usize).saturating_sub(36) / ms_count).clamp(10, 28);
-
-    let emerald_col = if theme.is_light {
-        Color::Rgb(16, 134, 88)
-    } else {
-        Color::Rgb(52, 219, 156)
-    };
-    let gold_col = theme.key_gate_fg();
-    let weave_col = if theme.is_light {
-        Color::Rgb(14, 118, 74)
-    } else {
-        Color::Rgb(166, 244, 182)
-    };
-
-    let emerald_rail = Style::default()
-        .bg(hdr_bg)
-        .fg(emerald_col)
-        .add_modifier(Modifier::BOLD);
-    let gold_node = Style::default()
-        .bg(hdr_bg)
-        .fg(gold_col)
-        .add_modifier(Modifier::BOLD);
-
-    let mut row2_spans = vec![Span::styled(
-        " ❖ TIMELINE ",
-        Style::default()
-            .bg(hdr_bg)
-            .fg(gold_col)
-            .add_modifier(Modifier::BOLD),
-    )];
-
-    for (idx, ms) in mission.milestones.iter().enumerate() {
-        let rail_style = if idx <= done_ms { emerald_rail } else { dim };
-        row2_spans.push(Span::styled(if idx == 0 { "═" } else { "══" }, rail_style));
-
-        let short_ms = truncate_to_width(ms, per_ms_budget);
-        if idx < done_ms {
-            row2_spans.push(Span::styled("✦ ", emerald_rail));
-            row2_spans.push(Span::styled(
-                format!("{short_ms} "),
-                Style::default().bg(hdr_bg).fg(theme.ok),
-            ));
-        } else if idx == done_ms {
-            row2_spans.push(Span::styled("◉ ", gold_node));
-            row2_spans.push(Span::styled(
-                format!("{short_ms} "),
-                Style::default()
-                    .bg(hdr_bg)
-                    .fg(theme.fg_bright)
-                    .add_modifier(Modifier::BOLD),
-            ));
-        } else {
-            row2_spans.push(Span::styled(format!("◌ {short_ms} "), dim));
-        }
-    }
-
-    row2_spans.push(Span::styled("══▶ ", emerald_rail));
-    row2_spans.push(Span::styled(
-        format!("merge #{}", snap.commits_landed),
-        Style::default()
-            .bg(hdr_bg)
-            .fg(weave_col)
-            .add_modifier(Modifier::BOLD),
-    ));
-
-    if ctx.paused {
-        row2_spans.push(Span::styled(
-            "  [PAUSED]",
-            Style::default()
-                .bg(hdr_bg)
-                .fg(theme.warn)
-                .add_modifier(Modifier::BOLD),
-        ));
-    } else if ctx.zoomed {
-        row2_spans.push(Span::styled(
-            "  [ZOOMED · z/Esc]",
-            Style::default()
-                .bg(hdr_bg)
-                .fg(theme.accent_secondary)
-                .add_modifier(Modifier::BOLD),
-        ));
-    }
-
-    let row2_rect = Rect::new(area.x, area.y + 1, area.width, 1);
-    frame.render_widget(
-        Paragraph::new(Line::from(row2_spans)).style(base_bg),
-        row2_rect,
+    crate::ui::team::status(
+        frame,
+        Rect::new(area.x, area.y + 1, area.width, 1),
+        ctx,
+        hit_map,
     );
 }

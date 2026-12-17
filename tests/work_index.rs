@@ -170,3 +170,27 @@ fn the_named_world_path_has_clickable_owners_and_a_reconciled_batch() {
     assert_eq!(frame.matches("One notice per tracked parcel").count(), 1);
     assert!(frame.contains("held back") && frame.contains("notified"));
 }
+
+#[test]
+fn team_tree_traces_the_repair_crew_and_shows_the_actual_review_record() {
+    let mut a = app(&["--scene", "rush", "--board", "stories", "--cue", "replay"]);
+    let svg = a.render_svg_snapshot(80, 24);
+    assert!(svg.contains("@core-rs") && svg.contains("@qa-fuzz") && svg.contains("auth.ndj"));
+    assert!(!svg.contains("coherence"));
+    let initial = a.focused;
+    type_in(&mut a, ">");
+    assert_eq!(a.sim.workers[a.focused].role.handle, "@qa-fuzz");
+    type_in(&mut a, "<");
+    assert_eq!(a.focused, initial);
+    let mut b = app(&["--scene", "rush", "--board", "stories", "--cue", "changes"]);
+    let check = b.sim.pending_review().unwrap();
+    key(&mut b, KeyCode::Enter);
+    let report = b.render_svg_snapshot(144, 40);
+    assert!(report.contains("EVIDENCE"));
+    assert!(report.contains(check.acceptance.condition));
+    assert!(report.contains(check.acceptance.evidence));
+    key(&mut b, KeyCode::Esc);
+    let view = b.render_svg_snapshot(144, 40);
+    assert!(view.contains("CHANGES") && view.contains("RELEASE REVIEW"));
+    assert!(!view.contains("approved → main"));
+}
