@@ -156,6 +156,10 @@ impl MissionSpec {
             (_, "@sfx-stem") => ("Interface audio", "Mix interaction sound effects"),
             (_, "@subtitles") => ("Subtitles", "Align translated captions with speech"),
             (_, "@cdn-edge") => ("Stream delivery", "Package adaptive streaming renditions"),
+            (_, "@clearance") => ("Clip rights", "Check licensing for each source clip"),
+            (_, "@matte") => ("Set extension", "Extend the background beyond the set"),
+            (_, "@sound-edit") => ("Dialogue edit", "Remove room noise between spoken lines"),
+            (_, "@delivery") => ("Playback check", "Review the export on a second display"),
             (_, "@research") => ("Audience study", "Summarize audience interviews"),
             _ => (role.title, role.title),
         };

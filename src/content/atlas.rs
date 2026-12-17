@@ -178,6 +178,86 @@ pub static PROJECTS: [Project; 6] = [
                 "Ocean stencil",
                 "Tile the shallow water stencil",
             ),
+            (
+                "@sre-infra",
+                "Buoy silence",
+                "Page the operator after two missing samples",
+            ),
+            (
+                "@proto-idl",
+                "Probe schema",
+                "Add drift quality to the sensor message",
+            ),
+            (
+                "@zig-io",
+                "Radio bursts",
+                "Buffer incomplete satellite transmissions",
+            ),
+            (
+                "@data-sql",
+                "Missing hours",
+                "Locate gaps in the hourly current series",
+            ),
+            (
+                "@docs-rfc",
+                "Tide migration",
+                "Migrate consumers to UTC tide records",
+            ),
+            (
+                "@sec-audit",
+                "Probe access",
+                "Restrict buoy updates to the assigned fleet",
+            ),
+            (
+                "@mac-swift",
+                "Lab notebook",
+                "Reopen the last saved current profile",
+            ),
+            (
+                "@edge-kt",
+                "Sea queue",
+                "Forward stored samples when boats dock",
+            ),
+            (
+                "@gpu-wgsl",
+                "Vector field",
+                "Shade currents by direction and speed",
+            ),
+            (
+                "@perf-bench",
+                "Storm load",
+                "Replay peak readings during a storm",
+            ),
+            (
+                "@dx-cli",
+                "Clock offset",
+                "Explain why a buoy skipped its window",
+            ),
+            (
+                "@release",
+                "Gauge rollback",
+                "Restore the last verified tide model",
+            ),
+            (
+                "@field-rfc",
+                "Pilot survey",
+                "Collect constraints from harbor pilots",
+            ),
+            (
+                "@oracle-rs",
+                "Drift baseline",
+                "Check current vectors against a drifting float",
+            ),
+            (
+                "@compat-go",
+                "Old sensors",
+                "Decode packets without a quality field",
+            ),
+            (
+                "@a11y-ts",
+                "Flow narration",
+                "Describe flow direction for the selected buoy",
+            ),
         ],
         checks: [
             check(
@@ -291,6 +371,86 @@ pub static PROJECTS: [Project; 6] = [
                 "Path solver",
                 "Prune dominated transfer paths",
             ),
+            (
+                "@sre-infra",
+                "Missed changes",
+                "Alert on impossible overnight transfers",
+            ),
+            (
+                "@proto-idl",
+                "Station codes",
+                "Version the station time zone lookup",
+            ),
+            (
+                "@zig-io",
+                "Board updates",
+                "Batch platform changes before departure",
+            ),
+            (
+                "@data-sql",
+                "Through fares",
+                "Identify journeys charged twice at midnight",
+            ),
+            (
+                "@docs-rfc",
+                "Zone migration",
+                "Document the timetable time zone change",
+            ),
+            (
+                "@sec-audit",
+                "Crew rights",
+                "Limit platform edits to station dispatchers",
+            ),
+            (
+                "@mac-swift",
+                "Ticket desk",
+                "Restore a reserved sleeper after sleep",
+            ),
+            (
+                "@edge-kt",
+                "Offline tickets",
+                "Queue tickets scanned outside coverage",
+            ),
+            (
+                "@gpu-wgsl",
+                "Route ribbon",
+                "Draw connections crossing the service day",
+            ),
+            (
+                "@perf-bench",
+                "Hub load",
+                "Measure routing time during the last transfer",
+            ),
+            (
+                "@dx-cli",
+                "Trip doctor",
+                "Explain an unreachable overnight connection",
+            ),
+            (
+                "@release",
+                "Schedule revert",
+                "Restore the timetable before a line closure",
+            ),
+            (
+                "@field-rfc",
+                "Crew breaks",
+                "Collect overnight layover requirements",
+            ),
+            (
+                "@oracle-rs",
+                "Train baseline",
+                "Compare travel times to the printed schedule",
+            ),
+            (
+                "@compat-go",
+                "Old tickets",
+                "Interpret reservations without a service date",
+            ),
+            (
+                "@a11y-ts",
+                "Platform audio",
+                "Announce the next platform before a change",
+            ),
         ],
         checks: [
             check(
@@ -402,6 +562,86 @@ pub static PROJECTS: [Project; 6] = [
                 "Centroid fit",
                 "Locate stellar centroids in parallel",
             ),
+            (
+                "@sre-infra",
+                "Plate backlog",
+                "Watch for scans stalled in the darkroom",
+            ),
+            (
+                "@proto-idl",
+                "Epoch tags",
+                "Record the observation year on every source",
+            ),
+            (
+                "@zig-io",
+                "Scan chunks",
+                "Preserve line boundaries in glass plate scans",
+            ),
+            (
+                "@data-sql",
+                "Star aliases",
+                "Find multiple names for a single star",
+            ),
+            (
+                "@docs-rfc",
+                "Catalog upgrade",
+                "Document coordinate epoch conversions",
+            ),
+            (
+                "@sec-audit",
+                "Archive rights",
+                "Limit raw plate scans to the catalog team",
+            ),
+            (
+                "@mac-swift",
+                "Plate viewer",
+                "Reopen the last pair of compared plates",
+            ),
+            (
+                "@edge-kt",
+                "Field uploads",
+                "Resume a plate scan after the link returns",
+            ),
+            (
+                "@gpu-wgsl",
+                "Halo masking",
+                "Shade saturated stars on the plate",
+            ),
+            (
+                "@perf-bench",
+                "Dense fields",
+                "Benchmark matching in the galactic center",
+            ),
+            (
+                "@dx-cli",
+                "Epoch doctor",
+                "Explain a mismatched observation year",
+            ),
+            (
+                "@release",
+                "Catalog revert",
+                "Restore the previous star index on drift",
+            ),
+            (
+                "@field-rfc",
+                "Plate logs",
+                "Collect known exposure defects from curators",
+            ),
+            (
+                "@oracle-rs",
+                "Orbit baseline",
+                "Compare positions with a reference star list",
+            ),
+            (
+                "@compat-go",
+                "Old plates",
+                "Handle plates without digitized metadata",
+            ),
+            (
+                "@a11y-ts",
+                "Star reader",
+                "Read out the visible star magnitude and name",
+            ),
         ],
         checks: [
             check(
@@ -511,6 +751,86 @@ pub static PROJECTS: [Project; 6] = [
                 "Load compressed surveys in Python",
             ),
             ("@kernel-cc", "Sonar blend", "Blend parallel sonar tracks"),
+            (
+                "@sre-infra",
+                "Sonar backlog",
+                "Detect gaps between survey passes",
+            ),
+            (
+                "@proto-idl",
+                "Depth schema",
+                "Add tide reference to each depth sample",
+            ),
+            (
+                "@zig-io",
+                "Beam frames",
+                "Assemble sonar frames from partial reads",
+            ),
+            (
+                "@data-sql",
+                "Tile gaps",
+                "Find grid cells with no depth sample",
+            ),
+            (
+                "@docs-rfc",
+                "Map migration",
+                "Document changes to the chart projection",
+            ),
+            (
+                "@sec-audit",
+                "Survey rights",
+                "Keep unpublished reef locations private",
+            ),
+            (
+                "@mac-swift",
+                "Lab preview",
+                "Restore the open depth cross section",
+            ),
+            (
+                "@edge-kt",
+                "Dive outbox",
+                "Upload sonar tracks after surfacing",
+            ),
+            (
+                "@gpu-wgsl",
+                "Depth shading",
+                "Draw the seabed using corrected depths",
+            ),
+            (
+                "@perf-bench",
+                "Pass speed",
+                "Benchmark the longest sonar transect",
+            ),
+            (
+                "@dx-cli",
+                "Seam doctor",
+                "Locate the surveys behind a visible seam",
+            ),
+            (
+                "@release",
+                "Chart rollback",
+                "Restore the chart before an invalid pass",
+            ),
+            (
+                "@field-rfc",
+                "Diver notes",
+                "Collect observations about missing coral",
+            ),
+            (
+                "@oracle-rs",
+                "Depth baseline",
+                "Compare tide corrected depths to survey pins",
+            ),
+            (
+                "@compat-go",
+                "Old charts",
+                "Load maps without the current correction",
+            ),
+            (
+                "@a11y-ts",
+                "Depth voice",
+                "Speak the depth range under the pointer",
+            ),
         ],
         checks: [
             check(
@@ -625,6 +945,86 @@ pub static PROJECTS: [Project; 6] = [
                 "Yard planner",
                 "Optimize container placement in parallel",
             ),
+            (
+                "@sre-infra",
+                "Tide alert",
+                "Warn when a departure misses high water",
+            ),
+            (
+                "@proto-idl",
+                "Crane schema",
+                "Attach lift limits to each crane message",
+            ),
+            (
+                "@zig-io",
+                "Dock bursts",
+                "Flush crane events at shift boundaries",
+            ),
+            (
+                "@data-sql",
+                "Dock audit",
+                "Find overlaps across adjacent booking windows",
+            ),
+            (
+                "@docs-rfc",
+                "Berth upgrade",
+                "Document the change to tide based booking",
+            ),
+            (
+                "@sec-audit",
+                "Crane access",
+                "Limit booking overrides to the duty planner",
+            ),
+            (
+                "@mac-swift",
+                "Pier console",
+                "Restore an unfinished berth reassignment",
+            ),
+            (
+                "@edge-kt",
+                "Yard scans",
+                "Upload container scans after a radio outage",
+            ),
+            (
+                "@gpu-wgsl",
+                "Quay heatmap",
+                "Shade quays by estimated unloading delay",
+            ),
+            (
+                "@perf-bench",
+                "Shift load",
+                "Benchmark a vessel arriving at shift change",
+            ),
+            (
+                "@dx-cli",
+                "Slot conflicts",
+                "Explain why a vessel cannot use its berth",
+            ),
+            (
+                "@release",
+                "Pier fallback",
+                "Restore the schedule before a crane outage",
+            ),
+            (
+                "@field-rfc",
+                "Draft limits",
+                "Confirm vessel clearance by pier",
+            ),
+            (
+                "@oracle-rs",
+                "Slot baseline",
+                "Compare available windows to the harbor log",
+            ),
+            (
+                "@compat-go",
+                "Old bookings",
+                "Read reservations without a tide reference",
+            ),
+            (
+                "@a11y-ts",
+                "Crane voice",
+                "Announce crane changes at the selected pier",
+            ),
         ],
         checks: [
             check(
@@ -727,6 +1127,86 @@ pub static PROJECTS: [Project; 6] = [
                 "@kernel-cc",
                 "Edge blending",
                 "Blend projector edges in parallel",
+            ),
+            (
+                "@sre-infra",
+                "Lamp drift",
+                "Alert on a projector losing sync",
+            ),
+            (
+                "@proto-idl",
+                "Cue schema",
+                "Add frame offsets to each projector message",
+            ),
+            (
+                "@zig-io",
+                "Frame bursts",
+                "Batch cues for the next screen refresh",
+            ),
+            (
+                "@data-sql",
+                "Seat audit",
+                "Find seats where an edge appears twice",
+            ),
+            (
+                "@docs-rfc",
+                "Dome upgrade",
+                "Document the calibration file conversion",
+            ),
+            (
+                "@sec-audit",
+                "Booth rights",
+                "Restrict live cues to the projection booth",
+            ),
+            (
+                "@mac-swift",
+                "Console wake",
+                "Restore the paused planetarium show",
+            ),
+            (
+                "@edge-kt",
+                "Remote cues",
+                "Replay tablet cues after reconnecting",
+            ),
+            (
+                "@gpu-wgsl",
+                "Seam overlay",
+                "Tint overlapping projector footprints",
+            ),
+            (
+                "@perf-bench",
+                "Sky load",
+                "Benchmark the densest star field",
+            ),
+            (
+                "@dx-cli",
+                "Lamp doctor",
+                "Explain a projector timing discrepancy",
+            ),
+            (
+                "@release",
+                "Show rollback",
+                "Return to the last synchronized cue",
+            ),
+            (
+                "@field-rfc",
+                "Seat survey",
+                "Collect viewing angles from the front row",
+            ),
+            (
+                "@oracle-rs",
+                "Dome baseline",
+                "Compare projection rays to the surveyed dome",
+            ),
+            (
+                "@compat-go",
+                "Old cue files",
+                "Play sequences without individual offsets",
+            ),
+            (
+                "@a11y-ts",
+                "Show narration",
+                "Describe the current constellation between cues",
             ),
         ],
         checks: [

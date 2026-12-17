@@ -229,7 +229,7 @@ pub const STARTUP_ROLES: &[RoleSpec] = &[
     },
 ];
 
-/// Twenty cross-modal studio roles (`Text` → `Image` → `Video` + `Audio` → `Code` → `Master QA`)
+/// Twenty-four cross-modal studio roles (`Text` → `Image` → `Video` + `Audio` → `Code` → `Master QA`)
 /// demonstrating seamless multi-modal agent orchestration on the exact same causal DAG!
 pub const MULTIMODAL_STUDIO_ROLES: &[RoleSpec] = &[
     RoleSpec {
@@ -392,6 +392,38 @@ pub const MULTIMODAL_STUDIO_ROLES: &[RoleSpec] = &[
         primary_lang: CodeLang::Markdown,
         prefers_docs: true,
     },
+    RoleSpec {
+        handle: "@clearance",
+        title: "Media Rights",
+        stage: PipelineStage::SpecArch,
+        modality: AgentModality::Text,
+        primary_lang: CodeLang::Markdown,
+        prefers_docs: true,
+    },
+    RoleSpec {
+        handle: "@matte",
+        title: "Set Extensions",
+        stage: PipelineStage::CoreEngine,
+        modality: AgentModality::Image,
+        primary_lang: CodeLang::Markdown,
+        prefers_docs: false,
+    },
+    RoleSpec {
+        handle: "@sound-edit",
+        title: "Dialogue Editor",
+        stage: PipelineStage::ApiSdk,
+        modality: AgentModality::Audio,
+        primary_lang: CodeLang::Shell,
+        prefers_docs: false,
+    },
+    RoleSpec {
+        handle: "@delivery",
+        title: "Playback Checks",
+        stage: PipelineStage::QaInfra,
+        modality: AgentModality::Video,
+        primary_lang: CodeLang::Shell,
+        prefers_docs: false,
+    },
 ];
 
 /// A cohesive engineering or multi-modal creative production sprint shared across all running agents.
@@ -412,8 +444,7 @@ pub struct MissionSpec {
 impl MissionSpec {
     pub fn role_pool(&self) -> &'static [RoleSpec] {
         match self.kind {
-            MissionKind::Engineering if self.project().is_some() => super::atlas::ATLAS_ROLES,
-            MissionKind::Engineering => STARTUP_ROLES,
+            MissionKind::Engineering => super::atlas::ATLAS_ROLES,
             MissionKind::MultimodalStudio => MULTIMODAL_STUDIO_ROLES,
         }
     }

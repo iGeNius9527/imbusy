@@ -163,6 +163,30 @@ impl MissionSpec {
                 "128 explorers land in unique places",
                 "Attach the spawn occupancy map",
             ),
+            "order-hub" => (
+                "1,200 distinct orders after deduplication",
+                "Replay the checkout that timed out",
+            ),
+            "stock-hold" => (
+                "No line overdrafts warehouse stock",
+                "Attach the two requests for the last unit",
+            ),
+            "pay-guard" => (
+                "One authorization per accepted payment",
+                "Match the gateway receipts to intent IDs",
+            ),
+            "pick-wave" => (
+                "Pack only reserved and authorized orders",
+                "Intersect hold IDs with unique payment IDs",
+            ),
+            "label-desk" => (
+                "One carrier booking per sealed carton",
+                "Attach the reprint with its original tracking ID",
+            ),
+            "ship-notice" => (
+                "Every notice has a packed and tracked order",
+                "Compare sent IDs to the carrier manifest",
+            ),
             _ => (
                 "All acceptance checks pass",
                 "Attach the release test report",

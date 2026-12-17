@@ -102,7 +102,9 @@ fn showcase_follows_each_repair_and_waits_for_the_whole_cast_before_moving_on() 
     assert!(assignments > 500);
     assert_eq!(
         order,
-        ["eclipse", "festival", "cutover", "skyward", "meridian"]
+        [
+            "eclipse", "festival", "cutover", "skyward", "rush", "meridian"
+        ]
     );
     assert_eq!(scene(&a), "eclipse");
 }

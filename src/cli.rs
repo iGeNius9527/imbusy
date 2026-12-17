@@ -42,7 +42,7 @@ pub struct CliArgs {
     )]
     pub board: Option<String>,
 
-    /// Select a six-project scene (meridian, eclipse, festival, cutover, skyward).
+    /// Select a six-project scene (meridian, eclipse, festival, cutover, skyward, rush).
     #[arg(long)]
     pub scene: Option<String>,
 

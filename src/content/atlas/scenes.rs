@@ -10,6 +10,7 @@ pub enum Motif {
     Festival,
     Cutover,
     Skyward,
+    Rush,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -260,9 +261,10 @@ macro_rules! project {
 mod cutover;
 mod eclipse;
 mod festival;
+mod rush;
 mod skyward;
 
-pub static SCENES: [Scene; 5] = [
+pub static SCENES: [Scene; 6] = [
     Scene {
         id: "meridian",
         title: "Meridian Works",
@@ -389,5 +391,33 @@ pub static SCENES: [Scene; 5] = [
         ],
         tour: [0, 1, 3, 2, 4, 5],
         warmup_ms: [0, 19_000, 12_000, 13_000, 23_000, 6_000],
+    },
+    Scene {
+        id: "rush",
+        title: "Checkout Rush",
+        motif: Motif::Rush,
+        objective: "Match 1,200 orders to stock and payment holds",
+        outcome: "One notice per tracked parcel",
+        projects: &rush::PROJECTS,
+        finale: Some(5),
+        routes: &[
+            send(0, 1, "lines.csv", CoreEngine),
+            send(0, 2, "orders.json", ApiSdk),
+            send(1, 3, "holds.csv", QaInfra),
+            send(2, 3, "auth.ndj", QaInfra).risk(
+                Recovery::Replay,
+                "Duplicate payment callback",
+                "Deduplicate by order ID",
+            ),
+            send(3, 4, "boxes.csv", QaInfra),
+            send(3, 5, "packed.csv", QaInfra),
+            send(4, 5, "track.csv", QaInfra).risk(
+                Recovery::Rebuild,
+                "One tracking ID missing",
+                "Recover the carrier receipt",
+            ),
+        ],
+        tour: [0, 1, 2, 3, 4, 5],
+        warmup_ms: [0, 13_500, 9_000, 5_000, 16_000, 2_500],
     },
 ];

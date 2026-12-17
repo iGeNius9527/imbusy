@@ -3,11 +3,14 @@
 //! everyone has worked so timing is independent of the foreground project.
 
 mod delivery;
+mod fulfillment;
+
+pub use fulfillment::{Manifest, ORDER_COUNT, OrderBatch};
 
 use std::collections::VecDeque;
 
 use super::{MergeGate, Simulation};
-use crate::content::atlas::{Cue, PROJECTS, Recovery, SCENES, Scene};
+use crate::content::atlas::{Cue, Motif, PROJECTS, Recovery, SCENES, Scene};
 
 pub use delivery::{Delivery, DeliveryState, Repair, TRANSIT_MS};
 
@@ -28,6 +31,7 @@ pub struct Atlas {
     teams: [Option<Simulation>; PROJECT_COUNT],
     active: usize,
     pub scene: &'static Scene,
+    pub orders: Option<OrderBatch>,
     pub links: Vec<Delivery>,
     pub history: VecDeque<Exchange>,
     pub elapsed_ms: u64,
@@ -59,6 +63,7 @@ impl Atlas {
         });
         let mut atlas = Self {
             scene,
+            orders: (scene.motif == Motif::Rush).then(|| OrderBatch::generate(foreground.seed, 1)),
             active,
             teams,
             links: scene.routes.iter().map(Delivery::new).collect(),
@@ -227,6 +232,7 @@ impl Atlas {
             .is_some_and(|t| self.elapsed_ms - t >= OUTCOME_MS)
         {
             self.round = self.round.saturating_add(1);
+            self.orders = self.orders.map(|batch| batch.next(self.round));
             self.shipped.fill(false);
             self.completed_at = None;
         }
@@ -235,12 +241,13 @@ impl Atlas {
         for (i, slot) in self.teams.iter_mut().enumerate() {
             let gate = if self.scene.finale.is_some() && self.shipped[i] {
                 MergeGate::Parked
-            } else if self
-                .links
-                .iter()
-                .filter(|d| d.to == i)
-                .all(|d| d.state == DeliveryState::Received)
-            {
+            } else if self.links.iter().filter(|d| d.to == i).all(|d| {
+                d.state == DeliveryState::Received
+                    && self
+                        .orders
+                        .and_then(|b| b.manifest(*d))
+                        .is_none_or(Manifest::matches)
+            }) {
                 MergeGate::Ready
             } else {
                 MergeGate::Waiting
@@ -309,6 +316,10 @@ impl Atlas {
                 && d.attempt == 1
                 && let Some(risk) = self.scene.routes[i].incident
                 && risk.kind == Recovery::Rebuild
+                && !self
+                    .orders
+                    .and_then(|b| b.manifest(d))
+                    .is_some_and(Manifest::matches)
             {
                 d.state = Repairing(Repair::new(risk, self.elapsed_ms));
             }
@@ -326,6 +337,10 @@ impl Atlas {
             let Some(risk) = route.incident else { continue };
             if risk.kind == Recovery::Rebuild
                 || self.links[i].attempt != 1
+                || self
+                    .orders
+                    .and_then(|b| b.manifest(self.links[i]))
+                    .is_some_and(Manifest::matches)
                 || !self
                     .links
                     .iter()

@@ -66,6 +66,36 @@ impl Brush<'_> {
                     self.dot(q, mix_rgb(ink, light, wave), 5);
                 }
             }
+            Motif::Rush => {
+                // An isometric parcel with a travelling highlight along its tape.
+                let at = |x: f32, y: f32| (p.0 + r * x, p.1 + r * y);
+                let top = at(0., -0.83);
+                let mid = at(0., -0.09);
+                let bottom = at(0., 0.78);
+                for side in [-1., 1.] {
+                    let a = at(side * 0.68, -0.46);
+                    let b = at(side * 0.68, 0.41);
+                    for (start, end) in [(top, a), (mid, a), (a, b), (b, bottom)] {
+                        self.canvas
+                            .stroke_bezier(start, start, end, end, 0., 1., |_| {
+                                Some(StrokeInk::new(gold, 1., 5))
+                            });
+                    }
+                }
+                let a = at(-0.34, -0.645);
+                let b = at(0.34, -0.275);
+                let pos = (self.clock * 0.55).fract();
+                for (start, end) in [(mid, bottom), (a, b), (b, at(0.34, 0.11))] {
+                    self.canvas
+                        .stroke_bezier(start, start, end, end, 0., 1., |t| {
+                            Some(StrokeInk::new(
+                                mix_rgb(gold, light, 1. - (t.t - pos).abs()),
+                                1.,
+                                5,
+                            ))
+                        });
+                }
+            }
             Motif::Skyward => {
                 let hover = 0.07 * (self.clock * 1.6).sin();
                 for (x, y, width) in [(-0.38, 0.02, 0.31), (0.14, -0.33, 0.43), (0.38, 0.27, 0.25)]

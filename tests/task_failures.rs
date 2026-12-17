@@ -14,6 +14,7 @@ use ratatui::{Terminal, backend::TestBackend};
 #[test]
 fn every_builtin_role_has_distinct_names_that_survive_cli_switches() {
     for mission in builtin_missions() {
+        assert_eq!(mission.role_pool().len(), imbusy::sim::HARD_MAX_AGENTS);
         let mut names = HashSet::new();
         let mut short_names = HashSet::new();
         for role in mission.role_pool() {

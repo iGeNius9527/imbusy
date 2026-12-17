@@ -31,14 +31,12 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
                 assert!(paths.insert(snippet.default_path));
                 assert!(snippet.added > 0 && (role.prefers_docs || snippet.removed > 0));
                 assert_eq!(mission.artifacts[r], snippet.default_path);
-                if s.finale.is_some() || r < 8 {
-                    let task = p
-                        .task(role.handle)
-                        .expect("each specialist has a project task");
-                    assert_eq!(mission.task(*role), task);
-                    assert!(titles.insert(task.title), "{}", task.title);
-                    assert!(task.short.len() <= 16, "{}", task.short);
-                }
+                let task = p
+                    .task(role.handle)
+                    .expect("each specialist has a project task");
+                assert_eq!(mission.task(*role), task);
+                assert!(titles.insert(task.title), "{}", task.title);
+                assert!(task.short.len() <= 16, "{}", task.short);
             }
             for stage in [
                 PipelineStage::SpecArch,
@@ -53,7 +51,7 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
         }
     }
     assert_eq!(all_projects().count(), ids.len());
-    assert_eq!(titles.len(), 6 * 8 + 24 * 24);
+    assert_eq!(titles.len(), ids.len() * imbusy::sim::HARD_MAX_AGENTS);
     assert_eq!(problems.len(), ids.len() * 3);
 }
 
