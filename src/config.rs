@@ -28,7 +28,7 @@ pub struct FileConfig {
     pub max_agents: Option<usize>,
     pub agents: Option<usize>,
     pub layout: Option<String>,
-    pub mode: Option<crate::cli::DisplayMode>,
+    pub mode: Option<crate::collab::DisplayMode>,
     pub board: Option<String>,
     pub tour: Option<bool>,
     pub scene: Option<String>,
@@ -103,20 +103,14 @@ impl ResolvedConfig {
             FileConfig::default()
         };
 
-        let mut min_agents = if cli.min_agents != MIN_DEFAULT_AGENTS {
-            cli.min_agents
-        } else {
-            file_cfg.min_agents.unwrap_or(MIN_DEFAULT_AGENTS)
-        }
-        .clamp(1, HARD_MAX_AGENTS);
-
-        let mut max_agents = if cli.max_agents != MAX_DEFAULT_AGENTS {
-            cli.max_agents
-        } else {
-            file_cfg.max_agents.unwrap_or(MAX_DEFAULT_AGENTS)
-        }
-        .clamp(1, HARD_MAX_AGENTS);
-
+        let min_override = cli.min_agents.or(file_cfg.min_agents);
+        let max_override = cli.max_agents.or(file_cfg.max_agents);
+        let mut min_agents = min_override
+            .unwrap_or(MIN_DEFAULT_AGENTS)
+            .clamp(1, HARD_MAX_AGENTS);
+        let mut max_agents = max_override
+            .unwrap_or(MAX_DEFAULT_AGENTS)
+            .clamp(1, HARD_MAX_AGENTS);
         if min_agents > max_agents {
             std::mem::swap(&mut min_agents, &mut max_agents);
         }
@@ -126,11 +120,8 @@ impl ResolvedConfig {
             .or(file_cfg.agents)
             .map(|n| n.clamp(1, HARD_MAX_AGENTS));
 
-        let use_scene_size = exact_agents.is_none()
-            && cli.min_agents == MIN_DEFAULT_AGENTS
-            && cli.max_agents == MAX_DEFAULT_AGENTS
-            && file_cfg.min_agents.is_none()
-            && file_cfg.max_agents.is_none();
+        let use_scene_size =
+            exact_agents.is_none() && min_override.is_none() && max_override.is_none();
         let layout_query = cli.layout.as_deref().or(file_cfg.layout.as_deref());
         let layout_idx = match layout_query {
             Some(q) => find_layout_index(q).ok_or_else(|| {
@@ -160,6 +151,7 @@ impl ResolvedConfig {
         let cue = cue_query.map(str::parse::<Cue>).transpose()?;
         let showcase = cli.showcase || (!cli.tour && file_cfg.showcase.unwrap_or(false));
         let tour = !showcase && (cli.tour || file_cfg.tour.unwrap_or(false));
+        let explicit_mode = cli.mode.or(file_cfg.mode.filter(|_| cli.board.is_none()));
         let scene = match scene_query {
             Some(q) => Some(Scene::find(q).ok_or_else(|| {
                 let valid = SCENES.iter().map(|s| s.id).collect::<Vec<_>>().join(", ");
@@ -167,11 +159,7 @@ impl ResolvedConfig {
             })?),
             None if mission_query.is_none() && cue.is_some() => Some(DEFAULT_SCENE),
             None if showcase && mission_query.is_none() => Some(&SCENES[0]),
-            None if mission_query.is_none()
-                && (cli.mode.is_some() || (cli.board.is_none() && file_cfg.mode.is_some())) =>
-            {
-                Some(DEFAULT_SCENE)
-            }
+            None if mission_query.is_none() && explicit_mode.is_some() => Some(DEFAULT_SCENE),
             None => None,
         };
         let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0]));
@@ -181,11 +169,9 @@ impl ResolvedConfig {
             scene.or_else(|| mission_query.and_then(|id| Scene::locate(id).map(|(s, _)| s)));
         // The example never constrains the display mode. Use a familiar
         // development board on first opening the software demo.
-        let board_query = cli
-            .mode
-            .map(crate::cli::DisplayMode::board)
+        let board_query = explicit_mode
+            .map(crate::collab::DisplayMode::board)
             .or(cli.board.as_deref())
-            .or_else(|| file_cfg.mode.map(crate::cli::DisplayMode::board))
             .or(file_cfg.board.as_deref())
             .or(tour.then_some("world"))
             .or_else(|| {
@@ -385,7 +371,10 @@ impl ResolvedConfig {
             tour,
             showcase,
             cue,
-            scene_idx: scene.or_else(|| cue.and(preferred)).map(Scene::index),
+            scene_idx: scene
+                .or(preferred
+                    .filter(|_| cue.is_some() || explicit_mode.is_some() || tour || showcase))
+                .map(Scene::index),
             use_scene_size,
             theme_idx,
             missions,

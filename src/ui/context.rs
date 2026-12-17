@@ -35,6 +35,7 @@ pub struct SwitcherModalView<'a> {
     pub committed_theme_idx: usize,
     pub committed_mission_idx: usize,
     pub committed_scene_idx: usize,
+    pub demo_mode: crate::collab::DisplayMode,
     pub committed_persona_idx: usize,
     pub committed_layout_idx: usize,
     pub focused_slot_id: usize,

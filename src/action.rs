@@ -106,6 +106,8 @@ pub enum AppAction {
         reverse: bool,
     },
     SwitcherMoveCursor(i32),
+    /// The two mode buttons in the demo chooser are staged until Enter.
+    ChooseDemoMode(crate::collab::DisplayMode),
     /// Commits the highlighted item in the Switcher (`close = true` on `Enter`/Click, `false` on `Space`).
     SwitcherCommit {
         close: bool,

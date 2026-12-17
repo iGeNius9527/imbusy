@@ -208,7 +208,10 @@ pub(super) fn route(bar: &mut Bar<'_>, s: &CollabSnapshot<'_>, d: Delivery, t: &
     if display_width(&label) + 3 < bar.left() {
         bar.text(format!("   {label}"), strong(tint));
     }
-    if let Some(m) = a.orders.and_then(|b| b.manifest(d)) {
+    // A manifest is known at dispatch, but it has not been received yet.
+    if !matches!(d.state, crate::sim::atlas::DeliveryState::InTransit(_))
+        && let Some(m) = a.orders.and_then(|b| b.manifest(d))
+    {
         let text = format!(
             "   {} {}  /  {} {}",
             l.pick("Received", "收到"),

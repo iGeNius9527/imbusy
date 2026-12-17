@@ -41,7 +41,7 @@ pub fn render_switcher_modal(
     }
 
     if sw.active_tab == SwitcherTab::Scenes {
-        let rect = centered_rect(area, modal_w, modal_h.min(20));
+        let rect = centered_rect(area, modal_w, modal_h.min(23));
         render_demo_menu(frame, rect, ctx, sw, hit_map);
         return;
     }
@@ -309,6 +309,63 @@ fn render_demo_menu(
         AppAction::EscapeOrCancel,
     );
     let w = area.width as usize;
+    let choices_h = if area.height >= 14 { 3 } else { 1 };
+    let split = area.width / 2;
+    for (i, (mode, label, hint)) in [
+        (
+            crate::collab::DisplayMode::Kanban,
+            l.pick("w  Kanban", "w  看板"),
+            l.pick("Cards by status", "按状态分列，跟进负责人和进度"),
+        ),
+        (
+            crate::collab::DisplayMode::Explore,
+            l.pick("u  Explore", "u  探索"),
+            l.pick("World Tree + Story Tree", "世界树看项目，故事树看任务"),
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let x = if i == 0 { area.x } else { area.x + split };
+        let width = if i == 0 { split - 1 } else { area.right() - x };
+        let button = Rect::new(x, area.y, width, 1);
+        let selected = mode == sw.demo_mode;
+        let style = if selected {
+            bright
+                .bg(theme.accent_primary)
+                .fg(theme.pill_fg_on(theme.accent_primary))
+        } else {
+            bright.bg(theme.composer_bg).fg(theme.fg_muted)
+        };
+        frame.render_widget(Paragraph::new(label).centered().style(style), button);
+        if choices_h > 1 {
+            let subtitle = Rect::new(x, area.y + 1, width, 1);
+            let ink = if selected {
+                theme.accent_primary
+            } else {
+                theme.fg_muted
+            };
+            frame.render_widget(
+                Paragraph::new(truncate_to_width(hint, width as usize))
+                    .centered()
+                    .style(normal.fg(ink)),
+                subtitle,
+            );
+        }
+        hits.register(
+            Rect {
+                height: choices_h.min(2),
+                ..button
+            },
+            AppAction::ChooseDemoMode(mode),
+        );
+    }
+    let area = Rect::new(
+        area.x,
+        area.y + choices_h,
+        area.width,
+        area.height - choices_h,
+    );
     let stride = ((area.height - 1) / SCENES.len() as u16).clamp(1, 3);
     let margin = (area.height - 1 - stride * SCENES.len() as u16) / 2;
     for (i, scene) in SCENES.iter().enumerate() {
@@ -319,6 +376,18 @@ fn render_demo_menu(
         let bold = bright.bg(bg);
         let accent = bold.fg(theme.accent_primary);
         let category_width = if w >= 58 { 23 } else { w / 2 - 3 };
+        // Keep the two text columns distinct even on a 40-column terminal.
+        let (category, title) = if l == crate::content::Language::En && w < 58 {
+            match scene.id {
+                "software" => ("Software dev", "Order system"),
+                "parallel" => ("Parallel", "Shop setup"),
+                "handoff" => ("Handoff", "Reserve stock"),
+                "rush" => ("Partners", "Order delivery"),
+                _ => (l.category(scene), l.title(scene)),
+            }
+        } else {
+            (l.category(scene), l.title(scene))
+        };
         let mut name = Line::from(vec![
             Span::styled(if selected { " ▸ " } else { "   " }, accent),
             Span::styled(
@@ -329,16 +398,21 @@ fn render_demo_menu(
                 },
                 bold.fg(theme.ok),
             ),
-            Span::styled(column(l.category(scene), category_width), accent),
-            Span::styled(
-                truncate_to_width(l.title(scene), w - category_width - 6),
-                bold,
-            ),
+            Span::styled(column(category, category_width), accent),
+            Span::styled(truncate_to_width(title, w - category_width - 6), bold),
         ]);
         let projects = scene.projects.len();
-        let count = ctx.scene_agents.unwrap_or(scene.agents) * projects;
+        let count = ctx
+            .snapshot
+            .atlas
+            .as_ref()
+            .filter(|a| a.scene.id == scene.id)
+            .map_or_else(
+                || ctx.scene_agents.unwrap_or(scene.agents) * projects,
+                |a| a.agents,
+            );
         let info = format!(
-            "{projects} {}  ·  {} {}  ",
+            "{projects} {} · {} {}  ",
             if projects == 1 {
                 l.pick("project", "个项目")
             } else {
@@ -351,6 +425,14 @@ fn render_demo_menu(
                 l.pick("agents", "名助手")
             }
         );
+        let info = if name.width() + display_width(&info) + 2 > w {
+            format!(
+                "{count} {}  ",
+                l.pick(if count == 1 { "agent" } else { "agents" }, "名助手")
+            )
+        } else {
+            info
+        };
         let gap = w.saturating_sub(name.width() + display_width(&info));
         if gap >= 2 {
             name.push_span(Span::raw(" ".repeat(gap)));
@@ -376,12 +458,15 @@ fn render_demo_menu(
         );
         hits.register(row, AppAction::SwitcherClickRow(i));
     }
-    let hint = if w < 57 {
-        l.pick("  ↑↓ Choose   Enter Start", "  ↑↓ 选择   Enter 开始")
+    let hint = if w < 64 {
+        l.pick(
+            " ↑↓ Demo   b Mode   Enter Open",
+            " ↑↓ 示例   b 模式   Enter 打开",
+        )
     } else {
         l.pick(
-            "  ↑↓ Choose    Enter Start    Tab Settings    ● Current",
-            "  ↑↓ 选择    Enter 开始演示    Tab 更多设置    ● 当前示例",
+            "  ↑↓ Demo    b Mode    Enter Open    Tab Settings    ● Current",
+            "  ↑↓ 示例    b 展示模式    Enter 打开    Tab 更多设置    ● 当前示例",
         )
     };
     frame.render_widget(

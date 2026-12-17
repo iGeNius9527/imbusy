@@ -20,7 +20,7 @@ use ratatui::{
 use crate::{
     action::{AppAction, SwitchToast, SwitcherTab, UiHitMap},
     collab::{
-        CollabSnapshot, CollabStageLayout, CollabView,
+        CollabSnapshot, CollabStageLayout, CollabView, DisplayMode,
         atlas::{AtlasSnapshot, lead},
         board::{Board, BoardFilter},
     },
@@ -71,6 +71,14 @@ impl CollabViewHandle {
         Self::Minimal,
         Self::World,
     ];
+
+    fn display_mode(self) -> DisplayMode {
+        if self == Self::Kanban {
+            DisplayMode::Kanban
+        } else {
+            DisplayMode::Explore
+        }
+    }
 
     pub fn is_portfolio(self) -> bool {
         self.view().perspective() == crate::collab::CollabPerspective::Portfolio
@@ -174,11 +182,23 @@ impl App {
             }
         };
 
-        let sim = Simulation::new(
+        // Selecting a different starting project must not re-seed that team
+        // or skip its warm-up. Build an explicit demo in its canonical order.
+        let selected = cfg.mission_idx;
+        let synergy_mode = CollabViewHandle::from_index(cfg.view_idx);
+        let following = matches!(
+            synergy_mode,
+            CollabViewHandle::World | CollabViewHandle::Kanban | CollabViewHandle::Stories
+        );
+        let opening = preset
+            .filter(|_| following)
+            .and_then(|s| cfg.missions.iter().position(|m| m.id == s.projects[0]))
+            .unwrap_or(selected);
+        let mut sim = Simulation::new(
             cfg.seed,
             initial_count,
             cfg.missions,
-            cfg.mission_idx,
+            opening,
             cfg.allowed_personas,
         );
 
@@ -195,18 +215,26 @@ impl App {
             first_theme_of_polarity(false)
         };
 
-        let synergy_mode = CollabViewHandle::from_index(cfg.view_idx);
-        let following = matches!(
-            synergy_mode,
-            CollabViewHandle::World | CollabViewHandle::Kanban | CollabViewHandle::Stories
-        );
+        let mut atlas =
+            (synergy_mode.is_portfolio() || (preset.is_some() && following)).then(|| {
+                preset.map_or_else(|| Atlas::new(&sim), |scene| Atlas::for_scene(&sim, scene))
+            });
+        let scene_seed = sim.seed;
+        if let Some(a) = &mut atlas
+            && opening != selected
+        {
+            let slot = a
+                .scene
+                .projects
+                .iter()
+                .position(|&id| id == sim.missions[selected].id)
+                .expect("validated project in scene");
+            a.focus(&mut sim, slot);
+        }
         let focused = if following { lead(&sim) } else { 0 };
-        let atlas = (synergy_mode.is_portfolio() || (preset.is_some() && following)).then(|| {
-            preset.map_or_else(|| Atlas::new(&sim), |scene| Atlas::for_scene(&sim, scene))
-        });
         let mut app = Self {
             lang: cfg.lang,
-            scene_seed: sim.seed,
+            scene_seed,
             scene_agents: (!cfg.use_scene_size).then_some(initial_count),
             sim,
             atlas,
@@ -298,6 +326,7 @@ impl App {
             committed_theme_idx: sw.committed_theme_idx,
             committed_mission_idx: sw.committed_mission_idx,
             committed_scene_idx: sw.committed_scene_idx,
+            demo_mode: sw.demo_mode,
             committed_persona_idx: sw.committed_persona_idx,
             committed_layout_idx: sw.committed_layout_idx,
             focused_slot_id,
@@ -574,6 +603,13 @@ impl App {
                 }
                 self.apply_switcher_live_preview();
             }
+            AppAction::ChooseDemoMode(mode) => {
+                if let Some(sw) = &mut self.switcher
+                    && sw.active_tab == SwitcherTab::Scenes
+                {
+                    sw.demo_mode = mode;
+                }
+            }
             AppAction::SwitcherClickRow(row_idx) => {
                 if let Some(sw) = &mut self.switcher {
                     sw.cursor = row_idx;
@@ -593,6 +629,15 @@ impl App {
                 self.ensure_visible_card();
             }
             AppAction::SwitchMode => {
+                if let Some(sw) = &mut self.switcher
+                    && sw.active_tab == SwitcherTab::Scenes
+                {
+                    sw.demo_mode = match sw.demo_mode {
+                        DisplayMode::Explore => DisplayMode::Kanban,
+                        DisplayMode::Kanban => DisplayMode::Explore,
+                    };
+                    return;
+                }
                 let next = if self.synergy_mode == CollabViewHandle::Kanban {
                     CollabViewHandle::World
                 } else {
@@ -1035,11 +1080,25 @@ impl App {
                 }
             }
             SwitcherTab::Missions | SwitcherTab::Scenes => {
-                self.dispatch(if sw.active_tab == SwitcherTab::Scenes {
-                    AppAction::SelectScene(sw.cursor)
+                if sw.active_tab == SwitcherTab::Scenes {
+                    // Choosing a new lens on the current demo keeps the running
+                    // cast, its clock, and the viewer's pinned assignment.
+                    if self.atlas.as_ref().is_none_or(|a| {
+                        a.scene.index() != sw.cursor
+                            || !a
+                                .scene
+                                .projects
+                                .contains(&self.sim.current_mission().id.as_str())
+                    }) {
+                        self.open_scene(sw.cursor, false);
+                    }
+                    self.select_board(match sw.demo_mode {
+                        DisplayMode::Kanban => CollabViewHandle::Kanban,
+                        DisplayMode::Explore => CollabViewHandle::World,
+                    });
                 } else {
-                    AppAction::SelectMission(sw.cursor)
-                });
+                    self.dispatch(AppAction::SelectMission(sw.cursor));
+                }
                 let scene = self.current_scene().index();
                 if let Some(s) = &mut self.switcher {
                     s.committed_view_idx = self.synergy_mode.index();

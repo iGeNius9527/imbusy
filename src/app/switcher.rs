@@ -13,6 +13,7 @@ pub struct SwitcherSession {
     pub committed_theme_idx: usize,
     pub committed_mission_idx: usize,
     pub committed_scene_idx: usize,
+    pub demo_mode: crate::collab::DisplayMode,
     pub committed_persona_idx: usize,
     pub committed_layout_idx: usize,
     pub target_worker_idx: usize,
@@ -28,6 +29,7 @@ impl SwitcherSession {
             committed_theme_idx: app.theme_idx,
             committed_mission_idx: app.sim.mission_idx,
             committed_scene_idx: app.current_scene().index(),
+            demo_mode: app.synergy_mode.display_mode(),
             committed_persona_idx: app.sim.workers[focused].persona_idx,
             committed_layout_idx: app.layout_mode.index(),
             target_worker_idx: focused,
@@ -49,6 +51,10 @@ impl SwitcherSession {
 
     pub fn switch_tab(&mut self, next_tab: SwitcherTab) {
         self.active_tab = next_tab;
+        if next_tab == SwitcherTab::Scenes {
+            self.demo_mode =
+                super::CollabViewHandle::from_index(self.committed_view_idx).display_mode();
+        }
         self.cursor = self.default_cursor_for_tab(next_tab);
     }
 

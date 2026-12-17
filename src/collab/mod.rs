@@ -41,7 +41,7 @@ use crate::{
 };
 
 pub use task::{TaskPriority, TaskTicket, project_task_tickets};
-pub use view::{CollabPerspective, CollabStageLayout, CollabView};
+pub use view::{CollabPerspective, CollabStageLayout, CollabView, DisplayMode};
 pub use workflow::{WorkflowPortNode, WorkflowStageColumn, project_workflow_columns};
 
 /// High-level workflow lane enabling Kanban boards, swimlanes, and state-machine UIs

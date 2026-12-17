@@ -31,7 +31,15 @@ pub fn map_key_event(
 
     // 1. Interactive Studio Switcher modal keymap
     if let Some(tab) = switcher_tab {
+        use crate::collab::DisplayMode;
         return match key.code {
+            KeyCode::Char('w') if tab == SwitcherTab::Scenes => {
+                Some(AppAction::ChooseDemoMode(DisplayMode::Kanban))
+            }
+            KeyCode::Char('u') if tab == SwitcherTab::Scenes => {
+                Some(AppAction::ChooseDemoMode(DisplayMode::Explore))
+            }
+            KeyCode::Char('b') if tab == SwitcherTab::Scenes => Some(AppAction::SwitchMode),
             KeyCode::Esc | KeyCode::Char('s') | KeyCode::Char('q') | KeyCode::Char('/') => {
                 Some(AppAction::EscapeOrCancel)
             }

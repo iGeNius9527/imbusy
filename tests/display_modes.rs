@@ -356,3 +356,108 @@ fn empty_review_filter_never_opens_an_invisible_card_and_can_receive_new_work() 
     }
     panic!("no card reached review");
 }
+
+#[test]
+fn demo_picker_stages_mode_until_commit_and_reuses_the_live_cast() {
+    use imbusy::collab::DisplayMode;
+    let mut a = start(&["--scene", "rush", "--cue", "replay", "--mode", "explore"]);
+    tap(&mut a, ' ');
+    a.dispatch(AppAction::FocusPane(6));
+    let original = a.render_svg_snapshot(144, 40);
+    tap(&mut a, 'e');
+    tap(&mut a, 'b');
+    assert_eq!(a.switcher.as_ref().unwrap().demo_mode, DisplayMode::Kanban);
+    key(&mut a, KeyCode::Down);
+    key(&mut a, KeyCode::Esc);
+    assert_eq!(original, a.render_svg_snapshot(144, 40));
+    for (w, h) in [(40, 14), (80, 24), (154, 42)] {
+        tap(&mut a, 'e');
+        let menu = render(&mut a, w, h);
+        assert!(menu.contains("w  Kanban") && menu.contains("u  Explore"));
+        for mode in [DisplayMode::Explore, DisplayMode::Kanban] {
+            let action = AppAction::ChooseDemoMode(mode);
+            let target = (0..h)
+                .flat_map(|y| (0..w).map(move |x| (x, y)))
+                .find(|&(x, y)| a.hit_map.hit_test_action(x, y) == Some(action))
+                .unwrap();
+            a.dispatch(a.hit_map.hit_test_action(target.0, target.1).unwrap());
+            assert_eq!(a.switcher.as_ref().unwrap().demo_mode, mode);
+        }
+        key(&mut a, KeyCode::Enter);
+        assert_eq!(a.synergy_mode, SynergyMode::Kanban);
+        assert_eq!(a.focused, 6);
+        assert!(a.atlas.as_ref().unwrap().recovery().is_some());
+        tap(&mut a, 'u');
+        assert_eq!(a.render_svg_snapshot(144, 40), original);
+    }
+    tap(&mut a, 'e');
+    tap(&mut a, 'w');
+    key(&mut a, KeyCode::Down);
+    key(&mut a, KeyCode::Enter);
+    assert_eq!(a.synergy_mode, SynergyMode::Kanban);
+    assert_eq!(a.sim.current_mission().id, "store-video");
+    assert_eq!(a.sim.workers.len(), 3);
+    tap(&mut a, 'e');
+    tap(&mut a, 'u');
+    key(&mut a, KeyCode::Down);
+    key(&mut a, KeyCode::Enter);
+    assert_eq!(a.synergy_mode, SynergyMode::World);
+    assert_eq!(a.sim.current_mission().id, "order-service");
+}
+
+#[test]
+fn changing_the_opening_project_never_changes_the_simulation() {
+    for mode in ["kanban", "explore"] {
+        for demo in &SCENES {
+            for (index, &mission) in demo.projects.iter().enumerate() {
+                let mut first = start(&["--mode", mode, "--scene", demo.id]);
+                first.dispatch(AppAction::FocusProject(index));
+                let mut direct = start(&["--mode", mode, "--scene", demo.id, "--mission", mission]);
+                same_work(&first, &direct);
+                for _ in 0..200 {
+                    first.advance(125);
+                    direct.advance(125);
+                }
+                same_work(&first, &direct);
+            }
+        }
+    }
+    let a = start(&["--mode", "kanban", "--mission", "pick-wave"]);
+    let b = start(&["--mode", "explore", "--mission", "pick-wave"]);
+    same_work(&a, &b);
+    assert_eq!(a.atlas.unwrap().active(), 3);
+}
+
+#[test]
+fn explicit_mode_and_agent_ranges_override_presets_without_overriding_each_other() {
+    let path = std::env::temp_dir().join(format!("imbusy-mode-{}.toml", std::process::id()));
+    std::fs::write(&path, "mode='kanban'\nscene='parallel'\nmax_agents=4\n").unwrap();
+    let cfg = |args: &[&str]| {
+        let cli = CliArgs::parse_from(
+            ["imbusy", "--seed", "42", "--config", path.to_str().unwrap()]
+                .into_iter()
+                .chain(args.iter().copied()),
+        );
+        ResolvedConfig::load(&cli).unwrap()
+    };
+    let file = App::from_config(cfg(&[]));
+    assert_eq!(file.synergy_mode, SynergyMode::Kanban);
+    assert!(file.sim.workers.len() <= 4);
+    assert_eq!(file.atlas.unwrap().scene.id, "parallel");
+    let cli = cfg(&[
+        "--max-agents",
+        "20",
+        "--mode",
+        "explore",
+        "--scene",
+        "software",
+    ]);
+    assert!(!cli.use_scene_size && cli.max_agents == 20);
+    let cli = App::from_config(cli);
+    assert_eq!(cli.synergy_mode, SynergyMode::World);
+    assert_eq!(cli.sim.current_mission().id, "order-service");
+    let legacy = App::from_config(cfg(&["--board", "stories"]));
+    assert_eq!(legacy.synergy_mode, SynergyMode::Stories);
+    std::fs::remove_file(path).unwrap();
+    assert!(CliArgs::try_parse_from(["imbusy", "--mode", "kanban", "--board", "world"]).is_err());
+}

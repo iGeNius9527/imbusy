@@ -4,6 +4,26 @@ use crate::theme::ThemePalette;
 
 use super::CollabSnapshot;
 
+/// Two ways to read the same live work. The lower-level --board option
+/// remains available for focused reports and existing scripts.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum, serde::Deserialize, serde::Serialize,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum DisplayMode {
+    Kanban,
+    Explore,
+}
+
+impl DisplayMode {
+    pub fn board(self) -> &'static str {
+        match self {
+            Self::Kanban => "kanban",
+            Self::Explore => "world",
+        }
+    }
+}
+
 /// Declares how a [`CollabView`] shares the terminal stage with the selected team.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CollabStageLayout {

@@ -8,25 +8,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-/// Two ways to read the same live work. The lower-level --board option
-/// remains available for focused reports and existing scripts.
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum, serde::Deserialize, serde::Serialize,
-)]
-#[serde(rename_all = "lowercase")]
-pub enum DisplayMode {
-    Kanban,
-    Explore,
-}
-
-impl DisplayMode {
-    pub fn board(self) -> &'static str {
-        match self {
-            Self::Kanban => "kanban",
-            Self::Explore => "world",
-        }
-    }
-}
+pub use crate::collab::DisplayMode;
 
 /// Command-line options for the offline multi-agent terminal simulator.
 #[derive(Debug, Clone, Parser)]
@@ -34,7 +16,7 @@ impl DisplayMode {
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Follow a simulated team from assignment to delivery. Try --scene software for a development board or --showcase --seed 42 to tour all five demos. Everything runs offline."
+    long_about = "Pick a demo with --scene and a display with --mode. Try --scene software --mode kanban or --scene rush --mode explore. Press b to switch views on the same task, or e to choose a demo. Everything runs offline."
 )]
 pub struct CliArgs {
     /// Language for the demo boards, task names and project descriptions.
@@ -45,13 +27,13 @@ pub struct CliArgs {
     #[arg(short = 'n', long = "agents")]
     pub agents: Option<usize>,
 
-    /// Minimum random task panes opened on startup / re-roll (default: 2).
-    #[arg(long = "min-agents", default_value_t = 2)]
-    pub min_agents: usize,
+    /// Override the demo team size with a random range. Minimum defaults to 2.
+    #[arg(long = "min-agents")]
+    pub min_agents: Option<usize>,
 
-    /// Maximum random task panes opened on startup / re-roll (default: 20).
-    #[arg(long = "max-agents", default_value_t = 20)]
-    pub max_agents: usize,
+    /// Maximum number of agents for a random team. Defaults to 20.
+    #[arg(long = "max-agents")]
+    pub max_agents: Option<usize>,
 
     /// Multi-pane tiling strategy (`bento`, `grid`, `spotlight`, or any registered strategy).
     #[arg(short = 'l', long = "layout")]
