@@ -496,3 +496,22 @@ fn a_custom_project_uses_its_own_title_and_goal_in_both_modes() {
     tap(&mut a, 'n');
     assert_eq!(a.atlas.unwrap().scene.id, "simple");
 }
+
+#[test]
+fn checkout_metrics_focus_their_project_in_both_languages() {
+    for cue in ["fork", "replay", "release"] {
+        for code in ["en", "zh"] {
+            let mut a = start(&[
+                "--scene", "rush", "--mode", "explore", "--lang", code, "--cue", cue,
+            ]);
+            render(&mut a, 154, 42);
+            let targets = (0..154)
+                .filter_map(|x| match a.hit_map.hit_test_action(x, 3) {
+                    Some(AppAction::FocusProject(p)) => Some(p),
+                    _ => None,
+                })
+                .collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(targets, (0..6).collect());
+        }
+    }
+}

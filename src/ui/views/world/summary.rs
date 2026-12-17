@@ -88,6 +88,7 @@ impl Tree<'_> {
         r: Rect,
         t: &ThemePalette,
         b: CheckoutProgress,
+        hits: &mut UiHitMap,
     ) {
         use crate::sim::atlas::ORDER_COUNT;
         let l = self.lang;
@@ -106,18 +107,30 @@ impl Tree<'_> {
                 bold(t.warn),
             );
         }
-        for (title, value) in [
-            (l.pick("Stock", "备货"), b.reserved),
-            (l.pick("Paid", "付款"), b.authorized),
-            (l.pick("Packed", "打包"), b.packed),
-            (l.pick("Picked up", "揽件"), b.tracked),
-            (l.pick("Notified", "已通知"), b.notified),
+        // Counts belong to the team that produced the result. Keep their
+        // links live while a pending count is still shown as an ellipsis.
+        let mut link = |id: &str, start: usize, width: usize| {
+            if let Some(i) = self.atlas.projects.iter().position(|p| p.mission.id == id) {
+                hits.register(
+                    Rect::new(r.x + start as u16, r.y, width as u16, 1),
+                    AppAction::FocusProject(i),
+                );
+            }
+        };
+        link("order-hub", 0, line.width());
+        for (id, title, value) in [
+            ("stock-hold", l.pick("Stock", "备货"), b.reserved),
+            ("pay-guard", l.pick("Paid", "付款"), b.authorized),
+            ("pick-wave", l.pick("Packed", "打包"), b.packed),
+            ("label-desk", l.pick("Picked up", "揽件"), b.tracked),
+            ("ship-notice", l.pick("Notified", "已通知"), b.notified),
         ] {
             let count = value.map_or_else(|| "…".to_owned(), count_text);
             let text = format!("{title} {count}");
             if line.width() + right.width() + display_width(&text) + 1 > r.width as usize {
                 continue;
             }
+            link(id, line.width(), display_width(&text));
             line.push_span(Span::styled(
                 text,
                 if value.is_some() {

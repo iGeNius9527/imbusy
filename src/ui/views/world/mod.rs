@@ -214,7 +214,7 @@ pub fn render_workspace(
         top += 1;
     }
     if extended && let Some(batch) = atlas.checkout() {
-        tree.checkout(frame, row(area, top), ctx.theme, batch);
+        tree.checkout(frame, row(area, top), ctx.theme, batch, hits);
         top += 1;
     }
     let bottom = area.height - 1;
