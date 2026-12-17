@@ -1,167 +1,56 @@
-# Architecture Overview
+# How imbusy displays a running demo
 
-`imbusy` is an offline Rust simulation. [`ratatui`](https://ratatui.rs/) draws the terminal and [`crossterm`](../src/terminal.rs) handles input and terminal restoration. All patches, commands and deliveries are data for the display.
+`imbusy` is an offline Rust simulation. Every patch, check, payment and delivery is display data. [Ratatui](https://ratatui.rs/) draws the terminal. [Crossterm](../src/terminal.rs) handles input and terminal restoration. Interactive playback, SVG exports and the benchmark advance the same application clock.
 
-## From simulation to screen
+## Demos and views
 
-1. [`App::advance`](../src/app/atlas.rs) advances the same clock for interactive playback, benchmarks and SVG exports. A standalone board runs one [`Simulation`](../src/sim/mod.rs). Opening World Tree connects six live projects. Each team owns its dependency graph, workers, seeded random stream and event bus. They share an immutable mission catalog.
-2. [`Atlas::tick`](../src/sim/atlas.rs) steps every team against the same set of incoming files before processing new deliveries. A designated gate publishes a numbered revision. A small team without that gate publishes at its last gate. The file spends three simulated seconds in transit. A receiver can finish local work during that time, but needs a fresh revision to merge. A route holds one outstanding revision. The simulation keeps the last 24 delivery events.
-3. The selected team always lives in `App.sim`. [Changing projects](../src/app/atlas.rs) swaps complete simulations, including scrollback and pending messages. Other boards display the selected team while its partners keep working. A switcher preview uses temporary teams so cancelling it keeps a standalone simulation independent.
-4. [`CollabSnapshot`](../src/collab/mod.rs) projects the selected team's tasks, dependency edges and stage progress. [`AtlasSnapshot`](../src/collab/atlas.rs) adds six summaries and the delivery routes. The displayed percentage averages worker progress and reserves the last percent for the merge. Automatic focus prioritizes a failed check, an arriving dependency, the active gate and then other active work.
-5. [`WorldTree::project`](../src/collab/world.rs) groups the summaries by organization and counts each branch’s incoming, accepted and outgoing deliveries. Projects can share a root without exchanging files. Only declared routes create arcs. The most relevant exchange for the selected project drives the highlighted file row and the summary below the roots.
-6. [World Tree](../src/ui/views/world/mod.rs) lays out six stable branch tips on [a Braille canvas](../src/ui/views/world/canopy.rs). Each cell has two by four dots. The [file paths](../src/ui/views/world/canopy/paths.rs) carry pulses in the delivery direction and reverse during a rollback. The labels, dots, routes and click targets use the same coordinates. Very small windows use a compact project list.
-7. [Story Tree](../src/ui/views/god_of_stories.rs) chooses `CollabStageLayout::TaskTree` above eight agents or when three or more workers would exceed the space available for panes. Each task remains selectable and `Enter` opens its report. World Tree always uses the full stage.
-
-Keyboard and mouse events become [`AppAction`](../src/action.rs) values. The renderer rebuilds the hit map on every frame and isolates modal controls from the board beneath them. [`make bench`](../examples/bench_resource.rs) measures 2,000 frames for a single team, the Meridian tour and the cross-scene showcase using an in-memory terminal. Its timings exclude terminal I/O.
-
-## Scenes and release barriers
-
-The [scene registry](../src/content/atlas/scenes.rs) defines the six projects, warm-up times, camera order, routes and possible incidents in each scene. Meridian ships independent releases. In the other four scenes, a relay needs every input and a completed local merge before it can publish. A shipped team waits for the rest of the cast. After the final release the simulation keeps the outcome on screen for 4.5 simulated seconds, then starts a new round or moves on in showcase mode.
-
-A [delivery](../src/sim/atlas/delivery.rs) carries its revision and attempt number. A bad exposure goes back to the sender for a rebuild. Replay and resync validate a complete set at the receiver. Rollback withdraws every input to the affected team and sends the same revisions again. The owner hands the work to a reviewer halfway through the repair. The [checklist](../src/ui/views/world/handoffs.rs) and zoomed report keep this work separate from the original local task.
-
-The [camera](../src/app/atlas.rs) can tour on a fixed timer or follow forks and joins, prioritizing live repairs until release. A fork starts when a producer opens the first of multiple outbound routes. A join needs a newly accepted file and a complete, valid input set. Rejected receipts and revoked inputs cannot count toward a join. A cue advances the six simulations in 50 ms steps to the matching event, preserving history and pause state. Switching between teams in a scene preserves all six sessions. Confirming a scene selection starts a fresh cast.
-
-## Read-only task reports
-
-`AgentWorker::chrome_telemetry` supplies the live dependency, the task’s elapsed time and the visible portion of its bounded event history. A new command clears the previous result until its own outcome is available. A waiting report shows the upstream owner’s progress. The live board counts the same edits as the report at the end of the log.
-
-The report ID selects a summary. `EventFormat` selects how actions are printed. The same renderer draws split panes, focused reports and SVG exports. The `patch` report pairs removed and added lines when there are at least 78 columns for the log. Narrower panes retain the line numbers and signs.
-
-## Strictly Acyclic Layer Diagram
+A **scene** defines the projects and their relationships. A **mission** defines one project's goal and work. A **mode** selects how to display the current scene. Picking another mode preserves the teams, clock, selection and delivery history. Selecting another demo starts that scene with its own team sizes unless the caller requested an override.
 
 ```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Layer 5: Application Controller & Config (`src/app/`, `src/config.rs`)      │
-│   • `App::dispatch(AppAction)` unidirectional reducer & dirty-flag loop     │
-│   • `SwitcherSession` non-destructive live preview & `Esc` rollback         │
-│   • `keymap.rs` stateless `KeyEvent` / `MouseEvent` -> `AppAction` mapper   │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ (one-way)
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Layer 4: Presentation, Pluggable Views & Hit-Map (`src/ui/`)                │
-│   • `UiFrameContext` + `UiHitMap` (clickable header/footer pills & modals)  │
-│   • `views/` (`BUILTIN_COLLAB_VIEWS`: World, Stories, Book, Kanban…)        │
-│   • `loom/` (`VectorCrtCanvas` reusable 2x4 High-PPI CRT/Plotter engine)    │
-│   • `switcher.rs` (6-tab Studio Switcher), `transcript.rs`, `highlight.rs`  │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ (one-way)
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Layer 3: UI-Agnostic Collaboration Projection (`src/collab/`)               │
-│   • `CollabSnapshot::capture(&sim, focused)` (computed once per frame)      │
-│   • `CollabNode` (`NodeLifecycle`, `FlowLane`, `topological_depth`)         │
-│   • `CausalEdge` (`Dormant`, `Growing < 0.85`, `Sprinting -> 1.0`, `Locked`)│
-│   • `CollabView` trait & `CollabStageLayout` stage negotiation              │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ (one-way)
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Layer 2: Pure Headless Causal Simulation (`src/sim/` — zero UI/Theme deps!) │
-│   • `SprintDag` (G1..G5 key-node gates), `AsymptoticProgress`, `SynergyBus` │
-│   • `AgentWorker` state machine & fixed-capacity `TranscriptRow` ring buffer│
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ (one-way)
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Layers 0–1: Leaf Foundations (`util`, `content`, `theme`, `agents`,         │
-│                               `layout`, `action`, `cli`)                    │
-│   • `theme/`: 8 Dark & Light palettes + WCAG ~6:1 `adapt_accent`            │
-│   • `layout/`: `TilingStrategy` trait & `BUILTIN_LAYOUTS`                   │
-│   • `agents/`: 12 coding and 4 creative reports for simulated task events   │
-│   • `content/`: `CodeLang`, 38 missions, polyglot code/diff/RFC `.rodata`   │
-└─────────────────────────────────────────────────────────────────────────────┘
+scene + seed + team sizes
+           |
+           v
+      App::advance  --->  team simulations and shared deliveries
+                                      |
+                                      v
+                       CollabSnapshot + AtlasSnapshot
+                               /             \
+                  Kanban cards               Explore
+                                  World Tree + Story Tree
 ```
 
-## Module Topology
+- [Settings](../src/config.rs) resolve explicit CLI selections, TOML and defaults. [The demo catalog](../src/content/atlas/scenes.rs) declares one to six projects, warm-up times, handoffs and tour order. Some projects appear in multiple demos. `Atlas::for_scene` keeps the selected scene when the same order team works independently or exchanges files.
+- [DisplayMode](../src/collab/view.rs) maps Kanban and Explore to renderer IDs. The lower-level `--board` interface exposes specialized layouts for compatibility. A [custom mission](../examples/custom_mission.toml) can be inspected on its own in both main modes.
+- [The application](../src/app/atlas.rs) keeps the selected team in `App.sim`. Switching projects swaps whole simulations, preserving pending messages and scrollback. Other teams continue working while one project is selected. The demo picker stages its choice of mode and scene until the user confirms.
+- [Language](../src/content/demo.rs) supplies English and Chinese project labels, names, task descriptions and evidence. Stable mission IDs, worker slots and file names keep the selection intact when labels change. Internal identifiers are useful for lookup and reproducibility.
 
-```text
-src/
-├── main.rs              # Thin binary entrypoint, terminal & `--dump-svg` dispatch
-├── catalog.rs           # `--list` overview, scene routes and mission tasks
-├── lib.rs               # Library root for integration tests & benchmarks
-├── action.rs            # `AppAction`, `SwitcherTab`, `SwitchToast` & `UiHitMap` hit-testing
-├── cli.rs               # Pure declarative Clap CLI flags (zero internal module imports)
-├── config.rs            # Registry-validated TOML + `--use-cwd` + CLI configuration loader
-├── terminal.rs          # RAII raw-mode/alt-screen guard + panic recovery hook
-├── util/
-│   └── mod.rs           # Layer-0 Unicode display-width, truncation & path helpers
-├── app/
-│   ├── mod.rs           # `App` state reducer (`dispatch`), polarity memory & event loop
-│   ├── atlas.rs         # Simulation clock, event cues, camera and team selection
-│   ├── keymap.rs        # Stateless keyboard & mouse -> `AppAction` translator
-│   └── switcher.rs      # `SwitcherSession` live-preview & rollback state machine
-├── collab/
-│   ├── mod.rs           # `CollabSnapshot`, `CollabNode` (modality + logical_distance), `CausalEdge`
-│   ├── atlas.rs         # Project summaries, worker status, lead task and delivery state
-│   ├── world.rs         # Roots, branches, receipts and active exchange
-│   ├── task.rs          # ★ Task-Centric Lens (`TaskTicket`, `P0..P2`, named dependencies, SP burnup)
-│   ├── workflow.rs      # ★ Workflow-Centric Lens (`WorkflowStageColumn`, typed I/O modality ports)
-│   └── view.rs          # `CollabView` trait & `CollabPerspective` (`StoryTree`/`Task`/`Workflow`)
-├── theme/
-│   ├── mod.rs           # `ALL_THEMES` registry & Light/Dark polarity lookup helpers
-│   └── palette.rs       # `ThemePalette` (`is_light`, `adapt_accent`, `pill_fg_on`)
-├── layout/
-│   ├── mod.rs           # `TilingStrategy` trait, `BUILTIN_LAYOUTS` & spatial navigation
-│   ├── bsp.rs           # Asymmetric Binary Space Partitioning (Bento BSP)
-│   ├── grid.rs          # Hole-free ragged matrix tiler (Swarm Grid)
-│   └── spotlight.rs     # Lead-Architect master viewport + N-1 swarm grid
-├── agents/
-│   ├── mod.rs           # `PersonaSpec` & `find_persona_index` registry lookup
-│   ├── catalog.rs       # 12 engineering and 4 creative reports
-│   ├── chrome.rs        # Session telemetry, shared colors and cell-width helpers
-│   └── chrome/          # Report summaries, transfer meters and event formats
-├── content/
-│   ├── atlas.rs         # Meridian, role definitions and catalog lookup
-│   ├── atlas/scenes.rs  # Five casts, delivery routes and scripted incidents
-│   ├── atlas/scenes/    # Four sets of six projects with 24 assignments each
-│   ├── atlas/reports.rs # Per-role files and checks
-│   ├── tasks.rs         # Mission-specific short names, task titles and retry scenarios
-│   ├── modality.rs      # ★ `AgentModality` (Code/Text/Image/Video/Audio) & `ModalityTelemetry`
-│   ├── multimodal.rs    # ★ Screenplay, diffusion keyframe, cinema shot & audio stem corpus
-│   ├── lang.rs          # `CodeLang` enum (13 languages & formats)
-│   ├── missions.rs      # 30 scene projects and eight standalone missions
-│   ├── snippets.rs      # Idiomatic code & unified diff blocks
-│   ├── docs.rs          # RFCs, ADRs, ASCII diagrams & benchmark tables
-│   └── thoughts.rs      # Reasoning traces, verification commands & self-healing fixes
-├── sim/                 # Pure headless simulation (zero `ratatui` or `theme` imports!)
-│   ├── mod.rs           # `Simulation` coordinator & team/mission mutators
-│   ├── atlas.rs         # Teams, delivery routing, release barriers and rounds
-│   ├── atlas/delivery.rs # Version, repair timing, owner and retry state
-│   ├── dag.rs           # Multi-wave causal `SprintDag` (`G1..G5`)
-│   ├── progress.rs      # Zeno exponential-asymptotic progression + completion sprint
-│   ├── rng.rs           # Deterministic Xoshiro256++ PRNG
-│   ├── bus.rs           # `SynergyBus` handoff packets, convergence bundles & `StoryBeat` chronicle
-│   └── worker.rs        # `AgentWorker` causal state machine & semantic ring buffer
-└── ui/
-    ├── mod.rs           # Single-snapshot `render_workspace` stage compositor
-    ├── context.rs       # Read-only `UiFrameContext` & `SwitcherModalView`
-    ├── switcher.rs      # ★ Interactive 6-Tab In-App Studio Switcher Modal
-    ├── header.rs        # Command Deck, clickable Switcher pills & sprint timeline
-    ├── overlays.rs      # Help and task report catalog
-    ├── pane.rs          # Task title, state, activity log and handoff progress
-    ├── transcript.rs    # Converts `AgentWorker` semantic rows into styled Ratatui lines
-    ├── highlight.rs     # Zero-regex single-pass lexical code/diff/Markdown highlighter
-    ├── svg_export.rs    # Vector-exact headless SVG exporter (`--dump-svg`)
-    ├── loom/            # Reusable High-PPI `2x4` Subpixel Vector Graphics Engine
-    │   ├── mod.rs
-    │   ├── vector_canvas.rs # Public `VectorCrtCanvas` (CRT Phosphor & Plotter Vellum)
-    │   ├── spine_canvas.rs  # Vertical Chrono-Loom Spine curve layout
-    │   └── dag_canvas.rs    # Panoramic Topological DAG curve layout
-    └── views/           # 9 registered views
-        ├── mod.rs               # `BUILTIN_COLLAB_VIEWS` registry + clickable footer ribbon
-        ├── world/               # [Projects  ] World Tree (`u`, default)
-        │   ├── canopy.rs        # Project limbs, agent rings and shared roots
-        │   ├── canopy/          # File paths and animated sky motifs
-        │   ├── labels.rs        # Project status, handoff and worker summary
-        │   └── routes.rs        # Delivery rows and junction markers
-        ├── god_of_stories.rs    # [Story-Tree] Sprint dependency tree (`y`)
-        ├── loom_spine.rs        # [Story-Tree] Dual-page Book Spine + vertical Vector Loom
-        ├── observatory.rs       # [Story-Tree] Widescreen Topological Observatory (`g`)
-        ├── kanban_flow.rs       # [Issues    ] 4-Column Agile Sprint Kanban Flow (`w`)
-        ├── jira_matrix.rs       # [Issues    ] Sprint Issue & Blocker Matrix (`i`)
-        ├── workflow_pipeline.rs # [Workflow  ] Multi-Modal Node & Port Pipeline (`f`)
-        ├── dock_ledger.rs       # [Story-Tree] Right-Docked Ops Sidebar
-        └── minimal_swarm.rs     # [Swarm     ] Pure Wall-to-Wall Split Agent Terminals
-```
+## From an order to a shipment
+
+1. [Team simulations](../src/sim/mod.rs) own a task graph, workers, a seeded random stream and an event bus. An upstream task unblocks its dependents. A failed check sends work back to its owner. [Release review](../src/sim/review.rs) can ask the author for evidence and check the revision again. A single-member team uses an automated check.
+2. [Atlas](../src/sim/atlas.rs) advances all teams against the same incoming state, then processes deliveries. A route publishes after the specified stage, or the last available stage on smaller teams. Downstream work may proceed locally while its inputs are in transit. A merge needs the required valid receipts and a completed local review.
+3. A [delivery](../src/sim/atlas/delivery.rs) tracks a revision, the attempt and any active repair. There is one outstanding revision per route. Transit takes three simulated seconds. A replay checks the received records again. A rebuild goes back to the sender. Repair and verification have identifiable owners. Only accepted inputs count toward a join.
+4. In `rush` a [seeded batch](../src/sim/atlas/fulfillment.rs) tracks individual orders. The warehouse matches paid order IDs against reservations. A duplicate receipt cannot create another package. Customer notices depend on both the packed list and tracking numbers. The summary reveals the quantities as the teams validate them.
+5. Shipped teams wait for the other participants. The completed outcome remains visible for 4.5 simulated seconds. The next round can change the checks and repairs. Showcase moves to the next demo. [Event navigation](../src/app/atlas.rs) advances the same simulation to a cue, preserving the pause state.
+
+The [fulfillment tests](../tests/fulfillment.rs) exercise the order counts and recovery sequence. [Release review tests](../tests/release_review.rs) cover the approval path. [Scene tests](../tests/scene_simulation.rs) exercise the different relationships.
+
+## One selected task
+
+[CollabSnapshot](../src/collab/mod.rs) describes the active team, tasks, dependency edges and stage progress. [AtlasSnapshot](../src/collab/atlas.rs) adds project summaries and delivery routes. [Assignment](../src/collab/work.rs) resolves the work a person is doing now, including intake, repair and review duties. This keeps the ordinary task and the temporary duty from appearing as two unrelated cards.
+
+| Reader | Projection and renderer |
+| --- | --- |
+| Kanban | [Board](../src/collab/board.rs) puts each included worker in one lane. Filtering, windowing and arrow keys share that order. [Cards](../src/ui/views/kanban_flow/cards.rs) and the selected task detail expose type, owner and blockers. |
+| Explore, left | [WorldTree](../src/collab/world.rs) groups projects by company. Only declared routes create dependencies. [The renderer](../src/ui/views/world/mod.rs) ties project names, delivery endpoints and shipment counts to selectable teams. |
+| Explore, right | [The linked layout](../src/ui/views/world/explore.rs) draws the current team's [Story Tree](../src/ui/views/god_of_stories.rs) in the same frame. Narrow windows compact the project list. Task labels and selection survive the change of layout. |
+| Search and tracing | [The search index](../src/collab/inbox.rs) covers all teams. [Navigation](../src/app/work.rs) follows sender and recipient, review partners or the local dependency path. |
+
+Keyboard and mouse events become [AppAction](../src/action.rs) values. The hit map is rebuilt each frame. A modal takes precedence over the workspace underneath it. [Mode tests](../tests/display_modes.rs) compare the selected task across switches, filters, clicks and resizing.
+
+## Reports and reproducible previews
+
+`AgentWorker::chrome_telemetry` supplies dependencies, elapsed time and the visible portion of bounded history. A new command clears the previous outcome until a result arrives. Scrolling back hides later results. [Reports](../src/agents/catalog.rs) select a summary, and `EventFormat` determines how the event log reads. The same renderers support tiles, a focused report and SVG exports.
+
+`make preview` uses the repository configuration and a fixed seed. Compare the [software board](../assets/preview.svg) with the [same frame in Explore](../assets/preview-blocked.svg). [The benchmark](../examples/bench_resource.rs) renders 2,000 frames per case to an in-memory terminal. It compares a single team and the same multi-project tour in each mode. Terminal I/O is excluded.
+
+See [Extending imbusy](EXTENDING.md) for the registries and [Contributing](../CONTRIBUTING.md) for validation and publication checks.

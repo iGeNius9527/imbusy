@@ -9,7 +9,7 @@ A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../
 - `snapshot.nodes` and `snapshot.edges` describe a dependency graph. [VectorCrtCanvas](../src/ui/loom/vector_canvas.rs) draws curves at two by four dots per cell.
 - `project_task_tickets` supplies issue keys, priorities, estimates and blocking dependencies.
 - `project_workflow_columns` groups tasks by stage and exposes typed inputs and outputs.
-- `snapshot.atlas` contains six project summaries and their deliveries on the World Tree board. [`WorldTree::project`](../src/collab/world.rs) derives organization roots and the exchange to highlight.
+- `snapshot.atlas` contains summaries and deliveries for the current scene. A scene has one to six projects. [`WorldTree::project`](../src/collab/world.rs) derives organization roots and the exchange to highlight.
 
 ### Register a collaboration view
 
@@ -60,7 +60,7 @@ A [collaboration view](../src/collab/view.rs) renders a read-only [snapshot](../
 
 3. Add the new handle to [`CollabViewHandle::ALL`](../src/app/mod.rs) and adjust the view count in [the headless tests](../tests/headless_render.rs). Check the key against [the workspace keymap](../src/app/keymap.rs) and existing view shortcuts. Update the board names in the CLI help and the two READMEs.
 
-Try `--board swimlane` or `--board lanes`, then check the view in `--list` and the `s` switcher. Use `b` or `B` to cycle through views. The optional `quick_toggle_key` must be unique. World Tree uses `u`.
+Try `--board swimlane` or `--board lanes`, then check the view in `--list` and the `s` switcher. Use `B` to cycle backward through the full catalog. Reserve `b`, `w` and `u` for switching between the two main modes and `f` for filtering Kanban. An optional `quick_toggle_key` must be unique and reachable through the keymap.
 
 ## 2. Adding a New Terminal Tiling Strategy (`TilingStrategy`)
 
@@ -90,34 +90,35 @@ Start with a question the report answers, such as which check is holding up deli
 
 ## 5. Adding a Custom Startup Mission via TOML (No Recompile)
 
-Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. See [the custom mission example](../examples/custom_mission.toml). Press `s` then `3` to find the mission. To run it alongside the built-in partners, use `--board world --config examples/custom_mission.toml`. It occupies the independent slot without adding any delivery requirements.
+Create `~/.config/imbusy/config.toml` or pass `--config path/to/mission.toml`. See [the custom mission example](../examples/custom_mission.toml). Press `s` then `3` to find the mission. Use `--config examples/custom_mission.toml --mode explore` to see the same library team as a tree. Custom projects use their own goal and milestones. Their teams have no built-in trading partners.
 
-## 6. Editing World Tree scenes
+## 6. Editing the five demos
 
-Each [scene](../src/content/atlas/scenes.rs) assigns six numbered projects to fixed branch tips. Matching company names share a root. Only declared file routes create dependencies. Each scene sets the tour order, warm-up times, animated motif and delivery routes. Use `imbusy --list --scene cutover` to inspect an example.
+A scene picks an ordered subset of missions, a recommended team size, a warm-up, a tour order and any file routes. Project IDs stay internal when a friendly label is available. Reuse the same mission across scenes when its work is the same. For example, the shop works independently in `parallel`, sends an order list in `handoff` and participates in a shipment in `rush`.
 
-1. Put six project briefs in one module, following [the festival](../src/content/atlas/scenes/festival.rs). Keep project IDs and ticket prefixes unique. Give each of the 24 roles a short name, a full assignment and a matching [file](../src/content/atlas/reports.rs). Inspect a team with `imbusy --list --mission live-cast`.
-2. Connect the zero-based slots with `send(from, to, file, stage)`. Routes must form an acyclic graph. A relay with incoming routes waits for all inputs before exporting. Use a shared final team for a joint release, or follow Meridian for independent projects.
-3. Add `.risk(...)` to a route for a repair. A rebuild runs at the sender. A replay or resync runs at the receiver. Rollback needs multiple incoming files to revoke. Keep incident text short enough for the compact header. Commands and files are simulated.
-4. Register the scene in `SCENES`. For new artwork, extend [sky.rs](../src/ui/views/world/canopy/sky.rs) and [palette.rs](../src/ui/views/world/palette.rs). Check the scene order, expected incident count and task totals in the tests when adding a cast.
-
-Run the integration tests and check the result at 80×24 and 144×40.
+1. Start with the [scene registry](../src/content/atlas/scenes.rs) and the [order system](../src/content/atlas/scenes/software.rs) or [shipping roles](../src/content/atlas/scenes/rush.rs). Give each assignment a plain-language action, owner and concrete result. Keep the default team small and check the full 24-person roster.
+2. Add the English and Chinese [task descriptions](../src/content/demo.rs) and [names](../src/content/demo/people.rs). Use the same slot for one person in both languages. Inspect `--list --mission order-service` and `--list --scene rush --lang zh`.
+3. Declare each route with a producer, receiver, file and publishing stage. Indices refer to that scene's project order. Include only actual dependencies. Verify that a receiver checks the right revision, that recovery has an owner and that teams of one can finish. Changes to shipment quantities belong in [the order model](../src/sim/atlas/fulfillment.rs).
+4. Keep task assignment and current duty in [the shared projection](../src/collab/work.rs). Check the [Kanban lanes](../src/collab/board.rs), [linked trees](../src/ui/views/world/explore.rs) and [task search](../src/collab/inbox.rs) with the same selection and simulation time.
 
 ```sh
 cargo test --locked --test scene_catalog --test scene_simulation --test scene_controls
-cargo test --locked --test atlas_simulation --test world_tree --test world_graph
+cargo test --locked --test atlas_simulation --test fulfillment --test release_review
+cargo test --locked --test display_modes --test world_tree --test world_graph --test kanban --test work_index
 cargo run --release --locked -- --config examples/world.toml --seed 42
 ```
 
-Use `make preview-world` to regenerate the [festival split](../assets/preview-world.svg), [eclipse join](../assets/preview-join.svg) and [rollback](../assets/preview-rollback.svg). Use `make preview` for the full set of SVGs. Check that the project numbers in every file row match the branch tips, the three festival inputs arrive before the join, and rollback clears both receipts.
+## 7. Checking previews
 
-The [scene reel](../assets/scenes.gif) uses `--config config/config.example.toml --board world -n 24 --seed 42 --theme ink --width 144 --height 40`. Each segment runs for 32 frames. Start `--advance-ms` at the value shown, add 100 ms per frame and export with `--dump-svg`. Play the resulting frames at 10 FPS.
+Run `make preview-world` to regenerate the [split](../assets/preview-world.svg), [join](../assets/preview-join.svg) and [duplicate receipt](../assets/preview-replay.svg). Run `make preview` for all SVGs. Check English and Chinese at 80 × 24 and 144 × 40. Confirm that the same selection links the company, project, person and file in both modes.
 
-| Scene | Selection | Start (ms) |
-| --- | --- | ---: |
-| `festival` | `--cue fork` | 350 |
-| `eclipse` | `--cue join` | 0 |
-| `meridian` | `--mission night-rail` | 6200 |
-| `cutover` | `--cue rollback` | 1100 |
-| `cutover` | `--cue rollback` | 7200 |
-| `skyward` | `--cue release` | 0 |
+The [English reel](../assets/imbusy.gif) and [Chinese reel](../assets/scenes.gif) use frames exported with `--config config/config.example.toml --seed 42 --width 144 --height 40` and `--lang en` or `--lang zh`. Use `--dump-svg` per frame. The table gives the first and last `--advance-ms` offsets, inclusive. Advance by 100 ms per frame at 10 FPS, hold the marked frames, and encode the GIF at 8 FPS.
+
+| Demo | Mode | Extra flags | Offsets in ms |
+| --- | --- | --- | --- |
+| `software` | `kanban` | | 200–2,100, then hold for 6 frames |
+| `software` | `explore` | | Hold 2,100 for 6 frames, then 2,200–4,600 |
+| `software` | `kanban` | | 4,600–7,200 |
+| `rush` | `explore` | `--cue fork` | 0–2,900 |
+| `rush` | `explore` | `--cue replay -n 24` | 200–2,100 |
+| `rush` | `kanban` | `--cue replay -n 24` | Hold 2,100 for 7 frames, then 2,200–4,400 |

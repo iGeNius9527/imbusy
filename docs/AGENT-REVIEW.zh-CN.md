@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 名称与标识 | 仅按任务用途选择视图。移除厂商名、产品字标、欢迎画、真实模型归属、账户和计费信息 | [视图目录](../src/agents/catalog.rs) |
 | 交互和版式 | 窗口以任务和状态开头。任务说明进入只读日志，底部展示进度、交接来源或失败原因。取消模拟输入框和专属快捷键提示 | [任务窗口](../src/ui/pane.rs) · [交接状态](../src/agents/chrome/status.rs) |
-| 工具与代码 | 四种共享的事件格式，按工作内容选择摘要。保留通用的代码高亮、行号、增删和并排比较 | [事件记录](../src/ui/transcript.rs) · [对照预览](../assets/preview-review.svg) |
+| 工具与代码 | 四种共享的事件格式，按工作内容选择摘要。保留通用的代码高亮、行号、增删和并排比较 | [事件记录](../src/ui/transcript.rs) · [审查任务示例](../assets/preview-review.svg) |
 | 视觉外观 | 使用项目配色、统一的活动指示和导出标题，移除产品专属图案和仿系统窗口控件。默认面板展示阶段和依赖 | [配色](../src/theme/palette.rs) · [阻塞预览](../assets/preview-blocked.svg) |
 | 演示边界 | 日志中的命令、执行结果、提交和模型均为模拟。分屏、单窗、隐藏快捷键及 SVG 导出保留 `DEMO` 标识 | [界面测试](../tests/agent_chrome.rs) · [同屏预览](../assets/preview-agents.svg) |
 
