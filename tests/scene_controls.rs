@@ -78,7 +78,8 @@ fn showcase_follows_each_repair_and_waits_for_the_whole_cast_before_moving_on() 
     let mut a = app(&["--showcase"]);
     let mut order = Vec::new();
     let mut assignments = 0;
-    for _ in 0..5_000 {
+    // Allow one minute of work and a final review window per cast.
+    for _ in 0..1_500 * SCENES.len() {
         let old = scene(&a);
         let complete = a.atlas.as_ref().unwrap().completed_at.is_some();
         a.advance(50);
@@ -221,7 +222,7 @@ fn every_scene_retains_its_cast_routes_and_recovery_details_when_resized() {
         let mut a = app(&["--scene", s.id, "--showcase"]);
         let mut saw_repair = false;
         let mut saw_release = false;
-        for _ in 0..950 {
+        for _ in 0..1_500 {
             a.advance(50);
             let atlas = a.atlas.as_ref().unwrap();
             let phase = atlas.recovery().and_then(|d| d.repair());

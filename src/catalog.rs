@@ -78,7 +78,8 @@ fn brief(out: &mut impl Write, scene: &Scene) -> io::Result<()> {
             )?;
         }
     }
-    writeln!(out, "\nRELEASE   ·   --cue release   ·   {}", scene.outcome)
+    writeln!(out, "\nREVIEW   ·   --cue review   ·   --cue changes")?;
+    writeln!(out, "RELEASE   ·   --cue release   ·   {}", scene.outcome)
 }
 
 fn assignments(
@@ -98,6 +99,9 @@ fn assignments(
         if roles.len() == 1 { "" } else { "s" }
     )?;
     writeln!(out, "{}", mission.sprint_goal)?;
+    let rule = mission.acceptance();
+    writeln!(out, "Acceptance   ·   {}", rule.condition)?;
+    writeln!(out, "Evidence     ·   {}", rule.evidence)?;
     for stage in PipelineStage::ALL {
         let mut members = roles
             .iter()

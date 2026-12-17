@@ -2,6 +2,8 @@ use std::collections::VecDeque;
 
 use crate::content::{MissionSpec, PipelineStage};
 
+pub const FIRST_RELEASE: u32 = 19;
+
 pub const MAX_HANDOFF_HISTORY: usize = 28;
 pub const MAX_IN_FLIGHT_PACKETS: usize = 16;
 pub const MAX_CONVERGENCE_BUNDLES: usize = 6;
@@ -19,6 +21,7 @@ pub enum StoryBeatKind {
     NexusEvent,
     CheckRetry,
     CheckPassed,
+    Review(super::ReviewStage),
     /// Every chapter converged: the timelines were woven into the Sacred Mainline (`main`).
     MainlineWeave,
 }
@@ -168,7 +171,7 @@ impl SynergyBus {
             loom_phase: 0.85,
             core_flare: 0.75,
             next_seq: 1,
-            next_weave_id: 19,
+            next_weave_id: FIRST_RELEASE,
             sim_seconds: base_seconds,
             clock_accum_ms: 0,
         }

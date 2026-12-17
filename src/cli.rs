@@ -46,7 +46,7 @@ pub struct CliArgs {
     #[arg(long)]
     pub scene: Option<String>,
 
-    /// Start at a handoff, fork, join, incident, rebuild, resync, rollback, replay or release.
+    /// Start at a handoff, fork, join, incident, rebuild, resync, rollback, replay, review, changes or release.
     #[arg(long)]
     pub cue: Option<String>,
 

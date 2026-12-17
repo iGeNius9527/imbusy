@@ -1984,6 +1984,11 @@ fn render_story_so_far(
                 ink.alive,
                 format!("PASSED · {}", actor_task(snap, beat)),
             ),
+            StoryBeatKind::Review(stage) => (
+                "◆",
+                ink.gold,
+                format!("{} v{} · {}", stage.label(), beat.count, beat.actor_handle),
+            ),
             StoryBeatKind::MainlineWeave => (
                 "✦",
                 ink.gold,

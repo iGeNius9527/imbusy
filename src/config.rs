@@ -298,8 +298,10 @@ impl ResolvedConfig {
         }
 
         if let Some(cue) = cue {
-            if !portfolio(view_idx) {
-                return Err("--cue requires the world board".into());
+            if !portfolio(view_idx)
+                && !matches!(BUILTIN_COLLAB_VIEWS[view_idx].id(), "stories" | "kanban")
+            {
+                return Err("--cue requires the world, stories or kanban board".into());
             }
             let scene = Scene::locate(&missions[mission_idx].id).map_or(&SCENES[0], |(s, _)| s);
             if !cue.available_in(scene) {

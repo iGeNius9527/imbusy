@@ -172,9 +172,10 @@ impl App {
             return;
         }
         let Some(atlas) = &mut self.atlas else { return };
-        // Guard a live key press against a malformed future scene. Current
-        // graphs finish comfortably within three simulated minutes.
-        for step in 0..=3_600 {
+        // An evidence request occurs once in each shuffled group of four
+        // releases. Ordinary cues fit in a single release window.
+        let windows = if cue == Some(Cue::Changes) { 8 } else { 1 };
+        for step in 0..=3_600 * windows {
             if step > 0 {
                 atlas.tick(&mut self.sim, 50);
             } else if cue.is_none() {
@@ -196,7 +197,7 @@ impl App {
                 return;
             }
         }
-        self.set_toast("CUE", "No event found in the next three minutes".into());
+        self.set_toast("CUE", "No matching event within the playback limit".into());
     }
 
     /// Shared clock for the TUI, exported frames and headless playback.

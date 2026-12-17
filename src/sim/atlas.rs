@@ -131,6 +131,26 @@ impl Atlas {
         foreground: &Simulation,
         cue: Option<Cue>,
     ) -> Option<(usize, Option<usize>)> {
+        if matches!(cue, Some(Cue::Review | Cue::Changes)) {
+            let target = if cue == Some(Cue::Review) {
+                super::ReviewStage::Review
+            } else {
+                super::ReviewStage::Changes
+            };
+            // Review follows the requested project. A request for evidence
+            // can originate in any team, even one outside the current route.
+            return self
+                .teams(foreground)
+                .iter()
+                .enumerate()
+                .find_map(|(i, sim)| {
+                    let job = sim.pending_review()?;
+                    (job.stage == target
+                        && job.elapsed_ms == 0
+                        && (cue == Some(Cue::Changes) || i == self.active))
+                        .then(|| (i, Some(job.owner())))
+                });
+        }
         if matches!(cue, None | Some(Cue::Release)) && self.completed_at == Some(self.elapsed_ms) {
             return Some((self.scene.finale.unwrap_or(self.active), None));
         }

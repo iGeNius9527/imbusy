@@ -106,9 +106,15 @@ fn a_tour_follows_the_file_from_failure_to_merge_and_back_to_live_work() {
     assert_eq!(a.sim.current_mission().id, "reef-atlas");
     assert!(render(&mut a, 144, 40).contains("Merge waiting for currents.bin from tidal-core"));
     play(&mut a, 850);
+    assert!(a.sim.pending_review().is_some());
+    let mut remaining = 7900;
+    while a.sim.pending_review().is_some() && remaining > 0 {
+        play(&mut a, 50);
+        remaining -= 50;
+    }
     let merged = render(&mut a, 144, 40);
     assert!(merged.contains("merged into main") && merged.contains("with currents.bin"));
-    play(&mut a, 7900);
+    play(&mut a, remaining);
     for expected in [
         "port-flow",
         "night-rail",
@@ -456,6 +462,14 @@ fn repair_withdraws_files_until_the_same_versions_are_resent() {
     play(&mut a, 2550);
     assert!(render(&mut a, 144, 40).contains("JOINED 2/2"));
     play(&mut a, 200);
+    assert!(a.sim.pending_review().is_some());
+    assert!(!render(&mut a, 144, 40).contains("6/6 SHIPPED"));
+    for _ in 0..180 {
+        play(&mut a, 50);
+        if a.atlas.as_ref().unwrap().completed_at.is_some() {
+            break;
+        }
+    }
     assert!(render(&mut a, 144, 40).contains("6/6 SHIPPED"));
 }
 #[test]
@@ -526,9 +540,21 @@ fn a_relay_can_display_the_join_and_the_next_split_together() {
             let view = render(&mut a, width, height);
             assert!(view.contains("JOINED 2/2") && view.contains("FORK 2/2"));
             assert!(view.contains("solar-time") && view.contains("umbra-map"));
-            if n == "1" {
-                assert!(view.contains("REBUILD"));
+            // The relay is now reviewed before it forks. An unrelated
+            // rebuild may have finished while this approval was in flight.
+            if let Some(job) = a
+                .atlas
+                .as_ref()
+                .unwrap()
+                .recovery()
+                .and_then(|d| d.repair())
+            {
+                assert!(view.contains(job.label()));
             }
+            assert_eq!(
+                a.sim.review.unwrap().stage,
+                imbusy::sim::ReviewStage::Approved
+            );
         }
         play(&mut a, 1_750);
         let later = render(&mut a, 144, 40);

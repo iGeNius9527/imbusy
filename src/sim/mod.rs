@@ -2,6 +2,7 @@ pub mod atlas;
 pub mod bus;
 pub mod dag;
 pub mod progress;
+mod review;
 pub mod rng;
 pub mod worker;
 
@@ -21,6 +22,7 @@ pub use bus::{
 };
 pub use dag::{DagNodeState, GATE_SHORT, GateHudSummary, GateStatus, SprintDag};
 pub use progress::{AsymptoticProgress, WIRE_CEILING};
+pub use review::{ReleaseReview, ReviewStage};
 pub use rng::FastRng;
 pub use worker::{AgentPhase, AgentWorker, TaskAlert};
 
@@ -47,6 +49,7 @@ pub struct Simulation {
     pub mission_idx: usize,
     pub bus: SynergyBus,
     pub dag: SprintDag,
+    pub review: Option<ReleaseReview>,
     pub workers: Vec<AgentWorker>,
     pub allowed_personas: Vec<usize>,
     next_persona_cursor: usize,
@@ -116,6 +119,7 @@ impl Simulation {
             mission_idx,
             bus,
             dag: SprintDag::build(&[]),
+            review: None,
             workers: Vec::new(),
             allowed_personas,
             next_persona_cursor: 0,
@@ -166,6 +170,7 @@ impl Simulation {
     }
 
     fn rebuild_causal_dag_and_seed_history(&mut self) {
+        self.review = None;
         let stages: Vec<PipelineStage> = self.workers.iter().map(|w| w.role.stage).collect();
         self.dag = SprintDag::build(&stages);
         let mission = self.missions[self.mission_idx].clone();
@@ -363,7 +368,7 @@ impl Simulation {
                 });
             }
             self.bus.bundles.push_back(ConvergenceBundle {
-                weave_id: 18,
+                weave_id: bus::FIRST_RELEASE - 1,
                 commit_hash: "063f3f5".into(),
                 title: mission
                     .milestones
@@ -379,22 +384,17 @@ impl Simulation {
         self.sync_stage_progress_bars();
     }
 
-    /// Exercise one dependency per complete run. Alternate between the core
-    /// and API checks when both have consumers. Parallel release lanes never
-    /// wait for one another.
+    /// A failed check must have consumers. Map small teams to the last
+    /// available parent, and keep the clean and evidence-only runs clean.
     fn schedule_frontier_check(&mut self) {
-        let Some(last) = self.dag.waves.len().checked_sub(1) else {
-            return;
-        };
-        if last == 0 {
+        if self.dag.waves.len() < 2 {
             return;
         }
-        let last_parent = self.parent_wave_of(last);
-        // Several complete DAG runs can share the same sprint number.
-        let target = if last_parent >= 2 && self.bus.next_weave_id().is_multiple_of(2) {
-            2
-        } else {
-            last_parent.min(1)
+        let last_parent = self.parent_wave_of(self.dag.waves.len() - 1);
+        let target = match self.scenario() {
+            review::Scenario::CoreRetry => last_parent.min(1),
+            review::Scenario::ApiRetry => last_parent.min(2),
+            _ => return,
         };
         if self.dag.active_wave_idx != target {
             return;
@@ -525,6 +525,11 @@ impl Simulation {
         }
         let (mut any_dirty, arrived_packets) = self.bus.tick_loom(dt_ms);
 
+        // A standalone review cannot authorize a newly connected partner release.
+        if gate == MergeGate::Waiting && self.pending_review().is_some() {
+            self.review = None;
+        }
+
         // 1. Physical Comet Arrival -> Wake up `Unlocking` agents!
         let downstream_waiting = self.dag.count_downstream_dependents();
         for pkt in arrived_packets {
@@ -637,6 +642,10 @@ impl Simulation {
             && !self.workers.is_empty()
             && self.workers.iter().all(|w| w.dag_state.is_done())
         {
+            if !self.approve_release(dt_ms) {
+                self.sync_waiting_percentages_and_bars();
+                return true;
+            }
             // Record final wave gatekeepers into wave_chain before fusing into `main`
             for &fw in &self.dag.frontier_wave_indices() {
                 let wave = &self.dag.waves[fw];
@@ -769,6 +778,7 @@ impl Simulation {
 
     /// Starts a fresh Sprint Wave at `Wave 0 (G1)` after the previous wave converged into `main`!
     fn start_next_sprint_wave(&mut self) {
+        self.review = None;
         if self.dag.waves.is_empty() {
             return;
         }

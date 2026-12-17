@@ -225,6 +225,9 @@ impl App {
         };
         if let Some(cue) = cfg.cue {
             app.seek_cue(Some(cue));
+            // The bookmark belongs to the whole scene, including a team view.
+            app.synergy_mode = synergy_mode;
+            app.toast = None;
         }
         app
     }

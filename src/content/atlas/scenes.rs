@@ -76,6 +76,8 @@ pub enum Cue {
     Join,
     Incident,
     Repair(Recovery),
+    Review,
+    Changes,
     Release,
 }
 
@@ -87,13 +89,15 @@ impl std::str::FromStr for Cue {
             "fork" | "split" => Ok(Self::Fork),
             "join" => Ok(Self::Join),
             "incident" => Ok(Self::Incident),
+            "review" => Ok(Self::Review),
+            "changes" => Ok(Self::Changes),
             "release" => Ok(Self::Release),
             "rebuild" => Ok(Self::Repair(Recovery::Rebuild)),
             "resync" => Ok(Self::Repair(Recovery::Resync)),
             "rollback" => Ok(Self::Repair(Recovery::Rollback)),
             "replay" => Ok(Self::Repair(Recovery::Replay)),
             _ => Err(format!(
-                "unknown cue '{value}'. Choose handoff, fork, join, incident, rebuild, resync, rollback, replay or release"
+                "unknown cue '{value}'. Choose handoff, fork, join, incident, rebuild, resync, rollback, replay, review, changes or release"
             )),
         }
     }
@@ -105,7 +109,7 @@ impl Cue {
             Self::Handoff => !scene.routes.is_empty(),
             Self::Fork => scene.routes.iter().any(|r| scene.outputs(r.from) > 1),
             Self::Join => scene.routes.iter().any(|r| scene.inputs(r.to) > 1),
-            Self::Release => true,
+            Self::Review | Self::Changes | Self::Release => true,
             Self::Incident => scene.routes.iter().any(|r| r.incident.is_some()),
             Self::Repair(kind) => scene
                 .routes
