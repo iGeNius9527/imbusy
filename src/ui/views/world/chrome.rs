@@ -48,11 +48,7 @@ pub(super) fn header(
         left.push_span(Span::styled(counts, fg(theme.fg)));
     }
     if w >= 118 {
-        let moving = atlas
-            .links
-            .iter()
-            .filter(|d| matches!(d.state, DeliveryState::InTransit(_)))
-            .count();
+        let moving = atlas.moving();
         let activity = if atlas.completed_at.is_some() && atlas.scene.finale.is_some() {
             "release complete".to_string()
         } else if atlas.running == 0 && moving != 0 {
@@ -197,10 +193,27 @@ pub(super) fn chapter(
         label,
         bold(if done == 6 { theme.ok } else { theme.fg_muted }),
     ));
-    if w >= 65 {
+    if let Some((node, alert)) = ctx.snapshot.incident() {
+        let ink = crate::ui::alert_color(alert, theme);
+        left.push_span(Span::styled(
+            format!(" {} ", alert.label()),
+            badge(theme, ink),
+        ));
+        if w >= 108 {
+            left.push_span(Span::styled(
+                format!("  {}  ", node.handle),
+                bold(theme.fg_bright),
+            ));
+        }
+        left.push_span(Span::styled(
+            format!(" {} BLOCKED  ", ctx.snapshot.blocked_count()),
+            bold(theme.warn),
+        ));
+        left.push_span(Span::styled(alert.detail(), fg(ink)));
+    } else if w >= 65 {
         left.push_span(Span::styled(atlas.scene.objective, fg(theme.fg)));
     }
-    if w >= 145 {
+    if w >= 145 && ctx.snapshot.incident().is_none() {
         left.push_span(Span::styled(
             format!("   /   round {}", atlas.round),
             fg(theme.fg_muted),
@@ -215,6 +228,7 @@ pub(super) fn headline(
     ctx: &UiFrameContext<'_>,
     atlas: &AtlasSnapshot<'_>,
     inks: &Inks,
+    compact: bool,
 ) {
     let theme = ctx.theme;
     let project = &atlas.projects[atlas.active];
@@ -251,8 +265,13 @@ pub(super) fn headline(
             ));
         }
         if area.width >= 98 {
+            let name = if area.width >= 137 {
+                format!("{} ", atlas.projects[recovery.slot].mission.id)
+            } else {
+                String::new()
+            };
             line.push_span(Span::styled(
-                format!(" {} ", recovery.handle),
+                format!(" {name}{} ", recovery.handle),
                 bold(color(inks.tracks[recovery.slot])),
             ));
         }
@@ -262,7 +281,14 @@ pub(super) fn headline(
         ));
         let percent = job.percent();
         let mut right = Line::default();
-        if area.width >= 130 {
+        if let Some(m) = atlas.orders.and_then(|batch| batch.manifest(d)) {
+            if area.width >= 112 {
+                right.push_span(Span::styled(
+                    format!("{} rows / {} expected   ", m.records, m.expected),
+                    bold(theme.warn),
+                ));
+            }
+        } else if area.width >= 130 {
             let bars = percent as usize / 10;
             right.push_span(Span::styled("━".repeat(bars), bold(theme.warn)));
             right.push_span(Span::styled("─".repeat(10 - bars), fg(theme.border_muted)));
@@ -271,12 +297,48 @@ pub(super) fn headline(
         two_ends(frame, area, line, right);
         return;
     }
-    if let Some((node, alert)) = ctx.snapshot.incident() {
+    if let Some(job) = project.review {
+        let changes = job.stage == crate::sim::ReviewStage::Changes;
+        let accent = if changes {
+            theme.warn
+        } else {
+            theme.accent_secondary
+        };
+        let [from, to] = job
+            .handoff()
+            .map(|id| id.map_or("CI", |i| project.handle(i)));
+        line.push_span(Span::styled(
+            format!(" {} ", job.stage.label()),
+            badge(theme, accent),
+        ));
+        if area.width >= 106 {
+            line.push_span(Span::styled(
+                format!("  {id} v{} ", job.revision),
+                bold(ink),
+            ));
+        }
+        line.push_span(Span::styled(
+            format!(" {from} → {to}  "),
+            bold(theme.fg_bright),
+        ));
+        line.push_span(Span::styled(job.action(), fg(theme.fg)));
+        two_ends(
+            frame,
+            area,
+            line,
+            Line::styled(format!(" {}%  ", job.percent()), bold(accent)),
+        );
+        return;
+    }
+    if compact && let Some((node, alert)) = ctx.snapshot.incident() {
         let accent = crate::ui::alert_color(alert, theme);
         line.push_span(Span::styled(
             format!(" {} ", alert.label()),
             badge(theme, accent),
         ));
+        if area.width >= 105 {
+            line.push_span(Span::styled(format!("  {id} {}  ", node.handle), bold(ink)));
+        }
         line.push_span(Span::styled(
             format!(" {}  ", node.task.short),
             bold(theme.fg_bright),
@@ -423,6 +485,13 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
             ),
         ),
         (
+            "w",
+            "board",
+            AppAction::QuickToggleCollabView(
+                crate::ui::views::collab_view_by_quick_key('w').unwrap_or(0),
+            ),
+        ),
+        (
             "o",
             if ctx.touring && !compact {
                 "stop tour"
@@ -458,7 +527,7 @@ pub(super) fn footer(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
     let mut required = 1 + widths.iter().sum::<u16>() - gap;
     // Both playback modes and the next event must fit at 80 columns.
     for key in [
-        "End", "d", "y", "s", "n", ",", ".", "Space", "↑↓", "Enter", "o",
+        "End", "d", "s", "n", ",", "w", "y", ".", "Space", "↑↓", "Enter", "o",
     ] {
         if required <= area.width {
             break;

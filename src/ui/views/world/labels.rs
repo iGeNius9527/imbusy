@@ -157,15 +157,43 @@ impl Tree<'_> {
                     Line::styled(self.relation(i, r.width.into()), bold(accent)),
                 );
             }
-            if r.height >= 4 && p.blocked > 0 {
+            if r.height == 5 {
+                let (what, who) = if let Some(r) = p.repair {
+                    (r.delivery.file.to_owned(), r.handle.to_string())
+                } else if let Some(job) = p.review {
+                    let [from, to] = job.handoff().map(|id| id.map_or("CI", |j| p.handle(j)));
+                    (format!("{from} →"), to.to_owned())
+                } else if let Some(link) = p.waiting_for {
+                    ("Await".to_string(), link.file.to_owned())
+                } else if p.progress >= 1. {
+                    (format!("v{} → main", p.release), "✓".to_string())
+                } else {
+                    (p.task.short.to_string(), format!("{} live", p.running))
+                };
                 two_ends(
                     frame,
                     row(r, 3),
+                    Line::styled(what, fg(theme.fg)),
+                    Line::styled(
+                        who,
+                        fg(if p.waiting_for.is_some() {
+                            tint
+                        } else {
+                            theme.fg
+                        }),
+                    ),
+                );
+            }
+            if r.height >= 4 && p.blocked > 0 {
+                two_ends(
+                    frame,
+                    row(r, r.height - 1),
                     Line::styled(format!("{} BLOCKED", p.blocked), bold(theme.warn)),
                     Line::styled(format!("{}/{}", p.completed, p.total), fg(theme.fg_muted)),
                 );
             } else if r.height >= 4 {
-                let n = (r.width - 8) as usize;
+                let extra = if r.width >= 23 { " tasks" } else { "" };
+                let n = r.width as usize - 8 - extra.len();
                 let lit = (p.progress * n as f32).round() as usize;
                 let meter = Line::from(vec![
                     Span::styled("━".repeat(lit), bold(accent)),
@@ -173,9 +201,12 @@ impl Tree<'_> {
                 ]);
                 two_ends(
                     frame,
-                    row(r, 3),
+                    row(r, r.height - 1),
                     meter,
-                    Line::styled(format!("{}/{}", p.completed, p.total), fg(theme.fg_muted)),
+                    Line::styled(
+                        format!("{}/{}{extra}", p.completed, p.total),
+                        fg(theme.fg_muted),
+                    ),
                 );
             }
             hits.register(r, AppAction::FocusProject(i));
@@ -224,11 +255,12 @@ impl Tree<'_> {
         area: Rect,
         theme: &ThemePalette,
         hits: &mut UiHitMap,
+        extended: bool,
     ) {
         let atlas = self.atlas;
         let gold = color(self.inks.gold);
         band(frame, area, theme.panel_bg);
-        if atlas.completed_at.is_some() {
+        if !extended && atlas.completed_at.is_some() {
             let text = Line::from(vec![
                 Span::styled(" RELEASED ", badge(theme, theme.ok)),
                 Span::styled(format!("  {} ", atlas.scene.outcome), bold(theme.fg_bright)),
@@ -300,8 +332,12 @@ impl Tree<'_> {
         );
         let names = display_width(&from.mission.id) + display_width(&to.mission.id);
         let companies = display_width(&from.mission.company) + display_width(&to.mission.company);
+        let [sender, receiver] = atlas.endpoints(d);
+        let handles = [from.handle(sender.1), to.handle(receiver.1)];
+        let actors = display_width(handles[0]) + display_width(handles[1]) + 2;
+        let show_actors = area.width >= 108 && names + actors <= room;
         let endpoint = |p: &ProjectSummary<'_>, slot: usize| {
-            if area.width >= 112 && names + companies + 2 <= room {
+            if area.width >= 126 && names + companies + 2 + actors <= room {
                 format!("{}/{}", p.mission.company, p.mission.id)
             } else if names <= room {
                 p.mission.id.clone()
@@ -313,6 +349,10 @@ impl Tree<'_> {
             format!(" {}", endpoint(from, d.from)),
             bold(color(self.inks.tracks[d.from])),
         ));
+        let sender_x = area.x + line.width() as u16 + 1;
+        if show_actors {
+            line.push_span(Span::styled(format!(" {}", handles[0]), fg(theme.fg)));
+        }
         line.push_span(Span::styled(arrow.clone(), bold(gold)));
         line.push_span(Span::styled(file, bold(theme.fg_bright)));
         line.push_span(Span::styled(arrow, bold(gold)));
@@ -320,6 +360,10 @@ impl Tree<'_> {
             endpoint(to, d.to),
             bold(color(self.inks.tracks[d.to])),
         ));
+        let receiver_x = area.x + line.width() as u16 + 1;
+        if show_actors {
+            line.push_span(Span::styled(format!(" {}", handles[1]), fg(theme.fg)));
+        }
         let mut right = Line::default();
         if area.width >= 94 {
             let hint = if let Some(job) = d.repair() {
@@ -350,6 +394,17 @@ impl Tree<'_> {
             area,
             AppAction::FocusProject(if atlas.active == d.from { d.to } else { d.from }),
         );
+        if show_actors {
+            for (x, (project, worker), handle) in [
+                (sender_x, sender, handles[0]),
+                (receiver_x, receiver, handles[1]),
+            ] {
+                hits.register(
+                    Rect::new(x, area.y, display_width(handle) as u16, 1),
+                    AppAction::FocusAssignment { project, worker },
+                );
+            }
+        }
     }
 
     pub(super) fn worker(
@@ -372,8 +427,28 @@ impl Tree<'_> {
             format!("#{:02} {}  ", ctx.focused + 1, worker.role.handle),
             bold(theme.fg_bright),
         ));
+        if area.width >= 136 {
+            text.push_span(Span::styled(
+                format!("{}  ", ctx.snapshot.nodes[ctx.focused].ticket_key),
+                fg(theme.fg_muted),
+            ));
+        }
         let (status, task, ink) = if let Some(job) = p.repair.filter(|r| r.worker == ctx.focused) {
             (job.job.label().into(), job.job.task(), theme.warn)
+        } else if let Some(job) = p.review.filter(|j| j.owner() == ctx.focused) {
+            (
+                job.stage.label().into(),
+                if job.stage == crate::sim::ReviewStage::Changes {
+                    "Attach evidence for recheck"
+                } else if job.reviewer.is_none() {
+                    "Run automated acceptance"
+                } else {
+                    "Check release evidence"
+                },
+                theme.accent_secondary,
+            )
+        } else if let Some(d) = p.waiting_for.filter(|_| ctx.focused == p.receiver) {
+            ("AWAIT".into(), d.file, theme.warn)
         } else if let Some(alert) = worker.alert {
             (
                 alert.label().into(),
@@ -400,9 +475,9 @@ impl Tree<'_> {
         text.push_span(Span::styled(task, fg(theme.fg)));
         let mut right = Line::default();
         hits.register(area, AppAction::ToggleZoom);
-        if area.width as usize >= 66 + p.total {
+        if area.width as usize >= 86 + p.total {
             right.push_span(Span::styled(
-                format!("{}/{} agents  ", p.completed, p.total),
+                format!("{}/{} done  ", p.completed, p.total),
                 fg(theme.fg_muted),
             ));
             for i in 0..p.total {

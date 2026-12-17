@@ -112,10 +112,7 @@ impl Atlas {
         }
         self.links
             .iter()
-            .filter(|d| {
-                d.to == slot
-                    && !matches!(d.state, DeliveryState::Received | DeliveryState::Integrated)
-            })
+            .filter(|d| d.to == slot && !d.accepted(self.orders))
             .min_by_key(|d| d.repair().is_none())
     }
 
@@ -186,21 +183,19 @@ impl Atlas {
             // A receipt that immediately triggers a repair is not a join.
             // Check the settled mailboxes after the whole tick, so replay
             // and resync can complete an input set as well.
-            let d = self
-                .history
-                .iter()
-                .rev()
-                .take_while(|e| e.at_ms == self.elapsed_ms)
-                .map(|e| &e.delivery)
-                .find(|d| {
-                    d.state == DeliveryState::Received
-                        && self.scene.inputs(d.to) > 1
-                        && self
-                            .links
-                            .iter()
-                            .filter(|p| p.to == d.to)
-                            .all(|p| p.state == DeliveryState::Received)
-                })?;
+            let d =
+                self.history
+                    .iter()
+                    .rev()
+                    .take_while(|e| e.at_ms == self.elapsed_ms)
+                    .map(|e| &e.delivery)
+                    .find(|d| {
+                        d.state == DeliveryState::Received
+                            && self.scene.inputs(d.to) > 1
+                            && self.links.iter().filter(|p| p.to == d.to).all(|p| {
+                                p.state == DeliveryState::Received && p.accepted(self.orders)
+                            })
+                    })?;
             return Some((d.to, None));
         }
         let d = self.recovery()?;
@@ -241,13 +236,12 @@ impl Atlas {
         for (i, slot) in self.teams.iter_mut().enumerate() {
             let gate = if self.scene.finale.is_some() && self.shipped[i] {
                 MergeGate::Parked
-            } else if self.links.iter().filter(|d| d.to == i).all(|d| {
-                d.state == DeliveryState::Received
-                    && self
-                        .orders
-                        .and_then(|b| b.manifest(*d))
-                        .is_none_or(Manifest::matches)
-            }) {
+            } else if self
+                .links
+                .iter()
+                .filter(|d| d.to == i)
+                .all(|d| d.state == DeliveryState::Received && d.accepted(self.orders))
+            {
                 MergeGate::Ready
             } else {
                 MergeGate::Waiting

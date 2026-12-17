@@ -4,6 +4,7 @@
 mod canopy;
 mod labels;
 mod routes;
+mod summary;
 
 mod chrome;
 mod handoffs;
@@ -116,9 +117,10 @@ impl Tip {
         let h = match area.height {
             0..=15 => 2,
             16..=22 => 3,
-            _ => 4,
+            23..=27 => 4,
+            _ => 5,
         };
-        let width = (area.width / 6).clamp(19, 27);
+        let width = (area.width / 5).clamp(19, 31);
         let gap = (area.width / 28).clamp(3, 7);
         let inset = (area.width as f32 * [0.19, 0.25, 0.346][level]) as u16;
         let inset = inset.max(width + gap + 1);
@@ -171,23 +173,50 @@ pub fn render_workspace(
 ) {
     let tree = Tree::new(atlas, ctx.theme);
     header(frame, row(area, 0), ctx, hits, atlas, &tree.inks);
-    let top = if area.height >= 12 {
-        if ctx.touring || ctx.snapshot.incident().is_some() || atlas.recovery.is_some() {
-            headline(frame, row(area, 1), ctx, atlas, &tree.inks);
+    // Reserve space by viewport, never by the current event. A review or
+    // incident must not move a project out from under the pointer.
+    let wide = area.width >= 76;
+    let extended = wide && area.height >= 28;
+    let mut top = 1;
+    if area.height >= 12 {
+        if !extended
+            && (ctx.snapshot.incident().is_some()
+                || ctx.touring
+                || atlas.recovery.is_some()
+                || atlas.projects[atlas.active].review.is_some())
+        {
+            headline(frame, row(area, top), ctx, atlas, &tree.inks, true);
         } else {
-            chapter(frame, row(area, 1), ctx, hits, atlas, &tree.inks);
+            chapter(frame, row(area, top), ctx, hits, atlas, &tree.inks);
         }
-        2
-    } else {
-        1
-    };
+        top += 1;
+    }
+    if wide && area.height >= 24 {
+        tree.overview(frame, row(area, top), ctx, hits);
+        top += 1;
+    }
+    if extended && let Some(batch) = atlas.checkout() {
+        tree.checkout(frame, row(area, top), ctx.theme, batch);
+        top += 1;
+    }
     let bottom = area.height - 1;
     footer(frame, row(area, bottom), ctx, hits);
-    let details = if area.height >= 11 { 2 } else { 0 };
+    let details = if extended {
+        3
+    } else if area.height >= 11 {
+        2
+    } else {
+        0
+    };
     let stage = Rect::new(area.x, area.y + top, area.width, bottom - details - top);
+    if extended {
+        let line = row(area, bottom - 3);
+        band(frame, line, ctx.theme.header_bg);
+        headline(frame, line, ctx, atlas, &tree.inks, false);
+    }
     tree.draw(frame, stage, ctx.theme, hits);
     if details != 0 {
-        tree.crossing(frame, row(area, bottom - 2), ctx.theme, hits);
+        tree.crossing(frame, row(area, bottom - 2), ctx.theme, hits, extended);
         tree.worker(frame, row(area, bottom - 1), ctx, hits);
     }
 }
@@ -244,6 +273,15 @@ fn state(p: &ProjectSummary<'_>, theme: &ThemePalette) -> (&'static str, Color) 
         (job.job.label(), theme.warn)
     } else if let Some(a) = p.alert {
         (a.label(), crate::ui::alert_color(a, theme))
+    } else if let Some(check) = p.review {
+        (
+            check.stage.label(),
+            if check.stage == crate::sim::ReviewStage::Changes {
+                theme.warn
+            } else {
+                theme.accent_secondary
+            },
+        )
     } else if p.progress >= 1. {
         ("MERGED", theme.ok)
     } else if p.waiting_for.is_some() {

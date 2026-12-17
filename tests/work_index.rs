@@ -133,3 +133,40 @@ fn project_trace_tracks_real_gates_and_review_reverses_the_direction() {
         assert_eq!(a.focused, j.author);
     }
 }
+
+#[test]
+fn the_named_world_path_has_clickable_owners_and_a_reconciled_batch() {
+    let mut a = app(&["--scene", "rush", "--cue", "replay"]);
+    let svg = a.render_svg_snapshot(154, 44);
+    for phrase in [
+        "1,200 orders",
+        "expected",
+        "inbox",
+        "pick-wave",
+        "pay-guard",
+        "auth.ndj",
+    ] {
+        assert!(svg.contains(phrase), "{phrase}");
+    }
+    let s = AtlasSnapshot::capture(a.atlas.as_ref().unwrap(), &a.sim);
+    let d = *s.links.iter().find(|d| d.file == "auth.ndj").unwrap();
+    let endpoints = s.endpoints(d);
+    for (project, worker) in endpoints {
+        a.render_svg_snapshot(154, 44);
+        let col = (0..154)
+            .find(|&x| {
+                a.hit_map.hit_test_action(x, 41)
+                    == Some(AppAction::FocusAssignment { project, worker })
+            })
+            .unwrap();
+        click(&mut a, col, 41);
+        assert_eq!(
+            (a.atlas.as_ref().unwrap().active(), a.focused),
+            (project, worker)
+        );
+    }
+    let mut b = app(&["--scene", "rush", "--cue", "release"]);
+    let frame = b.render_svg_snapshot(154, 44);
+    assert_eq!(frame.matches("One notice per tracked parcel").count(), 1);
+    assert!(frame.contains("held back") && frame.contains("notified"));
+}

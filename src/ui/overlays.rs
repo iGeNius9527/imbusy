@@ -104,7 +104,16 @@ pub(super) fn render_help_for_board(
         sec,
     )];
     for (keys, label) in [
-        ("u / y", "World Tree / task tree"),
+        ("u / y / w", "World / tree / kanban"),
+        ("! / F", "Find tickets and files"),
+        (
+            "< / >",
+            if world {
+                "Sender / receiver"
+            } else {
+                "Previous / next owner"
+            },
+        ),
         (
             "← →",
             if world {
@@ -138,7 +147,7 @@ pub(super) fn render_help_for_board(
         ("s / Esc", "Switcher / back"),
         ("? / q", "Help / quit"),
         ("b / B", "Cycle views"),
-        ("g / w", "Graph / kanban"),
+        ("g", "Graph"),
         ("i / f", "Issues / workflow"),
         ("p / P", "Cycle task reports"),
         ("m / M", "Cycle missions"),
@@ -148,8 +157,8 @@ pub(super) fn render_help_for_board(
         ("[ / ]", "Slower / faster"),
         ("c", "Hide shortcuts"),
     ] {
-        if (inner.height < 23 && matches!(keys, "g / w" | "i / f"))
-            || (inner.height < 21 && keys == "l / v")
+        if (inner.height < 25 && matches!(keys, "g" | "i / f"))
+            || (inner.height < 23 && matches!(keys, "l / v" | "b / B" | "m / M"))
         {
             continue;
         }
@@ -175,6 +184,8 @@ pub(super) fn render_help_for_board(
             ("JOIN 2/3", "Two of three inputs in"),
             ("RELAY", "Sends after merge"),
             ("HOLD", "Waiting for a file"),
+            ("REVIEW", "Acceptance check"),
+            ("CHANGES", "Return to author"),
         ] {
             guide.push(Line::from(vec![
                 Span::styled(format!(" {symbol:<10}"), key),

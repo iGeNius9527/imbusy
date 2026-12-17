@@ -7,7 +7,7 @@ use crate::{
     content::{MissionSpec, TaskName, atlas::Scene},
     sim::{
         AgentWorker, HARD_MAX_AGENTS, MERGE_HOLD_MS, ReleaseReview, Simulation, TaskAlert,
-        atlas::{Atlas, Delivery, DeliveryState, Exchange, PROJECT_COUNT, Repair},
+        atlas::{Atlas, Delivery, Exchange, PROJECT_COUNT, Repair},
     },
 };
 
@@ -106,10 +106,7 @@ impl<'a> AtlasSnapshot<'a> {
         let mut accepted = 0;
         for d in self.links.iter().filter(|d| d.to == slot) {
             total += 1;
-            accepted += usize::from(matches!(
-                d.state,
-                DeliveryState::Received | DeliveryState::Integrated
-            ));
+            accepted += usize::from(d.accepted(self.orders));
         }
         (accepted, total)
     }
@@ -166,13 +163,14 @@ impl<'a> AtlasSnapshot<'a> {
                     );
                 }
             }
-            // The final percent belongs to the merge, including the external
-            // barrier. A team waiting at that barrier must never read 100%.
-            progress = if merging {
-                1.
-            } else {
-                (progress / workers.len() as f32).min(0.99)
-            };
+            // One unit per ticket, one per accepted input and one for sign-off.
+            // If a rollback revokes two receipts, those units disappear too.
+            let mut units = workers.len() + 1;
+            for d in atlas.links.iter().filter(|d| d.to == i) {
+                units += 1;
+                progress += f32::from(d.accepted(atlas.orders));
+            }
+            progress = if merging { 1. } else { progress / units as f32 };
             ProjectSummary {
                 mission: team.current_mission(),
                 staff: workers,

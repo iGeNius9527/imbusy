@@ -52,7 +52,41 @@ impl ProjectSummary<'_> {
     }
 }
 
+/// Counts visible to the control desk. The scenario knows this cohort at
+/// launch, but a receiving team must validate the manifest before counting it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CheckoutProgress {
+    pub reserved: Option<u16>,
+    pub authorized: Option<u16>,
+    pub packed: Option<u16>,
+    pub tracked: Option<u16>,
+    pub notified: Option<u16>,
+}
+
 impl AtlasSnapshot<'_> {
+    pub fn checkout(&self) -> Option<CheckoutProgress> {
+        let cohort = self.orders?;
+        let accepted = |file| {
+            self.links
+                .iter()
+                .find(|d| {
+                    d.file == file
+                        && matches!(d.state, DeliveryState::Received | DeliveryState::Integrated)
+                })
+                .and_then(|d| cohort.manifest(*d))
+                .filter(|m| m.matches())
+                .map(|m| m.records)
+        };
+        let tracked = accepted("track.csv");
+        Some(CheckoutProgress {
+            reserved: accepted("holds.csv"),
+            authorized: accepted("auth.ndj"),
+            packed: accepted("packed.csv"),
+            tracked,
+            notified: tracked.filter(|_| self.completed_at.is_some()),
+        })
+    }
+
     /// Files originate at the declared gate, including when that engineer
     /// has already moved on to other work. The release owner takes receipt.
     pub fn endpoints(&self, d: Delivery) -> [(usize, usize); 2] {
@@ -96,13 +130,8 @@ impl<'a> CollabSnapshot<'a> {
     /// the original build graph, which is still visible in the tree.
     pub fn neighbor(&self, worker: usize, upstream: bool) -> Option<usize> {
         if let Some(job) = self.review
-            && let Some(reviewer) = job.reviewer
+            && let [Some(from), Some(to)] = job.handoff()
         {
-            let (from, to) = if job.stage == ReviewStage::Changes {
-                (reviewer, job.author)
-            } else {
-                (job.author, reviewer)
-            };
             if upstream && worker == to {
                 return Some(from);
             }

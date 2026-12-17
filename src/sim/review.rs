@@ -44,12 +44,17 @@ pub struct ReleaseReview {
 }
 
 impl ReleaseReview {
-    pub fn owner(self) -> usize {
+    /// The second endpoint has the next action. None means the CI service.
+    pub fn handoff(self) -> [Option<usize>; 2] {
+        let mut pair = [Some(self.author), self.reviewer];
         if self.stage == ReviewStage::Changes {
-            self.author
-        } else {
-            self.reviewer.unwrap_or(self.author)
+            pair.reverse();
         }
+        pair
+    }
+
+    pub fn owner(self) -> usize {
+        self.handoff()[1].unwrap_or(self.author)
     }
 
     pub fn percent(self) -> u32 {

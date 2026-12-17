@@ -122,6 +122,16 @@ impl Delivery {
         done.then(|| source.bus.next_weave_id().wrapping_sub(merged))
     }
 
+    /// A transport receipt alone cannot validate the contents of a file.
+    pub fn accepted(self, orders: Option<super::OrderBatch>) -> bool {
+        matches!(
+            self.state,
+            DeliveryState::Received | DeliveryState::Integrated
+        ) && orders
+            .and_then(|b| b.manifest(self))
+            .is_none_or(super::Manifest::matches)
+    }
+
     pub fn repair(self) -> Option<Repair> {
         if let DeliveryState::Repairing(job) = self.state {
             Some(job)

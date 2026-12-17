@@ -12,15 +12,38 @@ impl Tree<'_> {
         tips: &[Tip; PROJECT_COUNT],
     ) {
         let count = self.world.paths.len();
-        if count == 0 || area.width < 76 || area.height < 19 {
+        if count == 0 || area.width < 76 || area.height < 18 {
             return;
         }
         let split = if count == 3 { 2 } else { count / 2 };
         let rows = count.max(2).div_ceil(2) as u16;
         let y = tips[0].label.bottom().max(tips[3].label.bottom());
-        let start = (y + 1 + u16::from(area.height >= 34)).min(area.bottom() - 2 - rows);
-        let width = (u32::from(area.width) * 34 / 100).min(38) as u16;
+        let named = area.width >= 126;
+        let titles = named && area.height >= 25;
+        let start = (y + 1 + u16::from(titles) + u16::from(area.height >= 36))
+            .min(area.bottom() - 2 - rows);
+        let width = if named {
+            (area.width / 2 - 7).min(67)
+        } else {
+            (u32::from(area.width) * 35 / 100).min(39) as u16
+        };
         let compact = width < 33;
+        if titles {
+            for col in [area.x + 2, area.right() - width - 2] {
+                let rect = Rect::new(col, start - 1, width, 1);
+                frame.render_widget(ratatui::widgets::Clear, rect);
+                band(frame, rect, color(self.inks.paper));
+                two_ends(
+                    frame,
+                    rect,
+                    Line::styled(
+                        format!("  {:<12}   {:<12}  FILE", "FROM", "TO"),
+                        fg(theme.fg_muted),
+                    ),
+                    Line::styled("STATUS", fg(theme.fg_muted)),
+                );
+            }
+        }
         for (i, path) in self.world.paths.iter().enumerate() {
             let col = if i < split {
                 area.x + 2
@@ -45,7 +68,9 @@ impl Tree<'_> {
                     (format!("{}%", ms * 100 / TRANSIT_MS), theme.accent_primary)
                 }
                 DeliveryState::Repairing(job) if compact => (job.label().to_owned(), theme.warn),
-                DeliveryState::Received if compact => ("READY".to_owned(), theme.ok),
+                DeliveryState::Received if compact && d.accepted(self.atlas.orders) => {
+                    ("READY".to_owned(), theme.ok)
+                }
                 _ => handoffs::delivery_label(d, self.atlas, theme, false),
             };
             frame.render_widget(ratatui::widgets::Clear, r);
@@ -61,12 +86,29 @@ impl Tree<'_> {
                 theme.fg_muted
             };
             let spacing = if compact { "" } else { " " };
+            let end = |slot: usize| {
+                if named {
+                    format!("{:<12}", self.atlas.projects[slot].mission.id)
+                } else {
+                    (slot + 1).to_string()
+                }
+            };
             let marker = if selected { "▸" } else { " " };
             let left = Line::from(vec![
                 Span::styled(format!("{marker}{spacing}"), bold(arrow)),
-                Span::styled((d.from + 1).to_string(), bold(ink(d.from))),
+                Span::styled(
+                    end(d.from),
+                    if near {
+                        bold(ink(d.from))
+                    } else {
+                        fg(ink(d.from))
+                    },
+                ),
                 Span::styled(if compact { "›" } else { " → " }, bold(arrow)),
-                Span::styled((d.to + 1).to_string(), bold(ink(d.to))),
+                Span::styled(
+                    end(d.to),
+                    if near { bold(ink(d.to)) } else { fg(ink(d.to)) },
+                ),
                 Span::styled(
                     format!(" {spacing}{}", d.file),
                     if near {
@@ -86,12 +128,24 @@ impl Tree<'_> {
                 r,
                 AppAction::FocusProject(if reverse { d.from } else { d.to }),
             );
+            let len = if named { 12 } else { 1 };
             hits.register(
-                Rect::new(col + if compact { 1 } else { 2 }, row, 1, 1),
+                Rect::new(col + if compact { 1 } else { 2 }, row, len, 1),
                 AppAction::FocusProject(d.from),
             );
             hits.register(
-                Rect::new(col + if compact { 3 } else { 6 }, row, 1, 1),
+                Rect::new(
+                    col + if compact {
+                        3
+                    } else if named {
+                        17
+                    } else {
+                        6
+                    },
+                    row,
+                    len,
+                    1,
+                ),
                 AppAction::FocusProject(d.to),
             );
         }
@@ -107,7 +161,7 @@ impl Tree<'_> {
         hits: &mut UiHitMap,
         tips: &[Tip; PROJECT_COUNT],
     ) {
-        if area.width < 76 || area.height < 19 {
+        if area.width < 76 || area.height < 18 {
             return;
         }
         let atlas = self.atlas;

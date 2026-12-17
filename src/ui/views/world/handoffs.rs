@@ -31,7 +31,16 @@ fn recovery_report(
             Span::styled(to.id.clone(), bold(color(inks.tracks[d.to]))),
         ]),
         Line::styled(format!("  {}", r.incident.failure), fg(theme.warn)),
-        Line::default(),
+        atlas
+            .orders
+            .and_then(|b| b.manifest(d))
+            .map(|m| {
+                Line::styled(
+                    format!("  {} rows / {} expected", m.records, m.expected),
+                    bold(theme.warn),
+                )
+            })
+            .unwrap_or_default(),
         Line::from(vec![
             Span::styled(format!("  {}", "━".repeat(fill)), bold(theme.warn)),
             Span::styled("─".repeat(bar - fill), fg(theme.border_muted)),
@@ -124,6 +133,7 @@ pub(super) fn delivery_label(
             };
             (format!("{label} {}%", job.percent()), theme.warn)
         }
+        DeliveryState::Received if !d.accepted(atlas.orders) => ("CHECK".into(), theme.warn),
         DeliveryState::Received => ("RECEIVED".into(), theme.ok),
         DeliveryState::Integrated => ("MERGED".into(), theme.ok),
     }
