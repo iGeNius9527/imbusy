@@ -43,4 +43,5 @@ jobs:
         run: |
           cargo build --locked --release
           cargo run --locked --release -- --list
-          cargo run --locked --release -- -n 12 --seed 42 --dump-svg preview_ci.svg
+          cargo run --locked --release -- --config config/config.example.toml --mode kanban --scene software --seed 42 --width 80 --height 24 --dump-svg preview_board.svg
+          cargo run --locked --release -- --config examples/world.toml --lang zh -n 24 --seed 42 --dump-svg preview_explore.svg

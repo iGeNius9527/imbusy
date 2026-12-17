@@ -4,14 +4,14 @@
     .b { font-weight: 700; }
     .i { font-style: italic; }
   </style>
-  <title>imbusy demo — NebulaLabs // nebula-db (10 simulated agents · observatory)</title>
+  <title>imbusy DEMO  ·  Shop  /  Order system  ·  observatory</title>
   <rect width="1515" height="870" fill="#0c151e" stroke="#3e4c59"/>
   <rect width="1515" height="29" fill="#1a2e3a"/>
   <path d="M18 21v-6h4v6z M25 21V8h4v13z M32 21V12h4v9z" fill="#7ad8d4"/>
-  <text x="46" y="20" class="t b" fill="#f4f7fa">imbusy demo — NebulaLabs // nebula-db (10 simulated agents · observatory)</text>
-  <rect x="18.0" y="38.0" width="252.3" height="17.4" fill="#7ad8d4"/>
-  <rect x="270.0" y="38.0" width="92.8" height="17.4" fill="#1c2936"/>
-  <rect x="362.4" y="38.0" width="899.2" height="17.4" fill="#1a2e3a"/>
+  <text x="46" y="20" class="t b" fill="#f4f7fa">imbusy DEMO  ·  Shop  /  Order system  ·  observatory</text>
+  <rect x="18.0" y="38.0" width="202.0" height="17.4" fill="#7ad8d4"/>
+  <rect x="219.6" y="38.0" width="126.3" height="17.4" fill="#1c2936"/>
+  <rect x="345.6" y="38.0" width="916.0" height="17.4" fill="#1a2e3a"/>
   <rect x="1261.2" y="38.0" width="143.2" height="17.4" fill="#1c2936"/>
   <rect x="1404.0" y="38.0" width="8.8" height="17.4" fill="#1a2e3a"/>
   <rect x="1412.4" y="38.0" width="76.0" height="17.4" fill="#1c2936"/>
@@ -47,16 +47,19 @@
   <rect x="110.4" y="123.0" width="25.6" height="17.4" fill="#060a0e"/>
   <rect x="135.6" y="123.0" width="59.2" height="17.4" fill="#060a0f"/>
   <rect x="194.4" y="123.0" width="34.0" height="17.4" fill="#060b0f"/>
-  <rect x="228.0" y="123.0" width="101.2" height="17.4" fill="#060b10"/>
-  <rect x="328.8" y="123.0" width="8.8" height="17.4" fill="#070c10"/>
-  <rect x="337.2" y="123.0" width="8.8" height="17.4" fill="#090d11"/>
-  <rect x="345.6" y="123.0" width="8.8" height="17.4" fill="#0a0e11"/>
-  <rect x="354.0" y="123.0" width="8.8" height="17.4" fill="#0b0e11"/>
-  <rect x="362.4" y="123.0" width="8.8" height="17.4" fill="#0a0e11"/>
-  <rect x="370.8" y="123.0" width="8.8" height="17.4" fill="#090d11"/>
-  <rect x="379.2" y="123.0" width="8.8" height="17.4" fill="#080c11"/>
-  <rect x="387.6" y="123.0" width="8.8" height="17.4" fill="#070c11"/>
-  <rect x="396.0" y="123.0" width="50.8" height="17.4" fill="#060c11"/>
+  <rect x="228.0" y="123.0" width="92.8" height="17.4" fill="#060b10"/>
+  <rect x="320.4" y="123.0" width="8.8" height="17.4" fill="#070c10"/>
+  <rect x="328.8" y="123.0" width="8.8" height="17.4" fill="#090d11"/>
+  <rect x="337.2" y="123.0" width="8.8" height="17.4" fill="#0b0e11"/>
+  <rect x="345.6" y="123.0" width="8.8" height="17.4" fill="#0d0f11"/>
+  <rect x="354.0" y="123.0" width="8.8" height="17.4" fill="#0f1011"/>
+  <rect x="362.4" y="123.0" width="8.8" height="17.4" fill="#0f1111"/>
+  <rect x="370.8" y="123.0" width="8.8" height="17.4" fill="#0f1011"/>
+  <rect x="379.2" y="123.0" width="8.8" height="17.4" fill="#0d1011"/>
+  <rect x="387.6" y="123.0" width="8.8" height="17.4" fill="#0b0e11"/>
+  <rect x="396.0" y="123.0" width="8.8" height="17.4" fill="#090d11"/>
+  <rect x="404.4" y="123.0" width="8.8" height="17.4" fill="#070c11"/>
+  <rect x="412.8" y="123.0" width="34.0" height="17.4" fill="#060c11"/>
   <rect x="446.4" y="123.0" width="244.0" height="17.4" fill="#070c11"/>
   <rect x="690.0" y="123.0" width="59.2" height="17.4" fill="#060c11"/>
   <rect x="748.8" y="123.0" width="17.2" height="17.4" fill="#060b11"/>
@@ -73,19 +76,23 @@
   <rect x="60.0" y="140.0" width="67.5" height="17.4" fill="#05080c"/>
   <rect x="127.2" y="140.0" width="25.6" height="17.4" fill="#05090c"/>
   <rect x="152.4" y="140.0" width="126.3" height="17.4" fill="#05090d"/>
-  <rect x="278.4" y="140.0" width="34.0" height="17.4" fill="#05090e"/>
+  <rect x="278.4" y="140.0" width="25.6" height="17.4" fill="#05090e"/>
+  <rect x="303.6" y="140.0" width="8.8" height="17.4" fill="#050a0e"/>
   <rect x="312.0" y="140.0" width="8.8" height="17.4" fill="#070b0e"/>
   <rect x="320.4" y="140.0" width="8.8" height="17.4" fill="#0b0d0e"/>
   <rect x="328.8" y="140.0" width="8.8" height="17.4" fill="#10100f"/>
   <rect x="337.2" y="140.0" width="8.8" height="17.4" fill="#14120f"/>
-  <rect x="345.6" y="140.0" width="8.8" height="17.4" fill="#171410"/>
-  <rect x="354.0" y="140.0" width="8.8" height="17.4" fill="#181410"/>
-  <rect x="362.4" y="140.0" width="8.8" height="17.4" fill="#171410"/>
-  <rect x="370.8" y="140.0" width="8.8" height="17.4" fill="#141210"/>
-  <rect x="379.2" y="140.0" width="8.8" height="17.4" fill="#10100f"/>
-  <rect x="387.6" y="140.0" width="8.8" height="17.4" fill="#0b0d0f"/>
-  <rect x="396.0" y="140.0" width="8.8" height="17.4" fill="#070b0e"/>
-  <rect x="404.4" y="140.0" width="34.0" height="17.4" fill="#050a0e"/>
+  <rect x="345.6" y="140.0" width="8.8" height="17.4" fill="#181510"/>
+  <rect x="354.0" y="140.0" width="8.8" height="17.4" fill="#1a1610"/>
+  <rect x="362.4" y="140.0" width="8.8" height="17.4" fill="#1b1610"/>
+  <rect x="370.8" y="140.0" width="8.8" height="17.4" fill="#1a1610"/>
+  <rect x="379.2" y="140.0" width="8.8" height="17.4" fill="#181510"/>
+  <rect x="387.6" y="140.0" width="8.8" height="17.4" fill="#141210"/>
+  <rect x="396.0" y="140.0" width="8.8" height="17.4" fill="#10100f"/>
+  <rect x="404.4" y="140.0" width="8.8" height="17.4" fill="#0b0d0f"/>
+  <rect x="412.8" y="140.0" width="8.8" height="17.4" fill="#070b0e"/>
+  <rect x="421.2" y="140.0" width="8.8" height="17.4" fill="#060a0e"/>
+  <rect x="429.6" y="140.0" width="8.8" height="17.4" fill="#050a0e"/>
   <rect x="438.0" y="140.0" width="260.8" height="17.4" fill="#060a0e"/>
   <rect x="698.4" y="140.0" width="126.3" height="17.4" fill="#050a0e"/>
   <rect x="824.4" y="140.0" width="34.0" height="17.4" fill="#05090e"/>
@@ -104,20 +111,22 @@
   <rect x="219.6" y="157.0" width="8.8" height="17.4" fill="#060b11"/>
   <rect x="228.0" y="157.0" width="25.6" height="17.4" fill="#060c11"/>
   <rect x="253.2" y="157.0" width="50.8" height="17.4" fill="#070c11"/>
-  <rect x="303.6" y="157.0" width="8.8" height="17.4" fill="#090d11"/>
-  <rect x="312.0" y="157.0" width="8.8" height="17.4" fill="#0e1012"/>
-  <rect x="320.4" y="157.0" width="8.8" height="17.4" fill="#141413"/>
-  <rect x="328.8" y="157.0" width="8.8" height="17.4" fill="#1b1814"/>
-  <rect x="337.2" y="157.0" width="8.8" height="17.4" fill="#211b14"/>
-  <rect x="345.6" y="157.0" width="8.8" height="17.4" fill="#241e15"/>
+  <rect x="303.6" y="157.0" width="8.8" height="17.4" fill="#080d11"/>
+  <rect x="312.0" y="157.0" width="8.8" height="17.4" fill="#0c0f12"/>
+  <rect x="320.4" y="157.0" width="8.8" height="17.4" fill="#121313"/>
+  <rect x="328.8" y="157.0" width="8.8" height="17.4" fill="#181713"/>
+  <rect x="337.2" y="157.0" width="8.8" height="17.4" fill="#1e1a14"/>
+  <rect x="345.6" y="157.0" width="8.8" height="17.4" fill="#231d15"/>
   <rect x="354.0" y="157.0" width="8.8" height="17.4" fill="#251e15"/>
-  <rect x="362.4" y="157.0" width="8.8" height="17.4" fill="#241e15"/>
-  <rect x="370.8" y="157.0" width="8.8" height="17.4" fill="#211c14"/>
-  <rect x="379.2" y="157.0" width="8.8" height="17.4" fill="#1b1814"/>
-  <rect x="387.6" y="157.0" width="8.8" height="17.4" fill="#151413"/>
-  <rect x="396.0" y="157.0" width="8.8" height="17.4" fill="#0e1113"/>
-  <rect x="404.4" y="157.0" width="8.8" height="17.4" fill="#090e12"/>
-  <rect x="412.8" y="157.0" width="59.2" height="17.4" fill="#070c12"/>
+  <rect x="362.4" y="157.0" width="8.8" height="17.4" fill="#261f15"/>
+  <rect x="370.8" y="157.0" width="8.8" height="17.4" fill="#261e15"/>
+  <rect x="379.2" y="157.0" width="8.8" height="17.4" fill="#231d15"/>
+  <rect x="387.6" y="157.0" width="8.8" height="17.4" fill="#1e1a14"/>
+  <rect x="396.0" y="157.0" width="8.8" height="17.4" fill="#181714"/>
+  <rect x="404.4" y="157.0" width="8.8" height="17.4" fill="#121313"/>
+  <rect x="412.8" y="157.0" width="8.8" height="17.4" fill="#0d1012"/>
+  <rect x="421.2" y="157.0" width="8.8" height="17.4" fill="#080d12"/>
+  <rect x="429.6" y="157.0" width="42.4" height="17.4" fill="#070c12"/>
   <rect x="471.6" y="157.0" width="193.6" height="17.4" fill="#070d12"/>
   <rect x="664.8" y="157.0" width="126.3" height="17.4" fill="#070c12"/>
   <rect x="790.8" y="157.0" width="92.8" height="17.4" fill="#070c11"/>
@@ -136,19 +145,17 @@
   <rect x="169.2" y="174.0" width="25.6" height="17.4" fill="#05090e"/>
   <rect x="194.4" y="174.0" width="76.0" height="17.4" fill="#050a0e"/>
   <rect x="270.0" y="174.0" width="25.6" height="17.4" fill="#060a0e"/>
-  <rect x="295.2" y="174.0" width="126.3" height="17.4" fill="#ff8995"/>
-  <rect x="421.2" y="174.0" width="8.8" height="17.4" fill="#3b2a15"/>
-  <rect x="429.6" y="174.0" width="8.8" height="17.4" fill="#342614"/>
-  <rect x="438.0" y="174.0" width="8.8" height="17.4" fill="#4f3617"/>
-  <rect x="446.4" y="174.0" width="8.8" height="17.4" fill="#0c0e10"/>
-  <rect x="454.8" y="174.0" width="8.8" height="17.4" fill="#1c1811"/>
-  <rect x="463.2" y="174.0" width="8.8" height="17.4" fill="#070b0f"/>
-  <rect x="471.6" y="174.0" width="8.8" height="17.4" fill="#0b0e10"/>
-  <rect x="480.0" y="174.0" width="8.8" height="17.4" fill="#060a0f"/>
+  <rect x="295.2" y="174.0" width="143.2" height="17.4" fill="#ff8995"/>
+  <rect x="438.0" y="174.0" width="8.8" height="17.4" fill="#3b2a15"/>
+  <rect x="446.4" y="174.0" width="8.8" height="17.4" fill="#342815"/>
+  <rect x="454.8" y="174.0" width="8.8" height="17.4" fill="#514320"/>
+  <rect x="463.2" y="174.0" width="8.8" height="17.4" fill="#131613"/>
+  <rect x="471.6" y="174.0" width="8.8" height="17.4" fill="#161411"/>
+  <rect x="480.0" y="174.0" width="8.8" height="17.4" fill="#0c0e10"/>
   <rect x="488.4" y="174.0" width="159.9" height="17.4" fill="#060b0f"/>
   <rect x="648.0" y="174.0" width="159.9" height="17.4" fill="#060a0f"/>
-  <rect x="807.6" y="174.0" width="143.2" height="17.4" fill="#f9c477"/>
-  <rect x="950.4" y="174.0" width="17.2" height="17.4" fill="#05090e"/>
+  <rect x="807.6" y="174.0" width="151.6" height="17.4" fill="#f9c477"/>
+  <rect x="958.8" y="174.0" width="8.8" height="17.4" fill="#05090e"/>
   <rect x="967.2" y="174.0" width="101.2" height="17.4" fill="#05090d"/>
   <rect x="1068.0" y="174.0" width="17.2" height="17.4" fill="#05090c"/>
   <rect x="1084.8" y="174.0" width="17.2" height="17.4" fill="#05080c"/>
@@ -162,27 +169,31 @@
   <rect x="152.4" y="191.0" width="17.2" height="17.4" fill="#060c11"/>
   <rect x="169.2" y="191.0" width="76.0" height="17.4" fill="#070c11"/>
   <rect x="244.8" y="191.0" width="59.2" height="17.4" fill="#070c12"/>
-  <rect x="303.6" y="191.0" width="8.8" height="17.4" fill="#090e12"/>
-  <rect x="312.0" y="191.0" width="8.8" height="17.4" fill="#0e1113"/>
-  <rect x="320.4" y="191.0" width="8.8" height="17.4" fill="#151514"/>
-  <rect x="328.8" y="191.0" width="8.8" height="17.4" fill="#1b1914"/>
-  <rect x="337.2" y="191.0" width="8.8" height="17.4" fill="#211c15"/>
-  <rect x="345.6" y="191.0" width="8.8" height="17.4" fill="#241e15"/>
+  <rect x="303.6" y="191.0" width="8.8" height="17.4" fill="#090d12"/>
+  <rect x="312.0" y="191.0" width="8.8" height="17.4" fill="#0d1013"/>
+  <rect x="320.4" y="191.0" width="8.8" height="17.4" fill="#131313"/>
+  <rect x="328.8" y="191.0" width="8.8" height="17.4" fill="#191714"/>
+  <rect x="337.2" y="191.0" width="8.8" height="17.4" fill="#1e1a15"/>
+  <rect x="345.6" y="191.0" width="8.8" height="17.4" fill="#231d15"/>
   <rect x="354.0" y="191.0" width="8.8" height="17.4" fill="#261f16"/>
-  <rect x="362.4" y="191.0" width="8.8" height="17.4" fill="#241e16"/>
-  <rect x="370.8" y="191.0" width="8.8" height="17.4" fill="#211c15"/>
-  <rect x="379.2" y="191.0" width="8.8" height="17.4" fill="#1b1915"/>
-  <rect x="387.6" y="191.0" width="8.8" height="17.4" fill="#151514"/>
-  <rect x="396.0" y="191.0" width="8.8" height="17.4" fill="#0e1113"/>
-  <rect x="404.4" y="191.0" width="8.8" height="17.4" fill="#090e13"/>
-  <rect x="412.8" y="191.0" width="50.8" height="17.4" fill="#070d13"/>
-  <rect x="463.2" y="191.0" width="8.8" height="17.4" fill="#090e13"/>
-  <rect x="471.6" y="191.0" width="8.8" height="17.4" fill="#121414"/>
-  <rect x="480.0" y="191.0" width="8.8" height="17.4" fill="#0c1013"/>
-  <rect x="488.4" y="191.0" width="8.8" height="17.4" fill="#0e1114"/>
-  <rect x="496.8" y="191.0" width="8.8" height="17.4" fill="#121414"/>
-  <rect x="505.2" y="191.0" width="8.8" height="17.4" fill="#0c1013"/>
-  <rect x="513.6" y="191.0" width="8.8" height="17.4" fill="#0a0e13"/>
+  <rect x="362.4" y="191.0" width="8.8" height="17.4" fill="#272016"/>
+  <rect x="370.8" y="191.0" width="8.8" height="17.4" fill="#261f16"/>
+  <rect x="379.2" y="191.0" width="8.8" height="17.4" fill="#231d15"/>
+  <rect x="387.6" y="191.0" width="8.8" height="17.4" fill="#1e1b15"/>
+  <rect x="396.0" y="191.0" width="8.8" height="17.4" fill="#191714"/>
+  <rect x="404.4" y="191.0" width="8.8" height="17.4" fill="#131414"/>
+  <rect x="412.8" y="191.0" width="8.8" height="17.4" fill="#0d1013"/>
+  <rect x="421.2" y="191.0" width="8.8" height="17.4" fill="#090e13"/>
+  <rect x="429.6" y="191.0" width="17.2" height="17.4" fill="#070d13"/>
+  <rect x="446.4" y="191.0" width="8.8" height="17.4" fill="#081216"/>
+  <rect x="454.8" y="191.0" width="8.8" height="17.4" fill="#0b2724"/>
+  <rect x="463.2" y="191.0" width="8.8" height="17.4" fill="#091618"/>
+  <rect x="471.6" y="191.0" width="8.8" height="17.4" fill="#080d13"/>
+  <rect x="480.0" y="191.0" width="8.8" height="17.4" fill="#0b0f13"/>
+  <rect x="488.4" y="191.0" width="8.8" height="17.4" fill="#0d1114"/>
+  <rect x="496.8" y="191.0" width="8.8" height="17.4" fill="#0f1214"/>
+  <rect x="505.2" y="191.0" width="8.8" height="17.4" fill="#171715"/>
+  <rect x="513.6" y="191.0" width="8.8" height="17.4" fill="#161614"/>
   <rect x="522.0" y="191.0" width="227.2" height="17.4" fill="#070d13"/>
   <rect x="748.8" y="191.0" width="76.0" height="17.4" fill="#070d12"/>
   <rect x="824.4" y="191.0" width="67.5" height="17.4" fill="#070c12"/>
@@ -195,31 +206,33 @@
   <rect x="1110.0" y="191.0" width="386.8" height="17.4" fill="#090e15"/>
   <rect x="18.0" y="208.0" width="8.8" height="17.4" fill="#080d13"/>
   <rect x="26.4" y="208.0" width="17.2" height="17.4" fill="#05090d"/>
-  <rect x="43.2" y="208.0" width="109.5" height="17.4" fill="#091611"/>
-  <rect x="152.4" y="208.0" width="50.8" height="17.4" fill="#050a0e"/>
+  <rect x="43.2" y="208.0" width="143.2" height="17.4" fill="#091611"/>
+  <rect x="186.0" y="208.0" width="17.2" height="17.4" fill="#050a0e"/>
   <rect x="202.8" y="208.0" width="34.0" height="17.4" fill="#060a0e"/>
   <rect x="236.4" y="208.0" width="76.0" height="17.4" fill="#060a0f"/>
   <rect x="312.0" y="208.0" width="8.8" height="17.4" fill="#080c0f"/>
   <rect x="320.4" y="208.0" width="8.8" height="17.4" fill="#0c0e10"/>
   <rect x="328.8" y="208.0" width="8.8" height="17.4" fill="#101110"/>
-  <rect x="337.2" y="208.0" width="8.8" height="17.4" fill="#141311"/>
-  <rect x="345.6" y="208.0" width="8.8" height="17.4" fill="#171511"/>
-  <rect x="354.0" y="208.0" width="8.8" height="17.4" fill="#181511"/>
-  <rect x="362.4" y="208.0" width="8.8" height="17.4" fill="#171511"/>
-  <rect x="370.8" y="208.0" width="8.8" height="17.4" fill="#141311"/>
-  <rect x="379.2" y="208.0" width="8.8" height="17.4" fill="#101110"/>
-  <rect x="387.6" y="208.0" width="8.8" height="17.4" fill="#0c0e10"/>
-  <rect x="396.0" y="208.0" width="8.8" height="17.4" fill="#080c10"/>
-  <rect x="404.4" y="208.0" width="34.0" height="17.4" fill="#060b0f"/>
-  <rect x="438.0" y="208.0" width="42.4" height="17.4" fill="#060b10"/>
-  <rect x="480.0" y="208.0" width="8.8" height="17.4" fill="#131211"/>
-  <rect x="488.4" y="208.0" width="8.8" height="17.4" fill="#0a0d10"/>
-  <rect x="496.8" y="208.0" width="8.8" height="17.4" fill="#060b10"/>
-  <rect x="505.2" y="208.0" width="8.8" height="17.4" fill="#070b10"/>
-  <rect x="513.6" y="208.0" width="8.8" height="17.4" fill="#0c0f10"/>
-  <rect x="522.0" y="208.0" width="34.0" height="17.4" fill="#060b10"/>
-  <rect x="555.6" y="208.0" width="134.8" height="17.4" fill="#f9c477"/>
-  <rect x="690.0" y="208.0" width="8.8" height="17.4" fill="#060b10"/>
+  <rect x="337.2" y="208.0" width="8.8" height="17.4" fill="#151311"/>
+  <rect x="345.6" y="208.0" width="8.8" height="17.4" fill="#181511"/>
+  <rect x="354.0" y="208.0" width="8.8" height="17.4" fill="#1b1711"/>
+  <rect x="362.4" y="208.0" width="17.2" height="17.4" fill="#1b1712"/>
+  <rect x="379.2" y="208.0" width="8.8" height="17.4" fill="#181511"/>
+  <rect x="387.6" y="208.0" width="8.8" height="17.4" fill="#151311"/>
+  <rect x="396.0" y="208.0" width="8.8" height="17.4" fill="#101110"/>
+  <rect x="404.4" y="208.0" width="8.8" height="17.4" fill="#0c0e10"/>
+  <rect x="412.8" y="208.0" width="8.8" height="17.4" fill="#080c10"/>
+  <rect x="421.2" y="208.0" width="17.2" height="17.4" fill="#060b0f"/>
+  <rect x="438.0" y="208.0" width="8.8" height="17.4" fill="#060b10"/>
+  <rect x="446.4" y="208.0" width="8.8" height="17.4" fill="#071415"/>
+  <rect x="454.8" y="208.0" width="8.8" height="17.4" fill="#0b2e26"/>
+  <rect x="463.2" y="208.0" width="8.8" height="17.4" fill="#0a2722"/>
+  <rect x="471.6" y="208.0" width="8.8" height="17.4" fill="#060d11"/>
+  <rect x="480.0" y="208.0" width="8.8" height="17.4" fill="#060b10"/>
+  <rect x="488.4" y="208.0" width="8.8" height="17.4" fill="#070c10"/>
+  <rect x="496.8" y="208.0" width="8.8" height="17.4" fill="#0f1011"/>
+  <rect x="505.2" y="208.0" width="50.8" height="17.4" fill="#060b10"/>
+  <rect x="555.6" y="208.0" width="143.2" height="17.4" fill="#f9c477"/>
   <rect x="698.4" y="208.0" width="92.8" height="17.4" fill="#060b0f"/>
   <rect x="790.8" y="208.0" width="109.5" height="17.4" fill="#060a0f"/>
   <rect x="900.0" y="208.0" width="34.0" height="17.4" fill="#060a0e"/>
@@ -236,21 +249,22 @@
   <rect x="135.6" y="225.0" width="67.5" height="17.4" fill="#070c11"/>
   <rect x="202.8" y="225.0" width="59.2" height="17.4" fill="#070c12"/>
   <rect x="261.6" y="225.0" width="59.2" height="17.4" fill="#070d12"/>
-  <rect x="320.4" y="225.0" width="8.8" height="17.4" fill="#070d13"/>
-  <rect x="328.8" y="225.0" width="8.8" height="17.4" fill="#080e13"/>
-  <rect x="337.2" y="225.0" width="8.8" height="17.4" fill="#0a0f13"/>
-  <rect x="345.6" y="225.0" width="8.8" height="17.4" fill="#0b0f13"/>
-  <rect x="354.0" y="225.0" width="8.8" height="17.4" fill="#0c1013"/>
-  <rect x="362.4" y="225.0" width="8.8" height="17.4" fill="#0b0f13"/>
-  <rect x="370.8" y="225.0" width="8.8" height="17.4" fill="#0a0f13"/>
-  <rect x="379.2" y="225.0" width="8.8" height="17.4" fill="#080e13"/>
-  <rect x="387.6" y="225.0" width="59.2" height="17.4" fill="#070d13"/>
-  <rect x="446.4" y="225.0" width="8.8" height="17.4" fill="#081115"/>
-  <rect x="454.8" y="225.0" width="8.8" height="17.4" fill="#0a1d1d"/>
-  <rect x="463.2" y="225.0" width="25.6" height="17.4" fill="#070d13"/>
-  <rect x="488.4" y="225.0" width="8.8" height="17.4" fill="#101214"/>
+  <rect x="320.4" y="225.0" width="8.8" height="17.4" fill="#080d13"/>
+  <rect x="328.8" y="225.0" width="8.8" height="17.4" fill="#0a0e13"/>
+  <rect x="337.2" y="225.0" width="8.8" height="17.4" fill="#0c1013"/>
+  <rect x="345.6" y="225.0" width="8.8" height="17.4" fill="#0e1113"/>
+  <rect x="354.0" y="225.0" width="25.6" height="17.4" fill="#101214"/>
+  <rect x="379.2" y="225.0" width="8.8" height="17.4" fill="#0e1114"/>
+  <rect x="387.6" y="225.0" width="8.8" height="17.4" fill="#0c1013"/>
+  <rect x="396.0" y="225.0" width="8.8" height="17.4" fill="#0a0f13"/>
+  <rect x="404.4" y="225.0" width="8.8" height="17.4" fill="#080d13"/>
+  <rect x="412.8" y="225.0" width="50.8" height="17.4" fill="#070d13"/>
+  <rect x="463.2" y="225.0" width="8.8" height="17.4" fill="#070e13"/>
+  <rect x="471.6" y="225.0" width="8.8" height="17.4" fill="#09191b"/>
+  <rect x="480.0" y="225.0" width="17.2" height="17.4" fill="#070d13"/>
   <rect x="496.8" y="225.0" width="8.8" height="17.4" fill="#0a0f14"/>
-  <rect x="505.2" y="225.0" width="311.2" height="17.4" fill="#070d13"/>
+  <rect x="505.2" y="225.0" width="8.8" height="17.4" fill="#131414"/>
+  <rect x="513.6" y="225.0" width="302.8" height="17.4" fill="#070d13"/>
   <rect x="816.0" y="225.0" width="59.2" height="17.4" fill="#070d12"/>
   <rect x="874.8" y="225.0" width="59.2" height="17.4" fill="#070c12"/>
   <rect x="933.6" y="225.0" width="67.5" height="17.4" fill="#070c11"/>
@@ -265,17 +279,17 @@
   <rect x="127.2" y="242.0" width="59.2" height="17.4" fill="#050a0e"/>
   <rect x="186.0" y="242.0" width="34.0" height="17.4" fill="#060a0e"/>
   <rect x="219.6" y="242.0" width="76.0" height="17.4" fill="#060a0f"/>
-  <rect x="295.2" y="242.0" width="143.2" height="17.4" fill="#0b151e"/>
-  <rect x="438.0" y="242.0" width="8.8" height="17.4" fill="#071416"/>
-  <rect x="446.4" y="242.0" width="8.8" height="17.4" fill="#071415"/>
-  <rect x="454.8" y="242.0" width="8.8" height="17.4" fill="#071013"/>
-  <rect x="463.2" y="242.0" width="34.0" height="17.4" fill="#060b10"/>
-  <rect x="496.8" y="242.0" width="8.8" height="17.4" fill="#090d10"/>
-  <rect x="505.2" y="242.0" width="8.8" height="17.4" fill="#070c10"/>
-  <rect x="513.6" y="242.0" width="227.2" height="17.4" fill="#060b10"/>
+  <rect x="295.2" y="242.0" width="159.9" height="17.4" fill="#0b151e"/>
+  <rect x="454.8" y="242.0" width="8.8" height="17.4" fill="#071416"/>
+  <rect x="463.2" y="242.0" width="8.8" height="17.4" fill="#071315"/>
+  <rect x="471.6" y="242.0" width="8.8" height="17.4" fill="#071114"/>
+  <rect x="480.0" y="242.0" width="25.6" height="17.4" fill="#060b10"/>
+  <rect x="505.2" y="242.0" width="8.8" height="17.4" fill="#191612"/>
+  <rect x="513.6" y="242.0" width="8.8" height="17.4" fill="#302414"/>
+  <rect x="522.0" y="242.0" width="218.8" height="17.4" fill="#060b10"/>
   <rect x="740.4" y="242.0" width="67.5" height="17.4" fill="#060b0f"/>
-  <rect x="807.6" y="242.0" width="143.2" height="17.4" fill="#f9c477"/>
-  <rect x="950.4" y="242.0" width="59.2" height="17.4" fill="#050a0e"/>
+  <rect x="807.6" y="242.0" width="151.6" height="17.4" fill="#f9c477"/>
+  <rect x="958.8" y="242.0" width="50.8" height="17.4" fill="#050a0e"/>
   <rect x="1009.2" y="242.0" width="8.8" height="17.4" fill="#05090e"/>
   <rect x="1017.6" y="242.0" width="67.5" height="17.4" fill="#0a1c16"/>
   <rect x="1084.8" y="242.0" width="17.2" height="17.4" fill="#05090d"/>
@@ -289,13 +303,9 @@
   <rect x="135.6" y="259.0" width="67.5" height="17.4" fill="#070c11"/>
   <rect x="202.8" y="259.0" width="59.2" height="17.4" fill="#070c12"/>
   <rect x="261.6" y="259.0" width="59.2" height="17.4" fill="#070d12"/>
-  <rect x="320.4" y="259.0" width="126.3" height="17.4" fill="#070d13"/>
-  <rect x="446.4" y="259.0" width="8.8" height="17.4" fill="#0a1f1f"/>
-  <rect x="454.8" y="259.0" width="8.8" height="17.4" fill="#091619"/>
-  <rect x="463.2" y="259.0" width="42.4" height="17.4" fill="#070d13"/>
-  <rect x="505.2" y="259.0" width="8.8" height="17.4" fill="#0b0f14"/>
-  <rect x="513.6" y="259.0" width="8.8" height="17.4" fill="#131415"/>
-  <rect x="522.0" y="259.0" width="294.4" height="17.4" fill="#070d13"/>
+  <rect x="320.4" y="259.0" width="143.2" height="17.4" fill="#070d13"/>
+  <rect x="463.2" y="259.0" width="8.8" height="17.4" fill="#080e14"/>
+  <rect x="471.6" y="259.0" width="344.8" height="17.4" fill="#070d13"/>
   <rect x="816.0" y="259.0" width="59.2" height="17.4" fill="#070d12"/>
   <rect x="874.8" y="259.0" width="59.2" height="17.4" fill="#070c12"/>
   <rect x="933.6" y="259.0" width="67.5" height="17.4" fill="#070c11"/>
@@ -306,16 +316,16 @@
   <rect x="1110.0" y="259.0" width="386.8" height="17.4" fill="#090e15"/>
   <rect x="18.0" y="276.0" width="8.8" height="17.4" fill="#080d13"/>
   <rect x="26.4" y="276.0" width="17.2" height="17.4" fill="#05090d"/>
-  <rect x="43.2" y="276.0" width="118.0" height="17.4" fill="#091611"/>
-  <rect x="160.8" y="276.0" width="42.4" height="17.4" fill="#050a0e"/>
+  <rect x="43.2" y="276.0" width="126.3" height="17.4" fill="#091611"/>
+  <rect x="169.2" y="276.0" width="34.0" height="17.4" fill="#050a0e"/>
   <rect x="202.8" y="276.0" width="34.0" height="17.4" fill="#060a0e"/>
   <rect x="236.4" y="276.0" width="109.5" height="17.4" fill="#060a0f"/>
   <rect x="345.6" y="276.0" width="92.8" height="17.4" fill="#060b0f"/>
-  <rect x="438.0" y="276.0" width="8.8" height="17.4" fill="#060b10"/>
-  <rect x="446.4" y="276.0" width="8.8" height="17.4" fill="#060d11"/>
-  <rect x="454.8" y="276.0" width="8.8" height="17.4" fill="#070e12"/>
-  <rect x="463.2" y="276.0" width="92.8" height="17.4" fill="#060b10"/>
-  <rect x="555.6" y="276.0" width="143.2" height="17.4" fill="#f9c477"/>
+  <rect x="438.0" y="276.0" width="25.6" height="17.4" fill="#060b10"/>
+  <rect x="463.2" y="276.0" width="8.8" height="17.4" fill="#070e12"/>
+  <rect x="471.6" y="276.0" width="84.3" height="17.4" fill="#060b10"/>
+  <rect x="555.6" y="276.0" width="126.3" height="17.4" fill="#f9c477"/>
+  <rect x="681.6" y="276.0" width="17.2" height="17.4" fill="#060b10"/>
   <rect x="698.4" y="276.0" width="92.8" height="17.4" fill="#060b0f"/>
   <rect x="790.8" y="276.0" width="109.5" height="17.4" fill="#060a0f"/>
   <rect x="900.0" y="276.0" width="34.0" height="17.4" fill="#060a0e"/>
@@ -333,10 +343,10 @@
   <rect x="169.2" y="293.0" width="76.0" height="17.4" fill="#070c11"/>
   <rect x="244.8" y="293.0" width="67.5" height="17.4" fill="#070c12"/>
   <rect x="312.0" y="293.0" width="76.0" height="17.4" fill="#070d12"/>
-  <rect x="387.6" y="293.0" width="59.2" height="17.4" fill="#070d13"/>
-  <rect x="446.4" y="293.0" width="8.8" height="17.4" fill="#081417"/>
-  <rect x="454.8" y="293.0" width="8.8" height="17.4" fill="#081216"/>
-  <rect x="463.2" y="293.0" width="286.0" height="17.4" fill="#070d13"/>
+  <rect x="387.6" y="293.0" width="67.5" height="17.4" fill="#070d13"/>
+  <rect x="454.8" y="293.0" width="8.8" height="17.4" fill="#091518"/>
+  <rect x="463.2" y="293.0" width="8.8" height="17.4" fill="#081115"/>
+  <rect x="471.6" y="293.0" width="277.6" height="17.4" fill="#070d13"/>
   <rect x="748.8" y="293.0" width="76.0" height="17.4" fill="#070d12"/>
   <rect x="824.4" y="293.0" width="67.5" height="17.4" fill="#070c12"/>
   <rect x="891.6" y="293.0" width="76.0" height="17.4" fill="#070c11"/>
@@ -354,9 +364,11 @@
   <rect x="194.4" y="310.0" width="76.0" height="17.4" fill="#050a0e"/>
   <rect x="270.0" y="310.0" width="25.6" height="17.4" fill="#060a0e"/>
   <rect x="295.2" y="310.0" width="134.8" height="17.4" fill="#0b151e"/>
-  <rect x="429.6" y="310.0" width="17.2" height="17.4" fill="#071315"/>
-  <rect x="446.4" y="310.0" width="8.8" height="17.4" fill="#060c10"/>
-  <rect x="454.8" y="310.0" width="34.0" height="17.4" fill="#060a0f"/>
+  <rect x="429.6" y="310.0" width="8.8" height="17.4" fill="#071315"/>
+  <rect x="438.0" y="310.0" width="8.8" height="17.4" fill="#071113"/>
+  <rect x="446.4" y="310.0" width="8.8" height="17.4" fill="#070f12"/>
+  <rect x="454.8" y="310.0" width="8.8" height="17.4" fill="#060b0f"/>
+  <rect x="463.2" y="310.0" width="25.6" height="17.4" fill="#060a0f"/>
   <rect x="488.4" y="310.0" width="159.9" height="17.4" fill="#060b0f"/>
   <rect x="648.0" y="310.0" width="159.9" height="17.4" fill="#060a0f"/>
   <rect x="807.6" y="310.0" width="109.5" height="17.4" fill="#f9c477"/>
@@ -445,36 +457,22 @@
   <rect x="1412.4" y="412.0" width="76.0" height="17.4" fill="#f9c477"/>
   <rect x="1488.0" y="412.0" width="8.8" height="17.4" fill="#111e2b"/>
   <rect x="18.0" y="429.0" width="1478.8" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="446.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="446.0" width="260.8" height="17.4" fill="#322c39"/>
-  <rect x="1009.2" y="446.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="463.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="463.0" width="260.8" height="17.4" fill="#322c39"/>
-  <rect x="1009.2" y="463.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="480.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="480.0" width="260.8" height="17.4" fill="#322c39"/>
-  <rect x="1009.2" y="480.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="497.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="497.0" width="260.8" height="17.4" fill="#1e353b"/>
-  <rect x="1009.2" y="497.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="514.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="514.0" width="260.8" height="17.4" fill="#1e353b"/>
-  <rect x="1009.2" y="514.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="531.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="531.0" width="260.8" height="17.4" fill="#1e353b"/>
-  <rect x="1009.2" y="531.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="548.0" width="731.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="548.0" width="260.8" height="17.4" fill="#1e353b"/>
-  <rect x="1009.2" y="548.0" width="487.6" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="446.0" width="328.0" height="17.4" fill="#111e2b"/>
+  <rect x="345.6" y="446.0" width="50.8" height="17.4" fill="#efab96"/>
+  <rect x="396.0" y="446.0" width="1100.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="463.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="480.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="497.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="514.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="531.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="548.0" width="1478.8" height="17.4" fill="#111e2b"/>
   <rect x="18.0" y="565.0" width="17.2" height="17.4" fill="#111e2b"/>
   <rect x="34.8" y="565.0" width="277.6" height="17.4" fill="#1c2936"/>
   <rect x="312.0" y="565.0" width="159.9" height="17.4" fill="#111e2b"/>
   <rect x="471.6" y="565.0" width="76.0" height="17.4" fill="#f9c477"/>
   <rect x="547.2" y="565.0" width="109.5" height="17.4" fill="#111e2b"/>
   <rect x="656.4" y="565.0" width="76.0" height="17.4" fill="#f9c477"/>
-  <rect x="732.0" y="565.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="748.8" y="565.0" width="260.8" height="17.4" fill="#1e353b"/>
-  <rect x="1009.2" y="565.0" width="487.6" height="17.4" fill="#111e2b"/>
+  <rect x="732.0" y="565.0" width="764.8" height="17.4" fill="#111e2b"/>
   <rect x="18.0" y="582.0" width="731.2" height="17.4" fill="#111e2b"/>
   <rect x="748.8" y="582.0" width="260.8" height="17.4" fill="#1c2936"/>
   <rect x="1009.2" y="582.0" width="487.6" height="17.4" fill="#111e2b"/>
@@ -484,40 +482,32 @@
   <rect x="18.0" y="616.0" width="916.0" height="17.4" fill="#111e2b"/>
   <rect x="933.6" y="616.0" width="76.0" height="17.4" fill="#f9c477"/>
   <rect x="1009.2" y="616.0" width="487.6" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="633.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="633.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="633.0" width="1184.8" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="650.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="650.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="650.0" width="1184.8" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="667.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="667.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="667.0" width="899.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="633.0" width="1008.4" height="17.4" fill="#111e2b"/>
+  <rect x="1026.0" y="633.0" width="159.9" height="17.4" fill="#322c39"/>
+  <rect x="1185.6" y="633.0" width="311.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="650.0" width="1008.4" height="17.4" fill="#111e2b"/>
+  <rect x="1026.0" y="650.0" width="159.9" height="17.4" fill="#1e353b"/>
+  <rect x="1185.6" y="650.0" width="311.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="667.0" width="1008.4" height="17.4" fill="#111e2b"/>
+  <rect x="1026.0" y="667.0" width="159.9" height="17.4" fill="#1e353b"/>
+  <rect x="1185.6" y="667.0" width="25.6" height="17.4" fill="#111e2b"/>
   <rect x="1210.8" y="667.0" width="269.2" height="17.4" fill="#1e353b"/>
   <rect x="1479.6" y="667.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="684.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="684.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="684.0" width="1184.8" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="701.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="701.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="701.0" width="899.2" height="17.4" fill="#111e2b"/>
-  <rect x="1210.8" y="701.0" width="42.4" height="17.4" fill="#bfb4fb"/>
-  <rect x="1252.8" y="701.0" width="244.0" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="718.0" width="17.2" height="17.4" fill="#111e2b"/>
-  <rect x="34.8" y="718.0" width="277.6" height="17.4" fill="#1e353b"/>
-  <rect x="312.0" y="718.0" width="1184.8" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="735.0" width="1008.4" height="17.4" fill="#111e2b"/>
-  <rect x="1026.0" y="735.0" width="159.9" height="17.4" fill="#322c39"/>
-  <rect x="1185.6" y="735.0" width="311.2" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="752.0" width="1008.4" height="17.4" fill="#111e2b"/>
-  <rect x="1026.0" y="752.0" width="159.9" height="17.4" fill="#1e353b"/>
-  <rect x="1185.6" y="752.0" width="311.2" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="769.0" width="1008.4" height="17.4" fill="#111e2b"/>
-  <rect x="1026.0" y="769.0" width="159.9" height="17.4" fill="#1e353b"/>
-  <rect x="1185.6" y="769.0" width="311.2" height="17.4" fill="#111e2b"/>
-  <rect x="18.0" y="786.0" width="1008.4" height="17.4" fill="#111e2b"/>
-  <rect x="1026.0" y="786.0" width="159.9" height="17.4" fill="#1e353b"/>
-  <rect x="1185.6" y="786.0" width="311.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="684.0" width="1008.4" height="17.4" fill="#111e2b"/>
+  <rect x="1026.0" y="684.0" width="159.9" height="17.4" fill="#1e353b"/>
+  <rect x="1185.6" y="684.0" width="25.6" height="17.4" fill="#111e2b"/>
+  <rect x="1210.8" y="684.0" width="269.2" height="17.4" fill="#1e353b"/>
+  <rect x="1479.6" y="684.0" width="17.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="701.0" width="1008.4" height="17.4" fill="#111e2b"/>
+  <rect x="1026.0" y="701.0" width="159.9" height="17.4" fill="#1e353b"/>
+  <rect x="1185.6" y="701.0" width="311.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="718.0" width="1193.1" height="17.4" fill="#111e2b"/>
+  <rect x="1210.8" y="718.0" width="42.4" height="17.4" fill="#bfb4fb"/>
+  <rect x="1252.8" y="718.0" width="244.0" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="735.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="752.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="769.0" width="1478.8" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="786.0" width="1478.8" height="17.4" fill="#111e2b"/>
   <rect x="18.0" y="803.0" width="1008.4" height="17.4" fill="#111e2b"/>
   <rect x="1026.0" y="803.0" width="159.9" height="17.4" fill="#1c2936"/>
   <rect x="1185.6" y="803.0" width="25.6" height="17.4" fill="#111e2b"/>
@@ -528,15 +518,14 @@
   <rect x="76.8" y="837.0" width="1420.0" height="17.4" fill="#13222a"/>
   <text x="26.4" y="51.0" xml:space="preserve" class="t b" fill="#10121a">imbusy </text>
   <text x="85.2" y="51.0" xml:space="preserve" class="t b" fill="#10121a">·</text>
-  <text x="102.0" y="51.0" xml:space="preserve" class="t b" fill="#10121a">DEMO  /  NEBULALABS </text>
-  <text x="278.4" y="51.0" xml:space="preserve" class="t b" fill="#f4f7fa">nebula-db </text>
-  <text x="370.8" y="51.0" xml:space="preserve" class="t" fill="#c6adf4">⎇</text>
-  <text x="387.6" y="51.0" xml:space="preserve" class="t" fill="#c6adf4">feat/zero-copy-raft-v</text>
-  <text x="564.0" y="51.0" xml:space="preserve" class="t" fill="#c6adf4">…</text>
-  <text x="580.8" y="51.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
-  <text x="597.6" y="51.0" xml:space="preserve" class="t" fill="#7a8895">sprint-24 </text>
-  <text x="681.6" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">·</text>
-  <text x="698.4" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">v2.4 Zero</text>
+  <text x="102.0" y="51.0" xml:space="preserve" class="t b" fill="#10121a">DEMO  /  SHOP </text>
+  <text x="228.0" y="51.0" xml:space="preserve" class="t b" fill="#f4f7fa">order-service </text>
+  <text x="354.0" y="51.0" xml:space="preserve" class="t" fill="#c6adf4">⎇</text>
+  <text x="370.8" y="51.0" xml:space="preserve" class="t" fill="#c6adf4">feat/orders </text>
+  <text x="471.6" y="51.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
+  <text x="488.4" y="51.0" xml:space="preserve" class="t" fill="#7a8895">v19 </text>
+  <text x="522.0" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">·</text>
+  <text x="538.8" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">Prevent duplicate orders whe</text>
   <text x="774.0" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="790.8" y="51.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
   <text x="807.6" y="51.0" xml:space="preserve" class="t b" fill="#fcd258">2 RUN </text>
@@ -554,31 +543,29 @@
   <text x="1437.6" y="51.0" xml:space="preserve" class="t b" fill="#c6adf4">Ink </text>
   <text x="1471.2" y="51.0" xml:space="preserve" class="t b" fill="#c6adf4">▾</text>
   <text x="26.4" y="68.0" xml:space="preserve" class="t b" fill="#10121a">FAILED </text>
-  <text x="93.6" y="68.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batch writes </text>
-  <text x="202.8" y="68.0" xml:space="preserve" class="t b" fill="#f9c477">·</text>
-  <text x="219.6" y="68.0" xml:space="preserve" class="t b" fill="#f9c477">5 BLOCKED  </text>
-  <text x="312.0" y="68.0" xml:space="preserve" class="t" fill="#d0dfec">Checksum mismatch after replay</text>
-  <text x="580.8" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="606.0" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Snapshot sync </text>
-  <text x="723.6" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
-  <text x="740.4" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Replica health </text>
-  <text x="866.4" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
-  <text x="883.2" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Failover tests </text>
-  <text x="1009.2" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
-  <text x="1026.0" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Client retries </text>
-  <text x="1152.0" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
-  <text x="1168.8" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Lag alerts</text>
+  <text x="93.6" y="68.0" xml:space="preserve" class="t b" fill="#f4f7fa">Fix duplicates </text>
+  <text x="219.6" y="68.0" xml:space="preserve" class="t b" fill="#f9c477">·</text>
+  <text x="236.4" y="68.0" xml:space="preserve" class="t b" fill="#f9c477">5 BLOCKED  </text>
+  <text x="328.8" y="68.0" xml:space="preserve" class="t" fill="#d0dfec">Two clicks created two orders</text>
+  <text x="589.2" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="614.4" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Update the API </text>
+  <text x="740.4" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
+  <text x="757.2" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Lock the button </text>
+  <text x="891.6" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
+  <text x="908.4" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Regression test </text>
+  <text x="1042.8" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
+  <text x="1059.6" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Retry safely </text>
+  <text x="1168.8" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
+  <text x="1185.6" y="68.0" xml:space="preserve" class="t" fill="#9eacb9">Set alerts</text>
   <text x="18.0" y="85.0" xml:space="preserve" class="t" fill="#b08432">╔</text>
   <text x="34.8" y="85.0" xml:space="preserve" class="t b" fill="#fcd258">❖</text>
   <text x="51.6" y="85.0" xml:space="preserve" class="t b" fill="#fcd258">YGGDRASIL OBSERVATORY // CRT </text>
   <text x="295.2" y="85.0" xml:space="preserve" class="t" fill="#ff8995">·</text>
   <text x="312.0" y="85.0" xml:space="preserve" class="t" fill="#ff8995">FAILED </text>
   <text x="370.8" y="85.0" xml:space="preserve" class="t" fill="#ff8995">·</text>
-  <text x="387.6" y="85.0" xml:space="preserve" class="t" fill="#ff8995">Batch writes </text>
-  <text x="496.8" y="85.0" xml:space="preserve" class="t" fill="#ff8995">·</text>
-  <text x="513.6" y="85.0" xml:space="preserve" class="t" fill="#ff8995">5 blocked </text>
-  <text x="597.6" y="85.0" xml:space="preserve" class="t" fill="#b08432">═</text>
-  <text x="606.0" y="85.0" xml:space="preserve" class="t" fill="#b08432">═</text>
+  <text x="387.6" y="85.0" xml:space="preserve" class="t" fill="#ff8995">Fix duplicates </text>
+  <text x="513.6" y="85.0" xml:space="preserve" class="t" fill="#ff8995">·</text>
+  <text x="530.4" y="85.0" xml:space="preserve" class="t" fill="#ff8995">5 blocked </text>
   <text x="614.4" y="85.0" xml:space="preserve" class="t" fill="#b08432">═</text>
   <text x="622.8" y="85.0" xml:space="preserve" class="t" fill="#b08432">═</text>
   <text x="631.2" y="85.0" xml:space="preserve" class="t" fill="#b08432">═</text>
@@ -647,7 +634,7 @@
   <text x="1101.6" y="119.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="119.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
-  <text x="1143.6" y="119.0" xml:space="preserve" class="t" fill="#d0dfec">Log format       </text>
+  <text x="1143.6" y="119.0" xml:space="preserve" class="t" fill="#d0dfec">Define the bug   </text>
   <text x="1286.4" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">Done</text>
   <text x="1488.0" y="119.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="136.0" xml:space="preserve" class="t" fill="#b08432">║</text>
@@ -670,114 +657,108 @@
   <text x="1101.6" y="136.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="136.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="136.0" xml:space="preserve" class="t b" fill="#ff8995">✖</text>
-  <text x="1143.6" y="136.0" xml:space="preserve" class="t" fill="#d0dfec">Batch writes     </text>
+  <text x="1143.6" y="136.0" xml:space="preserve" class="t" fill="#d0dfec">Fix duplicates   </text>
   <text x="1286.4" y="136.0" xml:space="preserve" class="t b" fill="#ff8995">FAILED</text>
   <text x="1488.0" y="136.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="153.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1101.6" y="153.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="153.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="153.0" xml:space="preserve" class="t b" fill="#f9c477">! </text>
-  <text x="1143.6" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">Snapshot sync    </text>
+  <text x="1143.6" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">Update the API   </text>
   <text x="1286.4" y="153.0" xml:space="preserve" class="t b" fill="#f9c477">BLOCKED</text>
   <text x="1488.0" y="153.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="170.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1101.6" y="170.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="170.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="170.0" xml:space="preserve" class="t b" fill="#f9c477">! </text>
-  <text x="1143.6" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">Replica health   </text>
+  <text x="1143.6" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">Lock the button  </text>
   <text x="1286.4" y="170.0" xml:space="preserve" class="t b" fill="#f9c477">BLOCKED</text>
   <text x="1488.0" y="170.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="187.0" xml:space="preserve" class="t" fill="#b08432">║</text>
-  <circle cx="259.50" cy="188.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="263.70" cy="188.88" r="1.22" fill="#2cb67e"/>
   <circle cx="267.90" cy="188.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="272.10" cy="184.62" r="1.22" fill="#6ee9ae"/>
-  <circle cx="272.10" cy="188.88" r="1.22" fill="#6ee9ae"/>
-  <circle cx="276.30" cy="184.62" r="1.22" fill="#6ee9ae"/>
-  <circle cx="280.50" cy="184.62" r="1.22" fill="#7ef6ba"/>
-  <circle cx="284.70" cy="184.62" r="1.22" fill="#7ef6ba"/>
+  <circle cx="272.10" cy="188.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="276.30" cy="188.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="280.50" cy="184.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="280.50" cy="188.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="284.70" cy="184.62" r="1.22" fill="#2cb67e"/>
   <circle cx="288.90" cy="184.62" r="1.22" fill="#2cb67e"/>
   <circle cx="293.10" cy="184.62" r="1.22" fill="#2cb67e"/>
   <text x="295.2" y="187.0" xml:space="preserve" class="t b" fill="#10121a">[</text>
   <text x="303.6" y="187.0" xml:space="preserve" class="t b" fill="#10121a">✖</text>
-  <text x="312.0" y="187.0" xml:space="preserve" class="t b" fill="#10121a">Batch writes]</text>
-  <circle cx="427.50" cy="184.62" r="1.22" fill="#da8618"/>
-  <circle cx="431.70" cy="184.62" r="1.22" fill="#fbba2b"/>
-  <circle cx="435.90" cy="184.62" r="1.22" fill="#fbba2b"/>
-  <circle cx="440.10" cy="184.62" r="1.22" fill="#f9c541"/>
-  <circle cx="444.30" cy="184.62" r="1.22" fill="#f9c541"/>
-  <circle cx="448.50" cy="184.62" r="1.22" fill="#f3ae27"/>
-  <circle cx="452.70" cy="184.62" r="1.22" fill="#f3ae27"/>
-  <circle cx="456.90" cy="184.62" r="1.22" fill="#fdc940"/>
-  <circle cx="456.90" cy="188.88" r="1.22" fill="#fdc940"/>
-  <circle cx="461.10" cy="184.62" r="1.22" fill="#fdc940"/>
-  <circle cx="461.10" cy="188.88" r="1.22" fill="#fdc940"/>
-  <circle cx="465.30" cy="184.62" r="1.22" fill="#ffe062"/>
-  <circle cx="465.30" cy="188.88" r="1.22" fill="#ffe062"/>
-  <circle cx="469.50" cy="188.88" r="1.22" fill="#ffe062"/>
-  <circle cx="473.70" cy="188.88" r="1.22" fill="#ffe062"/>
-  <circle cx="477.90" cy="188.88" r="1.22" fill="#ffe062"/>
-  <circle cx="780.30" cy="188.88" r="1.22" fill="#325a72"/>
-  <circle cx="792.90" cy="184.62" r="1.22" fill="#325a72"/>
-  <text x="807.6" y="187.0" xml:space="preserve" class="t b" fill="#10121a">[!Replica health]</text>
-  <circle cx="956.70" cy="184.62" r="1.22" fill="#325a72"/>
-  <circle cx="969.30" cy="188.88" r="1.22" fill="#325a72"/>
+  <text x="312.0" y="187.0" xml:space="preserve" class="t b" fill="#10121a">Fix duplicates]</text>
+  <circle cx="444.30" cy="184.62" r="1.22" fill="#da8618"/>
+  <circle cx="448.50" cy="184.62" r="1.22" fill="#fbba2b"/>
+  <circle cx="452.70" cy="184.62" r="1.22" fill="#fbba2b"/>
+  <circle cx="456.90" cy="184.62" r="1.22" fill="#f9c541"/>
+  <circle cx="461.10" cy="184.62" r="1.22" fill="#f9c541"/>
+  <circle cx="465.30" cy="184.62" r="1.22" fill="#f4b027"/>
+  <circle cx="469.50" cy="184.62" r="1.22" fill="#f4b027"/>
+  <circle cx="473.70" cy="184.62" r="1.22" fill="#fdc539"/>
+  <circle cx="473.70" cy="188.88" r="1.22" fill="#fdc539"/>
+  <circle cx="477.90" cy="184.62" r="1.22" fill="#fdc539"/>
+  <circle cx="477.90" cy="188.88" r="1.22" fill="#fdc539"/>
+  <circle cx="482.10" cy="188.88" r="1.22" fill="#ffe062"/>
+  <circle cx="486.30" cy="188.88" r="1.22" fill="#ffe062"/>
+  <circle cx="490.50" cy="188.88" r="1.22" fill="#ffe062"/>
+  <circle cx="788.70" cy="188.88" r="1.22" fill="#325a72"/>
+  <circle cx="801.30" cy="184.62" r="1.22" fill="#325a72"/>
+  <text x="807.6" y="187.0" xml:space="preserve" class="t b" fill="#10121a">[!Lock the button]</text>
+  <circle cx="965.10" cy="184.62" r="1.22" fill="#325a72"/>
+  <circle cx="973.50" cy="188.88" r="1.22" fill="#325a72"/>
   <text x="1101.6" y="187.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="187.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="187.0" xml:space="preserve" class="t b" fill="#f9c477">! </text>
-  <text x="1143.6" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">Failover tests   </text>
+  <text x="1143.6" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">Regression test  </text>
   <text x="1286.4" y="187.0" xml:space="preserve" class="t b" fill="#f9c477">BLOCKED</text>
   <text x="1488.0" y="187.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="204.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <circle cx="62.10" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="129.30" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="196.50" cy="201.62" r="1.22" fill="#1a3442"/>
-  <circle cx="221.70" cy="205.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="225.90" cy="205.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="230.10" cy="201.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="230.10" cy="205.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="234.30" cy="201.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="238.50" cy="197.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="238.50" cy="201.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="242.70" cy="197.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="246.90" cy="193.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="246.90" cy="197.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="251.10" cy="193.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="255.30" cy="193.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="263.70" cy="201.62" r="1.22" fill="#1a3442"/>
+  <circle cx="242.70" cy="205.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="201.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="205.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="251.10" cy="201.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="197.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="201.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="259.50" cy="197.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="263.70" cy="193.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="267.90" cy="193.12" r="1.22" fill="#2cb67e"/>
   <circle cx="330.90" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="398.10" cy="201.62" r="1.22" fill="#1a3442"/>
-  <circle cx="444.30" cy="197.38" r="1.22" fill="#8a662e"/>
-  <circle cx="465.30" cy="193.12" r="1.22" fill="#ffe062"/>
-  <circle cx="469.50" cy="193.12" r="1.22" fill="#ffe062"/>
-  <circle cx="469.50" cy="197.38" r="1.22" fill="#ffe062"/>
-  <circle cx="473.70" cy="197.38" r="1.22" fill="#ffe062"/>
-  <circle cx="473.70" cy="201.62" r="1.22" fill="#ffe062"/>
+  <circle cx="461.10" cy="193.12" r="1.22" fill="#f3fff5"/>
+  <circle cx="461.10" cy="197.38" r="1.22" fill="#f3fff5"/>
+  <circle cx="461.10" cy="201.62" r="1.22" fill="#f3fff5"/>
+  <circle cx="465.30" cy="201.62" r="1.22" fill="#34e89c"/>
+  <circle cx="465.30" cy="205.88" r="1.22" fill="#34e89c"/>
   <circle cx="477.90" cy="193.12" r="1.22" fill="#ffe062"/>
-  <circle cx="477.90" cy="201.62" r="1.22" fill="#ffe062"/>
-  <circle cx="477.90" cy="205.88" r="1.22" fill="#ffe062"/>
-  <circle cx="482.10" cy="193.12" r="1.22" fill="#fed856"/>
-  <circle cx="482.10" cy="205.88" r="1.22" fill="#fed856"/>
-  <circle cx="486.30" cy="193.12" r="1.22" fill="#fed856"/>
-  <circle cx="486.30" cy="197.38" r="1.22" fill="#fed856"/>
-  <circle cx="490.50" cy="197.38" r="1.22" fill="#fcbc2c"/>
-  <circle cx="494.70" cy="197.38" r="1.22" fill="#fcbc2c"/>
-  <circle cx="494.70" cy="201.62" r="1.22" fill="#fcbc2c"/>
-  <circle cx="498.90" cy="201.62" r="1.22" fill="#df8e1b"/>
-  <circle cx="503.10" cy="201.62" r="1.22" fill="#df8e1b"/>
-  <circle cx="503.10" cy="205.88" r="1.22" fill="#df8e1b"/>
-  <circle cx="507.30" cy="205.88" r="1.22" fill="#e5981f"/>
-  <circle cx="511.50" cy="205.88" r="1.22" fill="#e5981f"/>
+  <circle cx="482.10" cy="193.12" r="1.22" fill="#ffe062"/>
+  <circle cx="482.10" cy="197.38" r="1.22" fill="#ffe062"/>
+  <circle cx="486.30" cy="197.38" r="1.22" fill="#ffe062"/>
+  <circle cx="486.30" cy="201.62" r="1.22" fill="#ffe062"/>
+  <circle cx="490.50" cy="193.12" r="1.22" fill="#ffe062"/>
+  <circle cx="490.50" cy="201.62" r="1.22" fill="#ffe062"/>
+  <circle cx="490.50" cy="205.88" r="1.22" fill="#ffe062"/>
+  <circle cx="494.70" cy="193.12" r="1.22" fill="#ffe062"/>
+  <circle cx="494.70" cy="205.88" r="1.22" fill="#ffe062"/>
+  <circle cx="498.90" cy="193.12" r="1.22" fill="#fed450"/>
+  <circle cx="498.90" cy="197.38" r="1.22" fill="#fed450"/>
+  <circle cx="503.10" cy="197.38" r="1.22" fill="#fed450"/>
+  <circle cx="503.10" cy="201.62" r="1.22" fill="#fed450"/>
+  <circle cx="507.30" cy="201.62" r="1.22" fill="#fdc940"/>
+  <circle cx="511.50" cy="201.62" r="1.22" fill="#fdc940"/>
+  <circle cx="511.50" cy="205.88" r="1.22" fill="#fdc940"/>
+  <circle cx="515.70" cy="205.88" r="1.22" fill="#fffdeb"/>
   <circle cx="532.50" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="599.70" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="666.90" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="734.10" cy="201.62" r="1.22" fill="#1a3442"/>
-  <circle cx="755.10" cy="205.88" r="1.22" fill="#325a72"/>
-  <circle cx="767.70" cy="197.38" r="1.22" fill="#325a72"/>
+  <circle cx="763.50" cy="201.62" r="1.22" fill="#325a72"/>
+  <circle cx="776.10" cy="193.12" r="1.22" fill="#325a72"/>
   <circle cx="801.30" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="868.50" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="935.70" cy="201.62" r="1.22" fill="#1a3442"/>
-  <circle cx="977.70" cy="201.62" r="1.22" fill="#325a72"/>
+  <circle cx="981.90" cy="201.62" r="1.22" fill="#325a72"/>
   <circle cx="1002.90" cy="201.62" r="1.22" fill="#1a3442"/>
   <circle cx="1070.10" cy="201.62" r="1.22" fill="#1a3442"/>
   <text x="1101.6" y="204.0" xml:space="preserve" class="t" fill="#b08432">║</text>
@@ -790,167 +771,157 @@
   <text x="18.0" y="221.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="43.2" y="221.0" xml:space="preserve" class="t" fill="#3ad690">[</text>
   <text x="51.6" y="221.0" xml:space="preserve" class="t" fill="#3ad690">✓</text>
-  <text x="60.0" y="221.0" xml:space="preserve" class="t" fill="#3ad690">Log format]</text>
-  <circle cx="158.70" cy="218.62" r="1.22" fill="#7ef6ba"/>
-  <circle cx="162.90" cy="218.62" r="1.22" fill="#4ed097"/>
-  <circle cx="167.10" cy="218.62" r="1.22" fill="#4ed097"/>
-  <circle cx="171.30" cy="218.62" r="1.22" fill="#39c087"/>
-  <circle cx="175.50" cy="218.62" r="1.22" fill="#39c087"/>
-  <circle cx="175.50" cy="222.88" r="1.22" fill="#39c087"/>
-  <circle cx="179.70" cy="218.62" r="1.22" fill="#5bdba0"/>
-  <circle cx="183.90" cy="218.62" r="1.22" fill="#5bdba0"/>
-  <circle cx="188.10" cy="218.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="188.10" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="192.30" cy="218.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="192.30" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="196.50" cy="214.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="196.50" cy="218.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="196.50" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="200.70" cy="214.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="200.70" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="204.90" cy="214.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="204.90" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="209.10" cy="214.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="209.10" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="210.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="214.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="222.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="217.50" cy="210.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="221.70" cy="210.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="444.30" cy="210.12" r="1.22" fill="#8a662e"/>
-  <circle cx="448.50" cy="222.88" r="1.22" fill="#8a662e"/>
-  <circle cx="452.70" cy="214.38" r="1.22" fill="#8a662e"/>
-  <circle cx="482.10" cy="210.12" r="1.22" fill="#fcbc2c"/>
-  <circle cx="486.30" cy="214.38" r="1.22" fill="#fcbc2c"/>
-  <circle cx="490.50" cy="218.62" r="1.22" fill="#da8618"/>
-  <circle cx="490.50" cy="222.88" r="1.22" fill="#da8618"/>
-  <circle cx="494.70" cy="222.88" r="1.22" fill="#da8618"/>
-  <circle cx="511.50" cy="210.12" r="1.22" fill="#fcbc2c"/>
-  <circle cx="515.70" cy="210.12" r="1.22" fill="#fffdeb"/>
-  <circle cx="519.90" cy="210.12" r="1.22" fill="#fffdeb"/>
+  <text x="60.0" y="221.0" xml:space="preserve" class="t" fill="#3ad690">Define the bug]</text>
+  <circle cx="192.30" cy="218.62" r="1.22" fill="#7ef6ba"/>
+  <circle cx="196.50" cy="218.62" r="1.22" fill="#4ed097"/>
+  <circle cx="200.70" cy="218.62" r="1.22" fill="#4ed097"/>
+  <circle cx="204.90" cy="218.62" r="1.22" fill="#39c087"/>
+  <circle cx="209.10" cy="218.62" r="1.22" fill="#39c087"/>
+  <circle cx="209.10" cy="222.88" r="1.22" fill="#39c087"/>
+  <circle cx="213.30" cy="218.62" r="1.22" fill="#59d99f"/>
+  <circle cx="217.50" cy="218.62" r="1.22" fill="#59d99f"/>
+  <circle cx="217.50" cy="222.88" r="1.22" fill="#59d99f"/>
+  <circle cx="221.70" cy="218.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="221.70" cy="222.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="225.90" cy="214.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="225.90" cy="222.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="230.10" cy="214.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="230.10" cy="222.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="234.30" cy="210.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="234.30" cy="214.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="234.30" cy="222.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="238.50" cy="210.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="242.70" cy="210.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="461.10" cy="218.62" r="1.22" fill="#f3fff5"/>
+  <circle cx="461.10" cy="222.88" r="1.22" fill="#f3fff5"/>
+  <circle cx="465.30" cy="210.12" r="1.22" fill="#60f2b3"/>
+  <circle cx="469.50" cy="210.12" r="1.22" fill="#60f2b3"/>
+  <circle cx="469.50" cy="214.38" r="1.22" fill="#60f2b3"/>
+  <circle cx="469.50" cy="218.62" r="1.22" fill="#60f2b3"/>
+  <circle cx="473.70" cy="222.88" r="1.22" fill="#84fac6"/>
+  <circle cx="494.70" cy="210.12" r="1.22" fill="#fdce47"/>
+  <circle cx="494.70" cy="214.38" r="1.22" fill="#fdce47"/>
+  <circle cx="498.90" cy="214.38" r="1.22" fill="#f2ad26"/>
+  <circle cx="498.90" cy="218.62" r="1.22" fill="#f2ad26"/>
+  <circle cx="498.90" cy="222.88" r="1.22" fill="#f2ad26"/>
+  <circle cx="503.10" cy="222.88" r="1.22" fill="#f2ad26"/>
+  <circle cx="519.90" cy="210.12" r="1.22" fill="#8a662e"/>
   <circle cx="532.50" cy="214.38" r="1.22" fill="#8a662e"/>
   <circle cx="549.30" cy="218.62" r="1.22" fill="#8a662e"/>
-  <text x="555.6" y="221.0" xml:space="preserve" class="t b" fill="#10121a">[!Snapshot sync]</text>
-  <circle cx="696.30" cy="218.62" r="1.22" fill="#325a72"/>
-  <circle cx="708.90" cy="218.62" r="1.22" fill="#325a72"/>
-  <circle cx="713.10" cy="218.62" r="1.22" fill="#325a72"/>
-  <circle cx="725.70" cy="218.62" r="1.22" fill="#325a72"/>
-  <circle cx="725.70" cy="222.88" r="1.22" fill="#325a72"/>
-  <circle cx="742.50" cy="214.38" r="1.22" fill="#325a72"/>
-  <circle cx="742.50" cy="222.88" r="1.22" fill="#325a72"/>
-  <circle cx="981.90" cy="214.38" r="1.22" fill="#325a72"/>
+  <text x="555.6" y="221.0" xml:space="preserve" class="t b" fill="#10121a">[!Update the API]</text>
+  <circle cx="704.70" cy="218.62" r="1.22" fill="#325a72"/>
+  <circle cx="717.30" cy="218.62" r="1.22" fill="#325a72"/>
+  <circle cx="721.50" cy="218.62" r="1.22" fill="#325a72"/>
+  <circle cx="721.50" cy="222.88" r="1.22" fill="#325a72"/>
+  <circle cx="734.10" cy="218.62" r="1.22" fill="#325a72"/>
+  <circle cx="734.10" cy="222.88" r="1.22" fill="#325a72"/>
+  <circle cx="750.90" cy="210.12" r="1.22" fill="#325a72"/>
+  <circle cx="990.30" cy="218.62" r="1.22" fill="#325a72"/>
   <text x="1101.6" y="221.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="221.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1126.8" y="221.0" xml:space="preserve" class="t b" fill="#fcd258">★</text>
   <text x="1143.6" y="221.0" xml:space="preserve" class="t b" fill="#c688ff">[G1 </text>
   <text x="1177.2" y="221.0" xml:space="preserve" class="t b" fill="#c688ff">→</text>
   <text x="1194.0" y="221.0" xml:space="preserve" class="t b" fill="#c688ff">WOKE 3] </text>
-  <text x="1261.2" y="221.0" xml:space="preserve" class="t" fill="#f4f7fa">Log format</text>
+  <text x="1261.2" y="221.0" xml:space="preserve" class="t" fill="#f4f7fa">Define the bug</text>
   <text x="1488.0" y="221.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="238.0" xml:space="preserve" class="t" fill="#b08432">║</text>
-  <circle cx="175.50" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="231.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="235.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="239.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="196.50" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="200.70" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="204.90" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="204.90" cy="231.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="209.10" cy="227.12" r="1.22" fill="#2cb67e"/>
   <circle cx="209.10" cy="231.38" r="1.22" fill="#2cb67e"/>
   <circle cx="209.10" cy="235.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="235.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="213.30" cy="239.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="217.50" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="221.70" cy="227.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="221.70" cy="231.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="225.90" cy="231.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="209.10" cy="239.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="225.90" cy="227.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="230.10" cy="227.12" r="1.22" fill="#2cb67e"/>
   <circle cx="230.10" cy="231.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="230.10" cy="235.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="234.30" cy="227.12" r="1.22" fill="#2cb67e"/>
   <circle cx="234.30" cy="235.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="238.50" cy="235.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="234.30" cy="239.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="238.50" cy="227.12" r="1.22" fill="#2cb67e"/>
   <circle cx="238.50" cy="239.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="242.70" cy="239.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="246.90" cy="239.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="448.50" cy="239.88" r="1.22" fill="#8a662e"/>
-  <circle cx="456.90" cy="227.12" r="1.22" fill="#f3fff5"/>
-  <circle cx="456.90" cy="231.38" r="1.22" fill="#f3fff5"/>
-  <circle cx="461.10" cy="231.38" r="1.22" fill="#f3fff5"/>
-  <circle cx="461.10" cy="235.62" r="1.22" fill="#f3fff5"/>
-  <circle cx="461.10" cy="239.88" r="1.22" fill="#f3fff5"/>
-  <circle cx="494.70" cy="227.12" r="1.22" fill="#da8618"/>
-  <circle cx="494.70" cy="231.38" r="1.22" fill="#da8618"/>
-  <circle cx="498.90" cy="231.38" r="1.22" fill="#da8618"/>
-  <circle cx="498.90" cy="235.62" r="1.22" fill="#da8618"/>
-  <circle cx="503.10" cy="239.88" r="1.22" fill="#da8618"/>
-  <circle cx="717.30" cy="231.38" r="1.22" fill="#325a72"/>
-  <circle cx="738.30" cy="231.38" r="1.22" fill="#325a72"/>
-  <circle cx="755.10" cy="231.38" r="1.22" fill="#325a72"/>
-  <circle cx="767.70" cy="239.88" r="1.22" fill="#325a72"/>
-  <circle cx="990.30" cy="227.12" r="1.22" fill="#325a72"/>
-  <circle cx="998.70" cy="239.88" r="1.22" fill="#325a72"/>
+  <circle cx="242.70" cy="227.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="242.70" cy="231.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="231.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="235.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="251.10" cy="235.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="235.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="239.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="259.50" cy="239.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="465.30" cy="227.12" r="1.22" fill="#5aeaac"/>
+  <circle cx="465.30" cy="231.38" r="1.22" fill="#5aeaac"/>
+  <circle cx="465.30" cy="235.62" r="1.22" fill="#5aeaac"/>
+  <circle cx="465.30" cy="239.88" r="1.22" fill="#5aeaac"/>
+  <circle cx="473.70" cy="227.12" r="1.22" fill="#77f7bf"/>
+  <circle cx="473.70" cy="231.38" r="1.22" fill="#77f7bf"/>
+  <circle cx="477.90" cy="231.38" r="1.22" fill="#77f7bf"/>
+  <circle cx="477.90" cy="235.62" r="1.22" fill="#77f7bf"/>
+  <circle cx="477.90" cy="239.88" r="1.22" fill="#77f7bf"/>
+  <circle cx="503.10" cy="227.12" r="1.22" fill="#da8618"/>
+  <circle cx="507.30" cy="231.38" r="1.22" fill="#da8618"/>
+  <circle cx="507.30" cy="235.62" r="1.22" fill="#da8618"/>
+  <circle cx="507.30" cy="239.88" r="1.22" fill="#da8618"/>
+  <circle cx="511.50" cy="239.88" r="1.22" fill="#da8618"/>
+  <circle cx="725.70" cy="239.88" r="1.22" fill="#325a72"/>
+  <circle cx="742.50" cy="231.38" r="1.22" fill="#325a72"/>
+  <circle cx="750.90" cy="227.12" r="1.22" fill="#325a72"/>
+  <circle cx="763.50" cy="235.62" r="1.22" fill="#325a72"/>
+  <circle cx="994.50" cy="231.38" r="1.22" fill="#325a72"/>
   <text x="1101.6" y="238.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="238.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1143.6" y="238.0" xml:space="preserve" class="t" fill="#7a8895">└</text>
   <text x="1152.0" y="238.0" xml:space="preserve" class="t" fill="#7a8895">─</text>
   <text x="1168.8" y="238.0" xml:space="preserve" class="t" fill="#79d6ab">▶</text>
-  <text x="1185.6" y="238.0" xml:space="preserve" class="t" fill="#79d6ab">Batch writes, Crash recovery, Vect</text>
+  <text x="1185.6" y="238.0" xml:space="preserve" class="t" fill="#79d6ab">Fix duplicates, Unique order key, </text>
   <text x="1471.2" y="238.0" xml:space="preserve" class="t" fill="#79d6ab">…</text>
   <text x="1488.0" y="238.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="255.0" xml:space="preserve" class="t" fill="#b08432">║</text>
-  <circle cx="175.50" cy="244.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="248.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="252.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="256.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="217.50" cy="244.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="217.50" cy="248.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="221.70" cy="248.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="221.70" cy="252.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="225.90" cy="252.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="225.90" cy="256.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="230.10" cy="256.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="246.90" cy="244.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="251.10" cy="244.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="255.30" cy="244.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="259.50" cy="248.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="263.70" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="204.90" cy="252.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="204.90" cy="256.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="209.10" cy="244.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="209.10" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="209.10" cy="252.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="238.50" cy="244.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="242.70" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="242.70" cy="252.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="256.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="263.70" cy="244.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="267.90" cy="244.12" r="1.22" fill="#2cb67e"/>
   <circle cx="267.90" cy="248.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="272.10" cy="248.38" r="1.22" fill="#6ee9ae"/>
-  <circle cx="272.10" cy="252.62" r="1.22" fill="#6ee9ae"/>
-  <circle cx="276.30" cy="252.62" r="1.22" fill="#6ee9ae"/>
-  <circle cx="280.50" cy="252.62" r="1.22" fill="#7ef6ba"/>
-  <circle cx="284.70" cy="252.62" r="1.22" fill="#7ef6ba"/>
+  <circle cx="272.10" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="276.30" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="280.50" cy="248.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="280.50" cy="252.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="284.70" cy="252.62" r="1.22" fill="#2cb67e"/>
   <circle cx="288.90" cy="252.62" r="1.22" fill="#2cb67e"/>
   <circle cx="293.10" cy="252.62" r="1.22" fill="#2cb67e"/>
   <text x="295.2" y="255.0" xml:space="preserve" class="t b" fill="#f0c873">[</text>
   <text x="303.6" y="255.0" xml:space="preserve" class="t b" fill="#f0c873">●</text>
-  <text x="312.0" y="255.0" xml:space="preserve" class="t b" fill="#f0c873">Crash recovery]</text>
-  <circle cx="444.30" cy="252.62" r="1.22" fill="#22b272"/>
-  <circle cx="448.50" cy="252.62" r="1.22" fill="#34e89c"/>
-  <circle cx="452.70" cy="252.62" r="1.22" fill="#34e89c"/>
-  <circle cx="456.90" cy="248.38" r="1.22" fill="#6cf5ba"/>
-  <circle cx="456.90" cy="252.62" r="1.22" fill="#6cf5ba"/>
-  <circle cx="461.10" cy="244.12" r="1.22" fill="#6cf5ba"/>
-  <circle cx="461.10" cy="248.38" r="1.22" fill="#6cf5ba"/>
-  <circle cx="503.10" cy="244.12" r="1.22" fill="#da8618"/>
-  <circle cx="507.30" cy="244.12" r="1.22" fill="#f6c03e"/>
-  <circle cx="507.30" cy="248.38" r="1.22" fill="#f6c03e"/>
-  <circle cx="507.30" cy="252.62" r="1.22" fill="#f6c03e"/>
-  <circle cx="511.50" cy="252.62" r="1.22" fill="#f6c03e"/>
-  <circle cx="511.50" cy="256.88" r="1.22" fill="#f6c03e"/>
-  <circle cx="515.70" cy="256.88" r="1.22" fill="#fffada"/>
-  <circle cx="721.50" cy="244.12" r="1.22" fill="#325a72"/>
-  <circle cx="729.90" cy="256.88" r="1.22" fill="#325a72"/>
-  <circle cx="746.70" cy="244.12" r="1.22" fill="#325a72"/>
-  <circle cx="750.90" cy="256.88" r="1.22" fill="#325a72"/>
-  <circle cx="780.30" cy="248.38" r="1.22" fill="#325a72"/>
-  <circle cx="792.90" cy="252.62" r="1.22" fill="#325a72"/>
-  <text x="807.6" y="255.0" xml:space="preserve" class="t b" fill="#10121a">[!Failover tests]</text>
-  <circle cx="956.70" cy="252.62" r="1.22" fill="#325a72"/>
-  <circle cx="969.30" cy="252.62" r="1.22" fill="#325a72"/>
-  <circle cx="981.90" cy="252.62" r="1.22" fill="#325a72"/>
-  <circle cx="998.70" cy="252.62" r="1.22" fill="#325a72"/>
-  <circle cx="1007.10" cy="248.38" r="1.22" fill="#325a72"/>
+  <text x="312.0" y="255.0" xml:space="preserve" class="t b" fill="#f0c873">Unique order key]</text>
+  <circle cx="461.10" cy="252.62" r="1.22" fill="#22b272"/>
+  <circle cx="465.30" cy="244.12" r="1.22" fill="#22b272"/>
+  <circle cx="465.30" cy="248.38" r="1.22" fill="#22b272"/>
+  <circle cx="465.30" cy="252.62" r="1.22" fill="#22b272"/>
+  <circle cx="465.30" cy="256.88" r="1.22" fill="#22b272"/>
+  <circle cx="469.50" cy="252.62" r="1.22" fill="#22b272"/>
+  <circle cx="473.70" cy="248.38" r="1.22" fill="#31df95"/>
+  <circle cx="473.70" cy="252.62" r="1.22" fill="#31df95"/>
+  <circle cx="477.90" cy="244.12" r="1.22" fill="#31df95"/>
+  <circle cx="477.90" cy="248.38" r="1.22" fill="#31df95"/>
+  <circle cx="511.50" cy="244.12" r="1.22" fill="#f1aa25"/>
+  <circle cx="515.70" cy="248.38" r="1.22" fill="#fffdeb"/>
+  <circle cx="515.70" cy="252.62" r="1.22" fill="#fffdeb"/>
+  <circle cx="519.90" cy="256.88" r="1.22" fill="#fffdeb"/>
+  <circle cx="729.90" cy="252.62" r="1.22" fill="#325a72"/>
+  <circle cx="750.90" cy="244.12" r="1.22" fill="#325a72"/>
+  <circle cx="759.30" cy="256.88" r="1.22" fill="#325a72"/>
+  <circle cx="776.10" cy="244.12" r="1.22" fill="#325a72"/>
+  <circle cx="788.70" cy="248.38" r="1.22" fill="#325a72"/>
+  <circle cx="801.30" cy="252.62" r="1.22" fill="#325a72"/>
+  <text x="807.6" y="255.0" xml:space="preserve" class="t b" fill="#10121a">[!Regression test]</text>
+  <circle cx="965.10" cy="252.62" r="1.22" fill="#325a72"/>
+  <circle cx="977.70" cy="252.62" r="1.22" fill="#325a72"/>
+  <circle cx="990.30" cy="252.62" r="1.22" fill="#325a72"/>
+  <circle cx="1002.90" cy="244.12" r="1.22" fill="#325a72"/>
+  <circle cx="1007.10" cy="252.62" r="1.22" fill="#325a72"/>
   <circle cx="1011.30" cy="252.62" r="1.22" fill="#325a72"/>
   <text x="1017.6" y="255.0" xml:space="preserve" class="t b" fill="#7efab8">⟦</text>
   <text x="1026.0" y="255.0" xml:space="preserve" class="t b" fill="#7efab8">✦</text>
@@ -968,29 +939,29 @@
   <text x="18.0" y="272.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <circle cx="62.10" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="129.30" cy="269.62" r="1.22" fill="#1a3442"/>
-  <circle cx="175.50" cy="261.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="265.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="269.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="175.50" cy="273.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="196.50" cy="269.62" r="1.22" fill="#1a3442"/>
-  <circle cx="230.10" cy="261.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="230.10" cy="265.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="234.30" cy="265.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="234.30" cy="269.62" r="1.22" fill="#2cb67e"/>
-  <circle cx="238.50" cy="273.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="196.50" cy="273.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="200.70" cy="269.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="200.70" cy="273.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="204.90" cy="261.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="204.90" cy="265.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="246.90" cy="261.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="251.10" cy="265.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="251.10" cy="269.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="273.88" r="1.22" fill="#2cb67e"/>
   <circle cx="263.70" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="330.90" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="398.10" cy="269.62" r="1.22" fill="#1a3442"/>
-  <circle cx="452.70" cy="269.62" r="1.22" fill="#8a662e"/>
-  <circle cx="456.90" cy="273.88" r="1.22" fill="#f3fff5"/>
-  <circle cx="465.30" cy="269.62" r="1.22" fill="#1a3442"/>
-  <circle cx="515.70" cy="261.12" r="1.22" fill="#fffdeb"/>
-  <circle cx="519.90" cy="265.38" r="1.22" fill="#fffdeb"/>
+  <circle cx="465.30" cy="261.12" r="1.22" fill="#26bd7a"/>
+  <circle cx="465.30" cy="265.38" r="1.22" fill="#26bd7a"/>
+  <circle cx="469.50" cy="265.38" r="1.22" fill="#26bd7a"/>
+  <circle cx="469.50" cy="269.62" r="1.22" fill="#26bd7a"/>
+  <circle cx="469.50" cy="273.88" r="1.22" fill="#26bd7a"/>
+  <circle cx="528.30" cy="269.62" r="1.22" fill="#8a662e"/>
   <circle cx="532.50" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="599.70" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="666.90" cy="269.62" r="1.22" fill="#1a3442"/>
-  <circle cx="738.30" cy="269.62" r="1.22" fill="#325a72"/>
-  <circle cx="759.30" cy="269.62" r="1.22" fill="#325a72"/>
+  <circle cx="734.10" cy="265.38" r="1.22" fill="#325a72"/>
+  <circle cx="763.50" cy="269.62" r="1.22" fill="#325a72"/>
   <circle cx="801.30" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="868.50" cy="269.62" r="1.22" fill="#1a3442"/>
   <circle cx="935.70" cy="269.62" r="1.22" fill="#1a3442"/>
@@ -1003,35 +974,37 @@
   <text x="1168.8" y="272.0" xml:space="preserve" class="t" fill="#c688ff">G1 </text>
   <text x="1194.0" y="272.0" xml:space="preserve" class="t" fill="#c688ff">▥</text>
   <text x="1219.2" y="272.0" xml:space="preserve" class="t" fill="#c688ff">@arch   </text>
-  <text x="1286.4" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">docs/rfc-042-zero-cop</text>
-  <text x="1462.8" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="1286.4" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">docs/orders.md </text>
+  <text x="1412.4" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">✓</text>
   <text x="1488.0" y="272.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="289.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="43.2" y="289.0" xml:space="preserve" class="t" fill="#3ad690">[</text>
   <text x="51.6" y="289.0" xml:space="preserve" class="t" fill="#3ad690">✓</text>
-  <text x="60.0" y="289.0" xml:space="preserve" class="t" fill="#3ad690">Wire format]</text>
-  <circle cx="167.10" cy="286.62" r="1.22" fill="#7ef6ba"/>
-  <circle cx="171.30" cy="282.38" r="1.22" fill="#46ca91"/>
-  <circle cx="171.30" cy="286.62" r="1.22" fill="#46ca91"/>
-  <circle cx="175.50" cy="278.12" r="1.22" fill="#46ca91"/>
-  <circle cx="175.50" cy="282.38" r="1.22" fill="#46ca91"/>
-  <circle cx="238.50" cy="278.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="242.70" cy="278.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="242.70" cy="282.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="246.90" cy="286.62" r="1.22" fill="#72edb1"/>
-  <circle cx="246.90" cy="290.88" r="1.22" fill="#72edb1"/>
-  <circle cx="251.10" cy="290.88" r="1.22" fill="#72edb1"/>
-  <circle cx="456.90" cy="278.12" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="282.38" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="286.62" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="290.88" r="1.22" fill="#84fac6"/>
-  <circle cx="528.30" cy="278.12" r="1.22" fill="#8a662e"/>
-  <circle cx="540.90" cy="282.38" r="1.22" fill="#8a662e"/>
-  <text x="555.6" y="289.0" xml:space="preserve" class="t b" fill="#10121a">[!Client retries]</text>
+  <text x="60.0" y="289.0" xml:space="preserve" class="t" fill="#3ad690">API contract]</text>
+  <circle cx="175.50" cy="286.62" r="1.22" fill="#7ef6ba"/>
+  <circle cx="179.70" cy="286.62" r="1.22" fill="#43c88f"/>
+  <circle cx="183.90" cy="286.62" r="1.22" fill="#43c88f"/>
+  <circle cx="188.10" cy="282.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="192.30" cy="278.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="192.30" cy="282.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="196.50" cy="278.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="255.30" cy="278.12" r="1.22" fill="#2cb67e"/>
+  <circle cx="259.50" cy="282.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="259.50" cy="286.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="263.70" cy="290.88" r="1.22" fill="#2cb67e"/>
+  <circle cx="465.30" cy="290.88" r="1.22" fill="#55efae"/>
+  <circle cx="469.50" cy="278.12" r="1.22" fill="#55efae"/>
+  <circle cx="469.50" cy="282.38" r="1.22" fill="#55efae"/>
+  <circle cx="469.50" cy="286.62" r="1.22" fill="#55efae"/>
+  <circle cx="469.50" cy="290.88" r="1.22" fill="#55efae"/>
+  <circle cx="536.70" cy="278.12" r="1.22" fill="#8a662e"/>
+  <circle cx="549.30" cy="286.62" r="1.22" fill="#8a662e"/>
+  <text x="555.6" y="289.0" xml:space="preserve" class="t b" fill="#10121a">[!Retry safely]</text>
+  <circle cx="687.90" cy="286.62" r="1.22" fill="#325a72"/>
   <circle cx="704.70" cy="286.62" r="1.22" fill="#325a72"/>
-  <circle cx="717.30" cy="286.62" r="1.22" fill="#325a72"/>
-  <circle cx="729.90" cy="282.38" r="1.22" fill="#325a72"/>
-  <circle cx="767.70" cy="278.12" r="1.22" fill="#325a72"/>
+  <circle cx="717.30" cy="282.38" r="1.22" fill="#325a72"/>
+  <circle cx="729.90" cy="278.12" r="1.22" fill="#325a72"/>
+  <circle cx="771.90" cy="282.38" r="1.22" fill="#325a72"/>
   <text x="1101.6" y="289.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="289.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1143.6" y="289.0" xml:space="preserve" class="t" fill="#7a8895">├</text>
@@ -1040,23 +1013,22 @@
   <text x="1194.0" y="289.0" xml:space="preserve" class="t" fill="#34e89c">┆</text>
   <text x="1219.2" y="289.0" xml:space="preserve" class="t" fill="#34e89c">@core-</text>
   <text x="1269.6" y="289.0" xml:space="preserve" class="t" fill="#34e89c">…</text>
-  <text x="1286.4" y="289.0" xml:space="preserve" class="t" fill="#9eacb9">src/segment.rs </text>
-  <text x="1412.4" y="289.0" xml:space="preserve" class="t" fill="#9eacb9">✓</text>
+  <text x="1286.4" y="289.0" xml:space="preserve" class="t" fill="#9eacb9">src/orders.rs </text>
+  <text x="1404.0" y="289.0" xml:space="preserve" class="t" fill="#9eacb9">✓</text>
   <text x="1488.0" y="289.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="306.0" xml:space="preserve" class="t" fill="#b08432">║</text>
-  <circle cx="251.10" cy="295.12" r="1.22" fill="#7ef6ba"/>
-  <circle cx="255.30" cy="295.12" r="1.22" fill="#41c68d"/>
-  <circle cx="255.30" cy="299.38" r="1.22" fill="#41c68d"/>
-  <circle cx="259.50" cy="303.62" r="1.22" fill="#41c68d"/>
-  <circle cx="263.70" cy="307.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="267.90" cy="307.88" r="1.22" fill="#2cb67e"/>
-  <circle cx="452.70" cy="307.88" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="295.12" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="299.38" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="303.62" r="1.22" fill="#84fac6"/>
-  <circle cx="456.90" cy="307.88" r="1.22" fill="#84fac6"/>
-  <circle cx="771.90" cy="295.12" r="1.22" fill="#325a72"/>
-  <circle cx="780.30" cy="303.62" r="1.22" fill="#325a72"/>
+  <circle cx="263.70" cy="295.12" r="1.22" fill="#5bdba0"/>
+  <circle cx="267.90" cy="295.12" r="1.22" fill="#5bdba0"/>
+  <circle cx="267.90" cy="299.38" r="1.22" fill="#5bdba0"/>
+  <circle cx="267.90" cy="303.62" r="1.22" fill="#5bdba0"/>
+  <circle cx="272.10" cy="303.62" r="1.22" fill="#7ef6ba"/>
+  <circle cx="272.10" cy="307.88" r="1.22" fill="#7ef6ba"/>
+  <circle cx="461.10" cy="307.88" r="1.22" fill="#84fac6"/>
+  <circle cx="465.30" cy="295.12" r="1.22" fill="#84fac6"/>
+  <circle cx="465.30" cy="299.38" r="1.22" fill="#84fac6"/>
+  <circle cx="465.30" cy="303.62" r="1.22" fill="#84fac6"/>
+  <circle cx="780.30" cy="299.38" r="1.22" fill="#325a72"/>
+  <circle cx="788.70" cy="307.88" r="1.22" fill="#325a72"/>
   <text x="1101.6" y="306.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="306.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1143.6" y="306.0" xml:space="preserve" class="t" fill="#7a8895">└</text>
@@ -1064,31 +1036,31 @@
   <text x="1168.8" y="306.0" xml:space="preserve" class="t" fill="#38daff">G3 </text>
   <text x="1194.0" y="306.0" xml:space="preserve" class="t" fill="#38daff">◇</text>
   <text x="1219.2" y="306.0" xml:space="preserve" class="t" fill="#38daff">@api-go </text>
-  <text x="1286.4" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">gateway/replication_s</text>
-  <text x="1462.8" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="1286.4" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">api/orders.go </text>
+  <text x="1404.0" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">✓</text>
   <text x="1488.0" y="306.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="18.0" y="323.0" xml:space="preserve" class="t" fill="#b08432">║</text>
-  <circle cx="267.90" cy="312.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="272.10" cy="312.12" r="1.22" fill="#2cb67e"/>
-  <circle cx="276.30" cy="316.38" r="1.22" fill="#2cb67e"/>
+  <circle cx="276.30" cy="312.12" r="1.22" fill="#41c68d"/>
+  <circle cx="280.50" cy="312.12" r="1.22" fill="#2cb67e"/>
   <circle cx="280.50" cy="316.38" r="1.22" fill="#2cb67e"/>
-  <circle cx="280.50" cy="320.62" r="1.22" fill="#2cb67e"/>
+  <circle cx="284.70" cy="316.38" r="1.22" fill="#2cb67e"/>
   <circle cx="284.70" cy="320.62" r="1.22" fill="#2cb67e"/>
   <circle cx="288.90" cy="320.62" r="1.22" fill="#2cb67e"/>
   <circle cx="293.10" cy="320.62" r="1.22" fill="#2cb67e"/>
   <text x="295.2" y="323.0" xml:space="preserve" class="t b" fill="#f09da9">[</text>
   <text x="303.6" y="323.0" xml:space="preserve" class="t b" fill="#f09da9">●</text>
-  <text x="312.0" y="323.0" xml:space="preserve" class="t b" fill="#f09da9">Vector search]</text>
+  <text x="312.0" y="323.0" xml:space="preserve" class="t b" fill="#f09da9">Batch imports]</text>
   <circle cx="435.90" cy="320.62" r="1.22" fill="#22b272"/>
-  <circle cx="440.10" cy="320.62" r="1.22" fill="#34e89c"/>
-  <circle cx="444.30" cy="316.38" r="1.22" fill="#34e89c"/>
-  <circle cx="444.30" cy="320.62" r="1.22" fill="#34e89c"/>
-  <circle cx="448.50" cy="316.38" r="1.22" fill="#69f4b8"/>
-  <circle cx="452.70" cy="312.12" r="1.22" fill="#69f4b8"/>
-  <circle cx="452.70" cy="316.38" r="1.22" fill="#69f4b8"/>
-  <circle cx="792.90" cy="316.38" r="1.22" fill="#325a72"/>
-  <circle cx="805.50" cy="320.62" r="1.22" fill="#325a72"/>
-  <text x="807.6" y="323.0" xml:space="preserve" class="t b" fill="#10121a">[!Lag alerts]</text>
+  <circle cx="440.10" cy="320.62" r="1.22" fill="#22b272"/>
+  <circle cx="444.30" cy="320.62" r="1.22" fill="#22b272"/>
+  <circle cx="448.50" cy="316.38" r="1.22" fill="#30da91"/>
+  <circle cx="448.50" cy="320.62" r="1.22" fill="#30da91"/>
+  <circle cx="452.70" cy="316.38" r="1.22" fill="#30da91"/>
+  <circle cx="456.90" cy="312.12" r="1.22" fill="#4beda8"/>
+  <circle cx="456.90" cy="316.38" r="1.22" fill="#4beda8"/>
+  <circle cx="461.10" cy="312.12" r="1.22" fill="#4beda8"/>
+  <circle cx="797.10" cy="320.62" r="1.22" fill="#325a72"/>
+  <text x="807.6" y="323.0" xml:space="preserve" class="t b" fill="#10121a">[!Set alerts]</text>
   <text x="1101.6" y="323.0" xml:space="preserve" class="t" fill="#b08432">║</text>
   <text x="1110.0" y="323.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
   <text x="1488.0" y="323.0" xml:space="preserve" class="t" fill="#765e2e">║</text>
@@ -1302,11 +1274,7 @@
   <text x="1488.0" y="408.0" xml:space="preserve" class="t" fill="#765e2e">╝</text>
   <text x="18.0" y="425.0" xml:space="preserve" class="t" fill="#b1da79">┌</text>
   <text x="34.8" y="425.0" xml:space="preserve" class="t b" fill="#10121a">01 </text>
-  <text x="68.4" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Log format </text>
-  <text x="160.8" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
-  <text x="169.2" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
-  <text x="177.6" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
-  <text x="186.0" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
+  <text x="68.4" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Define the bug </text>
   <text x="194.4" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
   <text x="202.8" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
   <text x="211.2" y="425.0" xml:space="preserve" class="t" fill="#b1da79">─</text>
@@ -1320,8 +1288,7 @@
   <text x="320.4" y="425.0" xml:space="preserve" class="t" fill="#b1da79">┐</text>
   <text x="328.8" y="425.0" xml:space="preserve" class="t" fill="#f9c477">┌</text>
   <text x="345.6" y="425.0" xml:space="preserve" class="t b" fill="#efab96">03 </text>
-  <text x="379.2" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Snapshot sync </text>
-  <text x="496.8" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
+  <text x="379.2" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Update the API </text>
   <text x="505.2" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="513.6" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="522.0" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
@@ -1344,24 +1311,22 @@
   <text x="732.0" y="425.0" xml:space="preserve" class="t" fill="#f9c477">┐</text>
   <text x="740.4" y="425.0" xml:space="preserve" class="t" fill="#508d90">┌</text>
   <text x="757.2" y="425.0" xml:space="preserve" class="t b" fill="#f0c873">06 </text>
-  <text x="790.8" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Crash recovery </text>
-  <text x="916.8" y="425.0" xml:space="preserve" class="t" fill="#508d90">─</text>
-  <text x="925.2" y="425.0" xml:space="preserve" class="t" fill="#508d90">─</text>
+  <text x="790.8" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Unique order key </text>
   <text x="933.6" y="425.0" xml:space="preserve" class="t" fill="#508d90">─</text>
   <text x="950.4" y="425.0" xml:space="preserve" class="t b" fill="#f0c873">▃</text>
-  <text x="967.2" y="425.0" xml:space="preserve" class="t b" fill="#f0c873">DIFF </text>
+  <text x="967.2" y="425.0" xml:space="preserve" class="t b" fill="#f0c873">SYNC </text>
   <text x="1009.2" y="425.0" xml:space="preserve" class="t" fill="#508d90">┐</text>
   <text x="1017.6" y="425.0" xml:space="preserve" class="t" fill="#508d90">┌</text>
   <text x="1034.4" y="425.0" xml:space="preserve" class="t b" fill="#f09da9">08 </text>
-  <text x="1068.0" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Vect</text>
+  <text x="1068.0" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batc</text>
   <text x="1101.6" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">…</text>
   <text x="1110.0" y="425.0" xml:space="preserve" class="t" fill="#508d90">─</text>
-  <text x="1126.8" y="425.0" xml:space="preserve" class="t b" fill="#f09da9">▅</text>
-  <text x="1143.6" y="425.0" xml:space="preserve" class="t b" fill="#f09da9">DIFF </text>
+  <text x="1126.8" y="425.0" xml:space="preserve" class="t b" fill="#f09da9">▁</text>
+  <text x="1143.6" y="425.0" xml:space="preserve" class="t b" fill="#f09da9">SYNC </text>
   <text x="1185.6" y="425.0" xml:space="preserve" class="t" fill="#508d90">┐</text>
   <text x="1194.0" y="425.0" xml:space="preserve" class="t" fill="#f9c477">┌</text>
   <text x="1210.8" y="425.0" xml:space="preserve" class="t b" fill="#a8d785">09 </text>
-  <text x="1244.4" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Lag alerts </text>
+  <text x="1244.4" y="425.0" xml:space="preserve" class="t b" fill="#f4f7fa">Set alerts </text>
   <text x="1336.8" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="1345.2" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="1353.6" y="425.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
@@ -1375,46 +1340,47 @@
   <text x="1488.0" y="425.0" xml:space="preserve" class="t" fill="#f9c477">┐</text>
   <text x="18.0" y="442.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="34.8" y="442.0" xml:space="preserve" class="t b" fill="#b1da79">Artifact  </text>
-  <text x="118.8" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">docs/rfc-042-zero-copy</text>
-  <text x="303.6" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="118.8" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">docs/orders.md    </text>
+  <text x="270.0" y="442.0" xml:space="preserve" class="t" fill="#79d6ab">+4 </text>
+  <text x="295.2" y="442.0" xml:space="preserve" class="t" fill="#ff8995">-0</text>
   <text x="320.4" y="442.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="442.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="442.0" xml:space="preserve" class="t b" fill="#efab96">READ </text>
-  <text x="387.6" y="442.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
-  <text x="404.4" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">pkg/gateway/replication_stream.go      </text>
+  <text x="404.4" y="442.0" xml:space="preserve" class="t" fill="#f4f7fa">request</text>
   <text x="732.0" y="442.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="442.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="748.8" y="442.0" xml:space="preserve" class="t b" fill="#f0c873">Recorded runs  </text>
-  <text x="874.8" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">0        </text>
-  <text x="950.4" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">NO RUNS</text>
+  <text x="874.8" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">1           </text>
+  <text x="975.6" y="442.0" xml:space="preserve" class="t" fill="#79d6ab">PASS</text>
   <text x="1009.2" y="442.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="442.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1026.0" y="442.0" xml:space="preserve" class="t b" fill="#f09da9">G2  </text>
-  <text x="1059.6" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/paged_</text>
+  <text x="1059.6" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/orders</text>
   <text x="1177.2" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1185.6" y="442.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="442.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1210.8" y="442.0" xml:space="preserve" class="t b" fill="#a8d785">@api-go  </text>
   <text x="1286.4" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">→</text>
-  <text x="1303.2" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">@sre-infra  gateway/</text>
+  <text x="1303.2" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">@sre-infra  api/orde</text>
   <text x="1471.2" y="442.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1488.0" y="442.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="459.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
+  <text x="34.8" y="459.0" xml:space="preserve" class="t b" fill="#b1da79">SAVE </text>
+  <text x="76.8" y="459.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
+  <text x="93.6" y="459.0" xml:space="preserve" class="t" fill="#d0dfec">docs/orders.md       </text>
+  <text x="270.0" y="459.0" xml:space="preserve" class="t" fill="#79d6ab">+4</text>
+  <text x="295.2" y="459.0" xml:space="preserve" class="t" fill="#ff8995">-0</text>
   <text x="320.4" y="459.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="459.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">103   </text>
-  <text x="429.6" y="459.0" xml:space="preserve" class="t" fill="#d0dfec">ctx </text>
-  <text x="463.2" y="459.0" xml:space="preserve" class="t" fill="#a1dbdf">:=</text>
-  <text x="488.4" y="459.0" xml:space="preserve" class="t" fill="#d0dfec">stream</text>
-  <text x="538.8" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="547.2" y="459.0" xml:space="preserve" class="t" fill="#91bffd">Context</text>
-  <text x="606.0" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">()</text>
+  <text x="354.0" y="459.0" xml:space="preserve" class="t b" fill="#10121a">READ </text>
+  <text x="412.8" y="459.0" xml:space="preserve" class="t b" fill="#f4f7fa">Source excerpt</text>
+  <text x="673.2" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">L41</text>
+  <text x="698.4" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
+  <text x="706.8" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">42</text>
   <text x="732.0" y="459.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="459.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="459.0" xml:space="preserve" class="t b" fill="#ff8995">- </text>
-  <text x="790.8" y="459.0" xml:space="preserve" class="t b" fill="#c6adf4">for</text>
-  <text x="824.4" y="459.0" xml:space="preserve" class="t" fill="#d0dfec">entry in entries </text>
-  <text x="967.2" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">{</text>
+  <text x="765.6" y="459.0" xml:space="preserve" class="t" fill="#b0d390">/ </text>
+  <text x="782.4" y="459.0" xml:space="preserve" class="t i" fill="#9eacb9">Confirming that replay giv</text>
+  <text x="1000.8" y="459.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1009.2" y="459.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="459.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1026.0" y="459.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
@@ -1439,149 +1405,149 @@
   <text x="1185.6" y="459.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="459.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1210.8" y="459.0" xml:space="preserve" class="t b" fill="#a8d785">Brief  </text>
-  <text x="1269.6" y="459.0" xml:space="preserve" class="t" fill="#f4f7fa">Check the rollout script.</text>
+  <text x="1269.6" y="459.0" xml:space="preserve" class="t" fill="#f4f7fa">Alert on a rise in</text>
   <text x="1488.0" y="459.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="476.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
-  <text x="51.6" y="476.0" xml:space="preserve" class="t b" fill="#7ad8d4">## 3. Rollout Verification Che</text>
-  <text x="303.6" y="476.0" xml:space="preserve" class="t b" fill="#7ad8d4">…</text>
+  <text x="51.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">Reproduce a double click and w</text>
+  <text x="303.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="476.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="476.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="476.0" xml:space="preserve" class="t" fill="#9eacb9">104   </text>
-  <text x="429.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">ticker </text>
-  <text x="488.4" y="476.0" xml:space="preserve" class="t" fill="#a1dbdf">:=</text>
-  <text x="513.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">time</text>
-  <text x="547.2" y="476.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="555.6" y="476.0" xml:space="preserve" class="t" fill="#91bffd">NewTicker</text>
-  <text x="631.2" y="476.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="639.6" y="476.0" xml:space="preserve" class="t" fill="#f9c477">15</text>
-  <text x="664.8" y="476.0" xml:space="preserve" class="t" fill="#a1dbdf">*</text>
-  <text x="681.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">time</text>
-  <text x="715.2" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="362.4" y="476.0" xml:space="preserve" class="t" fill="#7a8895">╱</text>
+  <text x="379.2" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">api/orders.go                             </text>
   <text x="732.0" y="476.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="476.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="476.0" xml:space="preserve" class="t b" fill="#ff8995">- </text>
-  <text x="790.8" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">entry</text>
-  <text x="832.8" y="476.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="841.2" y="476.0" xml:space="preserve" class="t" fill="#7ad8d4">encode</text>
-  <text x="891.6" y="476.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="900.0" y="476.0" xml:space="preserve" class="t" fill="#a1dbdf">&amp;</text>
-  <text x="908.4" y="476.0" xml:space="preserve" class="t b" fill="#c6adf4">mut</text>
-  <text x="942.0" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">scratch</text>
-  <text x="1000.8" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="748.8" y="476.0" xml:space="preserve" class="t b" fill="#f0c873">edit  </text>
+  <text x="799.2" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">src/orders/store.rs </text>
+  <text x="967.2" y="476.0" xml:space="preserve" class="t" fill="#79d6ab">+2</text>
+  <text x="992.4" y="476.0" xml:space="preserve" class="t" fill="#ff8995">-1</text>
   <text x="1009.2" y="476.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="476.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="476.0" xml:space="preserve" class="t b" fill="#f09da9">»</text>
-  <text x="1042.8" y="476.0" xml:space="preserve" class="t" fill="#f4f7fa">Accelerate vector</text>
+  <text x="1042.8" y="476.0" xml:space="preserve" class="t" fill="#f4f7fa">the boundary</text>
   <text x="1185.6" y="476.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="476.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="1210.8" y="476.0" xml:space="preserve" class="t b" fill="#a8d785">READ </text>
-  <text x="1252.8" y="476.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
-  <text x="1269.6" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">k8s/canary_rollout_gate.</text>
-  <text x="1471.2" y="476.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1269.6" y="476.0" xml:space="preserve" class="t" fill="#f4f7fa">duplicate submissions</text>
   <text x="1488.0" y="476.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="493.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
-  <text x="68.4" y="493.0" xml:space="preserve" class="t" fill="#79d6ab">✓</text>
-  <text x="85.2" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">Enforce 64-byte alignment </text>
+  <text x="51.6" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">Return the saved order when a </text>
   <text x="303.6" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="493.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="493.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">105   </text>
-  <text x="429.6" y="493.0" xml:space="preserve" class="t b" fill="#c6adf4">defer</text>
-  <text x="480.0" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">ticker</text>
-  <text x="530.4" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="538.8" y="493.0" xml:space="preserve" class="t" fill="#91bffd">Stop</text>
-  <text x="572.4" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">()</text>
+  <text x="354.0" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">41   </text>
+  <text x="396.0" y="493.0" xml:space="preserve" class="t i" fill="#8f9daa">// Return the same receipt on a second</text>
+  <text x="715.2" y="493.0" xml:space="preserve" class="t i" fill="#8f9daa">…</text>
   <text x="732.0" y="493.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="493.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="493.0" xml:space="preserve" class="t b" fill="#ff8995">- </text>
-  <text x="790.8" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
+  <text x="765.6" y="493.0" xml:space="preserve" class="t" fill="#a1dbdf">-</text>
+  <text x="774.0" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">db</text>
+  <text x="790.8" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="799.2" y="493.0" xml:space="preserve" class="t" fill="#7ad8d4">insert</text>
+  <text x="849.6" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="858.0" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">order</text>
+  <text x="900.0" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">)</text>
+  <text x="908.4" y="493.0" xml:space="preserve" class="t" fill="#a1dbdf">?</text>
+  <text x="916.8" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">;</text>
   <text x="1009.2" y="493.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="493.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="493.0" xml:space="preserve" class="t" fill="#f4f7fa">distance scoring.</text>
+  <text x="1042.8" y="493.0" xml:space="preserve" class="t" fill="#f4f7fa">cases in</text>
   <text x="1185.6" y="493.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="493.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="1219.2" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">22   </text>
-  <text x="1278.0" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">kubectl rollout status </text>
-  <text x="1471.2" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1210.8" y="493.0" xml:space="preserve" class="t b" fill="#a8d785">READ </text>
+  <text x="1252.8" y="493.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
+  <text x="1269.6" y="493.0" xml:space="preserve" class="t" fill="#d0dfec">ops/canary.sh      </text>
+  <text x="1429.2" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">L25</text>
+  <text x="1454.4" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
+  <text x="1462.8" y="493.0" xml:space="preserve" class="t" fill="#9eacb9">26</text>
   <text x="1488.0" y="493.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="510.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
-  <text x="68.4" y="510.0" xml:space="preserve" class="t" fill="#79d6ab">✓</text>
-  <text x="85.2" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">Torn-write tail recovery v</text>
+  <text x="51.6" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">Return the same receipt on a s</text>
   <text x="303.6" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="510.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="510.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">106   </text>
-  <text x="429.6" y="510.0" xml:space="preserve" class="t b" fill="#c6adf4">for</text>
-  <text x="463.2" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">batch </text>
-  <text x="513.6" y="510.0" xml:space="preserve" class="t" fill="#a1dbdf">:=</text>
-  <text x="538.8" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">range sub</text>
-  <text x="614.4" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="622.8" y="510.0" xml:space="preserve" class="t" fill="#91bffd">Events</text>
-  <text x="673.2" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">()</text>
-  <text x="698.4" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">{</text>
+  <text x="354.0" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">42   </text>
+  <text x="396.0" y="510.0" xml:space="preserve" class="t b" fill="#c6adf4">return</text>
+  <text x="454.8" y="510.0" xml:space="preserve" class="t" fill="#7ad8d4">create</text>
+  <text x="505.2" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="513.6" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">request</text>
+  <text x="572.4" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">)</text>
   <text x="732.0" y="510.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="510.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="510.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="790.8" y="510.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
-  <text x="824.4" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">total_bytes </text>
-  <text x="925.2" y="510.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="942.0" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">entries</text>
+  <text x="765.6" y="510.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
+  <text x="774.0" y="510.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
+  <text x="807.6" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">key </text>
+  <text x="841.2" y="510.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="858.0" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="866.4" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">buyer</text>
+  <text x="908.4" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="916.8" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">id</text>
+  <text x="933.6" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="950.4" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">checko</text>
   <text x="1000.8" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1009.2" y="510.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="510.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="510.0" xml:space="preserve" class="t" fill="#f4f7fa">Use @arch&apos;s</text>
+  <text x="1042.8" y="510.0" xml:space="preserve" class="t" fill="#f4f7fa">kernels/</text>
   <text x="1185.6" y="510.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="510.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="1219.2" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">23   }</text>
+  <text x="1219.2" y="510.0" xml:space="preserve" class="t" fill="#9eacb9">25   </text>
+  <text x="1261.2" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">deploy preview </text>
+  <text x="1387.2" y="510.0" xml:space="preserve" class="t" fill="#a1dbdf">--</text>
+  <text x="1404.0" y="510.0" xml:space="preserve" class="t" fill="#d0dfec">percent </text>
+  <text x="1471.2" y="510.0" xml:space="preserve" class="t" fill="#f9c477">5</text>
   <text x="1488.0" y="510.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="527.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
-  <text x="68.4" y="527.0" xml:space="preserve" class="t" fill="#f9c477">○</text>
-  <text x="85.2" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">Enable dual-read backward </text>
-  <text x="303.6" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="51.6" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">Check that two clicks create o</text>
+  <text x="303.6" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="527.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="527.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="362.4" y="527.0" xml:space="preserve" class="t" fill="#c4adeb">/ </text>
-  <text x="379.2" y="527.0" xml:space="preserve" class="t i" fill="#9eacb9">Send can block while the channel fills u</text>
-  <text x="715.2" y="527.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
+  <text x="379.2" y="527.0" xml:space="preserve" class="t i" fill="#9eacb9">Waiting for the input revision.</text>
   <text x="732.0" y="527.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="527.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="527.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="790.8" y="527.0" xml:space="preserve" class="t b" fill="#c6adf4">self</text>
-  <text x="824.4" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="832.8" y="527.0" xml:space="preserve" class="t" fill="#7ad8d4">ensure_capacity</text>
-  <text x="958.8" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="967.2" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">tota</text>
+  <text x="765.6" y="527.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
+  <text x="774.0" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">db</text>
+  <text x="790.8" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="799.2" y="527.0" xml:space="preserve" class="t" fill="#7ad8d4">insert_unique</text>
+  <text x="908.4" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="916.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">key</text>
+  <text x="942.0" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="958.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">order</text>
   <text x="1000.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1009.2" y="527.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="527.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="527.0" xml:space="preserve" class="t" fill="#f4f7fa">changes in</text>
+  <text x="1042.8" y="527.0" xml:space="preserve" class="t" fill="#f4f7fa">orders.cpp.</text>
   <text x="1185.6" y="527.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="527.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="1227.6" y="527.0" xml:space="preserve" class="t" fill="#97c1fb">/ </text>
-  <text x="1244.4" y="527.0" xml:space="preserve" class="t i" fill="#9eacb9">I&apos;ll verify the timeout and</text>
-  <text x="1471.2" y="527.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
+  <text x="1219.2" y="527.0" xml:space="preserve" class="t" fill="#9eacb9">26   </text>
+  <text x="1261.2" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">deploy promote             </text>
   <text x="1488.0" y="527.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="544.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="51.6" y="544.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
-  <text x="68.4" y="544.0" xml:space="preserve" class="t b" fill="#b1da79">[c81ec3d] </text>
+  <text x="68.4" y="544.0" xml:space="preserve" class="t b" fill="#b1da79">[f9f6e65] </text>
   <text x="152.4" y="544.0" xml:space="preserve" class="t" fill="#f4f7fa">docs(arch): lock d</text>
   <text x="303.6" y="544.0" xml:space="preserve" class="t" fill="#f4f7fa">…</text>
   <text x="320.4" y="544.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="544.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="544.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Batch writes                     </text>
+  <text x="345.6" y="544.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Fix duplicates                   </text>
   <text x="732.0" y="544.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="544.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="544.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="748.8" y="544.0" xml:space="preserve" class="t b" fill="#f0c873">run  </text>
+  <text x="790.8" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">cargo test unique_checkout</text>
   <text x="1009.2" y="544.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="544.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="544.0" xml:space="preserve" class="t" fill="#f4f7fa">docs/rfc-042-</text>
+  <text x="1026.0" y="544.0" xml:space="preserve" class="t b" fill="#f09da9">read  </text>
+  <text x="1076.4" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/orde</text>
+  <text x="1177.2" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1185.6" y="544.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="544.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
+  <text x="1227.6" y="544.0" xml:space="preserve" class="t" fill="#97c1fb">/ </text>
+  <text x="1244.4" y="544.0" xml:space="preserve" class="t i" fill="#9eacb9">Waiting for the input revis</text>
+  <text x="1471.2" y="544.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1488.0" y="544.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="561.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="34.8" y="561.0" xml:space="preserve" class="t b" fill="#fcd258">OUT  G1  </text>
-  <text x="110.4" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">docs/rfc-042-zero-copy-</text>
-  <text x="303.6" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">…</text>
+  <text x="110.4" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">docs/orders.md </text>
+  <text x="236.4" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">→</text>
+  <text x="253.2" y="561.0" xml:space="preserve" class="t" fill="#9eacb9">unbloc</text>
+  <text x="303.6" y="561.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
   <text x="320.4" y="561.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="561.0" xml:space="preserve" class="t" fill="#f9c477">└</text>
   <text x="345.6" y="561.0" xml:space="preserve" class="t" fill="#efab96">◇</text>
@@ -1618,17 +1584,13 @@
   <text x="723.6" y="561.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="732.0" y="561.0" xml:space="preserve" class="t" fill="#f9c477">┘</text>
   <text x="740.4" y="561.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="790.8" y="561.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
-  <text x="824.4" y="561.0" xml:space="preserve" class="t" fill="#d0dfec">base_lsn </text>
-  <text x="900.0" y="561.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="916.8" y="561.0" xml:space="preserve" class="t b" fill="#c6adf4">self</text>
-  <text x="950.4" y="561.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="958.8" y="561.0" xml:space="preserve" class="t" fill="#d0dfec">next_</text>
-  <text x="1000.8" y="561.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="757.2" y="561.0" xml:space="preserve" class="t b" fill="#79d6ab">OK   </text>
+  <text x="799.2" y="561.0" xml:space="preserve" class="t" fill="#79d6ab">PASS  one order per buye</text>
+  <text x="1000.8" y="561.0" xml:space="preserve" class="t" fill="#79d6ab">…</text>
   <text x="1009.2" y="561.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="561.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="561.0" xml:space="preserve" class="t" fill="#f4f7fa">zero-copy-wal.md</text>
+  <text x="1026.0" y="561.0" xml:space="preserve" class="t" fill="#b0d390">Notes</text>
+  <text x="1084.8" y="561.0" xml:space="preserve" class="t" fill="#9eacb9">1.6s</text>
   <text x="1185.6" y="561.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="561.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1488.0" y="561.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
@@ -1643,31 +1605,28 @@
   <text x="320.4" y="578.0" xml:space="preserve" class="t" fill="#b1da79">│</text>
   <text x="328.8" y="578.0" xml:space="preserve" class="t" fill="#f9c477">┌</text>
   <text x="345.6" y="578.0" xml:space="preserve" class="t b" fill="#f6b96d">04 </text>
-  <text x="379.2" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">Replica h</text>
+  <text x="379.2" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">Lock the </text>
   <text x="454.8" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">…</text>
   <text x="463.2" y="578.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="480.0" y="578.0" xml:space="preserve" class="t b" fill="#10121a">BLOCKED </text>
   <text x="547.2" y="578.0" xml:space="preserve" class="t" fill="#f9c477">┐</text>
   <text x="555.6" y="578.0" xml:space="preserve" class="t" fill="#f9c477">┌</text>
   <text x="572.4" y="578.0" xml:space="preserve" class="t b" fill="#9dc7ff">05 </text>
-  <text x="606.0" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">Fail</text>
+  <text x="606.0" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">Regr</text>
   <text x="639.6" y="578.0" xml:space="preserve" class="t b" fill="#f4f7fa">…</text>
   <text x="648.0" y="578.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="664.8" y="578.0" xml:space="preserve" class="t b" fill="#10121a">BLOCKED </text>
   <text x="732.0" y="578.0" xml:space="preserve" class="t" fill="#f9c477">┐</text>
   <text x="740.4" y="578.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="748.8" y="578.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="790.8" y="578.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
-  <text x="824.4" y="578.0" xml:space="preserve" class="t b" fill="#c6adf4">mut</text>
-  <text x="858.0" y="578.0" xml:space="preserve" class="t" fill="#d0dfec">cursor </text>
-  <text x="916.8" y="578.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="933.6" y="578.0" xml:space="preserve" class="t b" fill="#c6adf4">self</text>
-  <text x="967.2" y="578.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="975.6" y="578.0" xml:space="preserve" class="t" fill="#d0dfec">mma</text>
-  <text x="1000.8" y="578.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="765.6" y="578.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
+  <text x="782.4" y="578.0" xml:space="preserve" class="t b" fill="#f0c873">[ed70c02] </text>
+  <text x="866.4" y="578.0" xml:space="preserve" class="t" fill="#f4f7fa">feat(storage): s</text>
+  <text x="1000.8" y="578.0" xml:space="preserve" class="t" fill="#f4f7fa">…</text>
   <text x="1009.2" y="578.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="578.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="578.0" xml:space="preserve" class="t" fill="#f4f7fa">as the starting</text>
+  <text x="1042.8" y="578.0" xml:space="preserve" class="t" fill="#b0d390">/ </text>
+  <text x="1059.6" y="578.0" xml:space="preserve" class="t i" fill="#9eacb9">Confirming tha</text>
+  <text x="1177.2" y="578.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1185.6" y="578.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="578.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1488.0" y="578.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
@@ -1709,8 +1668,8 @@
   <text x="723.6" y="595.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="732.0" y="595.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="595.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="757.2" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">DIFF </text>
-  <text x="799.2" y="595.0" xml:space="preserve" class="t" fill="#d0dfec">8s  </text>
+  <text x="757.2" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">SYNC </text>
+  <text x="799.2" y="595.0" xml:space="preserve" class="t" fill="#d0dfec">4s  </text>
   <text x="832.8" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
   <text x="841.2" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
   <text x="849.6" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
@@ -1719,25 +1678,25 @@
   <text x="874.8" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
   <text x="883.2" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
   <text x="891.6" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
-  <text x="900.0" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
-  <text x="908.4" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
-  <text x="916.8" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
-  <text x="925.2" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
-  <text x="933.6" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
+  <text x="900.0" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
+  <text x="908.4" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
+  <text x="916.8" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
+  <text x="925.2" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
+  <text x="933.6" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">━</text>
   <text x="942.0" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
   <text x="950.4" y="595.0" xml:space="preserve" class="t" fill="#7a8895">·</text>
-  <text x="975.6" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">54% </text>
+  <text x="975.6" y="595.0" xml:space="preserve" class="t b" fill="#f0c873">91% </text>
   <text x="1009.2" y="595.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1017.6" y="595.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="595.0" xml:space="preserve" class="t" fill="#f4f7fa">point.</text>
+  <text x="1042.8" y="595.0" xml:space="preserve" class="t" fill="#b0d390">/ </text>
+  <text x="1059.6" y="595.0" xml:space="preserve" class="t i" fill="#9eacb9">Checking the s</text>
+  <text x="1177.2" y="595.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1185.6" y="595.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="595.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1488.0" y="595.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="612.0" xml:space="preserve" class="t" fill="#ff8995">┌</text>
   <text x="34.8" y="612.0" xml:space="preserve" class="t b" fill="#7fd0d9">02 </text>
-  <text x="68.4" y="612.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batch writes </text>
-  <text x="177.6" y="612.0" xml:space="preserve" class="t" fill="#ff8995">─</text>
-  <text x="186.0" y="612.0" xml:space="preserve" class="t" fill="#ff8995">─</text>
+  <text x="68.4" y="612.0" xml:space="preserve" class="t b" fill="#f4f7fa">Fix duplicates </text>
   <text x="194.4" y="612.0" xml:space="preserve" class="t" fill="#ff8995">─</text>
   <text x="202.8" y="612.0" xml:space="preserve" class="t" fill="#ff8995">─</text>
   <text x="211.2" y="612.0" xml:space="preserve" class="t" fill="#ff8995">─</text>
@@ -1749,12 +1708,11 @@
   <text x="320.4" y="612.0" xml:space="preserve" class="t" fill="#ff8995">┐</text>
   <text x="328.8" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="337.2" y="612.0" xml:space="preserve" class="t b" fill="#f6b96d">Scope  </text>
-  <text x="396.0" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">hooks/useClusterT</text>
-  <text x="538.8" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="396.0" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">web/orders.tsx    </text>
   <text x="547.2" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="564.0" y="612.0" xml:space="preserve" class="t b" fill="#9dc7ff">Route  </text>
-  <text x="622.8" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">nebula-db  /</text>
+  <text x="622.8" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">order-servic</text>
   <text x="723.6" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="732.0" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="612.0" xml:space="preserve" class="t" fill="#508d90">└</text>
@@ -1775,23 +1733,22 @@
   <text x="1000.8" y="612.0" xml:space="preserve" class="t" fill="#508d90">─</text>
   <text x="1009.2" y="612.0" xml:space="preserve" class="t" fill="#508d90">┘</text>
   <text x="1017.6" y="612.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="612.0" xml:space="preserve" class="t b" fill="#f09da9">read  </text>
-  <text x="1076.4" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/page</text>
+  <text x="1026.0" y="612.0" xml:space="preserve" class="t b" fill="#f09da9">edit  </text>
+  <text x="1076.4" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/orde</text>
   <text x="1177.2" y="612.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1185.6" y="612.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="1210.8" y="612.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Batch writes        </text>
+  <text x="1210.8" y="612.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Fix duplicates      </text>
   <text x="1488.0" y="612.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="18.0" y="629.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="34.8" y="629.0" xml:space="preserve" class="t b" fill="#7fd0d9">Events  </text>
-  <text x="102.0" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="110.4" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="118.8" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="127.2" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="135.6" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="144.0" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="152.4" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
-  <text x="160.8" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
+  <text x="110.4" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▁</text>
+  <text x="118.8" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▁</text>
+  <text x="127.2" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▂</text>
+  <text x="135.6" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▁</text>
+  <text x="144.0" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▁</text>
+  <text x="152.4" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▁</text>
+  <rect x="160.80" y="624.50" width="8.72" height="8.75" fill="#d0dfec"/>
   <text x="169.2" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
   <text x="177.6" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
   <text x="186.0" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
@@ -1800,8 +1757,8 @@
   <text x="211.2" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▃</text>
   <text x="219.6" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">▅</text>
   <rect x="228.00" y="616.00" width="8.72" height="17.35" fill="#d0dfec"/>
-  <text x="261.6" y="629.0" xml:space="preserve" class="t" fill="#79d6ab">+16 </text>
-  <text x="295.2" y="629.0" xml:space="preserve" class="t" fill="#ff8995">-4</text>
+  <text x="270.0" y="629.0" xml:space="preserve" class="t" fill="#79d6ab">+3 </text>
+  <text x="295.2" y="629.0" xml:space="preserve" class="t" fill="#ff8995">-2</text>
   <text x="320.4" y="629.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="629.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="337.2" y="629.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
@@ -1854,14 +1811,19 @@
   <text x="732.0" y="629.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="629.0" xml:space="preserve" class="t" fill="#f9c477">┌</text>
   <text x="757.2" y="629.0" xml:space="preserve" class="t b" fill="#7ecdf0">07 </text>
-  <text x="790.8" y="629.0" xml:space="preserve" class="t b" fill="#f4f7fa">Client retries </text>
+  <text x="790.8" y="629.0" xml:space="preserve" class="t b" fill="#f4f7fa">Retry safely </text>
+  <text x="900.0" y="629.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
+  <text x="908.4" y="629.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="916.8" y="629.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="925.2" y="629.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="942.0" y="629.0" xml:space="preserve" class="t b" fill="#10121a">BLOCKED </text>
   <text x="1009.2" y="629.0" xml:space="preserve" class="t" fill="#f9c477">┐</text>
   <text x="1017.6" y="629.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="629.0" xml:space="preserve" class="t" fill="#b0d390">Assumptions</text>
-  <text x="1135.2" y="629.0" xml:space="preserve" class="t" fill="#9eacb9">3.1s</text>
+  <text x="1042.8" y="629.0" xml:space="preserve" class="t b" fill="#c6adf4">for</text>
+  <text x="1076.4" y="629.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="1084.8" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">size_t i </text>
+  <text x="1160.4" y="629.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1177.2" y="629.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1185.6" y="629.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="629.0" xml:space="preserve" class="t" fill="#f9c477">└</text>
   <text x="1210.8" y="629.0" xml:space="preserve" class="t" fill="#a8d785">⇄</text>
@@ -1882,21 +1844,17 @@
   <text x="1479.6" y="629.0" xml:space="preserve" class="t" fill="#f9c477">─</text>
   <text x="1488.0" y="629.0" xml:space="preserve" class="t" fill="#f9c477">┘</text>
   <text x="18.0" y="646.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="646.0" xml:space="preserve" class="t" fill="#9eacb9">130 </text>
-  <text x="68.4" y="646.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="118.8" y="646.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
-  <text x="152.4" y="646.0" xml:space="preserve" class="t" fill="#d0dfec">frame </text>
-  <text x="202.8" y="646.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="219.6" y="646.0" xml:space="preserve" class="t" fill="#91bffd">FrameHeade</text>
-  <text x="303.6" y="646.0" xml:space="preserve" class="t" fill="#91bffd">…</text>
+  <text x="51.6" y="646.0" xml:space="preserve" class="t" fill="#ffbf74">/ </text>
+  <text x="68.4" y="646.0" xml:space="preserve" class="t i" fill="#9eacb9">Replaying a partial batch be</text>
+  <text x="303.6" y="646.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="320.4" y="646.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="337.2" y="646.0" xml:space="preserve" class="t b" fill="#f6b96d">Brief  </text>
-  <text x="396.0" y="646.0" xml:space="preserve" class="t" fill="#f4f7fa">Trace the update</text>
+  <text x="396.0" y="646.0" xml:space="preserve" class="t" fill="#f4f7fa">Disable the order</text>
   <text x="547.2" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="564.0" y="646.0" xml:space="preserve" class="t b" fill="#9dc7ff">»</text>
-  <text x="580.8" y="646.0" xml:space="preserve" class="t" fill="#f4f7fa">Check the batch</text>
+  <text x="580.8" y="646.0" xml:space="preserve" class="t" fill="#f4f7fa">Check that two</text>
   <text x="732.0" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="748.8" y="646.0" xml:space="preserve" class="t b" fill="#7ecdf0">Log  </text>
@@ -1904,14 +1862,19 @@
   <text x="933.6" y="646.0" xml:space="preserve" class="t" fill="#9eacb9">0s active</text>
   <text x="1009.2" y="646.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="646.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="646.0" xml:space="preserve" class="t" fill="#b0d390">/ </text>
-  <text x="1059.6" y="646.0" xml:space="preserve" class="t i" fill="#9eacb9">We can borrow </text>
-  <text x="1177.2" y="646.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
+  <text x="1026.0" y="646.0" xml:space="preserve" class="t b" fill="#ff8995">- </text>
+  <text x="1042.8" y="646.0" xml:space="preserve" class="t" fill="#d0dfec">out</text>
+  <text x="1068.0" y="646.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="1076.4" y="646.0" xml:space="preserve" class="t" fill="#7ad8d4">store</text>
+  <text x="1118.4" y="646.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="1126.8" y="646.0" xml:space="preserve" class="t" fill="#d0dfec">i</text>
+  <text x="1135.2" y="646.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="1152.0" y="646.0" xml:space="preserve" class="t" fill="#7ad8d4">eva</text>
+  <text x="1177.2" y="646.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1185.6" y="646.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="646.0" xml:space="preserve" class="t" fill="#508d90">┌</text>
   <text x="1210.8" y="646.0" xml:space="preserve" class="t b" fill="#bfb4fb">10 </text>
-  <text x="1244.4" y="646.0" xml:space="preserve" class="t b" fill="#f4f7fa">Wire format </text>
-  <text x="1345.2" y="646.0" xml:space="preserve" class="t" fill="#508d90">─</text>
+  <text x="1244.4" y="646.0" xml:space="preserve" class="t b" fill="#f4f7fa">API contract </text>
   <text x="1353.6" y="646.0" xml:space="preserve" class="t" fill="#508d90">─</text>
   <text x="1362.0" y="646.0" xml:space="preserve" class="t" fill="#508d90">─</text>
   <text x="1370.4" y="646.0" xml:space="preserve" class="t" fill="#508d90">─</text>
@@ -1925,285 +1888,289 @@
   <text x="1446.0" y="646.0" xml:space="preserve" class="t b" fill="#79d6ab">DONE </text>
   <text x="1488.0" y="646.0" xml:space="preserve" class="t" fill="#508d90">┐</text>
   <text x="18.0" y="663.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="663.0" xml:space="preserve" class="t" fill="#9eacb9">131 </text>
-  <text x="68.4" y="663.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="118.8" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">frame</text>
-  <text x="160.8" y="663.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="169.2" y="663.0" xml:space="preserve" class="t" fill="#7ad8d4">write_into</text>
-  <text x="253.2" y="663.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="261.6" y="663.0" xml:space="preserve" class="t" fill="#a1dbdf">&amp;</text>
-  <text x="270.0" y="663.0" xml:space="preserve" class="t b" fill="#c6adf4">mut</text>
-  <text x="303.6" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="34.8" y="663.0" xml:space="preserve" class="t" fill="#ffbf74">02  </text>
+  <text x="68.4" y="663.0" xml:space="preserve" class="t b" fill="#7fd0d9">EDIT  </text>
+  <text x="118.8" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">src/orders.rs     </text>
+  <text x="270.0" y="663.0" xml:space="preserve" class="t" fill="#79d6ab">+3</text>
+  <text x="295.2" y="663.0" xml:space="preserve" class="t" fill="#ff8995">-2</text>
   <text x="320.4" y="663.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="396.0" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">path.</text>
+  <text x="396.0" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">button while</text>
   <text x="547.2" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="580.8" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">verifier.</text>
+  <text x="580.8" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">clicks create only</text>
   <text x="732.0" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="748.8" y="663.0" xml:space="preserve" class="t b" fill="#7ecdf0">Brief  </text>
-  <text x="807.6" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">Check the batch</text>
+  <text x="807.6" y="663.0" xml:space="preserve" class="t" fill="#f4f7fa">Reuse the checkout key</text>
   <text x="1009.2" y="663.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="663.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="663.0" xml:space="preserve" class="t" fill="#b0d390">/ </text>
-  <text x="1059.6" y="663.0" xml:space="preserve" class="t i" fill="#9eacb9">Let&apos;s check ed</text>
-  <text x="1177.2" y="663.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
+  <text x="1026.0" y="663.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="1042.8" y="663.0" xml:space="preserve" class="t b" fill="#c6adf4">auto</text>
+  <text x="1084.8" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">n </text>
+  <text x="1101.6" y="663.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1118.4" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">std</text>
+  <text x="1143.6" y="663.0" xml:space="preserve" class="t" fill="#a1dbdf">::</text>
+  <text x="1160.4" y="663.0" xml:space="preserve" class="t" fill="#7ad8d4">mi</text>
+  <text x="1177.2" y="663.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1185.6" y="663.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="663.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1210.8" y="663.0" xml:space="preserve" class="t b" fill="#bfb4fb">Review  </text>
-  <text x="1278.0" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">v3/replication.proto     </text>
+  <text x="1278.0" y="663.0" xml:space="preserve" class="t" fill="#d0dfec">proto/orders.proto       </text>
   <text x="1488.0" y="663.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="680.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">132 </text>
-  <text x="68.4" y="680.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="118.8" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">cursor</text>
-  <text x="169.2" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="177.6" y="680.0" xml:space="preserve" class="t" fill="#7ad8d4">put_slice</text>
-  <text x="253.2" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="261.6" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">entry</text>
-  <text x="303.6" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="43.2" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">36   </text>
+  <text x="93.6" y="680.0" xml:space="preserve" class="t i" fill="#8f9daa">// Retrying a checkout re</text>
+  <text x="303.6" y="680.0" xml:space="preserve" class="t i" fill="#8f9daa">…</text>
   <text x="320.4" y="680.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="337.2" y="680.0" xml:space="preserve" class="t b" fill="#f6b96d">READ </text>
-  <text x="379.2" y="680.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
-  <text x="396.0" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">hooks/useClusterT</text>
-  <text x="538.8" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="396.0" y="680.0" xml:space="preserve" class="t" fill="#f4f7fa">payment is pending</text>
   <text x="547.2" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="564.0" y="680.0" xml:space="preserve" class="t" fill="#ffbf74">01  </text>
-  <text x="597.6" y="680.0" xml:space="preserve" class="t b" fill="#9dc7ff">READ  </text>
-  <text x="648.0" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">tests/tes</text>
-  <text x="723.6" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="580.8" y="680.0" xml:space="preserve" class="t" fill="#f4f7fa">one order</text>
   <text x="732.0" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="807.6" y="680.0" xml:space="preserve" class="t" fill="#f4f7fa">verifier.</text>
+  <text x="807.6" y="680.0" xml:space="preserve" class="t" fill="#f4f7fa">after a client timeout</text>
   <text x="1009.2" y="680.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="680.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="680.0" xml:space="preserve" class="t b" fill="#f09da9">edit  </text>
-  <text x="1076.4" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">kernels/page</text>
-  <text x="1177.2" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1026.0" y="680.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="1042.8" y="680.0" xml:space="preserve" class="t b" fill="#c6adf4">auto</text>
+  <text x="1084.8" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">mask </text>
+  <text x="1126.8" y="680.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1143.6" y="680.0" xml:space="preserve" class="t" fill="#7ad8d4">firs</text>
+  <text x="1177.2" y="680.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1185.6" y="680.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="680.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1219.2" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">28 </text>
+  <text x="1219.2" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">15 </text>
   <text x="1244.4" y="680.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="1278.0" y="680.0" xml:space="preserve" class="t" fill="#91bffd">uint64</text>
-  <text x="1336.8" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">leader_hlc_nanos</text>
-  <text x="1471.2" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1269.6" y="680.0" xml:space="preserve" class="t" fill="#91bffd">int64</text>
+  <text x="1320.0" y="680.0" xml:space="preserve" class="t" fill="#d0dfec">epoch_ms </text>
+  <text x="1395.6" y="680.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1412.4" y="680.0" xml:space="preserve" class="t" fill="#f9c477">3</text>
+  <text x="1420.8" y="680.0" xml:space="preserve" class="t" fill="#9eacb9">;</text>
   <text x="1488.0" y="680.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="697.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">133 </text>
-  <text x="68.4" y="697.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="118.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">crc</text>
-  <text x="144.0" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="152.4" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">update</text>
-  <text x="202.8" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="211.2" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">entry</text>
-  <text x="253.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="261.6" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">paylo</text>
-  <text x="303.6" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="43.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">37   </text>
+  <text x="85.2" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">-</text>
+  <text x="93.6" y="697.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
+  <text x="127.2" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">order </text>
+  <text x="177.6" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="194.4" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">insert</text>
+  <text x="244.8" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="253.2" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">cart</text>
+  <text x="286.8" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">)</text>
+  <text x="295.2" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">?</text>
+  <text x="303.6" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">;</text>
   <text x="320.4" y="697.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">42   </text>
-  <text x="396.0" y="697.0" xml:space="preserve" class="t b" fill="#c6adf4">const</text>
-  <text x="446.4" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">applyDelta </text>
-  <text x="538.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="337.2" y="697.0" xml:space="preserve" class="t b" fill="#f6b96d">READ </text>
+  <text x="379.2" y="697.0" xml:space="preserve" class="t" fill="#7a8895">│</text>
+  <text x="396.0" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">web/orders.tsx    </text>
   <text x="547.2" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="580.8" y="697.0" xml:space="preserve" class="t" fill="#c8b9f2">@torch</text>
-  <text x="631.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="639.6" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">inference_</text>
-  <text x="723.6" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
+  <text x="564.0" y="697.0" xml:space="preserve" class="t" fill="#ffbf74">01  </text>
+  <text x="597.6" y="697.0" xml:space="preserve" class="t b" fill="#9dc7ff">READ  </text>
+  <text x="648.0" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">tests/tes</text>
+  <text x="723.6" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="732.0" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="748.8" y="697.0" xml:space="preserve" class="t" fill="#ffbf74">01  </text>
   <text x="782.4" y="697.0" xml:space="preserve" class="t b" fill="#7ecdf0">READ  </text>
-  <text x="832.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">tests/test_lineariza</text>
-  <text x="1000.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="832.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">sdk/client.py  </text>
+  <text x="958.8" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">L36</text>
+  <text x="984.0" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
+  <text x="992.4" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">38</text>
   <text x="1009.2" y="697.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="697.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">float qk_max </text>
-  <text x="1152.0" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="1168.8" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">-</text>
-  <text x="1177.2" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">…</text>
+  <text x="1026.0" y="697.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="1042.8" y="697.0" xml:space="preserve" class="t b" fill="#c6adf4">auto</text>
+  <text x="1084.8" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">v </text>
+  <text x="1101.6" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1118.4" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">input</text>
+  <text x="1160.4" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="1168.8" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">l</text>
+  <text x="1177.2" y="697.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1185.6" y="697.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="697.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1219.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">29   </text>
-  <text x="1269.6" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
+  <text x="1219.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">16 </text>
+  <text x="1244.4" y="697.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="1269.6" y="697.0" xml:space="preserve" class="t" fill="#91bffd">uint64</text>
+  <text x="1328.4" y="697.0" xml:space="preserve" class="t" fill="#d0dfec">revision </text>
+  <text x="1404.0" y="697.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="1420.8" y="697.0" xml:space="preserve" class="t" fill="#f9c477">4</text>
+  <text x="1429.2" y="697.0" xml:space="preserve" class="t" fill="#9eacb9">;</text>
   <text x="1488.0" y="697.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="714.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">134 </text>
-  <text x="68.4" y="714.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="110.4" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
+  <text x="43.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">38   </text>
+  <text x="85.2" y="714.0" xml:space="preserve" class="t" fill="#a1dbdf">-</text>
+  <text x="93.6" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">return</text>
+  <text x="152.4" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">issue_receipt</text>
+  <text x="261.6" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="270.0" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">orde</text>
+  <text x="303.6" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="714.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">43   </text>
-  <text x="396.0" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">startTransition</text>
-  <text x="522.0" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">((</text>
-  <text x="538.8" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="345.6" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">36   </text>
+  <text x="387.6" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">async</text>
+  <text x="438.0" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">function</text>
+  <text x="513.6" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">sub</text>
+  <text x="538.8" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="547.2" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="580.8" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">def</text>
-  <text x="614.4" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">verify_draft_</text>
+  <text x="614.4" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">test_double_c</text>
   <text x="723.6" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="732.0" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="757.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">54   </text>
-  <text x="824.4" y="714.0" xml:space="preserve" class="t" fill="#c8b9f2">@torch</text>
-  <text x="874.8" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="883.2" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">inference_mode</text>
-  <text x="1000.8" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
+  <text x="757.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">36   </text>
+  <text x="799.2" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">def</text>
+  <text x="832.8" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">place_order</text>
+  <text x="925.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="933.6" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">client</text>
+  <text x="984.0" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="1000.8" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1009.2" y="714.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="714.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="714.0" xml:space="preserve" class="t b" fill="#c6adf4">for</text>
-  <text x="1076.4" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="1084.8" y="714.0" xml:space="preserve" class="t" fill="#91bffd">int</text>
-  <text x="1118.4" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">slot </text>
-  <text x="1160.4" y="714.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="1177.2" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1026.0" y="714.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
+  <text x="1042.8" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">out</text>
+  <text x="1068.0" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="1076.4" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">store</text>
+  <text x="1118.4" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="1126.8" y="714.0" xml:space="preserve" class="t" fill="#d0dfec">i</text>
+  <text x="1135.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="1152.0" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">eva</text>
+  <text x="1177.2" y="714.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1185.6" y="714.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="714.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1219.2" y="714.0" xml:space="preserve" class="t b" fill="#10121a">RUN </text>
-  <text x="1269.6" y="714.0" xml:space="preserve" class="t b" fill="#f4f7fa">Command</text>
-  <text x="1446.0" y="714.0" xml:space="preserve" class="t" fill="#79d6ab">pass</text>
+  <text x="1219.2" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">17   </text>
+  <text x="1269.6" y="714.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
   <text x="1488.0" y="714.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="731.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">135 </text>
-  <text x="68.4" y="731.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="110.4" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">self</text>
-  <text x="144.0" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="152.4" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">commit_checksum</text>
-  <text x="278.4" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="286.8" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">ba</text>
+  <text x="43.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">37   </text>
+  <text x="85.2" y="731.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
+  <text x="93.6" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
+  <text x="127.2" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">key </text>
+  <text x="160.8" y="731.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="177.6" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="186.0" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">buyer</text>
+  <text x="228.0" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="236.4" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">id</text>
+  <text x="253.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="270.0" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">chec</text>
   <text x="303.6" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="320.4" y="731.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">44   </text>
-  <text x="396.0" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">setNodes</text>
-  <text x="463.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">((</text>
-  <text x="480.0" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">prev</text>
-  <text x="513.6" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">)</text>
-  <text x="530.4" y="731.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="538.8" y="731.0" xml:space="preserve" class="t" fill="#a1dbdf">…</text>
+  <text x="345.6" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">37   </text>
+  <text x="396.0" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">await</text>
+  <text x="446.4" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">checkout</text>
+  <text x="513.6" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="522.0" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">ca</text>
+  <text x="538.8" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="547.2" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="580.8" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">target_probs </text>
-  <text x="690.0" y="731.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="706.8" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">to</text>
+  <text x="580.8" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">assert shop</text>
+  <text x="673.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="681.6" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">buy</text>
+  <text x="706.8" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="715.2" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">c</text>
   <text x="723.6" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="732.0" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="757.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">55   </text>
-  <text x="824.4" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">def</text>
-  <text x="858.0" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">verify_draft_tree</text>
+  <text x="757.2" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">37   </text>
+  <text x="824.4" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">for</text>
+  <text x="858.0" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">attempt in </text>
+  <text x="950.4" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">retrie</text>
   <text x="1000.8" y="731.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="1009.2" y="731.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="731.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1042.8" y="731.0" xml:space="preserve" class="t b" fill="#c6adf4">const</text>
-  <text x="1093.2" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">__nv_fp8_e</text>
-  <text x="1177.2" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1042.8" y="731.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
   <text x="1185.6" y="731.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="731.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1227.6" y="731.0" xml:space="preserve" class="t" fill="#7a8895">╱</text>
-  <text x="1244.4" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">buf lint &amp;&amp; buf breaking --</text>
-  <text x="1471.2" y="731.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1219.2" y="731.0" xml:space="preserve" class="t b" fill="#10121a">RUN </text>
+  <text x="1269.6" y="731.0" xml:space="preserve" class="t b" fill="#f4f7fa">Command</text>
+  <text x="1446.0" y="731.0" xml:space="preserve" class="t" fill="#79d6ab">pass</text>
   <text x="1488.0" y="731.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="748.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">136   </text>
-  <text x="118.8" y="748.0" xml:space="preserve" class="t" fill="#91bffd">Ok</text>
-  <text x="135.6" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="144.0" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">base_lsn </text>
-  <text x="219.6" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
-  <text x="236.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">entries</text>
-  <text x="295.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="303.6" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="43.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">38   </text>
+  <text x="85.2" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
+  <text x="93.6" y="748.0" xml:space="preserve" class="t b" fill="#c6adf4">let</text>
+  <text x="127.2" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">order </text>
+  <text x="177.6" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
+  <text x="194.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">orders</text>
+  <text x="244.8" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="253.2" y="748.0" xml:space="preserve" class="t" fill="#7ad8d4">find_o</text>
+  <text x="303.6" y="748.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
   <text x="320.4" y="748.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="345.6" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">45   </text>
-  <text x="396.0" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">});</text>
+  <text x="345.6" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">38   }</text>
   <text x="547.2" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="580.8" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">accepted </text>
-  <text x="656.4" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="673.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="681.6" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">targe</text>
-  <text x="723.6" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="580.8" y="748.0" xml:space="preserve" class="t" fill="#ffbf74">/ </text>
+  <text x="597.6" y="748.0" xml:space="preserve" class="t i" fill="#9eacb9">Waiting for the</text>
+  <text x="723.6" y="748.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="732.0" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="757.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">56   </text>
-  <text x="824.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">target_probs </text>
-  <text x="933.6" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="950.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">torch</text>
-  <text x="992.4" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
-  <text x="1000.8" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="757.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">38   </text>
+  <text x="824.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">attempt</text>
+  <text x="883.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="891.6" y="748.0" xml:space="preserve" class="t" fill="#7ad8d4">send</text>
+  <text x="925.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
+  <text x="933.6" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">client</text>
+  <text x="984.0" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">,</text>
+  <text x="1000.8" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
   <text x="1009.2" y="748.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="748.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="748.0" xml:space="preserve" class="t b" fill="#ff8995">- </text>
-  <text x="1042.8" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">float score </text>
-  <text x="1143.6" y="748.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="1160.4" y="748.0" xml:space="preserve" class="t" fill="#7ad8d4">do</text>
-  <text x="1177.2" y="748.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
+  <text x="1026.0" y="748.0" xml:space="preserve" class="t b" fill="#f09da9">run  </text>
+  <text x="1068.0" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">just verify   </text>
   <text x="1185.6" y="748.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="748.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1261.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">buf lint: 0 issues across</text>
-  <text x="1471.2" y="748.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
+  <text x="1227.6" y="748.0" xml:space="preserve" class="t" fill="#7a8895">╱</text>
+  <text x="1244.4" y="748.0" xml:space="preserve" class="t" fill="#d0dfec">buf breaking                 </text>
   <text x="1488.0" y="748.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="765.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
-  <text x="34.8" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">137   </text>
-  <text x="93.6" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">}</text>
+  <text x="43.2" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">39   </text>
+  <text x="85.2" y="765.0" xml:space="preserve" class="t" fill="#a1dbdf">+</text>
+  <text x="93.6" y="765.0" xml:space="preserve" class="t b" fill="#c6adf4">return</text>
+  <text x="152.4" y="765.0" xml:space="preserve" class="t" fill="#d0dfec">order</text>
+  <text x="194.4" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">.</text>
+  <text x="202.8" y="765.0" xml:space="preserve" class="t" fill="#7ad8d4">receipt</text>
+  <text x="261.6" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">();</text>
   <text x="320.4" y="765.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="354.0" y="765.0" xml:space="preserve" class="t" fill="#97c1fb">/ </text>
-  <text x="370.8" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">I&apos;ll check how the n</text>
+  <text x="370.8" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">Waiting for the inpu</text>
   <text x="538.8" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="547.2" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="580.8" y="765.0" xml:space="preserve" class="t" fill="#ffbf74">/ </text>
-  <text x="597.6" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">A single reject</text>
-  <text x="723.6" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="732.0" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="757.2" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">57   </text>
-  <text x="824.4" y="765.0" xml:space="preserve" class="t" fill="#d0dfec">accepted </text>
-  <text x="900.0" y="765.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="916.8" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="925.2" y="765.0" xml:space="preserve" class="t" fill="#d0dfec">target_pr</text>
-  <text x="1000.8" y="765.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="765.6" y="765.0" xml:space="preserve" class="t" fill="#ffbf74">/ </text>
+  <text x="782.4" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">Waiting for the input revi</text>
+  <text x="1000.8" y="765.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1009.2" y="765.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="765.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="765.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="1042.8" y="765.0" xml:space="preserve" class="t" fill="#d0dfec">float score </text>
-  <text x="1143.6" y="765.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="1160.4" y="765.0" xml:space="preserve" class="t" fill="#7ad8d4">do</text>
-  <text x="1177.2" y="765.0" xml:space="preserve" class="t" fill="#7ad8d4">…</text>
+  <text x="1076.4" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">fixtures mat</text>
+  <text x="1177.2" y="765.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
   <text x="1185.6" y="765.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="765.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1219.2" y="765.0" xml:space="preserve" class="t b" fill="#79d6ab">OK   </text>
-  <text x="1261.2" y="765.0" xml:space="preserve" class="t" fill="#79d6ab">buf breaking: zero backwa</text>
-  <text x="1471.2" y="765.0" xml:space="preserve" class="t" fill="#79d6ab">…</text>
+  <text x="1261.2" y="765.0" xml:space="preserve" class="t" fill="#79d6ab">PASS  wire compatibility</text>
   <text x="1488.0" y="765.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="782.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="34.8" y="782.0" xml:space="preserve" class="t" fill="#ffbf74">03  </text>
   <text x="68.4" y="782.0" xml:space="preserve" class="t b" fill="#7fd0d9">RUN   </text>
-  <text x="118.8" y="782.0" xml:space="preserve" class="t" fill="#d0dfec">cargo test wal_replay   </text>
+  <text x="118.8" y="782.0" xml:space="preserve" class="t" fill="#d0dfec">cargo test orders       </text>
   <text x="320.4" y="782.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="547.2" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="732.0" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="765.6" y="782.0" xml:space="preserve" class="t" fill="#ffbf74">/ </text>
-  <text x="782.4" y="782.0" xml:space="preserve" class="t i" fill="#9eacb9">A single rejection can inv</text>
-  <text x="1000.8" y="782.0" xml:space="preserve" class="t i" fill="#9eacb9">…</text>
   <text x="1009.2" y="782.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="782.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="782.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="1042.8" y="782.0" xml:space="preserve" class="t" fill="#d0dfec">qk_max </text>
-  <text x="1101.6" y="782.0" xml:space="preserve" class="t" fill="#a1dbdf">=</text>
-  <text x="1118.4" y="782.0" xml:space="preserve" class="t" fill="#7ad8d4">fmaxf</text>
-  <text x="1160.4" y="782.0" xml:space="preserve" class="t" fill="#9eacb9">(</text>
-  <text x="1168.8" y="782.0" xml:space="preserve" class="t" fill="#d0dfec">q</text>
-  <text x="1177.2" y="782.0" xml:space="preserve" class="t" fill="#d0dfec">…</text>
+  <text x="1034.4" y="782.0" xml:space="preserve" class="t b" fill="#79d6ab">OK   </text>
+  <text x="1076.4" y="782.0" xml:space="preserve" class="t" fill="#79d6ab">PASS  16 che</text>
+  <text x="1177.2" y="782.0" xml:space="preserve" class="t" fill="#79d6ab">…</text>
   <text x="1185.6" y="782.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="782.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1227.6" y="782.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
@@ -2213,7 +2180,7 @@
   <text x="1488.0" y="782.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="799.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="43.2" y="799.0" xml:space="preserve" class="t b" fill="#ff8995">ERR  </text>
-  <text x="85.2" y="799.0" xml:space="preserve" class="t" fill="#ff8995">Checksum mismatch after re</text>
+  <text x="85.2" y="799.0" xml:space="preserve" class="t" fill="#ff8995">Two clicks created two ord</text>
   <text x="303.6" y="799.0" xml:space="preserve" class="t" fill="#ff8995">…</text>
   <text x="320.4" y="799.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="799.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
@@ -2223,36 +2190,39 @@
   <text x="740.4" y="799.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1009.2" y="799.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="799.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1026.0" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">+ </text>
-  <text x="1042.8" y="799.0" xml:space="preserve" class="t" fill="#d0dfec">scores_</text>
-  <text x="1101.6" y="799.0" xml:space="preserve" class="t" fill="#f09da9">▍</text>
+  <text x="1042.8" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
+  <text x="1059.6" y="799.0" xml:space="preserve" class="t b" fill="#f09da9">[6c8f9f5] </text>
+  <text x="1143.6" y="799.0" xml:space="preserve" class="t" fill="#f4f7fa">feat</text>
+  <text x="1177.2" y="799.0" xml:space="preserve" class="t" fill="#f4f7fa">…</text>
   <text x="1185.6" y="799.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="799.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1210.8" y="799.0" xml:space="preserve" class="t b" fill="#fcd258">OUT  G1  </text>
-  <text x="1286.4" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">v3/replication.proto </text>
-  <text x="1462.8" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">→</text>
-  <text x="1471.2" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">…</text>
+  <text x="1286.4" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">proto/orders.proto </text>
+  <text x="1446.0" y="799.0" xml:space="preserve" class="t b" fill="#79d6ab">→</text>
+  <text x="1462.8" y="799.0" xml:space="preserve" class="t" fill="#9eacb9">u</text>
+  <text x="1471.2" y="799.0" xml:space="preserve" class="t" fill="#9eacb9">…</text>
   <text x="1488.0" y="799.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="18.0" y="816.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="34.8" y="816.0" xml:space="preserve" class="t b" fill="#ff8995">Failed </text>
   <text x="93.6" y="816.0" xml:space="preserve" class="t b" fill="#ff8995">·</text>
-  <text x="110.4" y="816.0" xml:space="preserve" class="t b" fill="#ff8995">Checksum mismatch after</text>
+  <text x="110.4" y="816.0" xml:space="preserve" class="t b" fill="#ff8995">Two clicks created two </text>
   <text x="303.6" y="816.0" xml:space="preserve" class="t b" fill="#ff8995">…</text>
   <text x="320.4" y="816.0" xml:space="preserve" class="t" fill="#ff8995">│</text>
   <text x="328.8" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="337.2" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Batch writes </text>
+  <text x="337.2" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Fix duplicat</text>
+  <text x="538.8" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">…</text>
   <text x="547.2" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="555.6" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="564.0" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Batch w</text>
+  <text x="564.0" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Fix dup</text>
   <text x="723.6" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">…</text>
   <text x="732.0" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="740.4" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
-  <text x="748.8" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Batch writes       </text>
+  <text x="748.8" y="816.0" xml:space="preserve" class="t b" fill="#f9c477">Waiting for Fix duplicates     </text>
   <text x="1009.2" y="816.0" xml:space="preserve" class="t" fill="#f9c477">│</text>
   <text x="1017.6" y="816.0" xml:space="preserve" class="t" fill="#508d90">│</text>
-  <text x="1034.4" y="816.0" xml:space="preserve" class="t b" fill="#f09da9">DIFF </text>
-  <text x="1076.4" y="816.0" xml:space="preserve" class="t" fill="#d0dfec">8s      </text>
-  <text x="1152.0" y="816.0" xml:space="preserve" class="t b" fill="#f09da9">53% </text>
+  <text x="1034.4" y="816.0" xml:space="preserve" class="t b" fill="#f09da9">SYNC </text>
+  <text x="1076.4" y="816.0" xml:space="preserve" class="t" fill="#d0dfec">4s      </text>
+  <text x="1152.0" y="816.0" xml:space="preserve" class="t b" fill="#f09da9">82% </text>
   <text x="1185.6" y="816.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1194.0" y="816.0" xml:space="preserve" class="t" fill="#508d90">│</text>
   <text x="1219.2" y="816.0" xml:space="preserve" class="t" fill="#79d6ab">Delivered </text>
@@ -2340,9 +2310,9 @@
   <text x="43.2" y="850.0" xml:space="preserve" class="t b" fill="#10121a">DAG </text>
   <text x="85.2" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">FAILED </text>
   <text x="144.0" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">·</text>
-  <text x="160.8" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">Batch writes </text>
-  <text x="270.0" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">·</text>
-  <text x="286.8" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">5 blocked </text>
+  <text x="160.8" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">Fix duplicates </text>
+  <text x="286.8" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">·</text>
+  <text x="303.6" y="850.0" xml:space="preserve" class="t b" fill="#f4f7fa">5 blocked </text>
   <text x="412.8" y="850.0" xml:space="preserve" class="t b" fill="#7ad8d4">s</text>
   <text x="421.2" y="850.0" xml:space="preserve" class="t" fill="#9eacb9">:switch </text>
   <text x="488.4" y="850.0" xml:space="preserve" class="t b" fill="#7ad8d4">b</text>

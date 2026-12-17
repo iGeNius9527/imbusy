@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 # CI tests this minimum separately from the build toolchain in rust-toolchain.toml.
 rust-version = "1.88.0"
-description = "An offline terminal screensaver that simulates coding teams, file handoffs and release incidents"
+description = "An offline terminal screensaver that shows simulated agent teams on a Kanban board or linked project and task trees"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["tui", "screensaver", "coding-agent", "terminal", "ratatui"]

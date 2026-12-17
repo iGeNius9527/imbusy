@@ -1,10 +1,7 @@
-# Run with imbusy --config examples/showcase.toml --seed 42
-# Six teams of eight workers. Follow forks, joins and repairs through release.
-board = "world"
-agents = 8
+# imbusy --config examples/showcase.toml --seed 42
+# Play all five demos with their recommended team sizes.
+# Choose "kanban" to run the same tour as task cards.
+mode = "explore"
 theme = "ink"
 showcase = true
-
-# Uncomment both lines to open during a rollback.
-# scene = "cutover"
-# cue = "rollback"
+use_cwd = false

@@ -1,9 +1,10 @@
-# Run with imbusy --config examples/world.toml --seed 42
-# Start at the first split. Press Space to pause and comma to follow the next join.
-board = "world"
-scene = "festival"
+# imbusy --config examples/world.toml --seed 42
+# Pause with Space, then press comma to follow the next split or join.
+# Switch to the same task in Kanban with b.
+mode = "explore"
+scene = "rush"
 cue = "fork"
-agents = 24
+agents = 8
 theme = "ink"
 showcase = false
 use_cwd = false

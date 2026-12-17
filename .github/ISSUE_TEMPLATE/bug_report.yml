@@ -20,4 +20,4 @@ body:
     id: command
     attributes:
       label: Version or commit and launch command
-      placeholder: "imbusy --scene festival --cue resync -n 8 --seed 42"
+      placeholder: "imbusy --mode explore --scene rush --cue replay --seed 42"
