@@ -204,7 +204,7 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
     assert_eq!(imbusy::agents::ALL_PERSONAS.len(), 16);
     assert_eq!(ALL_THEMES.len(), 8);
 
-    // 3. Verify Multi-Modal Studio Mission (`lumina-film`: Text + Image + Video + Audio + Code)
+    // 3. Verify Multi-Modal Studio Mission (`store-video`: Text + Image + Video + Audio + Code)
     // renders cleanly across Jira, Workflow, Kanban, Observatory & Book views!
     let mut mm_app = App::from_config(
         ResolvedConfig::load(&CliArgs::parse_from([
@@ -214,7 +214,7 @@ fn mouse_clickable_header_footer_pills_and_switcher_modal_render_across_viewport
             "--seed",
             "42",
             "--mission",
-            "lumina-film",
+            "store-video",
             "--board",
             "workflow",
         ]))

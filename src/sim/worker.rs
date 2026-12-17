@@ -6,10 +6,9 @@ use crate::{
         ALL_PERSONAS, AgentChromeTelemetry, PersonaSpec, ToolKind, Transfer, chrome::RecentEvents,
     },
     content::{
-        AUDIO_SYNTH_TASKS, AgentModality, CODE_SNIPPETS, CheckScenario, CodeLang, ENGINEERING_DOCS,
-        IMAGE_SYNTH_TASKS, MissionSpec, ModalityTelemetry, RoleSpec, TEXT_SCRIPT_TASKS, TaskName,
-        VIDEO_RENDER_TASKS,
-        thoughts::{SELF_HEAL_EVENTS, TASK_PROMPTS, THINKING_TEMPLATES, verification_command},
+        AUDIO_SYNTH_TASKS, AgentModality, CheckScenario, CodeLang, IMAGE_SYNTH_TASKS, MissionSpec,
+        ModalityTelemetry, RoleSpec, TEXT_SCRIPT_TASKS, TaskName, VIDEO_RENDER_TASKS,
+        thoughts::TASK_PROMPTS,
     },
     sim::{dag::DagNodeState, progress::AsymptoticProgress, rng::FastRng},
 };
@@ -268,7 +267,7 @@ impl AgentWorker {
             rng.range_inclusive(16, 254),
             (b'a' + (slot_id as u8 % 6)) as char
         );
-        let active_file = pick_relevant_file(role, mission, &mut rng);
+        let active_file = mission.output_file(role).to_owned();
         let chars_per_sec = rng.range_inclusive(65, 155) as u32;
         // Preserve the seeded mission sequence after retiring two random diff counters.
         rng.next_u64();
@@ -351,7 +350,7 @@ impl AgentWorker {
                 artifact,
                 ..
             } => {
-                self.enqueue_bounded_task(mission, upstream_peer, upstream_artifact, false);
+                self.enqueue_bounded_task(mission, upstream_peer, upstream_artifact);
                 while let Some(step) = self.queue.pop_front() {
                     self.phase = step.phase;
                     self.push_row(step.row);
@@ -370,7 +369,7 @@ impl AgentWorker {
                 });
             }
             DagNodeState::Active { is_key_gate, .. } => {
-                self.enqueue_bounded_task(mission, upstream_peer, upstream_artifact, !*is_key_gate);
+                self.enqueue_bounded_task(mission, upstream_peer, upstream_artifact);
                 let target_done = ((self.total_cycle_steps * usize::from(prewarm_progress_pct))
                     / 100)
                     .min(self.total_cycle_steps.saturating_sub(3));
@@ -480,7 +479,7 @@ impl AgentWorker {
             ("@arch", short_filename(&self.active_file).to_string())
         };
 
-        self.enqueue_bounded_task(mission, peer_handle, &ref_artifact, !is_key_gate);
+        self.enqueue_bounded_task(mission, peer_handle, &ref_artifact);
         self.dag_state = DagNodeState::Active {
             gate_label,
             is_key_gate,
@@ -574,7 +573,6 @@ impl AgentWorker {
         match modality {
             AgentModality::Image => {
                 let task = IMAGE_SYNTH_TASKS[self.slot_id % IMAGE_SYNTH_TASKS.len()];
-                self.active_file = task.default_path.to_string();
                 self.modality_telemetry = ModalityTelemetry::ImageCanvas {
                     width: task.width,
                     height: task.height,
@@ -590,13 +588,12 @@ impl AgentWorker {
                 }
                 self.push_row(TranscriptRow::ModalityExport {
                     modality: AgentModality::Image,
-                    uri: self.active_file.clone(),
+                    uri: task.default_path.to_owned(),
                     caption: task.caption.to_string(),
                 });
             }
             AgentModality::Video => {
                 let task = VIDEO_RENDER_TASKS[self.slot_id % VIDEO_RENDER_TASKS.len()];
-                self.active_file = task.default_path.to_string();
                 self.modality_telemetry = ModalityTelemetry::VideoClip {
                     frames: task.frames,
                     fps: task.fps,
@@ -613,7 +610,6 @@ impl AgentWorker {
             }
             AgentModality::Audio => {
                 let task = AUDIO_SYNTH_TASKS[self.slot_id % AUDIO_SYNTH_TASKS.len()];
-                self.active_file = task.default_path.to_string();
                 self.modality_telemetry = ModalityTelemetry::AudioMaster {
                     khz: task.khz,
                     lufs_tenths: task.lufs_tenths,
@@ -625,7 +621,6 @@ impl AgentWorker {
             }
             AgentModality::Text => {
                 let task = TEXT_SCRIPT_TASKS[self.slot_id % TEXT_SCRIPT_TASKS.len()];
-                self.active_file = task.default_path.to_string();
                 self.modality_telemetry = ModalityTelemetry::TextDraft {
                     words: task.words,
                     sections: task.sections,
@@ -916,7 +911,7 @@ impl AgentWorker {
     fn enqueue_waiting_prep(&mut self, mission: &MissionSpec) {
         let modality = self.effective_modality();
         if modality != AgentModality::Code {
-            self.active_file = pick_relevant_file(self.role, mission, &mut self.rng);
+            self.active_file = mission.studio_file(self.role, modality).to_owned();
             self.update_telemetry_for_modality(modality);
             self.queue.push_back(QueuedStep {
                 phase: AgentPhase::Exploring,
@@ -943,18 +938,14 @@ impl AgentWorker {
             return;
         }
 
-        let snippet = pick_snippet(self.role, mission, &mut self.rng);
-        self.active_file = pick_file_for_snippet(&snippet, mission);
+        let (snippet, path) = mission.work_sample(self.role);
+        self.active_file = path.to_owned();
         self.modality_telemetry = ModalityTelemetry::CodeDiff {
             added: self.diff_added,
             removed: self.diff_removed,
         };
 
-        let (question, note) = if mission.project().is_some() {
-            (self.task.title, "Waiting for the input revision.")
-        } else {
-            crate::content::thoughts::inspection(snippet.lang)
-        };
+        let (question, note) = (self.task.title, "Waiting for the input revision.");
         // Only report the lines we actually show in this short read.
         let excerpt = snippet
             .lines
@@ -1006,7 +997,6 @@ impl AgentWorker {
         mission: &MissionSpec,
         upstream_peer: &'static str,
         upstream_artifact: &str,
-        allow_random_failure: bool,
     ) {
         let modality = self.effective_modality();
         if modality != AgentModality::Code {
@@ -1019,30 +1009,11 @@ impl AgentWorker {
             added: self.diff_added,
             removed: self.diff_removed,
         };
-        let project = mission.project();
-        let notes = if project.is_some() {
-            crate::content::atlas::NOTES
-        } else {
-            THINKING_TEMPLATES
-        };
-        let do_doc = self.role.prefers_docs;
-
-        if do_doc {
-            let lines = if let Some(p) = project {
-                let doc = p.patch(self.role);
-                self.active_file = doc.default_path.to_owned();
-                doc.lines
-            } else {
-                let doc = self.rng.choose(ENGINEERING_DOCS);
-                self.active_file = mission
-                    .artifacts
-                    .iter()
-                    .find(|a| a.ends_with(".md"))
-                    .cloned()
-                    .unwrap_or_else(|| doc.default_path.to_owned());
-                doc.lines
-            };
-
+        let notes = crate::content::atlas::NOTES;
+        let (snippet, path) = mission.work_sample(self.role);
+        self.active_file = path.to_owned();
+        if self.role.prefers_docs {
+            let lines = snippet.lines;
             let prompt_tpl = *self.rng.choose(TASK_PROMPTS);
             let prompt = interpolate(
                 prompt_tpl,
@@ -1120,9 +1091,6 @@ impl AgentWorker {
                 stream_chars: true,
             });
         } else {
-            let snippet = pick_snippet(self.role, mission, &mut self.rng);
-            self.active_file = pick_file_for_snippet(&snippet, mission);
-
             let prompt_tpl = *self.rng.choose(TASK_PROMPTS);
             let prompt = interpolate(
                 prompt_tpl,
@@ -1221,62 +1189,7 @@ impl AgentWorker {
                 });
             }
 
-            if allow_random_failure
-                && project.is_none()
-                && self.rng.ratio(1, 5)
-                && let Some(&(diag, aha, patch)) = match snippet.lang {
-                    CodeLang::Rust => SELF_HEAL_EVENTS.first(),
-                    CodeLang::Go => SELF_HEAL_EVENTS.get(1),
-                    CodeLang::TypeScript => SELF_HEAL_EVENTS.get(2),
-                    _ => None,
-                }
-            {
-                self.recovery = aha;
-                let (cmd, _) = verification_command(snippet.lang, &self.active_file);
-                self.queue.push_back(QueuedStep {
-                    phase: AgentPhase::Verifying,
-                    row: TranscriptRow::Tool {
-                        kind: ToolKind::Bash,
-                        target: cmd.to_string(),
-                        added: 0,
-                        removed: 0,
-                    },
-                    pause_ms: 140,
-                    stream_chars: false,
-                });
-                self.queue.push_back(QueuedStep {
-                    phase: AgentPhase::Verifying,
-                    row: TranscriptRow::ShellOut {
-                        text: diag,
-                        is_ok: false,
-                        is_err: true,
-                    },
-                    pause_ms: 1_800,
-                    stream_chars: false,
-                });
-                self.queue.push_back(QueuedStep {
-                    phase: AgentPhase::Thinking,
-                    row: TranscriptRow::ThinkingTrace(aha.to_string()),
-                    pause_ms: 120,
-                    stream_chars: true,
-                });
-                self.queue.push_back(QueuedStep {
-                    phase: AgentPhase::Coding,
-                    row: TranscriptRow::StaticCode {
-                        lang: snippet.lang,
-                        line_no: Some(cur_line),
-                        raw: patch,
-                    },
-                    pause_ms: 110,
-                    stream_chars: true,
-                });
-            }
-
-            let (cmd, outs) = if let Some(p) = project {
-                p.verify(self.role)
-            } else {
-                verification_command(snippet.lang, &self.active_file)
-            };
+            let (cmd, outs) = mission.verification(self.role);
             self.queue.push_back(QueuedStep {
                 phase: AgentPhase::Verifying,
                 row: TranscriptRow::Tool {
@@ -1359,8 +1272,14 @@ impl AgentWorker {
                 350,
             ),
         ];
-        self.total_cycle_steps += steps.len();
-        for (i, (row, pause_ms)) in steps.into_iter().enumerate() {
+        // A retry reuses the queued success path if it runs this check.
+        // Studio exports have no matching command, so give them both steps.
+        let already_queued = self.queue.get(at).is_some_and(
+            |s| matches!(&s.row,TranscriptRow::Tool{target,..} if target==check.command),
+        );
+        let count = if already_queued { 3 } else { steps.len() };
+        self.total_cycle_steps += count;
+        for (i, (row, pause_ms)) in steps.into_iter().take(count).enumerate() {
             self.queue.insert(
                 at + i,
                 QueuedStep {
@@ -1518,14 +1437,14 @@ impl AgentWorker {
                 removed: self.diff_removed,
             },
             AgentModality::Text => {
-                let t = TEXT_SCRIPT_TASKS[self.slot_id % TEXT_SCRIPT_TASKS.len()];
+                let t = TEXT_SCRIPT_TASKS[self.role.studio_sample(modality)];
                 ModalityTelemetry::TextDraft {
                     words: t.words,
                     sections: t.sections,
                 }
             }
             AgentModality::Image => {
-                let t = IMAGE_SYNTH_TASKS[self.slot_id % IMAGE_SYNTH_TASKS.len()];
+                let t = IMAGE_SYNTH_TASKS[self.role.studio_sample(modality)];
                 ModalityTelemetry::ImageCanvas {
                     width: t.width,
                     height: t.height,
@@ -1533,7 +1452,7 @@ impl AgentWorker {
                 }
             }
             AgentModality::Video => {
-                let t = VIDEO_RENDER_TASKS[self.slot_id % VIDEO_RENDER_TASKS.len()];
+                let t = VIDEO_RENDER_TASKS[self.role.studio_sample(modality)];
                 ModalityTelemetry::VideoClip {
                     frames: t.frames,
                     fps: t.fps,
@@ -1541,7 +1460,7 @@ impl AgentWorker {
                 }
             }
             AgentModality::Audio => {
-                let t = AUDIO_SYNTH_TASKS[self.slot_id % AUDIO_SYNTH_TASKS.len()];
+                let t = AUDIO_SYNTH_TASKS[self.role.studio_sample(modality)];
                 ModalityTelemetry::AudioMaster {
                     khz: t.khz,
                     lufs_tenths: t.lufs_tenths,
@@ -1558,18 +1477,12 @@ impl AgentWorker {
         upstream_peer: &'static str,
         upstream_artifact: &str,
     ) {
+        self.active_file = mission.studio_file(self.role, modality).to_owned();
+        self.update_telemetry_for_modality(modality);
+        let index = self.role.studio_sample(modality);
         match modality {
             AgentModality::Text => {
-                let task = *self.rng.choose(TEXT_SCRIPT_TASKS);
-                self.active_file = pick_matching_mission_artifact(
-                    mission,
-                    &[".fountain", ".md", ".txt"],
-                    task.default_path,
-                );
-                self.modality_telemetry = ModalityTelemetry::TextDraft {
-                    words: task.words,
-                    sections: task.sections,
-                };
+                let task = TEXT_SCRIPT_TASKS[index];
                 let prompt = interpolate(
                     task.prompt,
                     &self.active_file,
@@ -1625,17 +1538,7 @@ impl AgentWorker {
                 });
             }
             AgentModality::Image => {
-                let task = *self.rng.choose(IMAGE_SYNTH_TASKS);
-                self.active_file = pick_matching_mission_artifact(
-                    mission,
-                    &[".png", ".webp", ".jpg"],
-                    task.default_path,
-                );
-                self.modality_telemetry = ModalityTelemetry::ImageCanvas {
-                    width: task.width,
-                    height: task.height,
-                    steps: task.steps,
-                };
+                let task = IMAGE_SYNTH_TASKS[index];
                 self.queue.push_back(QueuedStep {
                     phase: AgentPhase::Exploring,
                     row: TranscriptRow::Prompt(format!(
@@ -1681,17 +1584,7 @@ impl AgentWorker {
                 });
             }
             AgentModality::Video => {
-                let task = *self.rng.choose(VIDEO_RENDER_TASKS);
-                self.active_file = pick_matching_mission_artifact(
-                    mission,
-                    &[".mp4", ".mov", ".webm"],
-                    task.default_path,
-                );
-                self.modality_telemetry = ModalityTelemetry::VideoClip {
-                    frames: task.frames,
-                    fps: task.fps,
-                    secs_tenths: task.secs_tenths,
-                };
+                let task = VIDEO_RENDER_TASKS[index];
                 let prompt = format!(
                     "Render {} frames @ {}fps{}",
                     task.frames,
@@ -1748,17 +1641,7 @@ impl AgentWorker {
                 });
             }
             AgentModality::Audio => {
-                let task = *self.rng.choose(AUDIO_SYNTH_TASKS);
-                self.active_file = pick_matching_mission_artifact(
-                    mission,
-                    &[".wav", ".flac", ".ogg"],
-                    task.default_path,
-                );
-                self.modality_telemetry = ModalityTelemetry::AudioMaster {
-                    khz: task.khz,
-                    lufs_tenths: task.lufs_tenths,
-                    secs_tenths: task.secs_tenths,
-                };
+                let task = AUDIO_SYNTH_TASKS[index];
                 let prompt = interpolate(
                     task.prompt,
                     &self.active_file,
@@ -1809,88 +1692,8 @@ impl AgentWorker {
     }
 }
 
-fn pick_matching_mission_artifact(
-    mission: &MissionSpec,
-    exts: &[&str],
-    fallback: &'static str,
-) -> String {
-    for art in &mission.artifacts {
-        if exts.iter().any(|ext| art.ends_with(ext)) {
-            return art.clone();
-        }
-    }
-    fallback.to_string()
-}
-
 fn interpolate(tpl: &str, file: &str, peer: &str, artifact: &str) -> String {
     tpl.replace("{file}", short_filename(file))
         .replace("{peer}", peer)
         .replace("{artifact}", short_filename(artifact))
-}
-
-fn pick_snippet(
-    role: RoleSpec,
-    mission: &MissionSpec,
-    rng: &mut FastRng,
-) -> crate::content::CodeSnippet {
-    if let Some(p) = mission.project() {
-        return p.patch(role);
-    }
-    let preferred = role.primary_lang;
-    // Prefer the actual repository example. Falling back to a different
-    // language can turn a storage repair into an unrelated GPU patch.
-    let mut exact = CODE_SNIPPETS.iter().filter(|s| s.lang == preferred);
-    if let Some(found) = exact
-        .clone()
-        .find(|s| mission.artifacts.iter().any(|a| a == s.default_path))
-    {
-        return *found;
-    }
-    let count = exact.clone().count();
-    if count == 0 {
-        return *rng.choose(CODE_SNIPPETS);
-    }
-    *exact
-        .nth(rng.gen_below(count))
-        .expect("selected an existing snippet")
-}
-
-fn pick_relevant_file(role: RoleSpec, mission: &MissionSpec, rng: &mut FastRng) -> String {
-    if let Some(p) = mission.project() {
-        return p.patch(role).default_path.to_owned();
-    }
-    let ext = role.primary_lang.badge();
-    for art in &mission.artifacts {
-        if art.ends_with(ext) {
-            return art.clone();
-        }
-    }
-    if !mission.artifacts.is_empty() {
-        rng.choose(&mission.artifacts).clone()
-    } else {
-        "src/lib.rs".to_string()
-    }
-}
-
-fn pick_file_for_snippet(snippet: &crate::content::CodeSnippet, mission: &MissionSpec) -> String {
-    if mission
-        .artifacts
-        .iter()
-        .any(|art| art == snippet.default_path)
-    {
-        return snippet.default_path.to_owned();
-    }
-    mission
-        .artifacts
-        .iter()
-        .find(|art| {
-            let ext = art.rsplit('.').next().unwrap_or_default();
-            ext == snippet.lang.badge()
-                || matches!(
-                    (snippet.lang, ext),
-                    (CodeLang::TypeScript, "tsx") | (CodeLang::Cpp, "cu" | "cc")
-                )
-        })
-        .cloned()
-        .unwrap_or_else(|| snippet.default_path.to_owned())
 }

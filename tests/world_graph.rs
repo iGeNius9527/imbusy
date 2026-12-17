@@ -28,7 +28,10 @@ fn common_roots_do_not_invent_links() {
     let a = App::from_config(config(&["--mission", "night-rail", "-n", "24"]).unwrap());
     let atlas = snapshot(&a);
     let world = WorldTree::project(&atlas);
-    assert_eq!(world.branches.map(|b| b.root), [0, 0, 0, 3, 3, 5]);
+    assert_eq!(
+        world.branches.iter().map(|b| b.root).collect::<Vec<_>>(),
+        [0, 0, 0, 3, 3, 5]
+    );
     assert!(world.branches[1].independent());
     assert_eq!(world.spotlight, None);
     assert_eq!(world.branches[0].outgoing, 2);

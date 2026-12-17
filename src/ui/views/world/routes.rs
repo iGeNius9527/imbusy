@@ -1,240 +1,238 @@
-//! Each file keeps a fixed place underneath its branches. A route can
-//! be followed in either direction without opening an agent terminal.
+//! The two groups of handoffs keep the same reading order while work moves.
 use super::*;
+use crate::sim::atlas::Delivery;
+
+pub(crate) fn route_status(
+    l: crate::content::Language,
+    d: Delivery,
+    atlas: &AtlasSnapshot<'_>,
+    t: &ThemePalette,
+) -> (String, Color) {
+    use DeliveryState::*;
+    match d.state {
+        Waiting => (l.pick("Waiting", "待发送").into(), t.fg_muted),
+        InTransit(ms) => (
+            format!("{} {}%", l.pick("Sending", "发送中"), ms * 100 / TRANSIT_MS),
+            t.accent_primary,
+        ),
+        Repairing(job) => (
+            if job.verifying() {
+                l.pick("Checking", "复核中")
+            } else {
+                l.pick("Fixing", "修正中")
+            }
+            .into(),
+            t.warn,
+        ),
+        Received if !d.accepted(atlas.orders) => (l.pick("Check", "待核对").into(), t.warn),
+        Received => (l.pick("Received", "已收到").into(), t.ok),
+        Integrated => (l.pick("Done", "已完成").into(), t.ok),
+    }
+}
 
 impl Tree<'_> {
     pub(super) fn routes(
         &self,
         frame: &mut Frame,
         area: Rect,
-        theme: &ThemePalette,
+        t: &ThemePalette,
         hits: &mut UiHitMap,
-        tips: &[Tip; PROJECT_COUNT],
+        tips: &[Tip],
     ) {
         let count = self.world.paths.len();
-        if count == 0 || area.width < 76 || area.height < 18 {
+        if area.width < 76 || area.height < 18 {
             return;
         }
-        let split = if count == 3 { 2 } else { count / 2 };
-        let rows = count.max(2).div_ceil(2) as u16;
-        let y = tips[0].label.bottom().max(tips[3].label.bottom());
-        let named = area.width >= 126;
-        let titles = named && area.height >= 25;
-        let start = (y + 1 + u16::from(titles) + u16::from(area.height >= 36))
-            .min(area.bottom() - 2 - rows);
-        let width = if named {
-            (area.width / 2 - 7).min(67)
+        let a = self.atlas;
+        let l = self.lang;
+        let base = tips
+            .iter()
+            .map(|tip| tip.label.bottom())
+            .max()
+            .unwrap_or(area.y);
+        let cols = if count < 2 { 1 } else { 2 };
+        let rows = count.div_ceil(cols as usize) as u16;
+        let wide = area.width >= 116;
+        let column_w = if cols == 1 {
+            (area.width - 6).min(70)
         } else {
-            (u32::from(area.width) * 35 / 100).min(39) as u16
+            (area.width / 2 - 5).min(69)
         };
-        let compact = width < 33;
-        if titles {
-            for col in [area.x + 2, area.right() - width - 2] {
-                let rect = Rect::new(col, start - 1, width, 1);
-                frame.render_widget(ratatui::widgets::Clear, rect);
-                band(frame, rect, color(self.inks.paper));
-                two_ends(
-                    frame,
-                    rect,
-                    Line::styled(
-                        format!("  {:<12}   {:<12}  FILE", "FROM", "TO"),
-                        fg(theme.fg_muted),
-                    ),
-                    Line::styled("STATUS", fg(theme.fg_muted)),
+        let y = area.bottom() - rows.max(1) - if area.height >= 25 { 4 } else { 2 };
+        if y < base {
+            return;
+        }
+        let paper = color(self.inks.paper);
+        let pad = |s: &str, w: usize| {
+            let shown = crate::ui::truncate_to_width(s, w);
+            let gap = w.saturating_sub(display_width(&shown));
+            format!("{shown}{}", " ".repeat(gap))
+        };
+        if count == 0 {
+            if area.height >= 23 && a.projects.len() > 1 {
+                let r = row(area, y - area.y);
+                let hint = l.pick(
+                    "Each team can finish without waiting for the others",
+                    "三个团队独立完成各自的准备工作，无需等待其他团队",
+                );
+                let ink = color(self.inks.gold);
+                frame.render_widget(
+                    Line::styled(format!("  {hint}  "), bold(ink).bg(paper)).centered(),
+                    r,
                 );
             }
+            return;
         }
-        for (i, path) in self.world.paths.iter().enumerate() {
-            let col = if i < split {
-                area.x + 2
+        for (i, p) in self.world.paths.iter().enumerate() {
+            let d = p.delivery;
+            let left = i < rows as usize;
+            let x = if cols == 1 {
+                area.x + (area.width - column_w) / 2
+            } else if left {
+                area.x + 1
             } else {
-                area.right() - width - 2
+                area.right() - column_w - 1
             };
-            let row = start + if i < split { i } else { i - split } as u16;
-            let r = Rect::new(col, row, width, 1);
-            let d = path.delivery;
-            let reverse = self.atlas.active == d.to;
-            let near = self.atlas.active == d.from || reverse;
-            let selected = self.world.spotlight == Some(i);
-            let ink = |index| color(self.inks.tracks[index]);
-            let (status, tint) = match d.state {
-                DeliveryState::Waiting if compact => ("WAIT".to_owned(), theme.fg_muted),
-                DeliveryState::Waiting
-                    if self.world.branches[d.from].incoming > 0 && !self.atlas.shipped[d.from] =>
-                {
-                    ("AFTER MERGE".to_owned(), theme.fg_muted)
-                }
-                DeliveryState::InTransit(ms) if compact => {
-                    (format!("{}%", ms * 100 / TRANSIT_MS), theme.accent_primary)
-                }
-                DeliveryState::Repairing(job) if compact => (job.label().to_owned(), theme.warn),
-                DeliveryState::Received if compact && d.accepted(self.atlas.orders) => {
-                    ("READY".to_owned(), theme.ok)
-                }
-                _ => handoffs::delivery_label(d, self.atlas, theme, false),
-            };
-            frame.render_widget(ratatui::widgets::Clear, r);
-            let bg = if selected {
-                crate::ui::loom::mix_rgb(self.inks.paper, self.inks.tracks[d.from], 0.1)
+            let r = Rect::new(x, y + i as u16 % rows, column_w, 1);
+            let show_both = wide || cols == 1;
+            let near = [d.from, d.to].contains(&a.active);
+            let item = if !(wide || cols == 1)
+                && d.file == "track.csv"
+                && l == crate::content::Language::En
+            {
+                "Tracking"
             } else {
-                self.inks.paper
+                l.file(d.file)
             };
-            band(frame, r, color(bg));
-            let arrow = if path.cross_org {
-                color(self.inks.gold)
+            let name = |i: usize| l.project(a.projects[i].mission);
+            let hue = |i: usize| color(self.inks.tracks[i]);
+            let tint = |i: usize| if near { bold(hue(i)) } else { fg(hue(i)) };
+            let mut line = Line::default();
+            let marker = if Some(i) == self.world.spotlight {
+                "▸ "
             } else {
-                theme.fg_muted
+                "  "
             };
-            let spacing = if compact { "" } else { " " };
-            let end = |slot: usize| {
-                if named {
-                    format!("{:<12}", self.atlas.projects[slot].mission.id)
+            line.push_span(Span::styled(marker, bold(t.fg_bright)));
+            if show_both {
+                line.push_span(Span::styled(pad(name(d.from), 9), tint(d.from)));
+            } else {
+                line.push_span(Span::styled(pad(item, 11), tint(d.from)));
+            }
+            line.push_span(Span::styled(" → ", fg(t.fg_muted)));
+            line.push_span(Span::styled(pad(name(d.to), 9), tint(d.to)));
+            if show_both {
+                line.push_span(Span::styled(
+                    format!("  {item}"),
+                    if near { bold(t.fg_bright) } else { fg(t.fg) },
+                ));
+            }
+            if i % rows as usize == 0 && y > base + 1 && area.height >= 24 {
+                let head = Rect::new(x, y - 1, column_w, 1);
+                let source = l.pick("From", "来自");
+                let dest = l.pick("To", "交给");
+                let file = l.pick("Handoff", "交接内容");
+                let text = if show_both {
+                    format!("  {}   {}  {file}", pad(source, 9), pad(dest, 9))
                 } else {
-                    (slot + 1).to_string()
-                }
-            };
-            let marker = if selected { "▸" } else { " " };
-            let left = Line::from(vec![
-                Span::styled(format!("{marker}{spacing}"), bold(arrow)),
-                Span::styled(
-                    end(d.from),
-                    if near {
-                        bold(ink(d.from))
-                    } else {
-                        fg(ink(d.from))
-                    },
-                ),
-                Span::styled(if compact { "›" } else { " → " }, bold(arrow)),
-                Span::styled(
-                    end(d.to),
-                    if near { bold(ink(d.to)) } else { fg(ink(d.to)) },
-                ),
-                Span::styled(
-                    format!(" {spacing}{}", d.file),
-                    if near {
-                        bold(theme.fg_bright)
-                    } else {
-                        fg(theme.fg_muted)
-                    },
-                ),
-            ]);
+                    format!("  {}   {dest}", pad(file, 11))
+                };
+                band(frame, head, paper);
+                two_ends(
+                    frame,
+                    head,
+                    Line::styled(text, bold(t.fg_muted)),
+                    Line::styled(l.pick("Status ", "状态 "), fg(t.fg_muted)),
+                );
+            }
+            band(frame, r, paper);
+            let (status, ink) = route_status(self.lang, d, self.atlas, t);
             two_ends(
                 frame,
                 r,
-                left,
-                Line::styled(status, if near { bold(tint) } else { fg(tint) }),
+                line,
+                Line::styled(format!("{status} "), bold(ink)),
             );
             hits.register(
                 r,
-                AppAction::FocusProject(if reverse { d.from } else { d.to }),
+                AppAction::FocusProject(if d.to == a.active { d.from } else { d.to }),
             );
-            let len = if named { 12 } else { 1 };
             hits.register(
-                Rect::new(col + if compact { 1 } else { 2 }, row, len, 1),
+                Rect::new(x + 2, r.y, if show_both { 9 } else { 11 }, 1),
                 AppAction::FocusProject(d.from),
             );
             hits.register(
-                Rect::new(
-                    col + if compact {
-                        3
-                    } else if named {
-                        17
-                    } else {
-                        6
-                    },
-                    row,
-                    len,
-                    1,
-                ),
+                Rect::new(x + if show_both { 14 } else { 16 }, r.y, 9, 1),
                 AppAction::FocusProject(d.to),
             );
         }
     }
 
-    /// Anchor status changes to the branch. A relay can start sending
-    /// within a single tick of the final receipt, so keep both visible.
-    pub(super) fn event(
+    pub(super) fn crossing(
         &self,
         frame: &mut Frame,
-        area: Rect,
-        theme: &ThemePalette,
+        r: Rect,
+        t: &ThemePalette,
         hits: &mut UiHitMap,
-        tips: &[Tip; PROJECT_COUNT],
+        _: bool,
     ) {
-        if area.width < 76 || area.height < 18 {
+        let l = self.lang;
+        let a = self.atlas;
+        band(frame, r, t.composer_bg);
+        let Some(i) = self.world.spotlight else {
+            let p = &a.projects[a.active];
+            let label = l.pick("Independent", "独立项目");
+            write(
+                frame,
+                r,
+                Line::from(vec![
+                    Span::styled(format!(" {label} "), badge(t, t.accent_secondary)),
+                    Span::styled(format!("  {}", l.goal(p.mission)), fg(t.fg_bright)),
+                ]),
+            );
             return;
-        }
-        let atlas = self.atlas;
-        let active = atlas.active;
-        let branch = self.world.branches[active];
-        let output = self.world.paths.iter().any(|p| {
-            p.delivery.from == active
-                && p.delivery.attempt == 1
-                && matches!(p.delivery.state, DeliveryState::InTransit(_))
+        };
+        let d = self.world.paths[i].delivery;
+        let (status, tint) = route_status(self.lang, d, self.atlas, t);
+        let mut line = Line::default();
+        let pairs = a.endpoints(d);
+        let names = pairs.map(|(idx, worker)| {
+            let m = a.projects[idx].mission;
+            format!("{} · {}", l.project(m), l.actor(m, worker))
         });
-        let joined = branch.incoming > 1
-            && branch.incoming == branch.accepted
-            && self
-                .world
-                .paths
-                .iter()
-                .any(|p| p.delivery.to == active && p.arrival_ms.is_some_and(|age| age < 1600));
-        let fork = branch.outgoing > 1 && output;
-        let fork_label = || format!("FORK {}/{}", branch.sent, branch.outgoing);
-        let branch_ink = color(self.inks.tracks[active]);
-        // Unrelated repairs still have the alert bar and the file row.
-        let repair = atlas
-            .recovery
-            .filter(|r| r.slot == active || !(joined || fork));
-        let (slot, text, ink) = if atlas.completed_at.is_some() {
-            (
-                atlas.scene.finale.unwrap_or(active),
-                "6/6 SHIPPED".into(),
-                theme.ok,
-            )
-        } else if let Some(r) = repair {
-            let label = if r.job.verifying() {
-                "VERIFY".to_owned()
-            } else if r.job.incident.kind == crate::content::atlas::Recovery::Rollback {
-                format!("{} REVOKED", self.world.branches[r.delivery.to].incoming)
+        let full = names.iter().map(|s| display_width(s)).sum::<usize>()
+            + display_width(l.file(d.file))
+            + display_width(&status)
+            + 13
+            <= r.width as usize;
+        line.push_span("  ");
+        for (j, (project, worker)) in pairs.into_iter().enumerate() {
+            if j == 1 {
+                line.push_span(Span::styled(
+                    format!("  →  {}  →  ", l.file(d.file)),
+                    bold(t.fg_bright),
+                ));
+            }
+            let label = if full {
+                names[j].clone()
             } else {
-                r.job.label().to_owned()
+                l.project(a.projects[project].mission).to_owned()
             };
-            (r.slot, label, theme.warn)
-        } else if joined {
-            (active, format!("JOINED {0}/{0}", branch.incoming), theme.ok)
-        } else if fork {
-            (active, fork_label(), branch_ink)
-        } else if let Some(p) = self.world.spotlight.map(|i| self.world.paths[i])
-            && matches!(p.delivery.state, DeliveryState::InTransit(_))
-        {
-            let d = p.delivery;
-            (
-                d.to,
-                format!("{} → {}", d.from + 1, d.to + 1),
-                color(self.inks.gold),
-            )
-        } else {
-            return;
-        };
-        let tip = tips[slot];
-        let gap = (area.height / 7).clamp(4, 9);
-        let y = tip.y + u16::from(slot % 3 == 2);
-        let mut mark = |text: String, ink, row| {
-            let label = format!(" {text} ");
-            let width = display_width(&label) as u16;
-            let x = if slot < 3 {
-                tip.x + gap
-            } else {
-                tip.x - gap - width
-            };
-            let r = Rect::new(x, row, width, 1);
-            write(frame, r, Line::styled(label, badge(theme, ink)));
-            hits.register(r, AppAction::FocusProject(slot));
-        };
-        mark(text, ink, y);
-        if joined && fork && repair.is_none() && atlas.completed_at.is_none() {
-            mark(fork_label(), branch_ink, y + 1);
+            let x = r.x + line.width() as u16;
+            let w = display_width(&label) as u16;
+            line.push_span(Span::styled(label, bold(color(self.inks.tracks[project]))));
+            if x + w <= r.right() {
+                hits.register(
+                    Rect::new(x, r.y, w, 1),
+                    AppAction::FocusAssignment { project, worker },
+                );
+            }
         }
+        two_ends(
+            frame,
+            r,
+            line,
+            Line::styled(format!(" {status}  "), bold(tint)),
+        );
     }
 }

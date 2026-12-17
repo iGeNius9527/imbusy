@@ -155,7 +155,7 @@ fn every_view_reports_the_same_failure_and_rebuilds_clear_it() {
         "-n",
         "10",
         "--mission",
-        "nebula-db",
+        "order-service",
         "--seed",
         "42",
     ]);

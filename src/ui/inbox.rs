@@ -22,6 +22,7 @@ pub(super) fn draw(
     list: &Inbox,
     hits: &mut UiHitMap,
 ) {
+    let l = list.lang;
     let w = area
         .width
         .saturating_sub(if area.width < 64 { 0 } else { 4 })
@@ -47,14 +48,17 @@ pub(super) fn draw(
         .border_style(base.fg(theme.border_focus))
         .title(Line::styled(
             if w >= 54 {
-                " DEMO  /  WORK INBOX    ·    clock held "
+                l.pick(
+                    " DEMO  /  Find work    ·    paused ",
+                    " DEMO  /  查找任务    ·    暂停中 ",
+                )
             } else {
-                " DEMO  /  INBOX "
+                l.pick(" DEMO  /  Find ", " DEMO  /  查找 ")
             },
             strong(accent),
         ))
         .title(if w >= 42 {
-            Line::styled(" Esc close ", muted).right_aligned()
+            Line::styled(l.pick(" Esc close ", " Esc 关闭 "), muted).right_aligned()
         } else {
             Line::default()
         });
@@ -74,7 +78,13 @@ pub(super) fn draw(
     );
     let budget = cols.saturating_sub(display_width(&count) + 5);
     let query = if list.query.is_empty() {
-        truncate_to_width("Find project, ticket, @owner, file or status", budget)
+        truncate_to_width(
+            l.pick(
+                "Search by project, owner, task or status",
+                "输入项目、负责人、任务或状态",
+            ),
+            budget,
+        )
     } else {
         let mut visible = list.query.as_str();
         while display_width(visible) > budget {
@@ -106,7 +116,7 @@ pub(super) fn draw(
     if !compact {
         let banner = Line::from(vec![
             Span::styled(
-                format!(" {} to check ", list.attention),
+                format!(" {} {} ", list.attention, l.pick("to check", "项待处理")),
                 strong(if list.attention == 0 {
                     theme.ok
                 } else {
@@ -114,7 +124,10 @@ pub(super) fn draw(
                 }),
             ),
             Span::styled(
-                " ·  Repairs and reviews first     ↑↓ move   Enter go to owner",
+                l.pick(
+                    " ·  Issues and reviews first    ↑↓ move   Enter view task",
+                    " ·  优先显示问题和待审核任务    ↑↓ 选择    Enter 查看",
+                ),
                 muted,
             ),
         ]);
@@ -131,7 +144,13 @@ pub(super) fn draw(
         .min(list.results().saturating_sub(cap));
     if list.results() == 0 {
         frame.render_widget(
-            Line::styled(" No matches   ·   Ctrl+U clears the filter", muted),
+            Line::styled(
+                l.pick(
+                    " No matches   ·   Ctrl+U clears the filter",
+                    " 没有匹配的任务   ·   Ctrl+U 清空搜索",
+                ),
+                muted,
+            ),
             row(start),
         );
     }
@@ -153,21 +172,27 @@ pub(super) fn draw(
             _ => theme.fg_muted,
         };
         frame.render_widget(Block::default().style(base.bg(bg)), r);
+        let cell = |s: &str, width: usize| {
+            format!(
+                "{s}{}",
+                " ".repeat(width.saturating_sub(display_width(s)).max(1))
+            )
+        };
         let mut line = Line::from(vec![
             Span::styled(if active { "▸ " } else { "  " }, strong(accent).bg(bg)),
-            Span::styled(format!("{:<9} ", e.status), strong(ink).bg(bg)),
+            Span::styled(cell(e.status, 11), strong(ink).bg(bg)),
         ]);
         if cols >= 40 {
             line.push_span(Span::styled(
-                format!("{:<12}  ", e.repo),
+                cell(&e.title, 15),
                 strong(if active { accent } else { theme.fg_bright }).bg(bg),
             ));
         }
         if cols >= 65 {
-            line.push_span(Span::styled(format!("{:<10} ", e.key), muted.bg(bg)));
+            line.push_span(Span::styled(cell(l.company(&e.company), 12), muted.bg(bg)));
         }
         line.push_span(Span::styled(
-            format!("{:<12} ", e.handle),
+            cell(e.person, 8),
             base.fg(theme.fg_bright).bg(bg),
         ));
         let remaining = cols.saturating_sub(line.width() + 1);
@@ -192,8 +217,11 @@ pub(super) fn draw(
         for (i, (text, style)) in [
             (
                 format!(
-                    " {} / {}    {}   {}   {}",
-                    e.company, e.repo, e.key, e.handle, e.task
+                    " {} / {}    {}   {}",
+                    l.company(&e.company),
+                    e.title,
+                    e.person,
+                    e.task
                 ),
                 strong(accent),
             ),

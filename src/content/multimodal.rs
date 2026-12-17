@@ -47,121 +47,85 @@ pub struct AudioSynthTask {
 
 pub const TEXT_SCRIPT_TASKS: &[TextScriptTask] = &[
     TextScriptTask {
-        default_path: "scripts/scene01_opening_monologue.fountain",
-        prompt: "Draft 60s launch film screenplay & shot-by-shot visual cues aligned with {artifact} from {peer}",
-        words: 1420,
-        sections: 4,
+        default_path: "scripts/weekend-sale.txt",
+        prompt: "Write a short invitation to our weekend sale.",
+        words: 42,
+        sections: 3,
         blocks: &[
             (
-                Some("SCENE 01 — INT. SUBTERRANEAN SERVER VAULT — NIGHT"),
-                "Cold blue status LEDs ripple across obsidian racks. Camera glides toward a warm amber oscilloscope screen.",
+                Some("Opening"),
+                "A shopper lifts a blue mug from the shelf.",
             ),
             (
-                Some("NARRATOR (V.O.) [calm, intimate, 118 WPM]"),
-                "\"Every great product begins as a thousand parallel hypotheses—until one shared thread locks into place.\"",
+                Some("Offer"),
+                "Pick any two mugs this weekend and get the second at half price.",
             ),
             (
-                Some("VISUAL CUE → @keyframe / @motion"),
-                "Match-cut glowing copper filament into 16:9 widescreen hero product silhouette; hold 1.8s before title card.",
-            ),
-            (
-                Some("PACING & CONTINUITY CHECK"),
-                "Beat markers locked at 00:04.2, 00:11.8, and 00:19.5 for 48kHz spatial score stems.",
+                Some("Closing"),
+                "Keep both mugs and the Sunday closing time on screen.",
             ),
         ],
     },
     TextScriptTask {
-        default_path: "briefs/keynote_narrative_arc.md",
-        prompt: "Synthesize keynote narrative arc, headline positioning & demo transition beats consuming {artifact}",
-        words: 1860,
-        sections: 5,
+        default_path: "briefs/shop-video.md",
+        prompt: "Check the wording of the mug offer against {artifact}.",
+        words: 38,
+        sections: 2,
         blocks: &[
             (
-                Some("1. CORE POSITIONING THESIS"),
-                "Lead with instant tactile clarity: show twenty autonomous specialists converging on one artifact in real time.",
+                Some("Offer"),
+                "The discount applies to the second mug. Keep the first at full price.",
             ),
-            (
-                Some("2. HERO HEADLINE VARIANTS (A/B LOCKED)"),
-                "Primary: \"Orchestrate Every Modality from One Living Canvas.\" · Subhead: \"Zero latency from script to cut.\"",
-            ),
-            (
-                Some("3. DEMO HANDOFF CONTRACT → @ui-mock & @web-exp"),
-                "Hero viewport opens at 1536×1024 warm daylight editorial palette; interactive scrub triggers spatial stem mix.",
-            ),
+            (Some("Timing"), "Run the offer on Saturday and Sunday only."),
         ],
     },
 ];
 
 pub const IMAGE_SYNTH_TASKS: &[ImageSynthTask] = &[
     ImageSynthTask {
-        default_path: "assets/keyframes/shot01_chrono_loom_hero.png",
-        prompt: "Anamorphic 35mm film frame, warm amber vector filaments weaving through glass monoliths, Dieter Rams studio lighting, ultra-detailed 8k",
-        negative_prompt: "blurry, oversaturated neon clutter, watermark, chromatic aberration",
-        sampler: "flow_euler_cfg4.2",
-        width: 1536,
-        height: 1024,
-        steps: 32,
-        palette_id: 0,
-        caption: "LATENT DECODE ✓ · 1536×1024 RGBA16F · CLIP-score 0.94",
-    },
-    ImageSynthTask {
-        default_path: "assets/keyframes/shot02_daylight_atelier.png",
-        prompt: "Architectural daylight creative studio, brushed anodized aluminum control deck, crisp paper storyboards, soft rim light, kodak portra 400",
-        negative_prompt: "harsh shadows, low contrast, noisy grain, distorted geometry",
-        sampler: "dpmpp_2m_sde",
-        width: 1920,
-        height: 1080,
-        steps: 28,
-        palette_id: 1,
-        caption: "LATENT DECODE ✓ · 1920×1080 Linear-sRGB · Depth+Normal pass attached",
-    },
-    ImageSynthTask {
-        default_path: "assets/ui/keynote_bento_hero_v4.webp",
-        prompt: "Minimalist high-PPI editorial product hero card, emerald & warm gold dataflow traces over ivory vellum surface, studio macro",
-        negative_prompt: "cluttered text, low-res aliasing, plastic sheen",
-        sampler: "flow_heun_fast",
-        width: 1600,
-        height: 1200,
+        default_path: "art/mug-pair.png",
+        prompt: "Illustrate two mugs on the shop counter with space for the sale price",
+        negative_prompt: "crowded shelves, illegible signs",
+        sampler: "illustration",
+        width: 1080,
+        height: 1920,
         steps: 24,
+        palette_id: 1,
+        caption: "Product shot ready for the editor",
+    },
+    ImageSynthTask {
+        default_path: "art/window-display.png",
+        prompt: "Show the shop window in morning light with a pair of blue mugs",
+        negative_prompt: "reflections over the price",
+        sampler: "illustration",
+        width: 1080,
+        height: 1920,
+        steps: 20,
         palette_id: 2,
-        caption: "LATENT DECODE ✓ · 1600×1200 Lossless WebP · WCAG contrast verified",
+        caption: "Shop window ready for the closing shot",
     },
 ];
 
-pub const VIDEO_RENDER_TASKS: &[VideoRenderTask] = &[
-    VideoRenderTask {
-        default_path: "renders/shots/seq01_filament_reveal_24fps.mp4",
-        prompt: " conditioned on {artifact}: slow anamorphic dolly-in, golden light threads igniting across dark glass, physically accurate bokeh",
-        fps: 24,
-        frames: 192,
-        secs_tenths: 80,
-        shots: &[
-            ("cam: dolly-in +2.4m · f/2.0 · motion-flow 0.98", 0),
-            ("subject: filament ignition wave · optical lock ✓", 1),
-            ("lighting: volumetric rim shift 3200K -> 4800K", 2),
-        ],
-    },
-    VideoRenderTask {
-        default_path: "renders/shots/seq02_studio_montage_60fps.mp4",
-        prompt: " conditioned on {artifact}: crisp macro pan across physical control dials into live holographic timeline convergence",
-        fps: 60,
-        frames: 360,
-        secs_tenths: 60,
-        shots: &[
-            ("cam: lateral slider 1.1m/s · shutter 180deg", 1),
-            ("temporal-consistency: warp-error 0.0014 (PASS)", 2),
-            ("color-grade: ACEScg -> Rec.709 LUT v3 locked", 0),
-        ],
-    },
-];
+pub const VIDEO_RENDER_TASKS: &[VideoRenderTask] = &[VideoRenderTask {
+    default_path: "video/weekend-sale.mp4",
+    prompt: " from {artifact}. Hold the offer on screen long enough to read.",
+    fps: 24,
+    frames: 192,
+    secs_tenths: 80,
+    shots: &[
+        ("Open on the mug display", 0),
+        ("Bring the second mug into view", 1),
+        ("Hold the price and weekend dates", 2),
+    ],
+}];
 
 pub const AUDIO_SYNTH_TASKS: &[AudioSynthTask] = &[
     AudioSynthTask {
-        default_path: "stems/master/scene01_spatial_score_48k.wav",
-        prompt: "Compose warm analog modular arpeggio + subtle glass pulse synced to {artifact} beat markers (96 BPM, D Dorian)",
+        default_path: "audio/weekend-music.wav",
+        prompt: "Match soft piano notes to the two mugs in {artifact}.",
         khz: 48,
         lufs_tenths: -140,
-        secs_tenths: 160,
+        secs_tenths: 80,
         stems: &[
             ("STEM-A │ Analog Prophet Arp (96 BPM)", 1),
             ("STEM-B │ Warm Sub-Bass & Felt Piano", 3),
@@ -169,11 +133,11 @@ pub const AUDIO_SYNTH_TASKS: &[AudioSynthTask] = &[
         ],
     },
     AudioSynthTask {
-        default_path: "stems/vo/narrator_take04_deessed.flac",
+        default_path: "audio/voiceover.flac",
         prompt: "Synthesize studio voiceover narration from {artifact} with natural breath pacing & room tone match",
         khz: 48,
         lufs_tenths: -160,
-        secs_tenths: 125,
+        secs_tenths: 80,
         stems: &[
             ("VO-DRY │ Studio Condenser Close-Mic", 2),
             ("FOLEY  │ Subtle Tape & Mechanical Click", 4),
@@ -181,3 +145,68 @@ pub const AUDIO_SYNTH_TASKS: &[AudioSynthTask] = &[
         ],
     },
 ];
+
+use super::{AgentModality, MissionSpec, RoleSpec};
+
+impl RoleSpec {
+    pub(crate) fn studio_sample(self, modality: AgentModality) -> usize {
+        usize::from(match modality {
+            AgentModality::Text => self.handle != "@script",
+            AgentModality::Image => matches!(self.handle, "@lookdev" | "@matte" | "@hero-art"),
+            AgentModality::Audio => matches!(self.handle, "@voice-vo" | "@sound-edit"),
+            _ => false,
+        })
+    }
+}
+
+impl MissionSpec {
+    pub fn output_file(&self, role: RoleSpec) -> &str {
+        if role.modality == AgentModality::Code {
+            self.work_sample(role).1
+        } else {
+            self.studio_file(role, role.modality)
+        }
+    }
+
+    /// The writer, artist and editor see their actual deliverable even
+    /// before the first handoff. A review copy has a separate destination.
+    pub(crate) fn studio_file(&self, role: RoleSpec, modality: AgentModality) -> &str {
+        if modality == role.modality {
+            match role.handle {
+                "@storyboard" => return "art/storyboard.png",
+                "@voice-vo" => return "audio/voiceover.flac",
+                "@copy-deck" => return "copy/sale-page.txt",
+                "@brief" => return "briefs/shop-video.md",
+                "@lookdev" => return "art/lighting.png",
+                "@vfx-comp" => return "video/composite.mp4",
+                "@lufs-gate" => return "audio/level-check.wav",
+                "@hero-art" => return "art/cover.png",
+                "@trailer" => return "video/teaser.mp4",
+                "@sfx-stem" => return "audio/effects.wav",
+                "@subtitles" => return "copy/subtitles.txt",
+                "@clearance" => return "copy/permissions.txt",
+                "@research" => return "copy/viewer-notes.txt",
+                "@matte" => return "art/window-display.png",
+                "@sound-edit" => return "audio/dialogue.wav",
+                "@delivery" => return "video/phone-preview.mp4",
+                "@master-qa" => return "video/review.mp4",
+                _ => {}
+            }
+        }
+        if let Some(path) = self
+            .artifacts
+            .iter()
+            .find(|p| AgentModality::from_artifact_path(p) == modality)
+        {
+            return path;
+        }
+        let index = role.studio_sample(modality);
+        match modality {
+            AgentModality::Image => IMAGE_SYNTH_TASKS[index].default_path,
+            AgentModality::Text => TEXT_SCRIPT_TASKS[index].default_path,
+            AgentModality::Video => VIDEO_RENDER_TASKS[index].default_path,
+            AgentModality::Audio => AUDIO_SYNTH_TASKS[index].default_path,
+            AgentModality::Code => self.work_sample(role).1,
+        }
+    }
+}

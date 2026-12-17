@@ -1,8 +1,9 @@
 use std::collections::HashSet;
 
 use imbusy::content::{
-    PipelineStage,
-    atlas::{Recovery, SCENES, Scene, all_projects},
+    Language, PipelineStage,
+    atlas::{Cue, Recovery, SCENES, Scene, all_projects},
+    builtin_missions,
 };
 
 #[test]
@@ -11,43 +12,37 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
     let mut prefixes = HashSet::new();
     let mut titles = HashSet::new();
     let mut problems = HashSet::new();
-    for (i, s) in SCENES.iter().enumerate() {
-        assert_eq!(Scene::find(&s.id.to_uppercase()).unwrap().index(), i);
-        let mut tour = s.tour;
-        tour.sort_unstable();
-        assert_eq!(tour, [0, 1, 2, 3, 4, 5]);
-        for (j, p) in s.projects.iter().enumerate() {
-            assert!(ids.insert(p.id));
-            assert!(prefixes.insert(p.prefix));
-            let (scene, slot) = Scene::locate(p.id).unwrap();
-            assert_eq!((scene.id, slot), (s.id, j));
-            let mission = p.mission();
-            let mut paths = HashSet::new();
-            assert_eq!(mission.role_pool().len(), imbusy::sim::HARD_MAX_AGENTS);
-            let mut handles = HashSet::new();
-            for (r, role) in mission.role_pool().iter().enumerate() {
-                assert!(handles.insert(role.handle));
-                let snippet = p.patch(*role);
-                assert!(paths.insert(snippet.default_path));
-                assert!(snippet.added > 0 && (role.prefers_docs || snippet.removed > 0));
-                assert_eq!(mission.artifacts[r], snippet.default_path);
-                let task = p
-                    .task(role.handle)
-                    .expect("each specialist has a project task");
-                assert_eq!(mission.task(*role), task);
-                assert!(titles.insert(task.title), "{}", task.title);
-                assert!(task.short.len() <= 16, "{}", task.short);
-            }
-            for stage in [
-                PipelineStage::SpecArch,
-                PipelineStage::CoreEngine,
-                PipelineStage::ApiSdk,
-            ] {
-                let check = p.check(stage).unwrap();
-                assert!(problems.insert(check.problem), "{}", check.problem);
-                assert!(!check.recovery.is_empty());
-                assert_eq!(mission.check_scenario(stage).command, check.command);
-            }
+    for p in all_projects() {
+        assert!(ids.insert(p.id));
+        assert!(prefixes.insert(p.prefix));
+        let (scene, slot) = Scene::locate(p.id).unwrap();
+        assert_eq!(scene.projects[slot], p.id);
+        let mission = p.mission();
+        let mut paths = HashSet::new();
+        assert_eq!(mission.role_pool().len(), imbusy::sim::HARD_MAX_AGENTS);
+        let mut handles = HashSet::new();
+        for (r, role) in mission.role_pool().iter().enumerate() {
+            assert!(handles.insert(role.handle));
+            let snippet = p.patch(*role);
+            assert!(paths.insert(snippet.default_path));
+            assert!(snippet.added > 0 && (role.prefers_docs || snippet.removed > 0));
+            assert_eq!(mission.artifacts[r], snippet.default_path);
+            let task = p
+                .task(role.handle)
+                .expect("each specialist has a project task");
+            assert_eq!(mission.task(*role), task);
+            assert!(titles.insert(task.title), "{}", task.title);
+            assert!(task.short.len() <= 16, "{}", task.short);
+        }
+        for stage in [
+            PipelineStage::SpecArch,
+            PipelineStage::CoreEngine,
+            PipelineStage::ApiSdk,
+        ] {
+            let check = p.check(stage).unwrap();
+            assert!(problems.insert(check.problem), "{}", check.problem);
+            assert!(!check.recovery.is_empty());
+            assert_eq!(mission.check_scenario(stage).command, check.command);
         }
     }
     assert_eq!(all_projects().count(), ids.len());
@@ -59,7 +54,7 @@ fn named_scenes_map_to_unique_projects_and_role_specific_work() {
 fn exchanges_have_valid_endpoints_and_acyclic_dependencies() {
     for s in &SCENES {
         let mut files = HashSet::new();
-        let mut reachable = [false; 6];
+        let mut reachable = vec![false; s.projects.len()];
         for r in s.routes {
             assert!(files.insert(r.file));
             assert!(r.from < s.projects.len() && r.to < s.projects.len());
@@ -81,9 +76,9 @@ fn exchanges_have_valid_endpoints_and_acyclic_dependencies() {
             }
         }
         assert!(reachable.iter().all(|yes| *yes), "cycle in {}", s.id);
-        if s.id != "meridian" {
-            let mut upstream = [false; 6];
-            upstream[5] = true;
+        if let Some(end) = s.finale {
+            let mut upstream = vec![false; s.projects.len()];
+            upstream[end] = true;
             for _ in 0..s.projects.len() {
                 for r in s.routes {
                     upstream[r.from] |= upstream[r.to];
@@ -111,34 +106,84 @@ fn list(args: &[&str]) -> String {
 #[test]
 fn catalog_exposes_every_route_and_its_playable_recovery_cue() {
     let index = list(&[]);
-    for scene in &SCENES {
-        let brief = list(&["--scene", scene.id]);
-        assert!(index.contains(scene.title) && brief.contains(scene.outcome));
-        for project in scene.projects {
-            assert!(brief.contains(project.goal));
+    let zh = list(&["--lang", "zh"]);
+    for s in &SCENES {
+        assert_eq!(index.matches(s.category).count(), 1);
+        assert!(zh.contains(Language::Zh.category(s)));
+        let out = list(&["--scene", s.id]);
+        for p in s.projects {
+            assert!(out.contains(*p));
         }
-        for route in scene.routes {
-            assert!(brief.contains(route.file));
-            if let Some(incident) = route.incident {
-                assert!(brief.contains(incident.action) && brief.contains(incident.failure));
-                assert!(brief.contains(&format!("--cue {}", incident.kind.label().to_lowercase())));
+        for r in s.routes {
+            assert!(out.contains(Language::En.file(r.file)));
+            if let Some(risk) = r.incident {
+                let label = risk.kind.label().to_ascii_lowercase();
+                assert!(out.contains(&format!("--cue {label}")));
+                assert!(label.parse::<Cue>().unwrap().available_in(s));
             }
         }
     }
 }
 
 #[test]
-fn mission_listing_uses_live_roles_tasks_and_files_at_the_requested_size() {
-    for p in all_projects() {
-        let brief = list(&["--mission", p.id]);
-        let mission = p.mission();
-        for role in mission.role_pool() {
-            assert!(brief.lines().any(|line| line.contains(role.handle)
-                && line.contains(mission.task(*role).title)
-                && line.contains(p.patch(*role).default_path)));
+fn demos_cover_five_sizes_and_reuse_the_same_projects() {
+    assert_eq!(
+        SCENES
+            .each_ref()
+            .map(|s| (s.id, s.projects.len(), s.agents, s.routes.len())),
+        [
+            ("simple", 1, 3, 0),
+            ("software", 1, 8, 0),
+            ("parallel", 3, 5, 0),
+            ("handoff", 2, 5, 1),
+            ("rush", 6, 8, 7)
+        ]
+    );
+    let missions = builtin_missions();
+    let mut ids = HashSet::new();
+    for (i, s) in SCENES.iter().enumerate() {
+        assert_eq!(Scene::find(&s.id.to_uppercase()).unwrap().index(), i);
+        let mut tour = s.tour.to_vec();
+        tour.sort_unstable();
+        assert_eq!(tour, (0..s.projects.len()).collect::<Vec<_>>());
+        assert_eq!(s.warmup_ms.len(), tour.len());
+        for p in s.projects {
+            ids.insert(*p);
+            assert!(missions.iter().any(|m| m.id == *p));
         }
     }
-    let small = list(&["--scene", "cutover", "--mission", "zone-flip", "-n", "1"]);
-    assert!(small.contains("@arch") && !small.contains("@core-rs"));
-    assert!(list(&["--mission", "lumina-film"]).contains("SCRIPT"));
+    assert_eq!((ids.len(), missions.len()), (8, 8));
+}
+
+#[test]
+fn names_and_tasks_are_readable_in_both_languages_and_match_the_cli() {
+    for m in builtin_missions() {
+        for (lang, code) in [(Language::En, "en"), (Language::Zh, "zh")] {
+            let mut tasks = HashSet::new();
+            let mut people = HashSet::new();
+            let report = list(&["--mission", &m.id, "--lang", code, "-n", "24"]);
+            assert!(report.contains(lang.rule(&m)) && report.contains(lang.proof(&m)));
+            for i in 0..24 {
+                let name = lang.actor(&m, i);
+                let task = lang.task(&m, i);
+                assert!(people.insert(name), "{} {name}", m.id);
+                assert!(tasks.insert(task), "{} {task}", m.id);
+                assert!(
+                    !name.contains(['@', '-', '#']) && !name.chars().any(|c| c.is_ascii_digit())
+                );
+                assert!(!task.is_empty() && !task.contains(['@', '#']));
+                assert!(
+                    report.contains(task) && report.contains(name),
+                    "{} {task} {name}",
+                    m.id
+                );
+                if lang == Language::Zh {
+                    assert!(!task.is_ascii() && !name.is_ascii());
+                }
+            }
+        }
+    }
+    let report = list(&["--mission", "order-service"]);
+    assert!(report.contains("Regression test") && report.contains("8 agents"));
+    assert!(!report.contains("@qa-fuzz") && !report.contains("Staged rollout"));
 }

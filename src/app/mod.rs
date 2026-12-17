@@ -111,12 +111,13 @@ pub type BoardVisibility = CollabViewHandle;
 
 /// Primary interactive TUI controller and dirty-flag simulation driver.
 pub struct App {
+    pub lang: crate::content::Language,
     pub sim: Simulation,
     pub atlas: Option<Atlas>,
     preview_atlas: Option<Atlas>,
     camera: Camera,
     scene_seed: u64,
-    scene_agents: usize,
+    scene_agents: Option<usize>,
     following: bool,
     pub min_agents: usize,
     pub max_agents: usize,
@@ -152,7 +153,14 @@ pub struct App {
 
 impl App {
     pub fn from_config(cfg: ResolvedConfig) -> Self {
+        let preset = cfg.scene_idx.map(|i| &crate::content::atlas::SCENES[i]);
         let initial_count = match cfg.exact_agents {
+            None if cfg.use_scene_size => preset
+                .or_else(|| {
+                    crate::content::atlas::Scene::locate(&cfg.missions[cfg.mission_idx].id)
+                        .map(|(s, _)| s)
+                })
+                .map_or(8, |s| s.agents),
             Some(n) => n,
             None => {
                 let mut boot_rng = match cfg.seed {
@@ -190,11 +198,13 @@ impl App {
             CollabViewHandle::World | CollabViewHandle::Kanban | CollabViewHandle::Stories
         );
         let focused = if following { lead(&sim) } else { 0 };
-        let atlas = (synergy_mode.is_portfolio() || (cfg.connect_scene && following))
-            .then(|| Atlas::new(&sim));
+        let atlas = (synergy_mode.is_portfolio() || (preset.is_some() && following)).then(|| {
+            preset.map_or_else(|| Atlas::new(&sim), |scene| Atlas::for_scene(&sim, scene))
+        });
         let mut app = Self {
+            lang: cfg.lang,
             scene_seed: sim.seed,
-            scene_agents: initial_count,
+            scene_agents: (!cfg.use_scene_size).then_some(initial_count),
             sim,
             atlas,
             preview_atlas: None,
@@ -249,6 +259,7 @@ impl App {
         let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
         let theme = self.theme();
         let mut snapshot = CollabSnapshot::capture(&self.sim, focused);
+        snapshot.lang = self.lang;
         if self.on_map() {
             // Previewing a board must not introduce a merge barrier when the
             // user cancels the switcher and goes back to a standalone project.
@@ -280,6 +291,7 @@ impl App {
             committed_view_idx: sw.committed_view_idx,
             committed_theme_idx: sw.committed_theme_idx,
             committed_mission_idx: sw.committed_mission_idx,
+            committed_scene_idx: sw.committed_scene_idx,
             committed_persona_idx: sw.committed_persona_idx,
             committed_layout_idx: sw.committed_layout_idx,
             focused_slot_id,
@@ -373,33 +385,23 @@ impl App {
         let mission = self.sim.current_mission();
         let title = if self.on_map() {
             format!(
-                "imbusy demo — {} · {} · {} / {}",
-                self.synergy_mode.view().title(),
-                self.current_scene().title,
-                mission.company,
-                mission.id
-            )
-        } else if self.zoomed
-            && self.stealth
-            && let Some(worker) = self.sim.workers.get(self.focused)
-        {
-            format!(
-                "imbusy demo — {} · {}",
-                worker.persona().id,
-                mission.repo_name
+                "imbusy DEMO  ·  {}  ·  {}  /  {}",
+                self.lang.pick("World Tree", "世界树"),
+                self.lang.title(self.current_scene()),
+                self.lang.project(mission)
             )
         } else {
+            let board = match self.synergy_mode {
+                _ if self.zoomed => self.lang.pick("Work report", "任务详情"),
+                CollabViewHandle::Kanban => self.lang.pick("Kanban", "任务看板"),
+                CollabViewHandle::Stories => self.lang.pick("Task tree", "任务树"),
+                _ => self.synergy_mode.label(),
+            };
             format!(
-                "imbusy demo — {} // {} ({} simulated {} · {})",
-                mission.company,
-                mission.repo_name,
-                self.sim.workers.len(),
-                if self.sim.workers.len() == 1 {
-                    "agent"
-                } else {
-                    "agents"
-                },
-                self.synergy_mode.label()
+                "imbusy DEMO  ·  {}  /  {}  ·  {}",
+                self.lang.company(&mission.company),
+                self.lang.project(mission),
+                board
             )
         };
         ui::svg_export::buffer_to_svg(terminal.backend().buffer(), self.theme(), &title)
@@ -427,7 +429,11 @@ impl App {
                 && self.on_map()
                 && let AppAction::FocusPane(slot) = action
             {
-                if slot < crate::sim::atlas::PROJECT_COUNT {
+                if self
+                    .atlas
+                    .as_ref()
+                    .is_some_and(|a| slot < a.scene.projects.len())
+                {
                     self.dispatch(AppAction::FocusProject(slot));
                 }
                 return;
@@ -572,9 +578,10 @@ impl App {
             AppAction::NextCue => self.seek_cue(None),
             AppAction::NextJunction => self.seek_event(None, true),
             AppAction::OpenInbox => {
-                self.inbox = Some(crate::collab::inbox::Inbox::capture(
+                self.inbox = Some(crate::collab::inbox::Inbox::localized(
                     &self.sim,
                     self.atlas.as_ref(),
+                    self.lang,
                 ));
             }
             AppAction::InboxSelect(i) => {
@@ -609,6 +616,10 @@ impl App {
                     (cur + 1) % n
                 };
                 self.dispatch(AppAction::SelectTheme(next));
+            }
+            AppAction::ToggleLanguage => {
+                self.lang = self.lang.toggle();
+                self.toast = None;
             }
             AppAction::ToggleThemePolarity => {
                 let target_idx = if self.theme().is_light {
@@ -1019,16 +1030,14 @@ impl App {
         if self.synergy_mode != CollabViewHandle::Stories {
             return self.on_map() || self.synergy_mode == CollabViewHandle::Kanban;
         }
-        // A modal deliberately clears the pointer targets and a zoomed
-        // report has just one. Ask the normal layout at the latest size.
+        if self.atlas.is_some() {
+            return true;
+        }
         let n = self.sim.workers.len();
         let Some(area) = self.last_area else {
             return n > ui::views::god_of_stories::MAX_TILED_TASKS;
         };
-        let [_, mut stage, _] = ui::project_regions(area, false);
-        if self.atlas.is_some() && ui::team_strip_fits(stage) {
-            stage.height -= 1;
-        }
+        let [_, stage, _] = ui::project_regions(area, false);
         self.synergy_mode.view().stage_layout(stage, n) == CollabStageLayout::TaskTree
     }
 

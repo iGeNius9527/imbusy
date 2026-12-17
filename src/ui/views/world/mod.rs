@@ -1,4 +1,4 @@
-//! World Tree. Six live projects share a full-height canopy and a single
+//! World Tree. Live projects share a full-height canopy and a single
 //! line about the selected engineer.
 
 mod canopy;
@@ -11,8 +11,9 @@ mod handoffs;
 mod palette;
 
 use chrome::{chapter, footer, header, headline};
-pub(crate) use handoffs::{delivery_label, render_zoom_recovery};
+pub(crate) use handoffs::render_zoom_recovery;
 use palette::{Inks, color};
+pub(crate) use routes::route_status;
 
 use ratatui::{
     Frame,
@@ -29,7 +30,6 @@ use crate::{
         CollabPerspective, CollabSnapshot, CollabStageLayout, CollabView,
         atlas::{AtlasSnapshot, ProjectSummary},
     },
-    layout::NavDirection,
     sim::atlas::{DeliveryState, TRANSIT_MS},
     theme::ThemePalette,
     ui::context::UiFrameContext,
@@ -89,7 +89,7 @@ impl CollabView for WorldTreeView {
         theme: &ThemePalette,
     ) {
         if let Some(atlas) = &snapshot.atlas {
-            let tree = Tree::new(atlas, theme);
+            let tree = Tree::new(atlas, theme, snapshot.lang);
             tree.draw(frame, area, theme, &mut UiHitMap::default());
         }
     }
@@ -99,6 +99,7 @@ struct Tree<'a> {
     atlas: &'a AtlasSnapshot<'a>,
     world: WorldTree,
     inks: Inks,
+    lang: crate::content::Language,
 }
 
 /// The endpoints are shared by the ribbons, labels and hit targets. Keep
@@ -111,9 +112,15 @@ struct Tip {
 }
 
 impl Tip {
-    fn layout(area: Rect, slot: usize) -> Self {
-        let level = slot % 3;
-        let left = slot < 3;
+    fn layout(area: Rect, slot: usize, count: usize) -> Self {
+        let (level, left) = match (count, slot) {
+            (1, _) => (2, true),
+            (2, _) => (1, slot == 0),
+            (3, 0) => (0, true),
+            (3, 1) => (2, true),
+            (3, _) => (1, false),
+            _ => (slot % 3, slot < 3),
+        };
         let h = match area.height {
             0..=15 => 2,
             16..=22 => 3,
@@ -139,16 +146,21 @@ impl Tip {
 }
 
 impl<'a> Tree<'a> {
-    fn new(atlas: &'a AtlasSnapshot<'a>, theme: &ThemePalette) -> Self {
+    fn new(
+        atlas: &'a AtlasSnapshot<'a>,
+        theme: &ThemePalette,
+        lang: crate::content::Language,
+    ) -> Self {
         Self {
             atlas,
+            lang,
             world: WorldTree::project(atlas),
             inks: Inks::new(theme, atlas.scene.motif),
         }
     }
 
     fn roots(&self) -> impl Iterator<Item = usize> + '_ {
-        (0..PROJECT_COUNT).filter(|&i| self.world.branches[i].root == i)
+        (0..self.atlas.projects.len()).filter(|&i| self.world.branches[i].root == i)
     }
 
     fn draw(&self, frame: &mut Frame, area: Rect, theme: &ThemePalette, hits: &mut UiHitMap) {
@@ -156,11 +168,11 @@ impl<'a> Tree<'a> {
             self.compact(frame, area, theme, hits);
             return;
         }
-        let tips = std::array::from_fn(|i| Tip::layout(area, i));
+        let n = self.atlas.projects.len();
+        let tips: Vec<_> = (0..n).map(|i| Tip::layout(area, i, n)).collect();
         self.paint(frame, area, theme, &tips);
         self.labels(frame, area, theme, hits, &tips);
         self.routes(frame, area, theme, hits, &tips);
-        self.event(frame, area, theme, hits, &tips);
     }
 }
 
@@ -171,7 +183,7 @@ pub fn render_workspace(
     hits: &mut UiHitMap,
     atlas: &AtlasSnapshot<'_>,
 ) {
-    let tree = Tree::new(atlas, ctx.theme);
+    let tree = Tree::new(atlas, ctx.theme, ctx.snapshot.lang);
     header(frame, row(area, 0), ctx, hits, atlas, &tree.inks);
     // Reserve space by viewport, never by the current event. A review or
     // incident must not move a project out from under the pointer.
@@ -180,10 +192,9 @@ pub fn render_workspace(
     let mut top = 1;
     if area.height >= 12 {
         if !extended
-            && (ctx.snapshot.incident().is_some()
-                || ctx.touring
-                || atlas.recovery.is_some()
-                || atlas.projects[atlas.active].review.is_some())
+            && (atlas.recovery.is_some()
+                || atlas.completed_at.is_some()
+                || ctx.snapshot.incident().is_some())
         {
             headline(frame, row(area, top), ctx, atlas, &tree.inks, true);
         } else {
@@ -266,29 +277,4 @@ fn two_ends(frame: &mut Frame, area: Rect, left: Line<'static>, right: Line<'sta
 
 fn pct(p: &ProjectSummary<'_>) -> u8 {
     (p.progress * 100.).round() as u8
-}
-
-fn state(p: &ProjectSummary<'_>, theme: &ThemePalette) -> (&'static str, Color) {
-    if let Some(job) = p.repair {
-        (job.job.label(), theme.warn)
-    } else if let Some(a) = p.alert {
-        (a.label(), crate::ui::alert_color(a, theme))
-    } else if let Some(check) = p.review {
-        (
-            check.stage.label(),
-            if check.stage == crate::sim::ReviewStage::Changes {
-                theme.warn
-            } else {
-                theme.accent_secondary
-            },
-        )
-    } else if p.progress >= 1. {
-        ("MERGED", theme.ok)
-    } else if p.waiting_for.is_some() {
-        ("HOLD", theme.warn)
-    } else if p.running == 0 {
-        ("SYNC", theme.accent_secondary)
-    } else {
-        ("ACTIVE", theme.ok)
-    }
 }

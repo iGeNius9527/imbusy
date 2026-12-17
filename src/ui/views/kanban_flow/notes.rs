@@ -1,12 +1,12 @@
 //! Use spare space for the gates, peer review and file exchanges that
 //! explain a column. Do not add fake cards just to fill an idle lane.
 use super::*;
-use crate::sim::StoryBeatKind;
 
 impl Lane<'_, '_> {
     pub(super) fn notes(&mut self, frame: &mut Frame, r: Rect, empty: bool) {
         let s = self.snapshot;
         let t = self.t;
+        let l = s.lang;
         let mut y = 0;
         let w = r.width as usize;
         let mut note = |line: Line<'static>, target: Option<AppAction>| {
@@ -21,7 +21,7 @@ impl Lane<'_, '_> {
         };
         let text = |s: String, color| Line::styled(format!(" {s}"), fg(color));
         let heading = |label: &str| {
-            let len = w.saturating_sub(label.len() + 3);
+            let len = w.saturating_sub(display_width(label) + 3);
             Line::from(vec![
                 Span::styled(format!(" {label} "), strong(t.fg_muted)),
                 Span::styled("─".repeat(len), fg(t.border_muted)),
@@ -29,10 +29,10 @@ impl Lane<'_, '_> {
         };
         if empty {
             let hint = match self.number {
-                0 => "Queue clear",
-                1 => "No active builds",
-                2 => "No open checks",
-                _ => "No tasks ready",
+                0 => l.pick("Queue clear", "没有排队的任务"),
+                1 => l.pick("No active tasks", "暂无进行中的任务"),
+                2 => l.pick("No open checks", "暂无待核对的任务"),
+                _ => l.pick("No finished tasks", "暂无已完成的任务"),
             };
             note(text(hint.into(), t.fg_muted), None);
             if r.height > 6 {
@@ -59,7 +59,11 @@ impl Lane<'_, '_> {
                 .peekable();
             if links.peek().is_some() {
                 note(
-                    heading(if intake { "INPUT FILES" } else { "DELIVERIES" }),
+                    heading(if intake {
+                        l.pick("Waiting for", "接收内容")
+                    } else {
+                        l.pick("Deliveries", "交付内容")
+                    }),
                     None,
                 );
                 for d in links {
@@ -67,13 +71,16 @@ impl Lane<'_, '_> {
                     let arrow = if intake { "←" } else { "→" };
                     let link = Some(AppAction::FocusAssignment { project, worker });
                     let peer = &a.projects[project];
-                    let (state, ink) = crate::ui::views::world::delivery_label(*d, a, t, w < 28);
+                    let (state, ink) = crate::ui::views::world::route_status(l, *d, a, t);
                     note(
-                        Line::styled(format!(" {arrow} {}", peer.mission.id), strong(t.fg_bright)),
+                        Line::styled(
+                            format!(" {arrow} {}", l.project(peer.mission)),
+                            strong(t.fg_bright),
+                        ),
                         link,
                     );
-                    let mut line = text(d.file.to_owned(), t.fg);
-                    if line.width() + state.len() + 1 < w {
+                    let mut line = text(l.file(d.file).to_owned(), t.fg);
+                    if line.width() + display_width(&state) + 1 < w {
                         line.push_span(Span::styled(format!("  {state}"), strong(ink)));
                         note(line, link);
                     } else {
@@ -82,7 +89,7 @@ impl Lane<'_, '_> {
                     }
                     if w >= 25 {
                         note(
-                            text(format!("   {}", peer.handle(worker)), t.fg_muted),
+                            text(format!("   {}", l.actor(peer.mission, worker)), t.fg_muted),
                             link,
                         );
                     }
@@ -92,29 +99,28 @@ impl Lane<'_, '_> {
         }
         match self.number {
             0 => {
-                note(heading("STAGES"), None);
+                note(heading(l.pick("Progress", "阶段进度")), None);
                 for lead in s.nodes.iter().filter(|n| n.is_wave_gatekeeper) {
                     let members = || s.nodes.iter().filter(|n| n.stage == lead.stage);
                     let done = members().filter(|n| n.lane == FlowLane::MergedDone).count();
                     let total = members().count();
-                    let label = lead.stage.studio_short_name(s.mission.kind);
-                    let name = label.split('/').next().unwrap_or(label);
+                    let name = l.stage(s.mission, lead.stage);
                     let link = Some(AppAction::FocusPane(lead.index));
                     let color = if done == total { t.ok } else { t.fg };
-                    let mut line = text(
-                        format!("{} {name:<6} {done}/{total}", lead.gate_label),
-                        color,
-                    );
+                    let mut line = text(format!("{name}  {done}/{total}"), color);
                     if w >= 30 {
-                        line.push_span(Span::styled(format!("  {}", lead.handle), fg(t.fg_muted)));
+                        line.push_span(Span::styled(
+                            format!("  {}", l.actor(s.mission, lead.index)),
+                            fg(t.fg_muted),
+                        ));
                     }
                     note(line, link);
                 }
             }
             1 => {
                 if empty {
-                    note(heading("SPRINT GOAL"), None);
-                    for line in team::wrap(&s.mission.sprint_goal, w - 2) {
+                    note(heading(l.pick("Goal", "目标")), None);
+                    for line in team::wrap(l.goal(s.mission), w - 2) {
                         note(text(line, t.fg), None);
                     }
                 }
@@ -123,50 +129,33 @@ impl Lane<'_, '_> {
                 let mut target = None;
                 let condition =
                     if let Some(r) = s.atlas.as_ref().and_then(|a| a.projects[a.active].repair) {
-                        note(heading("PARTNER CHECK"), None);
+                        note(heading(l.pick("Partner check", "交接核对")), None);
                         target = Some(AppAction::FocusPane(r.worker));
-                        note(text(r.handle.into(), t.warn), target);
-                        r.job.review()
+                        note(text(l.actor(s.mission, r.worker).into(), t.warn), target);
+                        l.issue(r.delivery.file)
                     } else {
-                        note(heading("ACCEPTANCE"), None);
+                        note(heading(l.pick("Acceptance", "验收标准")), None);
                         if let Some(j) = s.review {
                             target = Some(AppAction::FocusPane(j.owner()));
                         }
-                        s.mission.acceptance().condition
+                        l.rule(s.mission)
                     };
                 for line in team::wrap(condition, w - 2) {
                     note(text(line, t.fg), target);
                 }
                 if r.height >= 11 {
                     note(Line::default(), None);
-                    note(heading("EVIDENCE"), None);
-                    for line in team::wrap(s.mission.acceptance().evidence, w - 2) {
+                    note(heading(l.pick("How to check", "验证方法")), None);
+                    for line in team::wrap(l.proof(s.mission), w - 2) {
                         note(text(line, t.fg), target);
                     }
                 }
             }
             _ => {
-                note(heading("ACTIVITY"), None);
+                note(heading(l.pick("Activity", "最近动态")), None);
                 for b in s.beats.iter().rev().take(6) {
-                    let (label, color) = match b.kind {
-                        StoryBeatKind::CheckRetry => ("RETRY", t.warn),
-                        StoryBeatKind::NexusEvent => ("FAILED", t.err),
-                        StoryBeatKind::Review(check) => (check.label(), t.accent_secondary),
-                        StoryBeatKind::MainlineWeave => ("MERGED", t.ok),
-                        StoryBeatKind::CheckPassed => ("PASSED", t.ok),
-                        StoryBeatKind::ChapterSealed => ("SENT", t.ok),
-                        StoryBeatKind::StoryBegins => ("START", t.fg_muted),
-                    };
-                    let owner = s.nodes.iter().find(|n| n.handle == b.actor_handle);
-                    let link = owner.map(|n| AppAction::FocusPane(n.index));
-                    let mut line = text(format!("{} ", b.clock_hms), t.fg_muted);
-                    line.push_span(Span::styled(label, strong(color)));
-                    if let Some(o) = owner
-                        && line.width() + o.handle.len() + 1 < w
-                    {
-                        line.push_span(Span::styled(format!(" {}", o.handle), fg(t.fg)));
-                    }
-                    note(line, link);
+                    let (line, target) = team::activity(s, b, t);
+                    note(line, target);
                 }
             }
         }

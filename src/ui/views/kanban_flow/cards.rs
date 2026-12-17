@@ -1,9 +1,11 @@
-//! A card loses secondary lines before it loses its slot and task name.
+//! Keep the task readable at one row per card. More room reveals who is
+//! waiting, what they need and how far the selected worker has progressed.
 use super::*;
 
 impl Lane<'_, '_> {
     pub(super) fn card(&self, frame: &mut Frame, r: Rect, n: &CollabNode<'_>, even: bool) {
         let (s, t) = (self.snapshot, self.t);
+        let l = s.lang;
         let a = s.assignment(n);
         let selected = n.is_focused;
         let tint = ink(t, a, n);
@@ -15,67 +17,46 @@ impl Lane<'_, '_> {
             t.composer_bg
         };
         fill(frame, r, bg);
-        let fg_name = if selected {
-            t.fg_bright
-        } else if matches!(n.alert, Some(TaskAlert::Blocked(_))) {
-            t.warn
+        let name = l.actor(s.mission, n.index);
+        let job = l.assignment(s.mission, n.index, a);
+        let w = r.width as usize;
+        let normal = if n.alert.is_some() {
+            tint
         } else if a.lane(n) == FlowLane::MergedDone {
             t.fg
         } else {
             t.fg_bright
         };
-        let status = a.status(n);
-        let job = a.task(n);
-        let w = r.width as usize;
-        let code = if selected {
-            format!("▸{:02} ", n.slot_id)
-        } else {
-            format!(" {:02} ", n.slot_id)
-        };
-        let chip = if selected {
-            tag(t, t.accent_primary)
-        } else if n.alert.is_some() || !matches!(a, Assignment::Build) {
-            strong(tint)
-        } else {
-            fg(t.fg_muted)
-        };
         let style = if selected {
             tag(t, t.accent_primary)
-        } else if n.alert.is_some() || n.is_key_gate() || r.height > 1 {
-            strong(fg_name)
         } else {
-            fg(fg_name)
+            strong(normal)
         };
-        let title = Line::from(vec![Span::styled(code, chip), Span::styled(job, style)]);
-        let label = match a.lane(n) {
-            FlowLane::InProgress | FlowLane::VerifyingHandoff
-                if n.alert.is_none() && matches!(a, Assignment::Build) =>
-            {
-                format!("{}%", a.percent(n))
-            }
-            FlowLane::MergedDone => "✓".to_string(),
-            FlowLane::Blocked if n.alert.is_none() && matches!(a, Assignment::Build) => s
-                .parent(n.index)
-                .map_or(String::new(), |p| format!("←{:02}", p.slot_id)),
-            _ => status.to_string(),
+        let title = Line::styled(
+            format!("{}{job}", if selected { "▸ " } else { "  " }),
+            style,
+        );
+        let active = matches!(a.lane(n), FlowLane::InProgress | FlowLane::VerifyingHandoff);
+        let pct = a.percent(n).min(100);
+        let badge = if r.height == 1 {
+            name.to_owned()
+        } else if active && n.alert.is_none() {
+            format!("{pct}%")
+        } else if a.lane(n) == FlowLane::MergedDone {
+            "✓".to_owned()
+        } else {
+            String::new()
         };
-        let right = if r.height == 1
-            && title.width() + display_width(n.handle) + 3 <= w
-            && n.alert.is_none()
-        {
-            Line::styled(format!("{} ", n.handle), fg(t.fg_muted))
-        } else if (r.height == 1 || label != status)
-            && title.width() + display_width(&label) + 2 <= w
-        {
-            Line::styled(format!("{label} "), strong(tint))
+        let show_badge = !badge.is_empty() && title.width() + display_width(&badge) + 2 <= w;
+        let right = if show_badge {
+            Line::styled(
+                format!("{badge} "),
+                strong(if r.height == 1 { t.fg_muted } else { tint }),
+            )
         } else {
             Line::default()
         };
-        if right.width() == 0 {
-            frame.render_widget(fit(title, w), row(r, 0));
-        } else {
-            paint_pair(frame, row(r, 0), title, right);
-        }
+        paint_pair(frame, row(r, 0), title, right);
         if r.height == 1 {
             return;
         }
@@ -84,141 +65,137 @@ impl Lane<'_, '_> {
         } else {
             self.tint
         };
-        let label = |body: String, style| {
+        let label = |body: &str, style| {
             Line::from(vec![
                 Span::styled("▏", fg(side)),
                 Span::styled(format!(" {body}"), style),
             ])
         };
         let owner = label(
-            n.handle.to_owned(),
+            name,
             if selected {
                 strong(t.accent_primary)
             } else {
                 fg(t.fg)
             },
         );
-        let show_ticket = owner.width() + n.ticket_key.len() + 2 < w
+        let status = if !matches!(a, Assignment::Build) || n.alert.is_some() {
+            l.status(a, n)
+        } else if a.lane(n) == FlowLane::Blocked && r.height == 2 && self.shared_input.is_none() {
+            s.parent(n.index)
+                .map_or(l.status(a, n), |p| l.actor(s.mission, p.index))
+        } else {
+            l.stage(s.mission, n.stage)
+        };
+        let meta = if active && !show_badge && n.alert.is_none() {
+            format!("{pct}%")
+        } else if a.lane(n) == FlowLane::Blocked
+            && r.height == 2
+            && self.shared_input.is_none()
             && matches!(a, Assignment::Build)
-            && n.alert.is_none();
-        let meta = if show_ticket {
-            Line::styled(format!("{} ", n.ticket_key), fg(t.fg_muted))
-        } else if n.alert.is_none()
-            && matches!(a, Assignment::Build)
-            && matches!(n.lane, FlowLane::Blocked | FlowLane::MergedDone)
+            && n.alert.is_none()
         {
-            let stage = n.stage.studio_short_name(s.mission.kind);
-            let short = stage.split('/').next().unwrap_or(stage);
-            let gate = n.gate_label;
-            let text = if owner.width() + gate.len() + short.len() + 3 <= w {
-                format!("{gate} {short} ")
-            } else {
-                format!("{gate} ")
-            };
-            Line::styled(text, fg(t.fg_muted))
-        } else if owner.width() + status.len() + 2 <= w {
-            Line::styled(format!("{status} "), fg(tint))
+            format!("← {status}")
+        } else {
+            status.into()
+        };
+        let right = if owner.width() + display_width(&meta) + 2 <= w {
+            Line::styled(
+                format!("{meta} "),
+                fg(if n.alert.is_some() || active {
+                    tint
+                } else {
+                    t.fg_muted
+                }),
+            )
         } else {
             Line::default()
         };
-        paint_pair(frame, row(r, 1), owner, meta);
+        paint_pair(frame, row(r, 1), owner, right);
         if r.height < 3 {
             return;
         }
         let (why, color) = self.detail(n, a);
-        frame.render_widget(fit(label(why, fg(color)), w), row(r, 2));
-        if r.height < 4 {
-            return;
+        let mut next = 2;
+        if !why.is_empty() {
+            frame.render_widget(fit(label(&why, fg(color)), w), row(r, next));
+            next += 1;
         }
-        let delivery = match a {
-            Assignment::Repair(r) => Some(r.delivery),
-            Assignment::Intake(d) => Some(d),
-            _ => None,
-        };
-        let manifest = delivery.and_then(|d| s.atlas.as_ref()?.orders?.manifest(d));
-        let short = match a {
-            Assignment::Build if w > 27 && display_width(n.active_file) + 3 < w => {
-                n.active_file.to_owned()
+        let meter = active && r.height >= 4;
+        let stop = r.height - u16::from(meter);
+        let desc = team::description(s, n);
+        if desc != job && desc != why && next < stop {
+            let lines = team::wrap(desc, w.saturating_sub(3));
+            if lines.len() <= usize::from(stop - next) {
+                for part in lines {
+                    frame.render_widget(fit(label(&part, fg(t.fg_muted)), w), row(r, next));
+                    next += 1;
+                }
+            } else if next == 2 && n.alert.is_none() {
+                frame.render_widget(fit(label(l.status(a, n), fg(tint)), w), row(r, next));
             }
-            Assignment::Build => n.short_file.to_owned(),
-            Assignment::Check(j) => format!("Release v{}", j.revision),
-            Assignment::Repair(r) => manifest.map_or_else(
-                || format!("Attempt {}", r.delivery.attempt),
-                |m| format!("{} rows", m.records),
-            ),
-            Assignment::Intake(d) => manifest.map_or_else(
-                || {
-                    d.revision
-                        .map_or_else(|| "Await release".into(), |rev| format!("Release v{rev}"))
-                },
-                |m| format!("{} expected", m.expected),
-            ),
-        };
-        let suffix = if show_ticket && w >= 25 && display_width(&short) + status.len() + 5 <= w {
-            Line::styled(format!("{status} "), strong(tint))
-        } else {
-            Line::default()
-        };
-        paint_pair(frame, row(r, 3), label(short, fg(t.fg_muted)), suffix);
-        if r.height < 5 {
-            return;
         }
-        if matches!(a, Assignment::Intake(_)) {
-            frame.render_widget(
-                fit(label("Await receipt".into(), fg(t.fg_muted)), w),
-                row(r, 4),
-            );
-            return;
-        }
-        let progress = a.percent(n) as usize;
-        let nbar = w.saturating_sub(10);
-        let done = nbar * progress.min(100) / 100;
-        let meter = Line::from(vec![
-            Span::styled("▏ ", fg(side)),
-            Span::styled("━".repeat(done), strong(tint)),
-            Span::styled("─".repeat(nbar - done), fg(t.border_muted)),
-            Span::styled(format!(" {progress:>3}%"), fg(tint)),
-        ]);
-        frame.render_widget(meter, row(r, 4));
-        if r.height >= 6 {
-            let desc = match a {
-                Assignment::Build => n.task.title,
-                Assignment::Check(j) => j.action(),
-                Assignment::Intake(_) => return,
-                Assignment::Repair(r) => r.job.task(),
-            };
-            frame.render_widget(fit(label(desc.to_string(), fg(t.fg)), w), row(r, 5));
+        if meter {
+            let len = w.saturating_sub(4);
+            let done = len * pct as usize / 100;
+            let meter = Line::from(vec![
+                Span::styled("▏ ", fg(side)),
+                Span::styled("━".repeat(done), strong(tint)),
+                Span::styled("─".repeat(len - done), fg(t.border_muted)),
+            ]);
+            frame.render_widget(meter, row(r, stop));
         }
     }
 
     fn detail(&self, n: &CollabNode<'_>, a: Assignment) -> (String, Color) {
         let (s, t) = (self.snapshot, self.t);
+        let l = s.lang;
+        let name = |i| l.actor(s.mission, i);
         match a {
-            Assignment::Repair(r) => (r.job.incident.failure.into(), t.warn),
+            Assignment::Repair(r) => (l.file(r.delivery.file).to_owned(), t.warn),
             Assignment::Intake(d) => {
-                let name = &s.atlas.as_ref().expect("linked assignment").projects[d.from]
-                    .mission
-                    .id;
-                (format!("From {name}"), t.warn)
+                let m = s.atlas.as_ref().expect("linked assignment").projects[d.from].mission;
+                (
+                    format!("{} {}", l.pick("From", "来自"), l.project(m)),
+                    t.warn,
+                )
             }
             Assignment::Check(j) => {
-                let [from, to] = j.handoff().map(|id| id.map_or("CI", |i| s.nodes[i].handle));
+                let [from, to] = j
+                    .handoff()
+                    .map(|id| id.map_or_else(|| l.pick("Auto check", "自动检查"), name));
                 (format!("{from} → {to}"), t.accent_secondary)
             }
             Assignment::Build => {
                 if let Some(alert) = n.alert {
-                    return match alert {
-                        TaskAlert::Blocked(cause) => (format!("Blocked by {cause}"), t.warn),
-                        _ => (alert.detail().into(), ink(t, a, n)),
-                    };
+                    match alert {
+                        TaskAlert::Blocked(cause) => {
+                            if let Some(cause) =
+                                s.nodes.iter().find(|other| other.task.short == cause)
+                            {
+                                return (
+                                    format!(
+                                        "{} {}",
+                                        l.pick("Blocked by", "等待"),
+                                        name(cause.index)
+                                    ),
+                                    t.warn,
+                                );
+                            }
+                        }
+                        _ => return (String::new(), t.warn),
+                    }
                 }
                 if self.shared_input.is_some() {
-                    return (n.role_title.to_string(), t.fg_muted);
+                    return (String::new(), t.fg_muted);
                 }
                 if n.lane == FlowLane::Blocked
                     && let Some(p) = s.parent(n.index)
                 {
-                    return (format!("Wait for {}", p.handle), t.fg_muted);
+                    return (
+                        format!("{} {}", l.pick("Wait for", "等待"), name(p.index)),
+                        t.fg_muted,
+                    );
                 }
                 let mut next = s.children(n.index);
                 if let Some(first) = next.next() {
@@ -228,11 +205,11 @@ impl Lane<'_, '_> {
                     } else {
                         format!(" +{count}")
                     };
-                    (format!("→ {}{suffix}", first.handle), self.tint)
+                    (format!("→ {}{suffix}", name(first.index)), self.tint)
                 } else if let Some(p) = s.parent(n.index) {
-                    (format!("← {}", p.handle), t.fg_muted)
+                    (format!("← {}", name(p.index)), t.fg_muted)
                 } else {
-                    (n.role_title.to_string(), t.fg_muted)
+                    (String::new(), t.fg_muted)
                 }
             }
         }

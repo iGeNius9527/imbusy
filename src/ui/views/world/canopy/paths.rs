@@ -4,14 +4,14 @@ use super::*;
 use crate::{collab::world::Crossing, content::atlas::Recovery};
 
 impl Brush<'_> {
-    fn bridge(&self, points: &[Point; PROJECT_COUNT], path: &Crossing) -> Curve {
+    fn bridge(&self, points: &[Point], path: &Crossing) -> Curve {
         let d = path.delivery;
         let a = points[d.from];
         let b = points[d.to];
         let dx = b.0 - a.0;
         let dy = b.1 - a.1;
-        if (d.from < 3) == (d.to < 3) {
-            let sign = if d.from < 3 { 1. } else { -1. };
+        if (a.0 < self.w / 2.) == (b.0 < self.w / 2.) {
+            let sign = if a.0 < self.w / 2. { 1. } else { -1. };
             let sweep = sign
                 * self.w
                 * if d.from.abs_diff(d.to) > 1 {
@@ -40,7 +40,7 @@ impl Brush<'_> {
         ]
     }
 
-    pub(super) fn crossings(&mut self, tree: &Tree<'_>, points: &[Point; PROJECT_COUNT]) {
+    pub(super) fn crossings(&mut self, tree: &Tree<'_>, points: &[Point]) {
         use DeliveryState::*;
         for (i, path) in tree.world.paths.iter().enumerate() {
             let d = path.delivery;

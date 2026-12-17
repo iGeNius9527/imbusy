@@ -6,7 +6,6 @@ use imbusy::{
     collab::atlas::{AtlasSnapshot, lead},
     config::ResolvedConfig,
     content::atlas::PROJECTS,
-    sim::atlas::INDEPENDENT,
 };
 use ratatui::{
     Terminal,
@@ -56,27 +55,19 @@ fn play(app: &mut App, ms: u32) {
 fn world_tree_is_the_default_and_old_launch_commands_still_work() {
     let default = app("8", &[]);
     assert_eq!(default.synergy_mode, SynergyMode::World);
-    assert_eq!(default.sim.current_mission().id, "tidal-core");
+    assert_eq!(default.sim.current_mission().id, "order-hub");
     let snapshot = AtlasSnapshot::capture(default.atlas.as_ref().unwrap(), &default.sim);
-    assert_eq!((snapshot.orgs, snapshot.agents), (3, 48));
-    let single = app("3", &["--mission", "nebula-db"]);
-    assert_eq!(single.synergy_mode, SynergyMode::Stories);
+    assert_eq!((snapshot.orgs, snapshot.agents), (4, 48));
+    let single = app("3", &["--mission", "order-service"]);
+    assert_eq!(single.synergy_mode, SynergyMode::Kanban);
     assert!(single.atlas.is_none());
-    let mut extra = app("3", &["--board", "atlas", "--mission", "nebula-db"]);
-    assert_eq!(extra.atlas.as_ref().unwrap().active(), INDEPENDENT);
-    assert!(render(&mut extra, 160, 48).contains("nebula-db"));
+    let mut extra = app("3", &["--board", "atlas", "--mission", "order-service"]);
     key(&mut extra, KeyCode::Left);
     key(&mut extra, KeyCode::Right);
-    assert_eq!(extra.sim.current_mission().id, "nebula-db");
-    key(&mut extra, KeyCode::Char('m'));
+    assert_eq!(extra.sim.current_mission().id, "order-service");
     let atlas = extra.atlas.as_ref().unwrap();
-    assert_eq!(atlas.active(), INDEPENDENT);
-    assert!(
-        atlas
-            .links
-            .iter()
-            .all(|d| d.to != INDEPENDENT && d.from != INDEPENDENT)
-    );
+    assert_eq!(atlas.teams(&extra.sim).len(), 1);
+    assert!(atlas.links.is_empty());
 }
 
 #[test]
@@ -390,7 +381,7 @@ fn all_six_branch_shortcuts_work_with_no_agent_tiles_or_moving_logs() {
 }
 #[test]
 fn story_tree_trades_crowded_transcripts_for_clickable_task_leaves() {
-    let mut a = app("24", &["--board", "stories", "--mission", "nebula-db"]);
+    let mut a = app("24", &["--board", "stories", "--mission", "order-service"]);
     for (w, h) in [(80, 24), (144, 40), (210, 60)] {
         let screen = render(&mut a, w, h);
         assert!(screen.contains("DEPENDENCY TREE") && screen.contains("Enter report"));
@@ -492,7 +483,7 @@ fn narrow_captions_keep_both_ends_of_the_rollback_visible() {
 }
 #[test]
 fn a_small_team_keeps_its_numbers_and_resizes_behind_the_layout_menu() {
-    let mut a = app("6", &["--board", "stories", "--mission", "nebula-db"]);
+    let mut a = app("6", &["--board", "stories", "--mission", "order-service"]);
     let compact = render(&mut a, 80, 24);
     assert!(compact.contains("01 Log format"));
     assert!(compact.contains("02 Batch writes"));

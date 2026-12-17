@@ -2,7 +2,7 @@
 
 use ratatui::{
     Frame,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::Rect,
     style::{Modifier, Style},
     text::{Line, Span},
     widgets::{Block, BorderType, Borders, Clear, Paragraph},
@@ -10,7 +10,6 @@ use ratatui::{
 
 use crate::{
     action::{AppAction, UiHitMap},
-    agents::ALL_PERSONAS,
     theme::ThemePalette,
 };
 
@@ -21,7 +20,14 @@ pub fn render_help_modal(
     theme: &ThemePalette,
     hit_map: &mut UiHitMap,
 ) {
-    render_help_for_board(frame, area, theme, hit_map, "");
+    render_help_for_board(
+        frame,
+        area,
+        theme,
+        hit_map,
+        "",
+        crate::content::Language::En,
+    );
 }
 
 pub(super) fn render_help_for_board(
@@ -30,11 +36,12 @@ pub(super) fn render_help_for_board(
     theme: &ThemePalette,
     hit_map: &mut UiHitMap,
     board: &str,
+    l: crate::content::Language,
 ) {
     let world = board == "world";
     let kanban = board == "kanban";
     let modal_w = 94u16.min(area.width.saturating_sub(4));
-    let modal_h = 27u16.min(area.height.saturating_sub(2));
+    let modal_h = 22u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
         return;
     }
@@ -49,7 +56,7 @@ pub(super) fn render_help_for_board(
         .border_style(Style::default().fg(theme.border_focus))
         .style(Style::default().bg(theme.modal_bg).fg(theme.fg))
         .title_top(Line::from(vec![Span::styled(
-            " imbusy  /  DEMO CONTROLS ",
+            l.pick(" imbusy   ·   Demo controls ", " imbusy   ·   演示操作 "),
             Style::default()
                 .fg(theme.accent_primary)
                 .add_modifier(Modifier::BOLD),
@@ -80,15 +87,6 @@ pub(super) fn render_help_for_board(
     let inner = block.inner(rect);
     frame.render_widget(block, rect);
 
-    let show_reports = inner.width >= 70;
-    let cols = Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Percentage(if show_reports { 54 } else { 100 }),
-            Constraint::Min(0),
-        ])
-        .split(inner);
-
     let key = Style::default()
         .fg(theme.accent_primary)
         .add_modifier(Modifier::BOLD);
@@ -96,162 +94,137 @@ pub(super) fn render_help_for_board(
     let sec = Style::default()
         .fg(theme.accent_secondary)
         .add_modifier(Modifier::BOLD);
-
-    let mut controls = vec![Line::styled(
-        if world {
-            " WORLD TREE  ·  1–6 projects"
-        } else {
-            " VIEWS AND CONTROLS"
-        },
-        sec,
-    )];
-    for (keys, label) in [
-        ("u / y / w", "World / tree / kanban"),
-        ("! / F", "Find tickets and files"),
+    let subtitle = match board {
+        "world" => l.pick(
+            "World Tree   ·   Follow projects and deliveries",
+            "世界树   ·   看各个项目分别在做什么，哪些团队要互相交接",
+        ),
+        "kanban" => l.pick(
+            "Kanban   ·   Follow a card from the queue to completion",
+            "看板   ·   从左往右看任务进度，选中卡片查看负责人和前后步骤",
+        ),
+        "stories" => l.pick(
+            "Task Tree   ·   Start at the bottom and read upward",
+            "任务树   ·   从下往上看，每个分支代表一项任务，星标表示关键任务",
+        ),
+        _ => l.pick(
+            "Task details   ·   These reports are simulated",
+            "任务详情   ·   这里的工作记录均为模拟内容",
+        ),
+    };
+    let mut lines = vec![Line::styled(format!("  {subtitle}"), sec)];
+    for (keys, text) in [
         (
-            "< / >",
-            if world {
-                "Sender / receiver"
+            "e",
+            l.pick("Choose one of five demos", "选择五种演示中的一种"),
+        ),
+        (
+            "u / y / w",
+            l.pick(
+                "World Tree  /  Task Tree  /  Kanban",
+                "世界树  /  任务树  /  看板",
+            ),
+        ),
+        (
+            "↑ ↓ / Tab",
+            if kanban {
+                l.pick(
+                    "Move within a column  /  next card",
+                    "在同一列选择卡片  /  下一张卡片",
+                )
             } else {
-                "Previous / next owner"
+                l.pick("Select an agent or task", "选择负责人或任务")
             },
         ),
         (
             "← →",
             if world {
-                "Change project"
+                l.pick("Select a project", "切换项目")
             } else if kanban {
-                "Change column"
+                l.pick("Change columns", "切换看板列")
             } else {
-                "Move focus"
+                l.pick("Move selection", "移动选择")
             },
         ),
         (
-            "↑ ↓ / Tab",
+            "< / >",
             if world {
-                "Pin an agent"
-            } else if kanban {
-                "In column / next slot"
+                l.pick("Go to sender or recipient", "跳到发送人或接收人")
             } else {
-                "Select an agent"
+                l.pick("Previous or next owner", "查看上一步或下一步的负责人")
             },
+        ),
+        (
+            "! / F",
+            l.pick(
+                "Find an owner, task or file across projects",
+                "跨项目查找负责人、任务或交接内容",
+            ),
+        ),
+        (
+            "Enter / Esc",
+            l.pick("Inspect a report  /  return", "打开详情  /  返回"),
         ),
         (
             "End",
-            if world || kanban || board == "stories" {
-                "Follow the active task"
-            } else {
-                "Return to live events"
-            },
+            l.pick("Follow the current task again", "恢复跟随当前任务"),
         ),
-        ("e / n / N", "Scenes / next / prev"),
-        ("x", "Start or stop showcase"),
-        (", / .", "Fork or join / next cue"),
-        ("o", "Start or stop the tour"),
-        ("Enter / z", "Open or close report"),
-        ("Space", "Pause or play"),
-        ("s / Esc", "Switcher / back"),
-        ("? / q", "Help / quit"),
-        ("b / B", "Cycle views"),
-        ("g", "Graph"),
-        ("i / f", "Issues / workflow"),
-        ("p / P", "Cycle task reports"),
-        ("m / M", "Cycle missions"),
-        ("d / t", "Light or dark / theme"),
-        ("l / v", "Change tiling"),
-        ("r / + / -", "Reroll / add / remove"),
-        ("[ / ]", "Slower / faster"),
-        ("c", "Hide shortcuts"),
+        ("Space", l.pick("Pause or play", "暂停或继续")),
+        (
+            "I",
+            l.pick("Switch language  ·  中文", "切换语言  ·  English"),
+        ),
+        (
+            "n / N",
+            l.pick("Next demo  /  previous demo", "下一个示例  /  上一个示例"),
+        ),
+        (
+            "x / o",
+            l.pick(
+                "Play all demos  /  tour this demo's projects",
+                "轮播全部示例  /  巡览本示例的各个项目",
+            ),
+        ),
+        (
+            ". / ,",
+            l.pick(
+                "Next event  /  next split or join",
+                "下一个事件  /  下一处分工或汇合",
+            ),
+        ),
+        ("[ / ]", l.pick("Slow down  /  speed up", "减速  /  加速")),
+        (
+            "+ / −",
+            l.pick(
+                "Add or remove an agent on this project",
+                "增加或减少当前项目的助手",
+            ),
+        ),
+        (
+            "s / t / d",
+            l.pick(
+                "More settings  /  theme  /  light or dark",
+                "更多设置  /  主题  /  浅色或深色",
+            ),
+        ),
+        ("? / q", l.pick("Help  /  quit", "帮助  /  退出")),
     ] {
-        if (inner.height < 25 && matches!(keys, "g" | "i / f"))
-            || (inner.height < 23 && matches!(keys, "l / v" | "b / B" | "m / M"))
-        {
-            continue;
-        }
-        controls.push(Line::from(vec![
-            Span::styled(format!(" {keys:<11}"), key),
-            Span::styled(label, txt),
+        lines.push(Line::from(vec![
+            Span::styled(format!("  {keys:<15}"), key),
+            Span::styled(text, txt),
         ]));
     }
-    frame.render_widget(Paragraph::new(controls), cols[0]);
-    if !show_reports {
-        return;
-    }
-
-    if world {
-        let mut guide = vec![Line::styled(" READING THE TREE", sec)];
-        for (symbol, label) in [
-            ("Roots", "One per company"),
-            ("Branches", "One per project"),
-            ("Orbits", "One dot per agent"),
-            ("1 → 4", "File from 1 to 4"),
-            ("SOLO", "Independent release"),
-            ("FORK", "One sender, many teams"),
-            ("JOIN 2/3", "Two of three inputs in"),
-            ("RELAY", "Sends after merge"),
-            ("HOLD", "Waiting for a file"),
-            ("REVIEW", "Acceptance check"),
-            ("CHANGES", "Return to author"),
-        ] {
-            guide.push(Line::from(vec![
-                Span::styled(format!(" {symbol:<10}"), key),
-                Span::styled(label, txt),
-            ]));
-        }
-        guide.push(Line::default());
-        guide.push(Line::styled(" TASK REPORTS  ·  READ ONLY", sec));
-        for pair in ALL_PERSONAS.chunks(2) {
-            let mut line = Line::default();
-            for p in pair {
-                line.push_span(Span::styled(
-                    format!(" {:<15}", p.id),
-                    Style::default().fg(theme.adapt_accent(p.accent)),
-                ));
-            }
-            guide.push(line);
-        }
-        if cols[1].height >= 23 {
-            guide.push(Line::default());
-            guide.push(Line::styled(" Click a file to find its partner.", txt));
-            guide.push(Line::styled(" Click a root to cycle its projects.", txt));
-        }
-        frame.render_widget(Paragraph::new(guide), cols[1]);
-        return;
-    }
-
-    let mut personas = vec![
-        Line::from(vec![Span::styled(" TASK REPORTS  ·  READ ONLY", sec)]),
-        Line::raw(""),
-    ];
-    for p in ALL_PERSONAS {
-        let p_acc = theme.adapt_accent(p.accent);
-        personas.push(Line::from(vec![
-            Span::styled(
-                format!("  [{:<4}] ", p.modality.badge()),
-                Style::default().fg(theme.fg_muted),
+    if inner.height >= 20 {
+        lines.push(Line::default());
+        lines.push(Line::styled(
+            l.pick(
+                "  Everything here is simulated locally. No agents, payments or orders are real.",
+                "  本地离线模拟。所有人员、任务、订单和付款记录均为虚构。",
             ),
-            Span::styled(
-                format!("{:<2} {:<14}", p.glyph, p.display_name),
-                Style::default().fg(p_acc).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                if cols[1].width >= 39 {
-                    format!("({})", p.id)
-                } else {
-                    String::new()
-                },
-                Style::default().fg(theme.fg_dim),
-            ),
-        ]));
+            Style::default().fg(theme.fg_muted),
+        ));
     }
-    if cols[1].height >= 21 {
-        personas.extend([
-            Line::default(),
-            Line::styled(" HOLD  Waiting for a partner", sec),
-            Line::styled(" Spark  File in transit", txt),
-        ]);
-    }
-    frame.render_widget(Paragraph::new(personas), cols[1]);
+    frame.render_widget(Paragraph::new(lines), inner);
 }
 
 pub(crate) fn centered_rect(area: Rect, width: u16, height: u16) -> Rect {

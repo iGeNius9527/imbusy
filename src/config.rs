@@ -11,7 +11,7 @@ use crate::{
     collab::CollabPerspective,
     content::{
         MissionKind, MissionSpec,
-        atlas::{Cue, SCENES, Scene},
+        atlas::{Cue, DEFAULT_SCENE, SCENES, Scene},
         builtin_missions,
     },
     layout::{BUILTIN_LAYOUTS, LayoutMode, find_layout_index},
@@ -23,6 +23,7 @@ use crate::{
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FileConfig {
+    pub lang: Option<crate::content::Language>,
     pub min_agents: Option<usize>,
     pub max_agents: Option<usize>,
     pub agents: Option<usize>,
@@ -67,6 +68,7 @@ fn default_branch() -> String {
 /// Resolved runtime settings merging built-in defaults, optional TOML config, and CLI flags.
 #[derive(Debug, Clone)]
 pub struct ResolvedConfig {
+    pub lang: crate::content::Language,
     pub exact_agents: Option<usize>,
     pub min_agents: usize,
     pub max_agents: usize,
@@ -76,7 +78,8 @@ pub struct ResolvedConfig {
     pub showcase: bool,
     pub cue: Option<Cue>,
     /// Keep all teams on the clock when opening a scene in a project view.
-    pub connect_scene: bool,
+    pub scene_idx: Option<usize>,
+    pub use_scene_size: bool,
     pub theme_idx: usize,
     pub missions: Vec<MissionSpec>,
     pub mission_idx: usize,
@@ -122,6 +125,11 @@ impl ResolvedConfig {
             .or(file_cfg.agents)
             .map(|n| n.clamp(1, HARD_MAX_AGENTS));
 
+        let use_scene_size = exact_agents.is_none()
+            && cli.min_agents == MIN_DEFAULT_AGENTS
+            && cli.max_agents == MAX_DEFAULT_AGENTS
+            && file_cfg.min_agents.is_none()
+            && file_cfg.max_agents.is_none();
         let layout_query = cli.layout.as_deref().or(file_cfg.layout.as_deref());
         let layout_idx = match layout_query {
             Some(q) => find_layout_index(q).ok_or_else(|| {
@@ -156,28 +164,26 @@ impl ResolvedConfig {
                 let valid = SCENES.iter().map(|s| s.id).collect::<Vec<_>>().join(", ");
                 format!("unknown scene '{q}'. Available scenes: {valid}")
             })?),
-            None if mission_query.is_none()
-                && matches!(cue, Some(Cue::Repair(_) | Cue::Incident | Cue::Join)) =>
-            {
-                SCENES
-                    .iter()
-                    .find(|s| cue.is_some_and(|c| c.available_in(s)))
-            }
-            None if showcase && mission_query.is_none() => Scene::find("eclipse"),
+            None if mission_query.is_none() && cue.is_some() => Some(DEFAULT_SCENE),
+            None if showcase && mission_query.is_none() => Some(&SCENES[0]),
             None => None,
         };
-        let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0].id));
+        let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0]));
         let portfolio =
             |idx: usize| BUILTIN_COLLAB_VIEWS[idx].perspective() == CollabPerspective::Portfolio;
+        let preferred =
+            scene.or_else(|| mission_query.and_then(|id| Scene::locate(id).map(|(s, _)| s)));
         let board_query = cli
             .board
             .as_deref()
-            .or(
-                (cli.tour || cli.showcase || cli.scene.is_some() || cli.cue.is_some())
-                    .then_some("world"),
-            )
+            .or(cli.tour.then_some("world"))
+            .or_else(|| {
+                (cli.scene.is_some() || cli.showcase || cli.cue.is_some())
+                    .then_some(preferred.map_or("world", |s| s.board))
+            })
             .or(file_cfg.board.as_deref())
-            .or((tour || showcase || cue.is_some()).then_some("world"));
+            .or(tour.then_some("world"))
+            .or_else(|| preferred.map(|s| s.board));
         let view_idx = match board_query {
             Some(q) => find_collab_view_index(q).ok_or_else(|| {
                 let valid: Vec<&str> = BUILTIN_COLLAB_VIEWS.iter().map(|v| v.id()).collect();
@@ -192,7 +198,7 @@ impl ResolvedConfig {
             None => 0,
         };
 
-        if cli.showcase && !portfolio(view_idx) {
+        if cli.showcase && cli.board.is_some() && !portfolio(view_idx) {
             return Err("--showcase requires the world board".to_owned());
         }
 
@@ -276,7 +282,7 @@ impl ResolvedConfig {
                 })?,
             None if portfolio(view_idx) || cue.is_some() => missions
                 .iter()
-                .position(|m| m.id == crate::content::atlas::PROJECTS[0].id)
+                .position(|m| m.id == DEFAULT_SCENE.projects[0])
                 .expect("built-in world mission"),
             None => 0,
         };
@@ -285,14 +291,9 @@ impl ResolvedConfig {
             && !scene
                 .projects
                 .iter()
-                .any(|p| p.id == missions[mission_idx].id)
+                .any(|&p| p == missions[mission_idx].id)
         {
-            let members = scene
-                .projects
-                .iter()
-                .map(|p| p.id)
-                .collect::<Vec<_>>()
-                .join(", ");
+            let members = scene.projects.join(", ");
             return Err(format!(
                 "mission '{}' does not belong to '{}'. Choose from {members}",
                 missions[mission_idx].id, scene.id
@@ -305,7 +306,7 @@ impl ResolvedConfig {
             {
                 return Err("--cue requires the world, stories or kanban board".into());
             }
-            let scene = Scene::locate(&missions[mission_idx].id).map_or(&SCENES[0], |(s, _)| s);
+            let scene = preferred.unwrap_or(&SCENES[1]);
             if !cue.available_in(scene) {
                 let available = SCENES
                     .iter()
@@ -361,6 +362,7 @@ impl ResolvedConfig {
         let stealth = cli.stealth || file_cfg.stealth.unwrap_or(false);
 
         Ok(Self {
+            lang: cli.lang.or(file_cfg.lang).unwrap_or_default(),
             exact_agents,
             min_agents,
             max_agents,
@@ -369,7 +371,8 @@ impl ResolvedConfig {
             tour,
             showcase,
             cue,
-            connect_scene: scene.is_some() || cue.is_some(),
+            scene_idx: scene.or_else(|| cue.and(preferred)).map(Scene::index),
+            use_scene_size,
             theme_idx,
             missions,
             mission_idx,

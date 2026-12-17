@@ -30,7 +30,6 @@ use crate::{
 type Rgb = (u8, u8, u8);
 type Curve = [(f32, f32); 4];
 
-const ROMAN: [&str; 6] = ["I", "II", "III", "IV", "V", "VI"];
 const TAU: f32 = std::f32::consts::TAU;
 pub(crate) const MAX_TILED_TASKS: usize = 6;
 
@@ -254,8 +253,11 @@ struct TreeGeom {
 }
 
 fn stage_short(snap: &CollabSnapshot<'_>, node: &CollabNode<'_>) -> &'static str {
-    let s = node.stage.studio_short_name(snap.mission.kind);
-    s.split('/').next().unwrap_or(s)
+    if snap.mission.id == "order-service" && node.stage == crate::content::PipelineStage::UiDocs {
+        snap.lang.pick("Web", "前端")
+    } else {
+        snap.lang.stage(snap.mission, node.stage)
+    }
 }
 
 fn build_tiers(snap: &CollabSnapshot<'_>, rows: u16) -> Vec<Tier> {
@@ -395,53 +397,48 @@ fn compute_seg_fill(snap: &CollabSnapshot<'_>, tiers: &[Tier]) -> Vec<f32> {
 
 fn leaf_label(
     node: &CollabNode<'_>,
-    work: Assignment,
+    snap: &CollabSnapshot<'_>,
     ink: &StoryInk,
     theme: &ThemePalette,
     budget: usize,
-    numbered: bool,
+    interactive: bool,
 ) -> Vec<(String, Style)> {
-    let (name_c, suffix) = if !matches!(work, Assignment::Build) {
+    let l = snap.lang;
+    let work = snap.assignment(node);
+    let actor = l.actor(snap.mission, node.index);
+    let task = l.assignment(snap.mission, node.index, work);
+    let (color, info) = if !matches!(work, Assignment::Build) || node.alert.is_some() {
         (
             crate::ui::team::ink(theme, work, node),
-            format!(" {}", work.status(node)),
-        )
-    } else if let Some(alert) = node.alert {
-        (
-            crate::ui::alert_color(alert, theme),
-            if numbered && matches!(alert, TaskAlert::Blocked(_)) && !node.is_focused {
-                String::new()
-            } else {
-                format!(" {}", alert.label())
-            },
+            format!(" {}", l.status(work, node)),
         )
     } else {
         match node.lifecycle {
             NodeLifecycle::Completed { .. } => (StoryInk::c(ink.alive_dim), String::new()),
-            NodeLifecycle::Working { is_key_gate, .. } => {
-                let pct = node.progress_pct;
-                (
-                    StoryInk::c(if is_key_gate {
-                        ink.gold
-                    } else {
-                        ink.stage(node)
-                    }),
-                    format!(" {pct}%"),
-                )
-            }
-            NodeLifecycle::Receiving { .. } => (StoryInk::c(ink.revive), " waking".to_owned()),
+            NodeLifecycle::Working { is_key_gate, .. } => (
+                StoryInk::c(if is_key_gate {
+                    ink.gold
+                } else {
+                    ink.stage(node)
+                }),
+                format!(" {}%", node.progress_pct),
+            ),
+            NodeLifecycle::Receiving { .. } => (
+                StoryInk::c(ink.revive),
+                l.pick(" receiving", " 接收中").to_owned(),
+            ),
             NodeLifecycle::Blocked { .. } => (StoryInk::c(ink.ash), String::new()),
         }
     };
-    let mut name_style = Style::default().fg(name_c);
-    if node.is_focused
-        || node.alert.is_some()
+    let mut name_style = Style::default().fg(color);
+    if node.alert.is_some()
+        || node.is_focused
         || matches!(node.lifecycle, NodeLifecycle::Working { .. })
     {
         name_style = name_style.add_modifier(Modifier::BOLD);
     }
     if node.is_focused {
-        if numbered {
+        if interactive {
             let accent = theme.adapt_accent(node.accent);
             name_style = name_style.bg(accent).fg(theme.pill_fg_on(accent));
         } else {
@@ -450,35 +447,20 @@ fn leaf_label(
     }
     let mut parts = Vec::new();
     let mut left = budget;
-    if numbered && budget >= 8 {
-        let color = theme.adapt_accent(node.accent);
+    let who = format!("{actor} ");
+    if display_width(&who) + display_width(task) <= left {
         let style = if node.is_focused {
-            Style::default()
-                .bg(color)
-                .fg(theme.pill_fg_on(color))
-                .add_modifier(Modifier::BOLD)
+            name_style
         } else {
             Style::default().fg(theme.fg_muted)
         };
-        parts.push((format!("{:02} ", node.slot_id), style));
-        left -= 3;
-    } else if budget
-        > display_width(node.task.short) + display_width(&suffix) + display_width(node.glyph)
-    {
-        parts.push((
-            format!("{} ", node.glyph),
-            Style::default().fg(theme.adapt_accent(node.accent)),
-        ));
-        left -= display_width(node.glyph) + 1;
+        left -= display_width(&who);
+        parts.push((who, style));
     }
-    let suffix = if display_width(&suffix) + 4 <= left {
-        suffix
-    } else {
-        String::new()
-    };
-    let name = truncate_to_width(work.task(node), left.saturating_sub(display_width(&suffix)));
-    parts.push((name, name_style));
-    parts.push((suffix, Style::default().fg(name_c)));
+    parts.push((truncate_to_width(task, left), name_style));
+    if display_width(task) + display_width(&info) <= left {
+        parts.push((info, Style::default().fg(color)));
+    }
     parts
 }
 
@@ -488,7 +470,7 @@ fn build_geometry(
     rows: u16,
     ink: &StoryInk,
     theme: &ThemePalette,
-    numbered: bool,
+    interactive: bool,
 ) -> TreeGeom {
     let tiers = build_tiers(snap, rows);
     let depth_n = tiers.len().max(1);
@@ -519,7 +501,7 @@ fn build_geometry(
     let mut label_w_max = 0u16;
     for n in &snap.nodes {
         let budget = usize::from(c0.saturating_sub(9)).min(25);
-        let l = leaf_label(n, snap.assignment(n), ink, theme, budget, numbered);
+        let l = leaf_label(n, snap, ink, theme, budget, interactive);
         let w: usize = l.iter().map(|(s, _)| display_width(s)).sum();
         label_w_max = label_w_max.max(w as u16);
         labels.push(l);
@@ -678,78 +660,69 @@ pub(crate) fn draw_tree(
     };
     let tiers_preview = build_tiers(snap, 20);
     let active_ch = focus_tier(&tiers_preview).unwrap_or(tiers_preview.len().saturating_sub(1));
-    let roman = |i: usize| ROMAN.get(i).copied().unwrap_or("∞");
-
+    let l = snap.lang;
     let title_left = Line::from(vec![
         Span::styled(
-            " ⟡ DEPENDENCY TREE ",
+            format!(" ◆ {}  ", l.project(snap.mission)),
             Style::default()
                 .fg(StoryInk::c(ink.gold))
                 .add_modifier(Modifier::BOLD),
         ),
         Span::styled(
-            "· read upward ↑ ",
-            Style::default().fg(StoryInk::c(ink.alive_dim)),
+            l.pick("Read from bottom to top ↑ ", "从下往上看 ↑ "),
+            Style::default().fg(StoryInk::c(ink.alive)),
         ),
     ]);
-    let chapter_txt = if snap.converging_to_main {
-        "MERGED → MAIN".to_string()
+    let current = if snap
+        .atlas
+        .as_ref()
+        .is_some_and(|a| a.projects[a.active].repair.is_some())
+    {
+        l.pick("Fixing", "修正中")
+    } else if snap.converging_to_main {
+        l.pick("Done", "已完成")
     } else if let Some(j) = snap.review {
-        format!("{} v{}", j.stage.label(), j.revision)
+        l.review(j.stage)
     } else if snap.waiting_for_partner {
-        "WAITING FOR INPUTS".into()
+        l.pick("Waiting", "等待交接")
     } else {
-        format!(
-            "STAGE {} of {}",
-            roman(active_ch),
-            roman(tiers_preview.len().saturating_sub(1))
-        )
+        &tiers_preview[active_ch].name
     };
     let title_right = Line::from(vec![
         Span::styled(
-            format!(" SPRINT {} ", snap.sprint_number),
-            Style::default().fg(ink.dim),
-        ),
-        Span::styled("· ", Style::default().fg(ink.faint)),
-        Span::styled(
-            chapter_txt,
+            format!(" {current}  "),
             Style::default()
                 .fg(StoryInk::c(ink.gold))
                 .add_modifier(Modifier::BOLD),
         ),
         Span::styled(
-            format!(" · ◷ {} ", snap.clock_hms),
-            Style::default().fg(ink.dim),
+            format!(
+                "{}/{} {} ",
+                snap.nodes
+                    .iter()
+                    .filter(|n| snap.assignment(n).lane(n) == crate::collab::FlowLane::MergedDone)
+                    .count(),
+                snap.nodes.len(),
+                l.pick("done", "已完成")
+            ),
+            Style::default().fg(ink.text),
         ),
     ])
     .right_aligned();
-
-    let legend = Line::from(vec![
-        Span::styled(" ━ ", Style::default().fg(StoryInk::c(ink.alive))),
-        Span::styled("done  ", Style::default().fg(ink.dim)),
-        Span::styled("★ ", Style::default().fg(StoryInk::c(ink.gold))),
-        Span::styled("critical  ", Style::default().fg(ink.dim)),
-        Span::styled("● ", Style::default().fg(ink.text)),
-        Span::styled("active  ", Style::default().fg(ink.dim)),
-        Span::styled("↯ ", Style::default().fg(StoryInk::c(ink.revive))),
-        Span::styled("handoff  ", Style::default().fg(ink.dim)),
-        Span::styled("┄ ", Style::default().fg(StoryInk::c(ink.ash))),
-        Span::styled("waiting  ", Style::default().fg(ink.dim)),
-        Span::styled("⚠ ", Style::default().fg(StoryInk::c(ink.nexus))),
-        Span::styled("check failed ", Style::default().fg(ink.dim)),
-    ]);
-    let legend_right = Line::from(vec![
-        Span::styled(
-            format!(" {}/{} local tasks ", snap.done_count, snap.nodes.len()),
-            Style::default().fg(StoryInk::c(ink.alive)),
-        ),
-        Span::styled("· ", Style::default().fg(ink.faint)),
-        Span::styled(
-            format!("{} in transfer ", snap.sprinting_count),
-            Style::default().fg(StoryInk::c(ink.gold)),
-        ),
-    ])
-    .right_aligned();
+    let mut legend = Line::default();
+    for (icon, color, text) in [
+        (" ━ ", ink.alive, l.pick("done  ", "已完成  ")),
+        ("★ ", ink.gold, l.pick("key task  ", "关键任务  ")),
+        ("● ", ink.alive_crest, l.pick("active  ", "进行中  ")),
+        ("↯ ", ink.revive, l.pick("handoff  ", "交接  ")),
+        ("┄ ", ink.ash, l.pick("waiting  ", "等待中  ")),
+        ("⚠ ", ink.nexus, l.pick("check failed ", "未通过 ")),
+    ] {
+        if legend.width() + display_width(icon) + display_width(text) + 3 <= area.width as usize {
+            legend.push_span(Span::styled(icon, Style::default().fg(StoryInk::c(color))));
+            legend.push_span(Span::styled(text, Style::default().fg(ink.dim)));
+        }
+    }
 
     let mut block = Block::default()
         .borders(Borders::ALL)
@@ -757,14 +730,11 @@ pub(crate) fn draw_tree(
         .border_style(Style::default().fg(StoryInk::c(border_rgb)))
         .style(Style::default().bg(ink.deck_bg).fg(ink.text))
         .title_top(title_left);
-    if area.width >= 84 {
+    if area.width >= 68 {
         block = block.title_top(title_right);
     }
     if area.height >= 12 {
         block = block.title_bottom(legend);
-        if area.width >= 132 {
-            block = block.title_bottom(legend_right);
-        }
     }
     let inner = block.inner(area);
     frame.render_widget(block, area);
@@ -775,7 +745,13 @@ pub(crate) fn draw_tree(
     // Column split: [Book of Time] │ [Tree canvas] │ [The Story So Far]
     let show_story = inner.width >= 124;
     let show_book = inner.width >= 84;
-    let book_w: u16 = if show_book { 24 } else { 0 };
+    let book_w: u16 = if !show_book {
+        0
+    } else if inner.width >= 138 {
+        28
+    } else {
+        24
+    };
     let story_w: u16 = if !show_story {
         0
     } else if inner.width >= 168 {
@@ -1446,9 +1422,12 @@ fn overlay_text(
     let by = rect.y;
 
     // Chapter knots on the trunk.
-    for (ti, tier) in g.tiers.iter().enumerate() {
-        let roman = ROMAN.get(ti).copied().unwrap_or("∞");
-        let txt = format!(" {roman} ");
+    let l = snap.lang;
+    for tier in &g.tiers {
+        let txt = format!(
+            " {} ",
+            truncate_to_width(&tier.name, if g.cols > 85 { 16 } else { 10 })
+        );
         let w = display_width(&txt) as u16;
         let x = bx + g.c0.saturating_sub(w / 2);
         let style = match tier.state {
@@ -1531,19 +1510,22 @@ fn overlay_text(
             .as_ref()
             .and_then(|a| a.projects[a.active].repair)
         {
-            format!("{} · {}", r.job.label(), r.delivery.file)
+            format!("{} · {}", l.repair(r.job), l.file(r.delivery.file))
         } else if let Some(d) = snap.receiving() {
-            format!("HOLD · awaiting {}", d.file)
+            format!("{} · {}", l.pick("Waiting for", "等待"), l.file(d.file))
         } else if let Some(j) = snap.review {
-            let [from, to] = j
-                .handoff()
-                .map(|i| i.map_or("CI", |k| snap.nodes[k].handle));
-            format!("{} · {from} → {to}", j.stage.label())
+            let [from, to] = j.handoff().map(|i| {
+                i.map_or_else(
+                    || l.pick("Auto check", "自动检查"),
+                    |k| l.actor(snap.mission, k),
+                )
+            });
+            format!("{} · {from} → {to}", l.review(j.stage))
         } else if snap.converging_to_main {
-            format!("v{} approved → main", snap.release)
+            l.pick("Approved and delivered", "审核通过，已完成交付")
+                .to_owned()
         } else {
-            let check = snap.mission.acceptance().condition;
-            format!("GOAL · {check}")
+            format!("{} · {}", l.pick("Goal", "目标"), l.goal(snap.mission))
         };
         let budget = usize::from(g.cols).saturating_sub(8);
         let label = format!(" ✦ {} ✦ ", truncate_to_width(&target, budget));
@@ -1572,11 +1554,7 @@ fn overlay_text(
     }
 
     // Throne label (bottom row).
-    let throne = if g.cols >= 60 {
-        " ◆ START · orchestrator ◆ "
-    } else {
-        " ◆ START ◆ "
-    };
+    let throne = l.pick(" ◆ Start here ◆ ", " ◆ 从这里开始 ◆ ");
     let w = display_width(throne) as u16;
     put_str_styled(
         buf,
@@ -1621,7 +1599,7 @@ fn render_book_of_time(
         inner.x,
         inner.y,
         inner,
-        " ◈ STAGE INDEX",
+        snap.lang.pick(" ◈ Stages", " ◈ 工作阶段"),
         Style::default()
             .fg(StoryInk::c(ink.gold))
             .add_modifier(Modifier::BOLD),
@@ -1641,9 +1619,13 @@ fn render_book_of_time(
         if row < 2 || row >= inner.height {
             continue;
         }
-        let roman = ROMAN.get(ti).copied().unwrap_or("∞");
+        let l = snap.lang;
         let (glyph, gc, right) = match tier.state {
-            TierState::Sealed => ("✓", StoryInk::c(ink.alive), "done".to_string()),
+            TierState::Sealed => (
+                "✓",
+                StoryInk::c(ink.alive),
+                l.pick("done", "完成").to_owned(),
+            ),
             TierState::Active => {
                 let p = if ti + 1 == g.tiers.len() {
                     tier.mean_progress
@@ -1656,8 +1638,16 @@ fn render_book_of_time(
                     format!("{:>2}%", (p * 100.0).clamp(0.0, 99.0) as u32),
                 )
             }
-            TierState::Awakening => ("↯", StoryInk::c(ink.revive), "handoff".to_string()),
-            TierState::Withering => ("◷", StoryInk::c(ink.ash), "queued".to_string()),
+            TierState::Awakening => (
+                "↯",
+                StoryInk::c(ink.revive),
+                l.pick("handoff", "交接").to_owned(),
+            ),
+            TierState::Withering => (
+                "◷",
+                StoryInk::c(ink.ash),
+                l.pick("queued", "待开始").to_owned(),
+            ),
         };
         let (glyph, gc, right) = if let Some(alert) = tier
             .members
@@ -1666,16 +1656,28 @@ fn render_book_of_time(
             .next()
         {
             match alert {
-                TaskAlert::Failed(_) => ("✖", StoryInk::c(ink.nexus), "FAILED".to_string()),
-                TaskAlert::Retrying(_) => ("↻", StoryInk::c(ink.revive), "RETRY".to_string()),
-                TaskAlert::Blocked(_) => ("!", StoryInk::c(ink.gold), "BLOCKED".to_string()),
+                TaskAlert::Failed(_) => (
+                    "✖",
+                    StoryInk::c(ink.nexus),
+                    l.pick("failed", "未通过").to_owned(),
+                ),
+                TaskAlert::Retrying(_) => (
+                    "↻",
+                    StoryInk::c(ink.revive),
+                    l.pick("retry", "重试").to_owned(),
+                ),
+                TaskAlert::Blocked(_) => (
+                    "!",
+                    StoryInk::c(ink.gold),
+                    l.pick("blocked", "受阻").to_owned(),
+                ),
             }
         } else {
             (glyph, gc, right)
         };
-        let name_budget = w.saturating_sub(6 + display_width(&right) + 1).max(3);
+        let name_budget = w.saturating_sub(3 + display_width(&right) + 1).max(3);
         let name = truncate_to_width(&tier.name, name_budget);
-        let pad = w.saturating_sub(5 + display_width(&name) + display_width(&right) + 1);
+        let pad = w.saturating_sub(3 + display_width(&name) + display_width(&right));
         let emphasis = matches!(tier.state, TierState::Active | TierState::Awakening);
         let name_style = Style::default()
             .fg(if emphasis {
@@ -1691,11 +1693,7 @@ fn render_book_of_time(
                 Modifier::empty()
             });
         let line = Line::from(vec![
-            Span::styled(
-                format!("{roman:>4} "),
-                Style::default().fg(gc).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(format!("{glyph} "), Style::default().fg(gc)),
+            Span::styled(format!(" {glyph} "), Style::default().fg(gc)),
             Span::styled(name, name_style),
             Span::raw(" ".repeat(pad.saturating_sub(1))),
             Span::styled(
@@ -1712,8 +1710,7 @@ fn render_book_of_time(
             Rect::new(inner.x, inner.y + row, inner.width, 1),
         );
 
-        // The stage number maps to the tree. Show the people controlling
-        // the next handoff instead of repeating the terminal persona icons.
+        // Stage owners identify the next handoff.
         let cleared = tier
             .members
             .iter()
@@ -1734,10 +1731,14 @@ fn render_book_of_time(
             if y >= end {
                 break;
             }
-            let text = format!("     {} {}", n.gate_label, n.handle);
+            let text = format!(
+                "   {}  {}",
+                l.actor(snap.mission, n.index),
+                l.task(snap.mission, n.index)
+            );
             frame.render_widget(
                 Line::styled(
-                    text,
+                    truncate_to_width(&text, w.saturating_sub(1)),
                     Style::default().fg(if n.is_focused {
                         theme.accent_primary
                     } else {
@@ -1776,7 +1777,11 @@ fn render_book_of_time(
         let line = Line::from(vec![
             Span::styled(" ◆ ", Style::default().fg(StoryInk::c(ink.gold))),
             Span::styled(
-                format!("{alive}/{} local tasks", snap.nodes.len()),
+                format!(
+                    "{alive}/{} {}",
+                    snap.nodes.len(),
+                    snap.lang.pick("local tasks", "项组内任务完成")
+                ),
                 Style::default().fg(ink.dim),
             ),
         ]);

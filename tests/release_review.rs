@@ -119,8 +119,8 @@ fn review_belongs_to_this_release_and_all_current_inputs() {
             let job = app.sim.pending_review().unwrap();
             assert_eq!(job.stage, ReviewStage::Review);
             assert_eq!(job.reviewer.is_none(), n == "1");
-            assert_eq!(app.sim.current_mission().id, scene.projects[0].id);
-            let mut reviewed = [false; 6];
+            assert_eq!(app.sim.current_mission().id, scene.projects[0]);
+            let mut reviewed = vec![false; scene.projects.len()];
             for _ in 0..1800 {
                 let atlas = app.atlas.as_ref().unwrap();
                 for (i, team) in atlas.teams(&app.sim).iter().enumerate() {
@@ -176,7 +176,7 @@ fn every_mission_has_its_own_criterion_and_resizing_discards_old_approvals() {
         );
         assert!(!a.condition.is_empty() && !a.evidence.is_empty());
     }
-    let mut app = cue("meridian", "review", "world", "10");
+    let mut app = cue("rush", "review", "world", "10");
     assert!(app.sim.pending_review().is_some());
     assert!(app.sim.set_team_size(1));
     assert!(app.sim.review.is_none());

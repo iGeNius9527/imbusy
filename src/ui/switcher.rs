@@ -15,10 +15,7 @@ use ratatui::{
 use crate::{
     action::{AppAction, SwitcherTab, UiHitMap},
     agents::ALL_PERSONAS,
-    content::{
-        MissionKind,
-        atlas::{SCENES, Scene},
-    },
+    content::atlas::SCENES,
     layout::BUILTIN_LAYOUTS,
     theme::{ALL_THEMES, ThemePalette},
     ui::{
@@ -43,6 +40,11 @@ pub fn render_switcher_modal(
         return;
     }
 
+    if sw.active_tab == SwitcherTab::Scenes {
+        let rect = centered_rect(area, modal_w, modal_h.min(20));
+        render_demo_menu(frame, rect, ctx, sw, hit_map);
+        return;
+    }
     let rect = centered_rect(area, modal_w, modal_h);
     frame.render_widget(Clear, rect);
 
@@ -228,7 +230,7 @@ fn render_tab_items(
     }
 
     let rows_built: Vec<Line<'static>> = match sw.active_tab {
-        SwitcherTab::Scenes => return render_scenes(frame, area, ctx, sw, theme, hit_map),
+        SwitcherTab::Scenes => return,
         SwitcherTab::CollabViews => build_collab_view_rows(area.width as usize, sw, theme),
         SwitcherTab::Themes => build_theme_rows(area.width as usize, sw, theme),
         SwitcherTab::Missions => build_mission_rows(area.width as usize, ctx, sw, theme),
@@ -272,85 +274,107 @@ fn render_tab_items(
     );
 }
 
-fn render_scenes(
+fn column(value: &str, width: usize) -> String {
+    let mut label = truncate_to_width(value, width);
+    label.push_str(&" ".repeat(width.saturating_sub(display_width(&label))));
+    label
+}
+
+fn render_demo_menu(
     frame: &mut Frame,
-    area: Rect,
+    rect: Rect,
     ctx: &UiFrameContext<'_>,
     sw: &SwitcherModalView<'_>,
-    theme: &ThemePalette,
     hits: &mut UiHitMap,
 ) {
+    let theme = ctx.theme;
+    let l = ctx.snapshot.lang;
+    let normal = Style::default().fg(theme.fg).bg(theme.modal_bg);
+    let bright = normal.fg(theme.fg_bright).add_modifier(Modifier::BOLD);
+    frame.render_widget(Clear, rect);
+    let border = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(normal.fg(theme.border_focus))
+        .style(normal)
+        .title_top(Line::styled(
+            l.pick(" Choose a demo ", " 选择演示 "),
+            bright.fg(theme.accent_primary),
+        ))
+        .title_top(Line::styled(" Esc × ", normal.fg(theme.fg_muted)).right_aligned());
+    let area = border.inner(rect);
+    frame.render_widget(border, rect);
+    hits.register(
+        Rect::new(area.right() - 7, rect.y, 7, 1),
+        AppAction::EscapeOrCancel,
+    );
     let w = area.width as usize;
-    let stride = (area.height as usize / SCENES.len()).clamp(1, 3);
-    let start = (sw.cursor + 1).saturating_sub(area.height as usize);
-    let current =
-        Scene::locate(&ctx.missions[sw.committed_mission_idx].id).map_or(0, |(s, _)| s.index());
-    for (i, scene) in SCENES.iter().enumerate().skip(start) {
-        let y = area.y + ((i - start) * stride) as u16;
-        if y >= area.bottom() {
-            break;
-        }
-        let rect = Rect::new(area.x, y, area.width, stride as u16);
+    let stride = ((area.height - 1) / SCENES.len() as u16).clamp(1, 3);
+    let margin = (area.height - 1 - stride * SCENES.len() as u16) / 2;
+    for (i, scene) in SCENES.iter().enumerate() {
+        let y = area.y + margin + i as u16 * stride;
+        let row = Rect::new(area.x, y, area.width, stride);
         let selected = i == sw.cursor;
         let bg = selection_row_bg(selected, theme);
-        let normal = Style::default().fg(theme.fg).bg(bg);
-        let bright = normal.fg(theme.fg_bright).add_modifier(Modifier::BOLD);
-        let accent = bright.fg(theme.accent_primary);
+        let bold = bright.bg(bg);
+        let accent = bold.fg(theme.accent_primary);
+        let category_width = if w >= 58 { 23 } else { w / 2 - 3 };
         let mut name = Line::from(vec![
             Span::styled(if selected { " ▸ " } else { "   " }, accent),
             Span::styled(
-                if current == i { "● " } else { "○ " },
-                normal.fg(if current == i { theme.ok } else { theme.fg_dim }),
+                if sw.committed_scene_idx == i {
+                    "● "
+                } else {
+                    "  "
+                },
+                bold.fg(theme.ok),
             ),
-            Span::styled(format!("{:<10}", scene.id), accent),
-            Span::styled(format!("{:<19}", scene.title), bright),
+            Span::styled(column(l.category(scene), category_width), accent),
+            Span::styled(
+                truncate_to_width(l.title(scene), w - category_width - 6),
+                bold,
+            ),
         ]);
-        if w >= 60 {
-            name.push_span(Span::styled(
-                format!("  {} routes   ", scene.routes.len()),
-                normal.fg(theme.fg_muted),
-            ));
-            let risks = scene
-                .routes
-                .iter()
-                .filter_map(|r| r.incident.map(|a| a.kind.label()))
-                .collect::<Vec<_>>();
-            let mode = if risks.is_empty() {
-                "PARALLEL".to_owned()
-            } else {
-                risks.join("  /  ")
-            };
-            name.push_span(Span::styled(
-                truncate_to_width(&mode, w.saturating_sub(name.width())),
-                normal.fg(theme.accent_secondary),
-            ));
+        let board = l.board(scene.board);
+        let count = scene.agents * scene.projects.len();
+        let info = format!("{}  ·  {} {}  ", board, count, l.pick("agents", "名助手"));
+        let gap = w.saturating_sub(name.width() + display_width(&info));
+        if gap >= 2 {
+            name.push_span(Span::raw(" ".repeat(gap)));
+            name.push_span(Span::styled(info, normal.bg(bg).fg(theme.accent_secondary)));
         }
         let mut lines = vec![name];
-        if stride >= 2 {
+        if stride > 1 {
             lines.push(Line::styled(
-                truncate_to_width(&format!("     {}", scene.objective), w),
-                normal,
+                truncate_to_width(&format!("     {}", l.objective(scene)), w - 1),
+                normal.bg(bg).fg(if selected {
+                    theme.fg_bright
+                } else {
+                    theme.fg_muted
+                }),
             ));
         }
-        if stride >= 3 {
-            let files = scene
-                .routes
-                .iter()
-                .filter_map(|r| r.incident.map(|a| a.failure))
-                .collect::<Vec<_>>();
-            let summary = if files.is_empty() {
-                "Independent rail line  ·  Tide and star exports".to_owned()
-            } else {
-                files.join("  ·  ")
-            };
-            lines.push(Line::styled(
-                truncate_to_width(&format!("     {summary}"), w),
-                normal.fg(theme.fg_muted),
-            ));
-        }
-        frame.render_widget(Paragraph::new(lines).style(normal), rect);
-        hits.register(rect, AppAction::SwitcherClickRow(i));
+        frame.render_widget(
+            Paragraph::new(lines).style(normal.bg(bg)),
+            Rect {
+                height: stride.min(2),
+                ..row
+            },
+        );
+        hits.register(row, AppAction::SwitcherClickRow(i));
     }
+    let hint = if w < 57 {
+        l.pick("  ↑↓ Choose   Enter Start", "  ↑↓ 选择   Enter 开始")
+    } else {
+        l.pick(
+            "  ↑↓ Choose    Enter Start    Tab Settings    ● Current",
+            "  ↑↓ 选择    Enter 开始演示    Tab 更多设置    ● 当前示例",
+        )
+    };
+    frame.render_widget(
+        Paragraph::new(hint).style(normal.fg(theme.fg_muted)),
+        Rect::new(area.x, area.bottom() - 1, area.width, 1),
+    );
 }
 
 fn selection_row_bg(is_selected: bool, theme: &ThemePalette) -> Color {
@@ -534,81 +558,39 @@ fn build_mission_rows(
     sw: &SwitcherModalView<'_>,
     theme: &ThemePalette,
 ) -> Vec<Line<'static>> {
+    let l = ctx.snapshot.lang;
     ctx.missions
         .iter()
         .enumerate()
         .map(|(idx, m)| {
-            let is_sel = idx == sw.cursor;
-            let is_committed = idx == sw.committed_mission_idx;
-            let row_bg = selection_row_bg(is_sel, theme);
-
-            let pointer = if is_sel { " ▸ " } else { "   " };
-            let dot = if is_committed { "● " } else { "○ " };
-            let (kind_tag, kind_col) = match Scene::locate(&m.id) {
-                Some((s, _)) => (format!("[{:<11}] ", s.id), theme.accent_primary),
-                None if m.kind == MissionKind::Engineering => {
-                    ("[Code Sprint] ".into(), theme.accent_secondary)
-                }
-                None => ("[Multi-Modal] ".into(), theme.key_gate_fg()),
-            };
-            let repo_label = format!(
-                "{:<27} ",
-                truncate_to_width(
-                    &format!(
-                        "{} // {}",
-                        m.company,
-                        if m.project().is_some() {
-                            &m.id
-                        } else {
-                            &m.repo_name
-                        }
-                    ),
-                    27
-                )
-            );
-            let goal_budget = w.saturating_sub(3 + 2 + 14 + 28 + 1);
-
+            let selected = idx == sw.cursor;
+            let bg = selection_row_bg(selected, theme);
+            let text = Style::default().bg(bg).fg(theme.fg);
+            let bold = text.add_modifier(Modifier::BOLD);
             let mut spans = vec![
                 Span::styled(
-                    pointer,
-                    Style::default()
-                        .fg(theme.accent_primary)
-                        .bg(row_bg)
-                        .add_modifier(Modifier::BOLD),
+                    if selected { " ▸ " } else { "   " },
+                    bold.fg(theme.accent_primary),
                 ),
                 Span::styled(
-                    dot,
-                    Style::default()
-                        .fg(if is_committed { theme.ok } else { theme.fg_dim })
-                        .bg(row_bg)
-                        .add_modifier(Modifier::BOLD),
+                    if idx == sw.committed_mission_idx {
+                        "● "
+                    } else {
+                        "  "
+                    },
+                    bold.fg(theme.ok),
+                ),
+                Span::styled(column(l.project(m), 16), bold.fg(theme.fg_bright)),
+                Span::styled(
+                    column(l.company(&m.company), 14),
+                    text.fg(theme.accent_secondary),
                 ),
                 Span::styled(
-                    kind_tag,
-                    Style::default()
-                        .fg(kind_col)
-                        .bg(row_bg)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    repo_label,
-                    Style::default()
-                        .fg(if is_sel { theme.fg_bright } else { theme.fg })
-                        .bg(row_bg)
-                        .add_modifier(if is_sel || is_committed {
-                            Modifier::BOLD
-                        } else {
-                            Modifier::empty()
-                        }),
+                    truncate_to_width(l.goal(m), w.saturating_sub(36)),
+                    text.fg(theme.fg_muted),
                 ),
             ];
-            if goal_budget >= 8 {
-                spans.push(Span::styled(
-                    truncate_to_width(&m.sprint_goal, goal_budget),
-                    Style::default().fg(theme.fg_muted).bg(row_bg),
-                ));
-            }
-            pad_spans_to_width(&mut spans, w, row_bg);
+            pad_spans_to_width(&mut spans, w, bg);
             Line::from(spans)
         })
         .collect()

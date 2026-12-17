@@ -1,4 +1,4 @@
-//! A compact overview of all six releases. Only the foreground project needs
+//! A compact overview of active releases. Only the foreground project needs
 //! the complete per-worker ticket, transcript and causal edge projection.
 
 use std::collections::VecDeque;
@@ -7,7 +7,7 @@ use crate::{
     content::{MissionSpec, TaskName, atlas::Scene},
     sim::{
         AgentWorker, HARD_MAX_AGENTS, MERGE_HOLD_MS, ReleaseReview, Simulation, TaskAlert,
-        atlas::{Atlas, Delivery, Exchange, PROJECT_COUNT, Repair},
+        atlas::{Atlas, Delivery, Exchange, Repair},
     },
 };
 
@@ -83,12 +83,12 @@ pub struct RecoverySummary {
 }
 
 pub struct AtlasSnapshot<'a> {
-    pub projects: [ProjectSummary<'a>; PROJECT_COUNT],
+    pub projects: Vec<ProjectSummary<'a>>,
     pub active: usize,
     pub scene: &'static Scene,
     pub links: Vec<Delivery>,
     pub recovery: Option<RecoverySummary>,
-    pub shipped: [bool; PROJECT_COUNT],
+    pub shipped: &'a [bool],
     pub round: u32,
     pub completed_at: Option<u64>,
     pub history: &'a VecDeque<Exchange>,
@@ -125,77 +125,80 @@ impl<'a> AtlasSnapshot<'a> {
                 handle: teams[slot].workers[worker].role.handle,
             })
         });
-        let projects: [_; PROJECT_COUNT] = std::array::from_fn(|i| {
-            let team = teams[i];
-            let workers = &team.workers;
-            let lead = lead(team);
-            let owner = &workers[lead];
-            let waiting_for = atlas.waiting_for(i, team);
-            let merging = team.dag.convergence_hold_ms > 0;
-            let mut completed = 0;
-            let mut blocked = 0;
-            let mut running = 0;
-            let mut progress = 0.;
-            let repair = recovery.filter(|r| r.slot == i);
-            let review = team.pending_review().filter(|_| waiting_for.is_none());
-            let mut worker_progress = [0.; HARD_MAX_AGENTS];
-            let mut states = [WorkerState::Queued; HARD_MAX_AGENTS];
-            for (i, worker) in workers.iter().enumerate() {
-                worker_progress[i] = worker.progress_value();
-                progress += worker_progress[i];
-                completed += usize::from(worker.dag_state.is_done());
-                let repairing = repair.is_some_and(|job| job.worker == i)
-                    || review.is_some_and(|job| job.owner() == i);
-                states[i] = if repairing || worker.alert.is_some() {
-                    WorkerState::Attention
-                } else if worker.dag_state.is_done() {
-                    WorkerState::Done
-                } else if worker.dag_state.is_active() || worker.dag_state.is_unlocking() {
-                    WorkerState::Running
-                } else {
-                    WorkerState::Queued
-                };
-                if repairing {
-                    running += 1;
-                } else {
-                    blocked += usize::from(matches!(worker.alert, Some(TaskAlert::Blocked(_))));
-                    running += usize::from(
-                        worker.dag_state.is_active()
-                            && !matches!(worker.alert, Some(TaskAlert::Failed(_))),
-                    );
+        let projects: Vec<_> = teams
+            .iter()
+            .enumerate()
+            .map(|(i, &team)| {
+                let workers = &team.workers;
+                let lead = lead(team);
+                let owner = &workers[lead];
+                let waiting_for = atlas.waiting_for(i, team);
+                let merging = team.dag.convergence_hold_ms > 0;
+                let mut completed = 0;
+                let mut blocked = 0;
+                let mut running = 0;
+                let mut progress = 0.;
+                let repair = recovery.filter(|r| r.slot == i);
+                let review = team.pending_review().filter(|_| waiting_for.is_none());
+                let mut worker_progress = [0.; HARD_MAX_AGENTS];
+                let mut states = [WorkerState::Queued; HARD_MAX_AGENTS];
+                for (i, worker) in workers.iter().enumerate() {
+                    worker_progress[i] = worker.progress_value();
+                    progress += worker_progress[i];
+                    completed += usize::from(worker.dag_state.is_done());
+                    let repairing = repair.is_some_and(|job| job.worker == i)
+                        || review.is_some_and(|job| job.owner() == i);
+                    states[i] = if repairing || worker.alert.is_some() {
+                        WorkerState::Attention
+                    } else if worker.dag_state.is_done() {
+                        WorkerState::Done
+                    } else if worker.dag_state.is_active() || worker.dag_state.is_unlocking() {
+                        WorkerState::Running
+                    } else {
+                        WorkerState::Queued
+                    };
+                    if repairing {
+                        running += 1;
+                    } else {
+                        blocked += usize::from(matches!(worker.alert, Some(TaskAlert::Blocked(_))));
+                        running += usize::from(
+                            worker.dag_state.is_active()
+                                && !matches!(worker.alert, Some(TaskAlert::Failed(_))),
+                        );
+                    }
                 }
-            }
-            // One unit per ticket, one per accepted input and one for sign-off.
-            // If a rollback revokes two receipts, those units disappear too.
-            let mut units = workers.len() + 1;
-            for d in atlas.links.iter().filter(|d| d.to == i) {
-                units += 1;
-                progress += f32::from(d.accepted(atlas.orders));
-            }
-            progress = if merging { 1. } else { progress / units as f32 };
-            ProjectSummary {
-                mission: team.current_mission(),
-                staff: workers,
-                receiver: team.release_owner(),
-                lead: repair.map_or(lead, |r| r.worker),
-                review,
-                total: workers.len(),
-                completed,
-                running,
-                blocked,
-                progress,
-                worker_progress,
-                workers: states,
-                task: owner.task,
-                alert: owner.alert,
-                repair,
-                waiting_for,
-                merge: team.dag.convergence_hold_ms.saturating_sub(1) as f32
-                    / (MERGE_HOLD_MS - 1) as f32,
-                release: team.release_id(),
-                pulse: team.bus.core_flare,
-            }
-        });
+                // One unit per ticket, one per accepted input and one for sign-off.
+                // If a rollback revokes two receipts, those units disappear too.
+                let mut units = workers.len() + 1;
+                for d in atlas.links.iter().filter(|d| d.to == i) {
+                    units += 1;
+                    progress += f32::from(d.accepted(atlas.orders));
+                }
+                progress = if merging { 1. } else { progress / units as f32 };
+                ProjectSummary {
+                    mission: team.current_mission(),
+                    staff: workers,
+                    receiver: team.release_owner(),
+                    lead: repair.map_or(lead, |r| r.worker),
+                    review,
+                    total: workers.len(),
+                    completed,
+                    running,
+                    blocked,
+                    progress,
+                    worker_progress,
+                    workers: states,
+                    task: owner.task,
+                    alert: owner.alert,
+                    repair,
+                    waiting_for,
+                    merge: team.dag.convergence_hold_ms.saturating_sub(1) as f32
+                        / (MERGE_HOLD_MS - 1) as f32,
+                    release: team.release_id(),
+                    pulse: team.bus.core_flare,
+                }
+            })
+            .collect();
         let orgs = projects
             .iter()
             .enumerate()
@@ -209,7 +212,7 @@ impl<'a> AtlasSnapshot<'a> {
             active: atlas.active(),
             scene: atlas.scene,
             recovery,
-            shipped: atlas.shipped,
+            shipped: &atlas.shipped,
             round: atlas.round,
             completed_at: atlas.completed_at,
             links: atlas

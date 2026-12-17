@@ -1,5 +1,6 @@
 mod acceptance;
 pub mod atlas;
+pub mod demo;
 pub mod docs;
 pub mod lang;
 pub mod missions;
@@ -10,6 +11,7 @@ pub mod tasks;
 pub mod thoughts;
 
 pub use acceptance::Acceptance;
+pub use demo::Language;
 pub use docs::{ENGINEERING_DOCS, EngineeringDoc};
 pub use lang::CodeLang;
 pub use missions::{

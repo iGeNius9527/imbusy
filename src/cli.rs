@@ -14,9 +14,13 @@ use clap::Parser;
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Watch six simulated teams exchange files, recover from failures and ship a release in World Tree. Everything runs offline. Try --showcase -n 8 --seed 42 for a guided tour."
+    long_about = "Follow a simulated team from assignment to delivery. Try --scene software for a development board or --showcase --seed 42 to tour all five demos. Everything runs offline."
 )]
 pub struct CliArgs {
+    /// Language for the demo boards, task names and project descriptions.
+    #[arg(long, value_enum, ignore_case = true)]
+    pub lang: Option<crate::content::Language>,
+
     /// Set the initial number of simulated agents per project (1 to 24).
     #[arg(short = 'n', long = "agents")]
     pub agents: Option<usize>,
@@ -42,11 +46,11 @@ pub struct CliArgs {
     )]
     pub board: Option<String>,
 
-    /// Select a six-project scene (meridian, eclipse, festival, cutover, skyward, rush).
+    /// Choose a demo (simple, software, parallel, handoff or rush).
     #[arg(long)]
     pub scene: Option<String>,
 
-    /// Start at a handoff, fork, join, incident, rebuild, resync, rollback, replay, review, changes or release.
+    /// Start at a handoff, fork, join, incident, rebuild, replay, review, changes or release.
     #[arg(long)]
     pub cue: Option<String>,
 
@@ -62,7 +66,7 @@ pub struct CliArgs {
     #[arg(short = 't', long = "theme")]
     pub theme: Option<String>,
 
-    /// Initial project (e.g. `tidal-core`, `night-rail`, `nebula-db`).
+    /// Initial project (e.g. `order-service`, `order-hub`, `store-video`).
     #[arg(short = 'm', long = "mission")]
     pub mission: Option<String>,
 
@@ -114,7 +118,7 @@ pub struct CliArgs {
     #[arg(long = "height", default_value_t = 48)]
     pub height: u16,
 
-    /// List the catalog. Try --list --scene cutover or --list --mission zone-flip.
+    /// List the catalog. Try --list --scene handoff or --list --mission order-service.
     #[arg(long = "list")]
     pub list: bool,
 }

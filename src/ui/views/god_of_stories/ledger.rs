@@ -29,202 +29,190 @@ pub(super) fn draw(
     let a = s.assignment(n);
     let tint = ink(t, a, n);
     let gold = strong(StoryInk::c(palette.gold));
-    let mut lines: Vec<Line<'static>> = Vec::with_capacity(h + 10);
+    let l = s.lang;
+    let name = |i| l.actor(s.mission, i);
+    let mut lines = Vec::with_capacity(h + 10);
     let mut targets = Vec::new();
+    let rule = || {
+        Line::styled(
+            format!(" {}", "─".repeat(w.saturating_sub(2))),
+            fg(palette.rule),
+        )
+    };
     lines.push(Line::from(vec![
         Span::styled(" ◆ ", gold),
-        Span::styled(format!("{}  ", n.ticket_key), strong(t.fg_bright)),
-        Span::styled(format!(" {} ", a.status(n)), tag(t, tint)),
+        Span::styled(format!("{}  ", name(n.index)), strong(t.fg_bright)),
+        Span::styled(format!(" {} ", l.status(a, n)), tag(t, tint)),
     ]));
     lines.push(Line::styled(
-        format!("   {}  ·  {}", n.handle, a.task(n)),
+        format!("   {}", l.assignment(s.mission, n.index, a)),
         strong(t.fg_bright),
     ));
-    let detail = match a {
-        Assignment::Repair(r) => r.job.incident.failure,
-        Assignment::Check(j) => j.action(),
-        Assignment::Intake(d) => d.file,
-        Assignment::Build => n.alert.map_or(n.task.title, |alert| alert.detail()),
-    };
-    for text in crate::ui::team::wrap(detail, w.saturating_sub(4))
+    for text in crate::ui::team::wrap(crate::ui::team::description(s, n), w.saturating_sub(4))
         .into_iter()
         .take(3)
     {
         lines.push(Line::styled(format!("   {text}"), fg(t.fg)));
     }
-    if matches!(a, Assignment::Build) {
+    if matches!(a, Assignment::Build) && s.mission.id == "order-service" {
         lines.push(Line::styled(
             format!("   {}", n.active_file),
             fg(t.accent_secondary),
         ));
     }
-    let rule = || Line::styled(format!(" {}", "─".repeat(w - 2)), fg(palette.rule));
     lines.push(rule());
-    let person = |peer: &CollabNode<'_>, mark: &str| {
+    let person = |id: usize, mark: &str| {
         Line::from(vec![
             Span::styled(format!(" {mark} "), gold),
-            Span::styled(format!("{:02} ", peer.slot_id), fg(t.fg_muted)),
             Span::styled(
-                format!("{:<12} ", peer.handle),
-                strong(if peer.alert.is_some() {
+                format!("{}  ", name(id)),
+                strong(if s.nodes[id].alert.is_some() {
                     t.warn
                 } else {
                     t.accent_primary
                 }),
             ),
-            Span::styled(peer.task.short, fg(t.fg)),
+            Span::styled(l.task(s.mission, id), fg(t.fg)),
         ])
     };
-    if let Some(r) = s.repair_crew(n.index) {
-        lines.push(Line::styled(" REPAIR AND VERIFY", gold));
-        for (idx, task) in r
-            .crew
-            .into_iter()
-            .zip([r.job.incident.action, r.job.review()])
-        {
-            targets.push((lines.len(), idx));
-            lines.push(Line::styled(
-                format!(
-                    "   {}  {}",
-                    if idx == r.worker { "▸" } else { "·" },
-                    s.nodes[idx].handle
-                ),
-                strong(if idx == r.worker {
-                    t.accent_primary
-                } else {
-                    t.fg
-                }),
-            ));
-            lines.push(Line::styled(format!("      {task}"), fg(t.fg)));
-        }
-    } else if let Assignment::Intake(d) = a
-        && let Some(atlas) = s.atlas.as_ref()
-    {
-        lines.push(Line::styled(" WAITING FOR", gold));
-        let from = &atlas.projects[d.from];
+    if let Some(repair) = s.repair_crew(n.index) {
         lines.push(Line::styled(
             format!(
-                "   {}  {}",
-                from.mission.id,
-                from.handle(atlas.endpoints(d)[0].1)
+                " {}  ·  {}",
+                l.file(repair.delivery.file),
+                l.pick("Correction", "修正与复核")
             ),
+            gold,
+        ));
+        for (id, role) in repair
+            .crew
+            .into_iter()
+            .zip([l.pick("Fix", "修正"), l.pick("Verify", "复核")])
+        {
+            targets.push((lines.len(), AppAction::FocusPane(id)));
+            lines.push(Line::styled(
+                format!(
+                    "   {}  {role}  {}",
+                    if repair.worker == id { "▸" } else { " " },
+                    name(id)
+                ),
+                strong(t.fg_bright),
+            ));
+        }
+    } else if let Assignment::Intake(d) = a
+        && let Some(atlas) = &s.atlas
+    {
+        let (project, worker) = atlas.endpoints(d)[0];
+        let from = atlas.projects[project].mission;
+        lines.push(Line::styled(
+            format!(" {}", l.pick("Waiting for", "等待交接")),
+            gold,
+        ));
+        targets.push((lines.len(), AppAction::FocusAssignment { project, worker }));
+        lines.push(Line::styled(
+            format!("   {}  ·  {}", l.project(from), l.actor(from, worker)),
             strong(t.fg_bright),
         ));
         let (ready, required) = atlas.inputs(d.to);
         lines.push(Line::styled(
-            format!("   {ready}/{required} inputs accepted"),
+            format!("   {ready}/{required} {}", l.pick("received", "项已收到")),
             fg(t.fg),
         ));
     } else if let Some(check) = s.review.filter(|j| j.handoff().contains(&Some(n.index))) {
-        lines.push(Line::styled(" RELEASE REVIEW", gold));
-        for (i, key) in [(Some(check.author), "Author"), (check.reviewer, "Review")] {
-            let who = i.map_or("CI", |v| {
-                targets.push((lines.len(), v));
-                s.nodes[v].handle
-            });
-            lines.push(Line::styled(format!("   {key:<10} {who}"), fg(t.fg_bright)));
+        lines.push(Line::styled(format!(" {}", l.review(check.stage)), gold));
+        for (i, key) in [
+            (Some(check.author), l.pick("Author", "提交人")),
+            (check.reviewer, l.pick("Reviewer", "审核人")),
+        ] {
+            let who = i.map_or_else(
+                || l.pick("Auto check", "自动检查"),
+                |v| {
+                    targets.push((lines.len(), AppAction::FocusPane(v)));
+                    name(v)
+                },
+            );
+            lines.push(Line::styled(format!("   {key}  {who}"), fg(t.fg_bright)));
         }
-        let other = if check.action() == check.acceptance.condition {
-            check.acceptance.evidence
+        let other = if check.stage == crate::sim::ReviewStage::Changes {
+            l.rule(s.mission)
         } else {
-            check.acceptance.condition
+            l.proof(s.mission)
         };
         for text in crate::ui::team::wrap(other, w - 4) {
             lines.push(Line::styled(format!("   {text}"), fg(t.fg)));
         }
     } else {
         if let Some(p) = s.parent(n.index) {
-            lines.push(Line::styled(" INPUT FROM", gold));
-            targets.push((lines.len(), p.index));
-            lines.push(person(p, "←"));
-            if h >= 20 {
-                lines.push(Line::styled(
-                    format!("      {}", p.active_file),
-                    fg(t.fg_muted),
-                ));
-            }
+            lines.push(Line::styled(
+                format!(" {}", l.pick("Previous task", "前一步")),
+                gold,
+            ));
+            targets.push((lines.len(), AppAction::FocusPane(p.index)));
+            lines.push(person(p.index, "←"));
         }
         let children = s.downstream(n.index);
         let count = children.len();
         if count > 0 {
-            let released = matches!(n.lifecycle, NodeLifecycle::Completed { .. });
-            let label = if released { "SENT TO" } else { "UNLOCKS" };
-            lines.push(Line::styled(format!(" {label}  ·  {count}"), gold));
-            let cap = h.saturating_sub(lines.len() + 7).clamp(1, 10);
-            for child in children.iter().take(cap) {
-                targets.push((lines.len(), child.index));
-                lines.push(person(child, "→"));
+            let text = if matches!(n.lifecycle, NodeLifecycle::Completed { .. }) {
+                l.pick("Handed to", "已交给")
+            } else {
+                l.pick("Next tasks", "后续任务")
+            };
+            lines.push(Line::styled(format!(" {text}  ·  {count}"), gold));
+            let cap = h.saturating_sub(lines.len() + 6).clamp(1, 10);
+            for c in children.iter().take(cap) {
+                targets.push((lines.len(), AppAction::FocusPane(c.index)));
+                lines.push(person(c.index, "→"));
             }
             if count > cap {
+                targets.push((lines.len(), AppAction::FocusPane(children[cap].index)));
                 lines.push(Line::styled(
-                    format!("   +{} more in the tree", count - cap),
+                    format!("   +{} {}", count - cap, l.pick("more tasks", "项后续任务")),
                     fg(t.fg_muted),
                 ));
             }
         } else if h >= 17 {
-            lines.push(Line::styled(" ACCEPTANCE", gold));
-            for text in crate::ui::team::wrap(s.mission.acceptance().condition, w - 4) {
+            lines.push(Line::styled(
+                format!(" {}", l.pick("Acceptance", "验收标准")),
+                gold,
+            ));
+            for text in crate::ui::team::wrap(l.rule(s.mission), w - 4) {
                 lines.push(Line::styled(format!("   {text}"), fg(t.fg)));
             }
         }
     }
     lines.push(rule());
-    lines.push(Line::styled(" ACTIVITY LOG", gold));
+    lines.push(Line::styled(
+        format!(" {}", l.pick("Activity", "最近动态")),
+        gold,
+    ));
     for beat in s.beats.iter().rev() {
         if lines.len() >= h {
             break;
         }
-        let (icon, color, text) = match beat.kind {
-            StoryBeatKind::StoryBegins => {
-                ("◆", t.fg_muted, format!("Sprint {} opened", beat.count))
-            }
-            StoryBeatKind::ChapterSealed => (
-                "✓",
-                t.ok,
-                format!(
-                    "{} → {} {}",
-                    beat.actor_handle,
-                    beat.count,
-                    if beat.count == 1 { "task" } else { "tasks" }
-                ),
-            ),
-            StoryBeatKind::NexusEvent => ("!", t.err, format!("FAILED  {}", beat.actor_handle)),
-            StoryBeatKind::CheckRetry => ("↻", t.warn, format!("RETRY  {}", beat.actor_handle)),
-            StoryBeatKind::CheckPassed => ("✓", t.ok, format!("PASSED  {}", beat.actor_handle)),
-            StoryBeatKind::Review(stage) => (
-                "◆",
-                t.accent_secondary,
-                format!("{} v{}  {}", stage.label(), beat.count, beat.actor_handle),
-            ),
-            StoryBeatKind::MainlineWeave => ("✓", t.ok, format!("v{} → main", beat.actor_slot)),
-        };
-        if let Some(peer) = s.nodes.iter().find(|peer| peer.handle == beat.actor_handle) {
-            targets.push((lines.len(), peer.index));
+        let (line, target) = crate::ui::team::activity(s, beat, t);
+        if let Some(action) = target {
+            targets.push((lines.len(), action));
         }
-        lines.push(Line::from(vec![
-            Span::styled(format!(" {}  ", beat.clock_hms), fg(t.fg_muted)),
-            Span::styled(format!("{icon} "), strong(color)),
-            Span::styled(text, fg(t.fg_bright)),
-        ]));
-        let text = if beat.kind == StoryBeatKind::NexusEvent {
-            t.err
-        } else {
-            t.fg_muted
-        };
-        let cap = if h >= 25 { 2 } else { 1 };
-        for detail in crate::ui::team::wrap(&beat.detail, w - 5)
-            .into_iter()
-            .take(cap)
+        lines.push(line);
+        if let Some(AppAction::FocusPane(id)) = target
+            && h >= 22
         {
-            lines.push(Line::styled(format!("    {detail}"), fg(text)));
+            let text = match beat.kind {
+                StoryBeatKind::Review(crate::sim::ReviewStage::Changes) => l.proof(s.mission),
+                StoryBeatKind::Review(_) => l.rule(s.mission),
+                _ => l.task(s.mission, id),
+            };
+            targets.push((lines.len(), AppAction::FocusPane(id)));
+            lines.push(Line::styled(format!("    {text}"), fg(t.fg_muted)));
         }
     }
     for (i, line) in lines.into_iter().take(h).enumerate() {
         frame.render_widget(fit(line, w), row(r, i as u16));
     }
     if let Some(hits) = hits {
-        for (y, peer) in targets.into_iter().filter(|(y, _)| *y < h) {
-            hits.register(row(r, y as u16), AppAction::FocusPane(peer));
+        for (y, target) in targets.into_iter().filter(|(y, _)| *y < h) {
+            hits.register(row(r, y as u16), target);
         }
     }
 }

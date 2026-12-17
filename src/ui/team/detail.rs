@@ -1,9 +1,6 @@
-//! The same selection follows an agent from a task leaf to a board card.
+//! The selected person, their live work and the actual next handoff.
 use super::*;
-use crate::{
-    collab::{NodeLifecycle, world::WorldTree},
-    sim::atlas::DeliveryState,
-};
+use crate::{collab::world::WorldTree, sim::atlas::Delivery};
 
 pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
     if area.is_empty() {
@@ -11,6 +8,7 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
     }
     let t = ctx.theme;
     let s = ctx.snapshot;
+    let l = s.lang;
     let n = &s.nodes[ctx.focused];
     let a = s.assignment(n);
     let tint = ink(t, a, n);
@@ -18,38 +16,40 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
     fill(frame, first, t.header_bg);
     hits.register(first, AppAction::ToggleZoom);
     let mut line = Bar::new(first, hits);
-    if area.width >= 103 && !ctx.stealth {
-        line.text(
-            if ctx.following { " FOLLOW " } else { " PIN " },
-            tag(t, t.accent_primary),
-        );
+    if !ctx.stealth && area.width >= 64 {
+        let mode = if ctx.following {
+            l.pick("Follow", "跟随")
+        } else {
+            l.pick("Pinned", "固定")
+        };
+        line.text(format!(" {mode} "), tag(t, t.accent_primary));
     }
     line.text(
-        format!("  {:02}  {}  ", n.slot_id, n.handle),
+        format!("  {}  ", l.actor(s.mission, n.index)),
         strong(t.fg_bright),
     );
-    line.text(format!("{}  ", n.ticket_key), fg(t.fg_muted));
-    line.text(format!(" {} ", a.status(n)), tag(t, tint));
-    let action = match a {
-        Assignment::Build => n.task.fitting(line.left().saturating_sub(2)),
-        Assignment::Repair(r) => r.delivery.file,
-        Assignment::Check(j) => {
-            if j.stage == ReviewStage::Changes {
-                "Add evidence for recheck"
-            } else {
-                "Review release evidence"
-            }
-        }
-        Assignment::Intake(d) => d.file,
+    line.text(format!(" {} ", l.status(a, n)), tag(t, tint));
+    let active = matches!(a.lane(n), FlowLane::InProgress | FlowLane::VerifyingHandoff);
+    let desc = super::description(s, n);
+    let job = if area.height < 6 && line.left() >= display_width(desc) + if active { 10 } else { 2 }
+    {
+        desc
+    } else {
+        l.assignment(s.mission, n.index, a)
     };
-    line.text(format!("  {action}"), strong(t.fg_bright));
-    if line.left() >= 19 && matches!(a.lane(n), FlowLane::InProgress | FlowLane::VerifyingHandoff) {
-        let value = a.percent(n).min(100);
-        let k = (value / 10) as usize;
-        line.text(" ".repeat(line.left() - 17), fg(t.fg));
-        line.text("━".repeat(k), strong(tint));
-        line.text("─".repeat(10 - k), fg(t.border_muted));
-        line.text(format!(" {value:>3}%"), strong(tint));
+    line.text(format!("  {job}"), strong(t.fg_bright));
+    if active && line.left() >= 7 {
+        let pct = a.percent(n).min(100);
+        let len = line.left().saturating_sub(9).min(15);
+        let done = len * pct as usize / 100;
+        line.text(" ".repeat(line.left().saturating_sub(len + 6)), fg(t.fg));
+        line.text("━".repeat(done), strong(tint));
+        line.text("─".repeat(len - done), fg(t.border_muted));
+        line.text(format!(" {pct:>3}%"), strong(tint));
+    } else if area.height >= 6 && line.left() >= 22 && !ctx.stealth {
+        let label = l.pick("Enter  View report  ", "Enter  查看详情  ");
+        line.text(" ".repeat(line.left() - display_width(label)), fg(t.fg));
+        line.text(label, fg(t.fg_muted));
     }
     line.paint(frame);
     if area.height >= 6 {
@@ -63,15 +63,18 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
         let r = row(area, 1);
         fill(frame, r, t.panel_bg);
         let mut line = Bar::new(r, hits);
-        if let Some(r) = s.repair_crew(n.index) {
-            line.text("  REPAIR   ", strong(t.warn));
-            for (i, id) in r.crew.into_iter().enumerate() {
+        if let Some(repair) = s.repair_crew(n.index) {
+            line.text(
+                format!("  {}   ", l.file(repair.delivery.file)),
+                strong(t.warn),
+            );
+            for (i, id) in repair.crew.into_iter().enumerate() {
                 if i == 1 {
                     line.text(" → ", fg(t.fg_muted));
                 }
                 line.link(
-                    s.nodes[id].handle,
-                    strong(if r.worker == id {
+                    l.actor(s.mission, id),
+                    strong(if repair.worker == id {
                         t.accent_primary
                     } else {
                         t.fg_bright
@@ -79,32 +82,16 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
                     AppAction::FocusPane(id),
                 );
             }
-            let next = if r.job.verifying() {
-                if r.job.resend() {
-                    "Resend the same revision"
-                } else {
-                    "Accept the corrected input"
-                }
-            } else {
-                r.job.review()
-            };
-            line.text(format!("   next · {next}"), fg(t.fg));
-        } else if matches!(a, Assignment::Intake(_)) {
-            if area.height >= 3 {
-                line.text("  HOLD     ", strong(t.warn));
-                line.text(&s.headline, fg(t.fg_bright));
-            } else {
-                exchange(&mut line, s, t);
-            }
+            line.text(format!("  ·  {}", l.issue(repair.delivery.file)), fg(t.fg));
+        } else if let Assignment::Intake(d) = a {
+            route(&mut line, s, d, t);
         } else if let Some(j) = s.review.filter(|j| j.handoff().contains(&Some(n.index))) {
-            line.text("  CHECK    ", strong(t.accent_secondary));
+            line.text(
+                format!("  {}   ", l.review(j.stage)),
+                strong(t.accent_secondary),
+            );
             release::reviewers(&mut line, s, j, t);
-            let desc = if j.stage == ReviewStage::Changes {
-                j.acceptance.condition
-            } else {
-                j.acceptance.evidence
-            };
-            line.text(format!("   ·   {desc}"), fg(t.fg));
+            line.text(format!("   ·   {}", l.proof(s.mission)), fg(t.fg));
         } else {
             trace(&mut line, s, n, t);
         }
@@ -114,11 +101,25 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
         let r = row(area, area.height - 1);
         fill(frame, r, t.panel_bg);
         let mut line = Bar::new(r, hits);
-        if !exchange(&mut line, s, t) {
-            line.text("  ACCEPT   ", strong(t.ok));
-            line.text(s.mission.acceptance().condition, fg(t.fg_bright));
-            if display_width(n.active_file) + 11 <= line.left() {
-                line.text(format!("    FILE  {}", n.active_file), fg(t.fg_muted));
+        let delivery = s
+            .atlas
+            .as_ref()
+            .and_then(|a| WorldTree::project(a).spotlight.map(|i| a.links[i]));
+        if let Some(d) =
+            delivery.filter(|_| area.height >= 6 || !matches!(a, Assignment::Intake(_)))
+        {
+            route(&mut line, s, d, t);
+        } else {
+            line.text(
+                format!("  {}   ", l.pick("Acceptance", "验收标准")),
+                strong(t.ok),
+            );
+            line.text(l.rule(s.mission), fg(t.fg_bright));
+            if s.mission.id == "order-service" && display_width(n.active_file) + 12 <= line.left() {
+                line.text(
+                    format!("    {}  {}", l.pick("File", "文件"), n.active_file),
+                    fg(t.fg_muted),
+                );
             }
         }
         line.paint(frame);
@@ -126,90 +127,72 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
 }
 
 fn trace(bar: &mut Bar<'_>, s: &CollabSnapshot<'_>, n: &CollabNode<'_>, t: &ThemePalette) {
-    let wide = bar.r.width >= 108;
-    let names = |node: &CollabNode<'_>| {
-        if wide {
-            format!("{} {}", node.handle, node.short_file)
+    let l = s.lang;
+    let name = |i| l.actor(s.mission, i);
+    bar.text(
+        format!("  {}  ", l.pick("Handoff", "任务交接")),
+        strong(t.accent_secondary),
+    );
+    let prev = s.parent(n.index);
+    let children = s.downstream(n.index);
+    let long = children.len() <= 2 && bar.r.width >= 96;
+    let label = |i| {
+        if long {
+            format!("{} · {}", name(i), l.task(s.mission, i))
         } else {
-            node.handle.to_owned()
+            name(i).to_owned()
         }
     };
-    bar.text("  PATH     ", strong(t.accent_primary));
-    if let Some(p) = s.parent(n.index) {
-        bar.link(names(p), fg(t.fg), AppAction::FocusPane(p.index));
+    if let Some(p) = prev {
+        bar.link(label(p.index), fg(t.fg), AppAction::FocusPane(p.index));
+        bar.text(" → ", fg(t.fg_muted));
     } else {
-        bar.text("brief", fg(t.fg_muted));
+        bar.text(l.pick("Start → ", "开始 → "), fg(t.fg_muted));
     }
+    bar.link(
+        label(n.index),
+        strong(t.accent_primary),
+        AppAction::FocusPane(n.index),
+    );
     bar.text(" → ", fg(t.fg_muted));
-    bar.link(n.handle, strong(t.accent_primary), AppAction::ToggleZoom);
-    if wide || bar.left() > display_width(n.short_file) + 23 {
-        bar.text(format!(" {}", n.short_file), fg(t.fg_bright));
-    }
-    bar.text(" → ", fg(t.fg_muted));
-    let children = s.downstream(n.index);
     if children.is_empty() {
-        let label = if s.converging_to_main {
-            "main ✓"
-        } else if s.receiving().is_some() {
-            "release on hold"
-        } else {
-            "release check"
-        };
-        bar.text(label, fg(t.fg_muted));
-    } else {
-        for (i, next) in children.iter().enumerate() {
-            if i > 0 && (i >= 3 || bar.left() < display_width(next.handle) + 8) {
-                bar.text(
-                    format!(" +{}", children.len() - i),
-                    strong(t.accent_primary),
-                );
-                break;
-            }
-            if i > 0 {
-                bar.text(" · ", fg(t.fg_muted));
-            }
-            bar.link(
-                next.handle,
-                strong(if next.alert.is_some() { t.warn } else { t.fg }),
-                AppAction::FocusPane(next.index),
-            );
-        }
+        bar.text(l.pick("Review", "审核"), fg(t.fg));
     }
-    if let NodeLifecycle::Blocked { blocker_handle, .. } = n.lifecycle {
-        let msg = format!("    waiting for {blocker_handle}");
-        if msg.len() < bar.left() {
-            bar.text(msg, fg(t.warn));
+    for (i, c) in children.iter().enumerate() {
+        let text = label(c.index);
+        if bar.left() < display_width(&text) + 6 {
+            bar.link(
+                format!(" +{}", children.len() - i),
+                fg(t.fg_muted),
+                AppAction::FocusPane(c.index),
+            );
+            break;
         }
+        bar.link(
+            format!("{text}  "),
+            fg(t.fg_bright),
+            AppAction::FocusPane(c.index),
+        );
     }
 }
 
-/// Trace the same real receipt the World Tree would highlight.
-fn exchange(bar: &mut Bar<'_>, s: &CollabSnapshot<'_>, t: &ThemePalette) -> bool {
-    let Some(a) = s.atlas.as_ref() else {
-        return false;
+pub(super) fn route(bar: &mut Bar<'_>, s: &CollabSnapshot<'_>, d: Delivery, t: &ThemePalette) {
+    let Some(a) = &s.atlas else {
+        return;
     };
-    let tree = WorldTree::project(a);
-    let Some(i) = tree.spotlight else {
-        return false;
-    };
-    let d = a.links[i];
-    let wide = bar.r.width >= 103;
+    let l = s.lang;
     let [sender, receiver] = a.endpoints(d);
-    bar.text("  FILE     ", strong(t.accent_secondary));
+    let (label, tint) = crate::ui::views::world::route_status(l, d, a, t);
+    let wide = bar.left() >= 59;
     let link = |bar: &mut Bar<'_>, (project, worker): (usize, usize)| {
         let p = &a.projects[project];
-        let name = if wide {
-            format!(
-                "{}/{} {}",
-                p.mission.company,
-                p.mission.id,
-                p.handle(worker)
-            )
+        let text = if wide {
+            format!("{} · {}", l.project(p.mission), l.actor(p.mission, worker))
         } else {
-            p.mission.id.clone()
+            l.project(p.mission).to_owned()
         };
         bar.link(
-            name,
+            text,
             strong(if project == a.active {
                 t.accent_primary
             } else {
@@ -218,22 +201,23 @@ fn exchange(bar: &mut Bar<'_>, s: &CollabSnapshot<'_>, t: &ThemePalette) -> bool
             AppAction::FocusAssignment { project, worker },
         );
     };
+    bar.text("  ", fg(t.fg));
     link(bar, sender);
-    let revision = d
-        .revision
-        .filter(|_| d.state != DeliveryState::Waiting)
-        .map_or(String::new(), |v| format!(" v{v}"));
-    bar.text(format!(" → {}{revision} → ", d.file), fg(t.fg));
+    bar.text(format!(" → {} → ", l.file(d.file)), fg(t.fg));
     link(bar, receiver);
-    let (label, ink) = crate::ui::views::world::delivery_label(d, a, t, bar.r.width < 88);
-    if label.len() + 3 < bar.left() {
-        bar.text(format!("   {label}"), strong(ink));
+    if display_width(&label) + 3 < bar.left() {
+        bar.text(format!("   {label}"), strong(tint));
     }
     if let Some(m) = a.orders.and_then(|b| b.manifest(d)) {
-        let text = format!("   {} rows / {} expected", m.records, m.expected);
-        if text.len() <= bar.left() {
+        let text = format!(
+            "   {} {}  /  {} {}",
+            l.pick("Received", "收到"),
+            m.records,
+            l.pick("expected", "应有"),
+            m.expected
+        );
+        if display_width(&text) <= bar.left() {
             bar.text(text, fg(if m.matches() { t.ok } else { t.warn }));
         }
     }
-    true
 }

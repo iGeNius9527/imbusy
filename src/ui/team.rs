@@ -5,7 +5,7 @@ mod handoff;
 mod release;
 
 pub(crate) use detail::focus;
-pub(crate) use release::{review_report, status};
+pub(crate) use release::{header, review_report, status};
 
 use crate::{
     action::{AppAction, UiHitMap},
@@ -139,20 +139,14 @@ pub(crate) fn projects(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hit
                     strong(color).bg(bg)
                 },
             ),
-            Span::styled(p.mission.id.clone(), style),
+            Span::styled(ctx.snapshot.lang.project(p.mission).to_owned(), style),
         ]);
-        let extra = if width >= 21 {
-            match p.phase() {
-                ProjectPhase::Review => " review".into(),
-                ProjectPhase::Fix => " fix".into(),
-                ProjectPhase::Waiting => " hold".into(),
-                ProjectPhase::Shipped => " main".into(),
-                _ => format!(" {}%", (100. * p.progress).round()),
-            }
+        let extra = if width >= 21 && p.phase() != ProjectPhase::Working {
+            format!(" {}", ctx.snapshot.lang.phase(p.phase()))
         } else {
             format!(" {}%", (100. * p.progress).round())
         };
-        if tab.width() + extra.len() < width as usize {
+        if tab.width() + display_width(&extra) < width as usize {
             tab.push_span(Span::styled(
                 extra,
                 if selected { style } else { fg(color).bg(bg) },
@@ -165,89 +159,145 @@ pub(crate) fn projects(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hit
 }
 
 pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
+    use crate::action::SwitcherTab;
     let t = ctx.theme;
+    let l = ctx.snapshot.lang;
     fill(frame, r, t.footer_bg);
     if ctx.stealth {
         frame.render_widget(
             fit(
-                Line::styled(format!("  {}", ctx.snapshot.headline), fg(t.fg_muted)),
+                Line::styled(
+                    format!("  {}", l.goal(ctx.snapshot.mission)),
+                    fg(t.fg_muted),
+                ),
                 r.width as usize,
             ),
             r,
         );
         return;
     }
+    let world = ctx.collab_view.id() == "world";
+    let board = ctx.collab_view.id() == "kanban";
     let view =
-        |key| AppAction::QuickToggleCollabView(collab_view_by_quick_key(key).unwrap_or_default());
-    let kanban = ctx.collab_view.id() == "kanban";
-    let mut bar = Bar::new(r, hits);
-    let gap = match r.width {
-        151.. => "   ",
-        132.. => "  ",
-        _ => " ",
-    };
-    let keys = [
-        (
+        |ch| AppAction::QuickToggleCollabView(collab_view_by_quick_key(ch).unwrap_or_default());
+    let trace = !world
+        || ctx
+            .snapshot
+            .atlas
+            .as_ref()
+            .is_some_and(|a| !a.links.is_empty());
+    let step = AppAction::CycleFocus { reverse: false };
+    let mut keys = Vec::new();
+    if board || world {
+        keys.push((
             "←→",
-            "lane",
+            if world {
+                l.pick("project", "项目")
+            } else {
+                l.pick("column", "换列")
+            },
             AppAction::MoveFocusSpatial(NavDirection::Right),
-            102,
-        ),
-        (
-            "↑↓",
-            "move",
-            AppAction::MoveFocusSpatial(NavDirection::Down),
-            117,
-        ),
-        if kanban {
-            ("Tab", "card", AppAction::CycleFocus { reverse: false }, 56)
+            2,
+        ));
+    }
+    keys.push((
+        "↑↓",
+        if board {
+            l.pick("card", "卡片")
         } else {
-            ("↑↓", "agent", AppAction::CycleFocus { reverse: false }, 56)
+            l.pick("agent", "选人")
         },
-        (
+        AppAction::MoveFocusSpatial(NavDirection::Down),
+        3,
+    ));
+    if board {
+        keys.push(("Tab", l.pick("next", "下一个"), step, 8));
+    }
+    if trace {
+        keys.push((
             "<>",
-            "trace",
+            l.pick("trace", "交接"),
             AppAction::TraceHandoff { upstream: false },
-            44,
+            5,
+        ));
+    }
+    keys.extend([
+        ("Enter", l.pick("report", "详情"), AppAction::ToggleZoom, 0),
+        ("!", l.pick("find", "查找"), AppAction::OpenInbox, 4),
+        (
+            "End",
+            l.pick("follow", "跟随"),
+            AppAction::SnapPaneToLiveTail,
+            8,
         ),
-        ("Enter", "report", AppAction::ToggleZoom, 20),
-        ("!", "inbox", AppAction::OpenInbox, 29),
-        ("End", "follow", AppAction::SnapPaneToLiveTail, 89),
-        ("u", "world", view('u'), 56),
-        if kanban {
-            ("y", "tree", view('y'), 72)
+        (
+            "e",
+            l.pick("demos", "示例"),
+            AppAction::OpenSwitcher(Some(SwitcherTab::Scenes)),
+            1,
+        ),
+    ]);
+    if !world {
+        keys.push(("u", l.pick("world", "世界树"), view('u'), 4));
+    }
+    if board || world {
+        keys.push(("y", l.pick("tree", "任务树"), view('y'), 6));
+    }
+    if !board {
+        keys.push(("w", l.pick("board", "看板"), view('w'), 3));
+    }
+    keys.push((
+        "x",
+        if ctx.showcasing {
+            l.pick("stop", "停止")
         } else {
-            ("w", "board", view('w'), 72)
+            l.pick("auto", "轮播")
         },
+        AppAction::ToggleShowcase,
+        7,
+    ));
+    if world {
+        keys.push((".", l.pick("event", "事件"), AppAction::NextCue, 7));
+    }
+    keys.extend([
         (
             "Space",
-            if ctx.paused { "play" } else { "pause" },
+            if ctx.paused {
+                l.pick("play", "继续")
+            } else {
+                l.pick("pause", "暂停")
+            },
             AppAction::TogglePause,
-            82,
+            6,
         ),
-        ("s", "menu", AppAction::OpenSwitcher(None), 110),
-        ("?", "help", AppAction::ToggleHelp, 36),
-        ("q", "quit", AppAction::Quit, 55),
-    ];
+        ("I", l.pick("中文", "EN"), AppAction::ToggleLanguage, 2),
+        ("?", l.pick("help", "帮助"), AppAction::ToggleHelp, 0),
+        ("q", l.pick("quit", "退出"), AppAction::Quit, 1),
+    ]);
+    let width = |k: &str, v: &str| display_width(k) + display_width(v) + 1;
+    let budget = r.width as usize;
+    let mut needed: usize = keys.iter().map(|(k, v, _, _)| width(k, v) + 1).sum();
+    while needed > budget && !keys.is_empty() {
+        let idx = keys.iter().enumerate().max_by_key(|(_, k)| k.3).unwrap().0;
+        let (k, v, _, _) = keys.remove(idx);
+        needed -= width(k, v) + 1;
+    }
+    let extra = budget.saturating_sub(needed) / keys.len().max(1);
+    let gap = " ".repeat(1 + extra.min(2));
+    let mut bar = Bar::new(r, hits);
     bar.text(" ", fg(t.fg));
-    for (key, label, action, min) in keys {
-        if !kanban && matches!(action, AppAction::MoveFocusSpatial(_)) {
-            continue;
-        }
-        if r.width < min || display_width(key) + label.len() + 1 > bar.left() {
-            continue;
-        }
-        if let Some(reverse) = match key {
+    for (key, label, action, _) in keys {
+        let back = match key {
             "←→" => Some(AppAction::MoveFocusSpatial(NavDirection::Left)),
-            "↑↓" if kanban => Some(AppAction::MoveFocusSpatial(NavDirection::Up)),
-            "↑↓" => Some(AppAction::CycleFocus { reverse: true }),
+            "↑↓" => Some(AppAction::MoveFocusSpatial(NavDirection::Up)),
             "<>" => Some(AppAction::TraceHandoff { upstream: true }),
             _ => None,
-        } {
+        };
+        if let Some(prev) = back {
             bar.link(
                 key.chars().next().unwrap().to_string(),
                 strong(t.accent_primary),
-                reverse,
+                prev,
             );
             bar.link(
                 key.chars().last().unwrap().to_string(),
@@ -259,15 +309,8 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
         }
         bar.link(format!(" {label}"), fg(t.fg), action);
         if gap.len() <= bar.left() {
-            bar.text(gap, fg(t.fg));
+            bar.text(gap.clone(), fg(t.fg));
         }
-    }
-    if let Some(toast) = ctx.toast
-        && bar.left() > toast.value.len() + 4
-    {
-        let pad = bar.left() - display_width(&toast.value) - 2;
-        bar.text(" ".repeat(pad), fg(t.fg_muted));
-        bar.text(toast.value.clone(), strong(t.accent_secondary));
     }
     bar.paint(frame);
 }
@@ -283,10 +326,67 @@ pub(crate) fn wrap(text: &str, w: usize) -> Vec<String> {
                 buf.push(' ');
             }
         }
-        buf.push_str(word);
+        // CJK sentences and filenames may have no spaces at all.
+        for ch in word.chars() {
+            let size = unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
+            if !buf.is_empty() && display_width(&buf) + size > w {
+                lines.push(std::mem::take(&mut buf));
+            }
+            buf.push(ch);
+        }
     }
     if !buf.is_empty() {
         lines.push(buf);
     }
     lines
+}
+
+pub(crate) fn description(s: &CollabSnapshot<'_>, n: &CollabNode<'_>) -> &'static str {
+    let l = s.lang;
+    match s.assignment(n) {
+        Assignment::Repair(r) => l.issue(r.delivery.file),
+        Assignment::Check(j) if j.stage == ReviewStage::Changes => l.proof(s.mission),
+        Assignment::Check(_) => l.rule(s.mission),
+        Assignment::Intake(d) => l.file(d.file),
+        Assignment::Build => match n.alert {
+            Some(
+                crate::sim::TaskAlert::Failed(detail) | crate::sim::TaskAlert::Retrying(detail),
+            ) => l.problem(detail),
+            _ => l.explanation(s.mission, n.index),
+        },
+    }
+}
+
+pub(crate) fn activity(
+    s: &CollabSnapshot<'_>,
+    beat: &crate::sim::StoryBeat,
+    t: &ThemePalette,
+) -> (Line<'static>, Option<AppAction>) {
+    use crate::sim::StoryBeatKind::*;
+    let l = s.lang;
+    let (event, color) = match beat.kind {
+        StoryBegins => (l.pick("Started", "开始"), t.fg_muted),
+        ChapterSealed => (l.pick("Handed off", "交接"), t.ok),
+        NexusEvent => (l.pick("Failed", "未通过"), t.err),
+        CheckRetry => (l.pick("Retry", "重试"), t.warn),
+        CheckPassed => (l.pick("Passed", "已通过"), t.ok),
+        Review(stage) => (l.review(stage), t.accent_secondary),
+        MainlineWeave => (l.pick("Delivered", "已交付"), t.ok),
+    };
+    let clock = beat
+        .clock_hms
+        .strip_prefix("00:")
+        .unwrap_or(&beat.clock_hms);
+    let mut line = Line::from(vec![
+        Span::styled(format!(" {clock}  "), fg(t.fg_muted)),
+        Span::styled(event, strong(color)),
+    ]);
+    let actor = s.nodes.iter().find(|n| n.handle == beat.actor_handle);
+    if let Some(n) = actor {
+        line.push_span(Span::styled(
+            format!("  {}", l.actor(s.mission, n.index)),
+            fg(t.fg_bright),
+        ));
+    }
+    (line, actor.map(|n| AppAction::FocusPane(n.index)))
 }

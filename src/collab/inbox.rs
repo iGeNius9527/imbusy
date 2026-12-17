@@ -1,6 +1,7 @@
 //! A small point-in-time work index, built only while the inbox is open.
 //! Index business terms and handoff endpoints, never the full transcripts.
 use super::{CollabSnapshot, atlas::AtlasSnapshot, work::Assignment};
+use crate::content::Language;
 use crate::sim::{ReviewStage, Simulation, TaskAlert, atlas::Atlas};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -20,6 +21,8 @@ pub struct Entry {
     pub project: usize,
     pub worker: usize,
     pub repo: String,
+    pub title: String,
+    pub person: &'static str,
     pub company: String,
     pub key: String,
     pub handle: &'static str,
@@ -33,6 +36,7 @@ pub struct Entry {
 
 #[derive(Default)]
 pub struct Inbox {
+    pub lang: Language,
     pub query: String,
     pub cursor: usize,
     pub attention: usize,
@@ -42,7 +46,14 @@ pub struct Inbox {
 
 impl Inbox {
     pub fn capture(foreground: &Simulation, atlas: Option<&Atlas>) -> Self {
-        let mut inbox = Self::default();
+        Self::localized(foreground, atlas, Language::En)
+    }
+
+    pub fn localized(foreground: &Simulation, atlas: Option<&Atlas>, lang: Language) -> Self {
+        let mut inbox = Self {
+            lang,
+            ..Self::default()
+        };
         let portfolio = atlas.map(|a| AtlasSnapshot::capture(a, foreground));
         if let Some(a) = atlas {
             for (i, team) in a.teams(foreground).into_iter().enumerate() {
@@ -67,9 +78,12 @@ impl Inbox {
         let snap = CollabSnapshot::capture(team, 0);
         let summary = atlas.map(|a| &a.projects[project]);
         let m = snap.mission;
+        let l = self.lang;
+        let langs = [Language::En, Language::Zh];
         for node in &snap.nodes {
             let worker = node.index;
-            let mut files = vec![node.short_file.to_owned()];
+            let mut terms = vec![node.short_file.to_owned()];
+            let mut files = Vec::new();
             if let Some(atlas) = atlas {
                 for d in &atlas.links {
                     for endpoint in atlas.endpoints(*d) {
@@ -79,49 +93,110 @@ impl Inbox {
                             } else {
                                 (d.from, "←")
                             };
-                            let peer = &atlas.projects[other].mission.id;
-                            files.push(format!("{arrow} {} · {peer}", d.file));
+                            let peer = atlas.projects[other].mission;
+                            terms.push(format!("{} {}", d.file, peer.id));
+                            for language in langs {
+                                terms.push(format!(
+                                    "{} {}",
+                                    language.file(d.file),
+                                    language.project(peer)
+                                ));
+                            }
+                            files.push(format!("{arrow} {} · {}", l.file(d.file), l.project(peer)));
                         }
                     }
                 }
             }
             let assignment = Assignment::for_worker(summary, snap.review, worker);
-            let task = assignment.task(node);
-            let status = assignment.status(node);
+            for language in langs {
+                terms.push(format!(
+                    "{} {} {} {} {} {} {} {}",
+                    language.company(&m.company),
+                    language.project(m),
+                    language.actor(m, worker),
+                    language.task(m, worker),
+                    language.explanation(m, worker),
+                    language.status(assignment, node),
+                    language.assignment(m, worker, assignment),
+                    language.stage(m, node.stage)
+                ));
+            }
+            let task = l.assignment(m, worker, assignment);
+            let status = l.status(assignment, node);
             let (priority, detail) = if let Assignment::Repair(r) = assignment {
-                (
-                    Priority::Repair,
-                    format!("{} · {}", r.job.incident.failure, r.job.task()),
-                )
+                (Priority::Repair, {
+                    terms.push(format!(
+                        "{} {} {}",
+                        r.delivery.file,
+                        r.job.incident.failure,
+                        r.job.task()
+                    ));
+                    l.issue(r.delivery.file).to_owned()
+                })
             } else if let Assignment::Check(job) = assignment {
                 let priority = if job.stage == ReviewStage::Changes {
                     Priority::Changes
                 } else {
                     Priority::Review
                 };
-                (priority, job.action().to_owned())
+                (
+                    priority,
+                    if job.stage == ReviewStage::Changes {
+                        l.proof(m)
+                    } else {
+                        l.rule(m)
+                    }
+                    .to_owned(),
+                )
             } else if let Assignment::Intake(link) = assignment {
-                (Priority::Hold, format!("Merge waits for {}", link.file))
+                (
+                    Priority::Hold,
+                    format!("{} {}", l.pick("Waiting for", "等待"), l.file(link.file)),
+                )
             } else if let Some(alert) = node.alert {
                 if let TaskAlert::Blocked(cause) = alert {
-                    (Priority::Blocked, format!("Blocked by {cause}"))
+                    let owner = snap
+                        .nodes
+                        .iter()
+                        .find(|n| n.task.short == cause)
+                        .map_or(cause, |c| l.actor(m, c.index));
+                    (
+                        Priority::Blocked,
+                        format!("{} {owner}", l.pick("Blocked by", "等待")),
+                    )
                 } else {
-                    (Priority::Failed, alert.detail().to_owned())
+                    (Priority::Failed, l.problem(alert.detail()).to_owned())
                 }
             } else if team.workers[worker].dag_state.is_waiting() {
-                let parent = snap.parent(worker).map_or("upstream", |n| n.handle);
+                let parent = snap
+                    .parent(worker)
+                    .map_or(l.pick("previous task", "上一步"), |n| {
+                        l.actor(m, n.index)
+                    });
                 (
                     Priority::Queued,
-                    format!("Waiting for {parent} · {}", node.task.title),
+                    format!(
+                        "{} {parent} · {}",
+                        l.pick("Waiting for", "等待"),
+                        l.explanation(m, worker)
+                    ),
                 )
             } else if team.workers[worker].dag_state.is_done() {
-                (Priority::Done, node.task.title.to_owned())
+                (Priority::Done, l.explanation(m, worker).to_owned())
             } else {
-                (Priority::Active, node.task.title.to_owned())
+                (Priority::Active, l.explanation(m, worker).to_owned())
             };
+            if files.is_empty() {
+                files.push(format!(
+                    "{}  ·  {}",
+                    l.pick("Acceptance", "验收标准"),
+                    l.rule(m)
+                ));
+            }
             let files = files.join("   ");
+            let terms = terms.join(" ");
             let text = format!(
-                "{} {} {} {} {} {} {} {} {} {} {} {} {detail} {files} {task} {status}",
+                "{} {} {} {} {} {} {} {} {} {} {} {} {detail} {files} {task} {status} {terms} {} {}",
                 m.id,
                 m.repo_name,
                 m.company,
@@ -133,13 +208,15 @@ impl Inbox {
                 node.task.short,
                 node.task.title,
                 node.gate_label,
-                node.persona_id
+                node.persona_id, assignment.status(node),assignment.task(node)
             )
             .to_lowercase();
             self.entries.push(Entry {
                 project,
                 worker,
                 repo: m.id.clone(),
+                title: l.project(m).to_owned(),
+                person: l.actor(m, worker),
                 company: m.company.clone(),
                 key: node.ticket_key.clone(),
                 handle: node.handle,

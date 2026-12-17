@@ -1,47 +1,22 @@
-# Example `imbusy` configuration (`~/.config/imbusy/config.toml` or `imbusy -c config.toml`)
+# Copy to ~/.config/imbusy/config.toml or pass with --config.
+# Launches the partner demo. An explicit --scene selects its own board.
+# scene = "rush"    # simple, software, parallel, handoff, rush
+# lang = "en"       # en or zh, press I to switch
+# board = "world"   # world, stories, kanban or a view from --list
+# cue = "replay"    # see --list --scene rush
+# mission = "order-hub"
 
-# Agents per project. Pressing `r` rerolls only the selected team.
-min_agents = 4
-max_agents = 16
+# Use the recommended team sizes. Uncomment an override for larger teams.
+# agents = 12       # per project, from 1 to 24
+# min_agents = 4    # optional random range
+# max_agents = 12
 
-# Uncomment to pin an exact agent count instead of rolling min_agents..=max_agents:
-# agents = 10
-
-# Default tiling engine: "bento" | "grid" | "spotlight"
-layout = "bento"
-
-# Use "world" for six concurrent teams. Single-team views include "stories",
-# "book", "observatory", "dock", "kanban", "issues", "workflow" and "minimal".
-board = "world"
-
-# Select a six-team scene (meridian, eclipse, festival, cutover or skyward).
-# A cue jumps to a live event. Try fork in festival, join in eclipse,
-# or rollback in cutover. Run imbusy --list --scene <name> for all cues.
-# scene = "cutover"
-# cue = "rollback"
-
-# Follow forks, joins and repairs through release, then switch scenes. Toggle with x.
-showcase = false
-
-# Follow each project for nine simulated seconds. Toggle with `o`.
-tour = false
-
-# Default color theme: "ink" | "light" | "plum" | "mist" | "graphite" | "lagoon" | "ember" | "slate"
+showcase = false    # play all five demos, press x to toggle
+tour = false        # follow projects within the current demo
 theme = "ink"
-
-# Default startup mission slug (can reference built-in or `[[custom_missions]]` below)
-# Leave this unset to start with the scene's opening team.
-# mission = "tidal-core"
-
-# Optional task report IDs (omit to choose by mission and task type):
-# personas = ["outline", "panel", "steps", "compact", "sidebar", "journal", "cards", "queue", "rail", "patch", "shell", "thread"]
-
-# Initial speed multiplier (0.2 to 5.0) and redraw frame cap (4 to 60 FPS)
+layout = "bento"
 speed = 1.0
 fps = 20
-
-# Hide keyboard shortcut hints in bottom bar by default
 stealth = false
-
-# Adopt your current working directory name & local git branch automatically
-use_cwd = false
+use_cwd = false     # opt in to showing the local directory and branch
+# personas = ["outline", "panel", "steps"]

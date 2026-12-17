@@ -9,7 +9,7 @@ use imbusy::{
     cli::CliArgs,
     config::ResolvedConfig,
     content::{
-        MissionKind, MissionSpec, PipelineStage,
+        Language, MissionSpec, PipelineStage,
         atlas::{Cue, SCENES, Scene},
         builtin_missions,
     },
@@ -30,13 +30,13 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
         };
         let mission = &cfg.missions[cfg.mission_idx];
         if args.mission.is_some() {
-            assignments(&mut out, mission, cfg.exact_agents)
+            assignments(&mut out, mission, cfg.exact_agents, cfg.lang)
         } else {
-            let (scene, _) = Scene::locate(&mission.id).expect("validated scene member");
-            brief(&mut out, scene)
+            let scene = &SCENES[cfg.scene_idx.expect("validated demo")];
+            brief(&mut out, scene, cfg.lang)
         }
     } else {
-        all(&mut out)
+        all(&mut out, args.lang.unwrap_or_default())
     };
     match result.and_then(|_| out.flush()) {
         Ok(()) => ExitCode::SUCCESS,
@@ -48,60 +48,102 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
     }
 }
 
-fn brief(out: &mut impl Write, scene: &Scene) -> io::Result<()> {
+fn brief(out: &mut impl Write, scene: &Scene, l: Language) -> io::Result<()> {
     writeln!(
         out,
-        "{}   /   {}   ·   {}",
-        scene.title, scene.id, scene.objective
+        "{}   ·   {}   ·   {}",
+        l.category(scene),
+        l.title(scene),
+        l.board(scene.board)
     )?;
-    writeln!(out, "\nPROJECTS   ·   --list --mission <id>")?;
-    for p in scene.projects {
-        writeln!(out, "  {:<12}  {:<12}  {}", p.id, p.company, p.goal)?;
+    writeln!(out, "{}\n", l.objective(scene))?;
+    writeln!(
+        out,
+        "{}   ·   --list --mission <id>",
+        l.pick("Projects", "项目")
+    )?;
+    let missions = builtin_missions();
+    let project = |i: usize| {
+        missions
+            .iter()
+            .find(|m| m.id == scene.projects[i])
+            .expect("built-in project")
+    };
+    for i in 0..scene.projects.len() {
+        let m = project(i);
+        writeln!(
+            out,
+            "  {:<14}  {}  ·  {}   {}",
+            m.id,
+            l.company(&m.company),
+            l.project(m),
+            l.goal(m)
+        )?;
     }
-    write!(out, "\nHANDOFFS   ·   --cue handoff")?;
-    for (cue, name) in [(Cue::Fork, "fork"), (Cue::Join, "join")] {
-        if cue.available_in(scene) {
-            write!(out, "   ·   --cue {name}")?;
+    if !scene.routes.is_empty() {
+        write!(out, "\n{}   ·   --cue handoff", l.pick("Handoffs", "交接"))?;
+        for (cue, name) in [(Cue::Fork, "fork"), (Cue::Join, "join")] {
+            if cue.available_in(scene) {
+                write!(out, "   ·   --cue {name}")?;
+            }
         }
-    }
-    writeln!(out)?;
-    for route in scene.routes {
-        let from = scene.projects[route.from].id;
-        let to = scene.projects[route.to].id;
-        writeln!(out, "  {from:<12} → {to:<12}  {}", route.file)?;
-        if let Some(risk) = route.incident {
-            let cue = risk.kind.label().to_ascii_lowercase();
+        writeln!(out)?;
+        for route in scene.routes {
             writeln!(
                 out,
-                "    --cue {cue:<9}  {}  →  {}",
-                risk.failure, risk.action
+                "  {} → {}  ·  {}",
+                l.project(project(route.from)),
+                l.project(project(route.to)),
+                l.file(route.file)
             )?;
+            if let Some(risk) = route.incident {
+                writeln!(
+                    out,
+                    "    --cue {:<9}  {}",
+                    risk.kind.label().to_ascii_lowercase(),
+                    l.issue(route.file)
+                )?;
+            }
         }
     }
-    writeln!(out, "\nREVIEW   ·   --cue review   ·   --cue changes")?;
-    writeln!(out, "RELEASE   ·   --cue release   ·   {}", scene.outcome)
+    writeln!(
+        out,
+        "\n{}   ·   --cue review   ·   --cue changes",
+        l.pick("Review", "审核")
+    )?;
+    writeln!(out, "{}   ·   --cue release", l.outcome(scene))
 }
 
 fn assignments(
     out: &mut impl Write,
-    mission: &MissionSpec,
+    m: &MissionSpec,
     count: Option<usize>,
+    l: Language,
 ) -> io::Result<()> {
-    let pool = mission.role_pool();
-    let roles = &pool[..count.unwrap_or(pool.len()).min(pool.len())];
-    let project = mission.project();
+    let pool = m.role_pool();
+    let defaults = Scene::locate(&m.id).map_or(pool.len(), |(s, _)| s.agents);
+    let roles = &pool[..count.unwrap_or(defaults).min(pool.len())];
     writeln!(
         out,
-        "{} / {}   ·   {} assignment{}",
-        mission.company,
-        mission.id,
+        "{}   ·   {}   ·   {} {}",
+        l.project(m),
+        l.company(&m.company),
         roles.len(),
-        if roles.len() == 1 { "" } else { "s" }
+        l.pick("agents", "名助手")
     )?;
-    writeln!(out, "{}", mission.sprint_goal)?;
-    let rule = mission.acceptance();
-    writeln!(out, "Acceptance   ·   {}", rule.condition)?;
-    writeln!(out, "Evidence     ·   {}", rule.evidence)?;
+    writeln!(out, "{}", l.goal(m))?;
+    writeln!(
+        out,
+        "{}   ·   {}",
+        l.pick("Acceptance", "验收标准"),
+        l.rule(m)
+    )?;
+    writeln!(
+        out,
+        "{}   ·   {}",
+        l.pick("Evidence", "验证方法"),
+        l.proof(m)
+    )?;
     for stage in PipelineStage::ALL {
         let mut members = roles
             .iter()
@@ -111,126 +153,75 @@ fn assignments(
         if members.peek().is_none() {
             continue;
         }
-        writeln!(out, "\n{}", stage.studio_short_name(mission.kind))?;
-        for (i, &role) in members {
-            write!(
-                out,
-                "  {:02}  {:<12}  {}",
-                i + 1,
-                role.handle,
-                mission.task(role).title
-            )?;
-            if let Some(project) = project {
-                write!(out, "  ·  {}", project.patch(role).default_path)?;
-            }
-            writeln!(out)?;
-        }
-        if let Some(check) = project.and_then(|p| p.check(stage)) {
-            writeln!(
-                out,
-                "      CHECK         {}  →  {}",
-                check.problem, check.recovery
-            )?;
+        writeln!(out, "\n{}", l.stage(m, stage))?;
+        for (i, _) in members {
+            writeln!(out, "  {:<8}  {}", l.actor(m, i), l.task(m, i))?;
         }
     }
     Ok(())
 }
 
-fn all(out: &mut impl Write) -> io::Result<()> {
+fn all(out: &mut impl Write, l: Language) -> io::Result<()> {
     writeln!(
         out,
-        "imbusy · read-only task reports ({}):",
-        ALL_PERSONAS.len()
-    )?;
-    for p in ALL_PERSONAS {
-        writeln!(
-            out,
-            "  {:<10} [{:<4}] {:<3} {:<15} {}",
-            p.id,
-            p.modality.badge(),
-            p.glyph,
-            p.display_name,
-            p.description
-        )?;
-    }
-
-    writeln!(
-        out,
-        "\nMulti-Agent Collaboration UI Views ({}):",
-        BUILTIN_COLLAB_VIEWS.len()
-    )?;
-    for v in BUILTIN_COLLAB_VIEWS {
-        writeln!(
-            out,
-            "  {:<14} [{:<10}] {:<35} — {}",
-            v.id(),
-            v.perspective().badge(),
-            v.title(),
-            v.description()
-        )?;
-    }
-
-    writeln!(out, "\nTiling Layouts ({}):", BUILTIN_LAYOUTS.len())?;
-    for l in BUILTIN_LAYOUTS {
-        writeln!(
-            out,
-            "  {:<14} {:<16} — {}",
-            l.id(),
-            l.title(),
-            l.description()
-        )?;
-    }
-
-    writeln!(out, "\nThemes ({}):", ALL_THEMES.len())?;
-    for t in ALL_THEMES {
-        let polarity = if t.is_light { "[Light]" } else { "[Dark] " };
-        writeln!(out, "  {:<14} {} {}", t.slug, polarity, t.name)?;
-    }
-
-    writeln!(
-        out,
-        "\nWorld Tree scenes ({}) · --scene <id> or --showcase",
-        SCENES.len()
+        "imbusy   ·   {}   ·   --scene <id>   ·   --showcase",
+        l.pick("Choose a demo", "选择演示")
     )?;
     for scene in &SCENES {
-        let teams = scene
-            .projects
+        writeln!(
+            out,
+            "\n  {:<10}  {}   ·   {}   ·   {}",
+            scene.id,
+            l.category(scene),
+            l.title(scene),
+            l.board(scene.board)
+        )?;
+        writeln!(out, "              {}", l.objective(scene))?;
+    }
+    writeln!(
+        out,
+        "\n{}    --list --scene rush    ·    --list --mission order-service",
+        l.pick("Explore", "查看任务")
+    )?;
+    writeln!(
+        out,
+        "{}    --lang en    ·    --lang zh",
+        l.pick("Language", "语言")
+    )?;
+    writeln!(
+        out,
+        "\n  --board     {}",
+        BUILTIN_COLLAB_VIEWS
+            .iter()
+            .map(|v| v.id())
+            .collect::<Vec<_>>()
+            .join(" ")
+    )?;
+    writeln!(
+        out,
+        "  --theme     {}",
+        ALL_THEMES
+            .iter()
+            .map(|t| t.slug)
+            .collect::<Vec<_>>()
+            .join(" ")
+    )?;
+    writeln!(
+        out,
+        "  --layout    {}",
+        BUILTIN_LAYOUTS
+            .iter()
+            .map(|v| v.id())
+            .collect::<Vec<_>>()
+            .join(" ")
+    )?;
+    writeln!(
+        out,
+        "  --personas  {}",
+        ALL_PERSONAS
             .iter()
             .map(|p| p.id)
             .collect::<Vec<_>>()
-            .join("  ");
-        writeln!(
-            out,
-            "  {:<12} {:<19} {}  ·  {} routes",
-            scene.id,
-            scene.title,
-            scene.objective,
-            scene.routes.len()
-        )?;
-        writeln!(out, "               {teams}")?;
-    }
-
-    writeln!(
-        out,
-        "  --list --scene <id> for routes, --list --mission <id> for tasks"
-    )?;
-
-    let missions = builtin_missions();
-    writeln!(
-        out,
-        "\nStartup & Multi-Modal Studio Missions ({}):",
-        missions.len()
-    )?;
-    for m in &missions {
-        let kind = match m.kind {
-            MissionKind::Engineering => "[Code]  ",
-            MissionKind::MultimodalStudio => "[Studio]",
-        };
-        writeln!(
-            out,
-            "  {:<15} {} {} // {} — {}",
-            m.id, kind, m.company, m.repo_name, m.sprint_goal
-        )?;
-    }
-    Ok(())
+            .join(",")
+    )
 }

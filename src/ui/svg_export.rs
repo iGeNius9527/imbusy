@@ -69,23 +69,25 @@ pub fn buffer_to_svg(buf: &Buffer, theme: &ThemePalette, title: &str) -> String 
             let bg = color_hex(cell.bg, &default_bg);
             if bg != default_bg {
                 let start_c = c;
-                c += 1;
+                // Ratatui clears continuation cells. Their background belongs
+                // to the full-width glyph, just like their foreground.
+                c += UnicodeWidthStr::width(cell.symbol()).max(1);
                 while c < cols {
                     let next = &buf[(buf.area.x + c as u16, buf.area.y + r as u16)];
                     if color_hex(next.bg, &default_bg) != bg {
                         break;
                     }
-                    c += 1;
+                    c += UnicodeWidthStr::width(next.symbol()).max(1);
                 }
                 let x = pad_x + (start_c as f64) * cell_w;
-                let w = ((c - start_c) as f64) * cell_w + 0.35;
+                let w = ((c.min(cols) - start_c) as f64) * cell_w + 0.35;
                 let _ = writeln!(
                     out,
                     r##"  <rect x="{x:.1}" y="{y:.1}" width="{w:.1}" height="{h:.1}" fill="{bg}"/>"##,
                     h = cell_h + 0.4
                 );
             } else {
-                c += 1;
+                c += UnicodeWidthStr::width(cell.symbol()).max(1);
             }
         }
     }

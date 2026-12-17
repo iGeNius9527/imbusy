@@ -102,20 +102,26 @@ fn draw(
     }
     let lanes = Board::project(s);
     let w = area.width as usize;
+    let l = s.lang;
     let mut title = Line::styled(
-        if w >= 46 {
-            " ◆ SPRINT KANBAN FLOW  "
-        } else {
-            " KANBAN  "
-        },
+        format!("  {}   ", l.pick("Goal", "项目目标")),
         strong(t.accent_primary),
     );
     let ready = lanes.lanes[3].len();
-    let count = format!("{ready}/{} done ", s.nodes.len());
-    let space = w.saturating_sub(title.width() + count.len() + 2);
-    if space >= 22 {
+    let count = format!("{ready}/{} {} ", s.nodes.len(), l.pick("done", "已完成"));
+    let space = w.saturating_sub(title.width() + display_width(&count) + 2);
+    let goal = if let Some(a) = s
+        .atlas
+        .as_ref()
+        .filter(|a| a.completed_at.is_some() && a.projects.len() == 1)
+    {
+        l.outcome(a.scene)
+    } else {
+        l.goal(s.mission)
+    };
+    if space >= 10 {
         title.push_span(Span::styled(
-            crate::ui::truncate_to_width(&s.mission.sprint_goal, space),
+            crate::ui::truncate_to_width(goal, space),
             fg(t.fg_bright),
         ));
     }
@@ -160,8 +166,6 @@ fn paint_pair(frame: &mut Frame, r: Rect, left: Line<'static>, right: Line<'stat
 fn hue(t: &ThemePalette, i: usize) -> Color {
     [t.warn, t.accent_primary, t.accent_secondary, t.ok][i]
 }
-const TITLES: [&str; 4] = ["QUEUED", "IN PROGRESS", "VERIFY", "DONE"];
-
 /// Only vertical space limits the number of cards. Every ticket is reachable
 /// with Tab or the arrow keys. The focused one always stays inside the window.
 fn window(visible: usize, items: &[usize], s: &CollabSnapshot<'_>) -> usize {
@@ -189,21 +193,28 @@ fn compact(
         let n = &s.nodes[idx];
         let a = s.assignment(n);
         let tint = ink(t, a, n);
+        let l = s.lang;
         let mut line = Line::from(vec![
             Span::styled(
-                format!(" {:02} ", n.slot_id),
+                if n.is_focused { "▸ " } else { "  " },
                 if n.is_focused {
                     tag(t, tint)
                 } else {
                     fg(t.fg_muted)
                 },
             ),
-            Span::styled(format!(" {:<8} ", a.status(n)), strong(tint)),
+            Span::styled(format!("{}  ", l.status(a, n)), strong(tint)),
         ]);
-        if r.width >= 43 {
-            line.push_span(Span::styled(format!("{:<12} ", n.handle), fg(t.fg_muted)));
+        if r.width >= 33 {
+            line.push_span(Span::styled(
+                format!("{}  ", l.actor(s.mission, n.index)),
+                fg(t.fg_muted),
+            ));
         }
-        line.push_span(Span::styled(a.task(n), strong(t.fg_bright)));
+        line.push_span(Span::styled(
+            l.assignment(s.mission, n.index, a),
+            strong(t.fg_bright),
+        ));
         if n.is_focused {
             fill(frame, rect, t.header_bg);
         }
@@ -227,9 +238,16 @@ impl Lane<'_, '_> {
         let count = tickets.len();
         let head = row(r, 0);
         fill(frame, head, self.tint);
-        let label = match (self.number, r.width) {
-            (2, 25..) => "VERIFY & HANDOFF",
-            _ => TITLES[self.number],
+        let l = self.snapshot.lang;
+        let software = self.snapshot.mission.id == "order-service";
+        let label = match (self.number, software, r.width) {
+            (0, ..) => l.pick("To do", "待开始"),
+            (1, true, _) => l.pick("In development", "开发中"),
+            (1, _, _) => l.pick("In progress", "进行中"),
+            (2, true, 24..) => l.pick("Testing & review", "测试与审查"),
+            (2, _, 24..) => l.pick("Checks & handoff", "核对与交接"),
+            (2, ..) => l.pick("Checking", "核对中"),
+            _ => l.pick("Done", "已完成"),
         };
         let mut left = Line::styled(format!(" {label}"), tag(t, self.tint));
         // A whole fan-out can wait on one person's output. Name them once,
@@ -238,7 +256,7 @@ impl Lane<'_, '_> {
         if self.number == 0
             && count >= 3
             && let Some(p) = s.parent(tickets[0])
-            && left.width() + p.handle.len() + 8 <= r.width as usize
+            && left.width() + display_width(l.actor(s.mission, p.index)) + 8 <= r.width as usize
             && tickets.iter().all(|&i| {
                 let node = &s.nodes[i];
                 node.alert.is_none()
@@ -247,7 +265,10 @@ impl Lane<'_, '_> {
             })
         {
             self.shared_input = Some(p.index);
-            left.push_span(Span::styled(format!("  ← {}", p.handle), tag(t, self.tint)));
+            left.push_span(Span::styled(
+                format!("  ← {}", l.actor(s.mission, p.index)),
+                tag(t, self.tint),
+            ));
         }
         paint_pair(
             frame,

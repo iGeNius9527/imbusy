@@ -145,6 +145,7 @@ pub enum AppAction {
     },
     /// Instant 1-key toggle between the user's preferred Dark theme and preferred Light theme (`d`).
     ToggleThemePolarity,
+    ToggleLanguage,
 
     // --- Startup Mission Switching ---
     SelectMission(usize),

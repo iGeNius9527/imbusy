@@ -5,7 +5,7 @@ use super::{App, CollabViewHandle};
 use crate::{
     collab::atlas::lead,
     content::atlas::{Cue, SCENES, Scene},
-    sim::atlas::{Atlas, PROJECT_COUNT},
+    sim::atlas::Atlas,
 };
 
 const TOUR_STOP_MS: u32 = 9_000;
@@ -65,8 +65,9 @@ impl App {
 
     pub(super) fn next_project(&mut self, reverse: bool) {
         if let Some(atlas) = &self.atlas {
-            let offset = if reverse { PROJECT_COUNT - 1 } else { 1 };
-            self.select_project((atlas.active() + offset) % PROJECT_COUNT);
+            let count = atlas.scene.projects.len();
+            let offset = if reverse { count - 1 } else { 1 };
+            self.select_project((atlas.active() + offset) % count);
         }
     }
 
@@ -79,9 +80,13 @@ impl App {
 
     /// A scene change is a fresh cast. Seed and roster size come from launch,
     /// independent of which team the camera happened to be following.
-    fn load_cast(&mut self, idx: usize) {
-        self.sim = self.sim.new_team(self.scene_seed, self.scene_agents, idx);
-        self.atlas = Some(Atlas::new(&self.sim));
+    fn load_cast(&mut self, idx: usize, scene: &'static Scene) {
+        self.sim = self.sim.new_team(
+            self.scene_seed,
+            self.scene_agents.unwrap_or(scene.agents),
+            idx,
+        );
+        self.atlas = Some(Atlas::for_scene(&self.sim, scene));
         self.preview_atlas = None;
         self.following = true;
         self.focused = self.live_lead();
@@ -94,13 +99,15 @@ impl App {
             .sim
             .missions
             .iter()
-            .position(|m| m.id == scene.projects[0].id)
+            .position(|m| m.id == scene.projects[0])
             .expect("built-in scene has an opening project");
         self.zoomed = false;
-        if !self.synergy_mode.is_portfolio() {
-            self.synergy_mode = CollabViewHandle::World;
-        }
-        self.load_cast(idx);
+        self.synergy_mode = match scene.board {
+            "kanban" => CollabViewHandle::Kanban,
+            "stories" => CollabViewHandle::Stories,
+            _ => CollabViewHandle::World,
+        };
+        self.load_cast(idx, scene);
         self.camera = if autoplay {
             Camera::Showcase(0)
         } else {
@@ -116,9 +123,24 @@ impl App {
     pub(super) fn select_mission(&mut self, idx: usize) {
         let idx = idx % self.sim.missions.len();
         self.camera = Camera::Manual;
-        let (scene, slot) = Atlas::location(&self.sim.missions[idx].id);
-        if self.atlas.as_ref().is_some_and(|a| a.scene.id != scene.id) {
-            self.load_cast(idx);
+        let id = &self.sim.missions[idx].id;
+        let (scene, slot) = self
+            .atlas
+            .as_ref()
+            .and_then(|a| {
+                a.scene
+                    .projects
+                    .iter()
+                    .position(|&p| p == id)
+                    .map(|i| (a.scene, i))
+            })
+            .unwrap_or_else(|| Atlas::location(id));
+        if self
+            .atlas
+            .as_ref()
+            .is_some_and(|a| a.scene.id != scene.id || a.scene.projects[slot] != id)
+        {
+            self.load_cast(idx, scene);
         } else {
             self.select_project(slot);
             if self.sim.select_mission(idx) {
@@ -143,7 +165,19 @@ impl App {
     }
 
     pub(super) fn toggle_camera(&mut self, showcase: bool) {
-        self.return_to_map();
+        if showcase
+            && matches!(
+                self.synergy_mode,
+                CollabViewHandle::Kanban | CollabViewHandle::Stories
+            )
+        {
+            self.zoomed = false;
+            if self.atlas.is_none() {
+                self.atlas = Some(Atlas::new(&self.sim));
+            }
+        } else {
+            self.return_to_map();
+        }
         self.camera = match (self.camera, showcase) {
             (Camera::Showcase(_), true) | (Camera::Tour(_), false) => Camera::Manual,
             (_, true) => Camera::Showcase(0),
@@ -153,14 +187,33 @@ impl App {
         self.focused = self.live_lead();
     }
 
-    /// Run the normal six-team clock up to a real event. This also works
+    /// Run the normal scene clock up to a real event. This also works
     /// while paused and leaves every transcript available for inspection.
     pub(super) fn seek_cue(&mut self, cue: Option<Cue>) {
         self.seek_event(cue, false);
     }
 
     pub(super) fn seek_event(&mut self, cue: Option<Cue>, junction: bool) {
-        self.return_to_map();
+        if self.atlas.is_none() {
+            self.return_to_map();
+        }
+        self.zoomed = false;
+        if junction
+            && ![Cue::Fork, Cue::Join]
+                .iter()
+                .any(|c| c.available_in(self.current_scene()))
+        {
+            self.set_toast(
+                "DEMO",
+                self.lang
+                    .pick(
+                        "The partner demo shows splits and joins",
+                        "跨公司协作示例包含分工与汇合",
+                    )
+                    .into(),
+            );
+            return;
+        }
         if cue.is_none()
             && matches!(self.camera, Camera::Showcase(_))
             && self
@@ -212,7 +265,11 @@ impl App {
         };
         let previous_round = atlas.round;
         atlas.tick(&mut self.sim, dt_ms);
-        if self.on_map() && self.switcher.is_none() && !self.show_help {
+        if !self.zoomed
+            && (self.on_map() || matches!(self.camera, Camera::Showcase(_)))
+            && self.switcher.is_none()
+            && !self.show_help
+        {
             self.advance_camera(dt_ms, previous_round);
         }
         self.update_lead();
@@ -226,7 +283,7 @@ impl App {
             .iter()
             .position(|&slot| slot == atlas.active())
             .unwrap();
-        let next = |step| order[(current + step) % PROJECT_COUNT];
+        let next = |step| order[(current + step) % order.len()];
         match &mut self.camera {
             Camera::Manual => {}
             Camera::Tour(ms) => {
@@ -257,7 +314,7 @@ impl App {
                     self.select_project(slot);
                 } else if *ms >= SHOWCASE_STOP_MS {
                     *ms %= SHOWCASE_STOP_MS;
-                    let slot = (1..=PROJECT_COUNT)
+                    let slot = (1..=order.len())
                         .map(next)
                         .find(|&i| !atlas.shipped[i])
                         .unwrap_or_else(|| next(1));

@@ -112,7 +112,7 @@ fn inbox_owns_its_mouse_and_keyboard_and_respects_a_manual_pause() {
 
 #[test]
 fn project_trace_tracks_real_gates_and_review_reverses_the_direction() {
-    let mut a = app(&["--mission", "nebula-db"]);
+    let mut a = app(&["--mission", "order-service"]);
     assert!(a.atlas.is_none());
     a.dispatch(AppAction::FocusPane(0));
     type_in(&mut a, ">>");

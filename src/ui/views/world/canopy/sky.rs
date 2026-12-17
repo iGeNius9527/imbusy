@@ -27,7 +27,7 @@ impl Brush<'_> {
                     }
                 }
             }
-            Motif::Eclipse => {
+            Motif::Studio => {
                 // Shade the branches behind the moon without deleting the halo.
                 for y in -(r as i32)..=r as i32 {
                     for x in -(r as i32)..=r as i32 {
@@ -42,7 +42,7 @@ impl Brush<'_> {
                     }
                 }
             }
-            Motif::Festival => {
+            Motif::Orders => {
                 let n = (r * 0.4).round() as i32;
                 for i in -n..=n {
                     let x = i as f32 * 2.;
@@ -55,7 +55,7 @@ impl Brush<'_> {
                     }
                 }
             }
-            Motif::Cutover => {
+            Motif::Handoff => {
                 // Two data streams exchange sides at the center.
                 for i in 0..100 {
                     let t = i as f32 / 100.;
@@ -94,19 +94,6 @@ impl Brush<'_> {
                                 5,
                             ))
                         });
-                }
-            }
-            Motif::Skyward => {
-                let hover = 0.07 * (self.clock * 1.6).sin();
-                for (x, y, width) in [(-0.38, 0.02, 0.31), (0.14, -0.33, 0.43), (0.38, 0.27, 0.25)]
-                {
-                    let a = (p.0 + r * x, p.1 + (y + hover) * r);
-                    let n = (width * r).round() as i32;
-                    for dx in -n..=n {
-                        self.dot((a.0 + dx as f32, a.1), light, 5);
-                        let drop = (n - dx.abs()) as f32 * 0.78;
-                        self.dot((a.0 + dx as f32, a.1 + drop), gold, 5);
-                    }
                 }
             }
         }

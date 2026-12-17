@@ -1,0 +1,42 @@
+use super::*;
+
+/// A familiar maintenance sprint. Each change protects the same checkout
+/// through a browser retry, a server retry and a deployment.
+pub(super) static SOFTWARE: Project = project! {
+    "order-service", "Shop", "FIX", "orders",
+    "Prevent duplicate orders when a customer clicks twice",
+    arch: "Define the bug" => "Reproduce a double click and write acceptance criteria",
+    core: "Fix duplicates" => "Return the saved order when a request is repeated",
+    api: "Update the API" => "Return the same receipt on a second request",
+    web: "Lock the button" => "Disable the order button while payment is pending",
+    qa: "Regression test" => "Check that two clicks create only one order",
+    store: "Unique order key" => "Add a unique database key for each checkout",
+    sdk: "Retry safely" => "Reuse the checkout key after a client timeout",
+    kernel: "Batch imports" => "Check repeated orders in bulk imports",
+    specialists: {
+        "@sre-infra": "Set alerts" => "Alert on a rise in duplicate submissions",
+        "@proto-idl": "API contract" => "Document the checkout key in the request schema",
+        "@zig-io": "Buffer retries" => "Coalesce retries arriving on the same connection",
+        "@data-sql": "Audit old data" => "Find duplicate orders in past sales",
+        "@docs-rfc": "Release notes" => "Explain the new retry policy in the release notes",
+        "@sec-audit": "Check access" => "Verify that a key cannot open another buyer's receipt",
+        "@mac-swift": "Desktop checkout" => "Keep the checkout key when the desktop app wakes",
+        "@edge-kt": "Offline retries" => "Retry the mobile order after reconnecting",
+        "@gpu-wgsl": "Plot order rate" => "Chart the order rate before and after deployment",
+        "@perf-bench": "Load test" => "Replay peak traffic and measure checkout latency",
+        "@dx-cli": "Debug retries" => "Print a trace of each checkout retry",
+        "@release": "Staged rollout" => "Roll out to a small group and test rollback",
+        "@field-rfc": "Triage reports" => "Collect duplicate order reports from support",
+        "@oracle-rs": "Code review" => "Review how the patch handles simultaneous requests",
+        "@compat-go": "Older clients" => "Check responses with the previous app version",
+        "@a11y-ts": "Screen readers" => "Announce order success once to screen readers",
+    },
+    spec_check: "No retry rule for timeouts" => "State what happens after a timeout.",
+    core_check: "Two clicks created two orders" => "Reuse the existing order on retry.",
+    api_check: "The retry returned a new receipt" => "Return the saved receipt.",
+    rust: "let order = insert(cart)?;" => "let order = orders.find_or_create(key, cart)?;",
+    go: "return create(request)" => "return placeOnce(request.Key, request.Cart)",
+    expect: "len(run.orders_for(cart)) == 1",
+    archive: "(buyer.id, checkout.key)",
+    python: "session.retry(checkout_key)",
+};

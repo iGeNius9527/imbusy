@@ -116,7 +116,7 @@ fn seeded_previews_start_at_a_defined_time_and_replay_the_same_svg() {
         "--board",
         "stories",
         "--mission",
-        "nebula-db",
+        "order-service",
         "-n",
         "10",
         "--seed",

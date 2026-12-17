@@ -79,6 +79,7 @@ pub fn map_key_event(
         }
         KeyCode::Esc => Some(AppAction::EscapeOrCancel),
         KeyCode::Char(' ') => Some(AppAction::TogglePause),
+        KeyCode::Char('I') => Some(AppAction::ToggleLanguage),
         KeyCode::Char('o') => Some(AppAction::ToggleTour),
         KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
         KeyCode::Char('.') => Some(AppAction::NextCue),

@@ -44,13 +44,7 @@ struct Brush<'a> {
 }
 
 impl Tree<'_> {
-    pub(super) fn paint(
-        &self,
-        frame: &mut Frame,
-        area: Rect,
-        theme: &ThemePalette,
-        tips: &[Tip; PROJECT_COUNT],
-    ) {
+    pub(super) fn paint(&self, frame: &mut Frame, area: Rect, theme: &ThemePalette, tips: &[Tip]) {
         let clock = self.atlas.elapsed_ms as f32 * 0.001;
         let w = 2. * area.width as f32 - 1.;
         let h = 4. * area.height as f32 - 1.;
@@ -73,12 +67,15 @@ impl Tree<'_> {
             h,
             clock,
         };
-        let points = tips.map(|tip| {
-            (
-                2. * (tip.x - area.x) as f32 + 0.5,
-                4. * (tip.y - area.y) as f32 + 1.5,
-            )
-        });
+        let points: Vec<_> = tips
+            .iter()
+            .map(|tip| {
+                (
+                    2. * (tip.x - area.x) as f32 + 0.5,
+                    4. * (tip.y - area.y) as f32 + 1.5,
+                )
+            })
+            .collect();
         let release = self.atlas.completed_at.map(|start| {
             (self.atlas.elapsed_ms - start) as f32 / crate::sim::atlas::OUTCOME_MS as f32
         });
@@ -272,7 +269,7 @@ impl Brush<'_> {
         self.glow(sun, r * 2.8, self.ink.gold, 0.11);
         for i in 0..n {
             let a = TAU * i as f32 / n as f32;
-            let corona = if motif == Motif::Eclipse { 0.88 } else { 0.26 };
+            let corona = if motif == Motif::Studio { 0.88 } else { 0.26 };
             let size = r * (1. + noise(i, 79).powi(4) * corona);
             for k in r.ceil() as usize..=size.ceil() as usize {
                 let light = 1. - (k as f32 - r) / (r * 0.48);
@@ -315,7 +312,7 @@ impl Brush<'_> {
         let rank = slot % 3;
         let h = self.h;
         let w = self.w;
-        let dir = if slot < 3 { -1. } else { 1. };
+        let dir = if tip.0 < self.w / 2. { -1. } else { 1. };
         let origin = (w * 0.5, h * [0.68, 0.59, 0.5][rank]);
         let dx = tip.0 - origin.0;
         let spine = [

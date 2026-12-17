@@ -143,13 +143,13 @@ fn browsing_canceling_and_mouse_selection_keep_six_teams_in_the_same_scene() {
     let atlas = a.atlas.as_ref().unwrap();
     assert_eq!(atlas.scene.id, "festival");
     for (team, project) in atlas.teams(&a.sim).iter().zip(atlas.scene.projects) {
-        assert_eq!(team.current_mission().id, project.id);
+        assert_eq!(team.current_mission().id, *project);
     }
 }
 
 #[test]
 fn pause_and_manual_inspection_take_precedence_over_showcase() {
-    let mut a = app(&["--mission", "nebula-db"]);
+    let mut a = app(&["--mission", "order-service"]);
     press(&mut a, KeyCode::Char('n'));
     assert_eq!(a.synergy_mode, SynergyMode::World);
     assert_eq!(scene(&a), "eclipse");
@@ -254,7 +254,7 @@ fn every_scene_retains_its_cast_routes_and_recovery_details_when_resized() {
                 assert!(view.contains("DEMO"));
                 if w >= 44 {
                     for p in s.projects {
-                        assert!(view.contains(p.id), "{w}x{h} lost {} in {view}", p.id);
+                        assert!(view.contains(*p), "{w}x{h} lost {} in {view}", p);
                     }
                 }
                 if w >= 80 {

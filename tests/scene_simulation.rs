@@ -10,21 +10,21 @@ use imbusy::{
     },
 };
 
-fn launch(s: &Scene, slot: usize, n: usize) -> (Simulation, Atlas) {
+fn launch(s: &'static Scene, slot: usize, n: usize) -> (Simulation, Atlas) {
     let missions = builtin_missions();
     let index = missions
         .iter()
-        .position(|m| m.id == s.projects[slot].id)
+        .position(|m| m.id == s.projects[slot % s.projects.len()])
         .unwrap();
     let team = Simulation::new(Some(42), n, missions, index, vec![]);
-    let atlas = Atlas::new(&team);
+    let atlas = Atlas::for_scene(&team, s);
     (team, atlas)
 }
 
 #[test]
 fn chains_fan_in_once_per_round_even_on_small_teams_and_uneven_ticks() {
     use DeliveryState::*;
-    for s in &SCENES[1..] {
+    for s in &SCENES {
         for (slot, count) in [8, 1, 2, 3, 5, 24].into_iter().enumerate() {
             let (mut sim, mut atlas) = launch(s, slot, count);
             let mut versions = vec![None; s.routes.len()];
@@ -34,7 +34,7 @@ fn chains_fan_in_once_per_round_even_on_small_teams_and_uneven_ticks() {
             let dt = if count == 8 { 50 } else { 137 };
             for step in 0..(360_000 / dt) {
                 if step % 31 == 0 {
-                    atlas.focus(&mut sim, (step as usize / 31) % 6);
+                    atlas.focus(&mut sim, (step as usize / 31) % s.projects.len());
                 }
                 let previous = atlas.completed_at;
                 let old = atlas.links.clone();
@@ -141,7 +141,7 @@ fn rollback_revokes_both_inputs_and_only_then_retries_the_same_versions() {
 
 #[test]
 fn a_parked_project_can_change_crew_and_rejoin_the_next_release() {
-    for scene in &SCENES[1..] {
+    for scene in &SCENES {
         let (mut sim, mut atlas) = launch(scene, 0, 7);
         let mut edited = false;
         for _ in 0..2_400 {

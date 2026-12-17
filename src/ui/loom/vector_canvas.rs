@@ -873,6 +873,10 @@ pub fn put_str_styled(buf: &mut Buffer, x: u16, y: u16, bounds: Rect, text: &str
             let mut s = [0u8; 4];
             cell.set_symbol(ch.encode_utf8(&mut s));
             cell.set_style(style);
+            // A wide label covers the old canvas glyph in both cells.
+            for hidden in cx + 1..cx + w {
+                buf[(hidden, y)].reset();
+            }
         }
         cx = cx.saturating_add(w);
     }

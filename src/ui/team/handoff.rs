@@ -1,11 +1,10 @@
-//! A single inspection area under the board. A dependency is a ticket,
-//! a file and a named person, even when several agents share a stage.
+//! The wide board gives the selected card one shared inspection area.
 use super::*;
-use crate::collab::NodeLifecycle;
 
 pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
     let s = ctx.snapshot;
     let t = ctx.theme;
+    let l = s.lang;
     let n = &s.nodes[ctx.focused];
     let a = s.assignment(n);
     let w = (u32::from(r.width) * 3 / 10) as u16;
@@ -16,7 +15,7 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
     fill(frame, center, t.composer_bg);
     fill(frame, right, t.panel_bg);
     hits.register(center, AppAction::ToggleZoom);
-    let mut label = |r: Rect, i: u16, text: String, style: Style| {
+    let mut label = |r: Rect, i: u16, text: &str, style: Style| {
         if i < r.height {
             frame.render_widget(
                 fit(
@@ -27,216 +26,138 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
             );
         }
     };
-    if let Some(r) = s.repair_crew(n.index) {
-        let [owner, verify] = r.crew;
-        label(left, 0, "01   REPAIR".into(), strong(t.warn));
-        label(right, 0, "02   VERIFY".into(), strong(t.accent_secondary));
-        for (rect, id, task) in [
-            (left, owner, r.job.incident.action),
-            (right, verify, r.job.review()),
+    let person = |i| l.actor(s.mission, i);
+    let job = |i| l.task(s.mission, i);
+    label(
+        center,
+        0,
+        l.pick("Current task", "当前任务"),
+        strong(t.accent_primary),
+    );
+    for (i, line) in wrap(super::description(s, n), center.width as usize - 4)
+        .iter()
+        .enumerate()
+    {
+        label(center, 1 + i as u16, line, fg(t.fg_bright));
+    }
+    if let Some(repair) = s.repair_crew(n.index) {
+        for (rect, id, role) in [
+            (left, repair.crew[0], l.pick("Fix the problem", "修正问题")),
+            (
+                right,
+                repair.crew[1],
+                l.pick("Check the result", "复核结果"),
+            ),
         ] {
-            label(rect, 1, s.nodes[id].handle.into(), strong(t.fg_bright));
-            label(rect, 2, task.into(), fg(t.fg));
+            label(rect, 0, role, strong(t.warn));
+            label(rect, 1, person(id), strong(t.fg_bright));
+            label(rect, 2, l.file(repair.delivery.file), fg(t.fg));
             hits.register(rect, AppAction::FocusPane(id));
-        }
-        label(
-            center,
-            0,
-            format!("{}  ·  {}", r.job.label(), r.delivery.file),
-            strong(t.warn),
-        );
-        label(
-            center,
-            1,
-            r.job.incident.failure.into(),
-            strong(t.fg_bright),
-        );
-        label(center, 2, r.job.task().into(), fg(t.fg));
-        if let Some(m) = s
-            .atlas
-            .as_ref()
-            .and_then(|a| a.orders)
-            .and_then(|b| b.manifest(r.delivery))
-        {
-            label(
-                center,
-                3,
-                format!("{} rows / {} expected", m.records, m.expected),
-                fg(t.warn),
-            );
         }
         return;
     }
     if let Some(j) = s.review.filter(|j| j.handoff().contains(&Some(n.index))) {
-        let roles = if j.stage == ReviewStage::Changes {
-            ["REVIEWER", "AUTHOR"]
-        } else {
-            ["AUTHOR", "REVIEWER"]
-        };
-        for ((rect, name), id) in [left, right].into_iter().zip(roles).zip(j.handoff()) {
-            label(rect, 0, name.into(), strong(t.accent_primary));
-            if let Some(i) = id {
-                let actor = &s.nodes[i];
-                label(
-                    rect,
-                    1,
-                    format!("{}   {}", actor.handle, actor.ticket_key),
-                    strong(t.fg_bright),
-                );
-                label(rect, 2, actor.active_file.into(), fg(t.fg));
-                hits.register(rect, AppAction::FocusPane(i));
+        for (i, id) in j.handoff().into_iter().enumerate() {
+            let rect = [left, right][i];
+            let author = (i == 0) != (j.stage == ReviewStage::Changes);
+            let role = if author {
+                l.pick("Author", "提交人")
             } else {
-                label(rect, 1, "Automated CI".into(), fg(t.fg_bright));
+                l.pick("Reviewer", "审核人")
+            };
+            label(rect, 0, role, strong(t.accent_secondary));
+            label(
+                rect,
+                1,
+                id.map_or_else(|| l.pick("Auto check", "自动检查"), person),
+                strong(t.fg_bright),
+            );
+            if let Some(id) = id {
+                hits.register(rect, AppAction::FocusPane(id));
+                label(rect, 2, job(id), fg(t.fg));
             }
         }
-        label(
-            center,
-            0,
-            format!("{}   ·   v{}", j.stage.label(), j.revision),
-            strong(t.accent_secondary),
-        );
-        label(
-            center,
-            1,
-            j.acceptance.condition.into(),
-            strong(t.fg_bright),
-        );
-        label(center, 2, j.acceptance.evidence.into(), fg(t.fg));
-        label(center, 3, "Merge on hold until approved".into(), fg(t.warn));
         return;
     }
     if let Assignment::Intake(d) = a
         && let Some(atlas) = &s.atlas
     {
-        let (project, worker) = atlas.endpoints(d)[0];
-        let p = &atlas.projects[project];
-        label(left, 0, "SUPPLIER".into(), strong(t.accent_secondary));
-        label(
-            left,
-            1,
-            format!("{} / {}", p.mission.company, p.mission.id),
-            strong(t.fg_bright),
-        );
-        label(left, 2, p.handle(worker).to_string(), fg(t.fg));
+        let [(project, worker), _] = atlas.endpoints(d);
+        let m = atlas.projects[project].mission;
+        label(left, 0, l.pick("Waiting for", "等待交接"), strong(t.warn));
+        label(left, 1, l.project(m), fg(t.fg_bright));
+        label(left, 2, l.actor(m, worker), fg(t.fg));
         hits.register(left, AppAction::FocusAssignment { project, worker });
-        label(center, 0, "PENDING RECEIPT".into(), strong(t.warn));
-        label(center, 1, d.file.into(), strong(t.fg_bright));
-        for (i, l) in atlas
-            .links
-            .iter()
-            .filter(|l| l.to == atlas.active)
-            .enumerate()
-        {
-            let (state, tint) = crate::ui::views::world::delivery_label(*l, atlas, t, false);
-            label(
-                center,
-                i as u16 + 2,
-                format!("{:<14} {state}", l.file),
-                fg(tint),
-            );
-        }
-        label(right, 0, "RELEASE OWNER".into(), strong(t.accent_primary));
-        label(right, 1, n.handle.into(), strong(t.fg_bright));
-        label(right, 2, s.mission.acceptance().condition.into(), fg(t.fg));
+        label(right, 0, l.pick("Next", "收到后"), strong(t.ok));
+        label(
+            right,
+            1,
+            l.pick("Check the delivery", "核对交接内容"),
+            fg(t.fg_bright),
+        );
         return;
     }
-    label(left, 0, "INPUT   →".into(), strong(t.accent_secondary));
-    if let Some(parent) = s.parent(n.index) {
+    if let Some(p) = s.parent(n.index) {
+        label(
+            left,
+            0,
+            l.pick("Previous task  →", "前一步  →"),
+            strong(t.accent_secondary),
+        );
         label(
             left,
             1,
-            format!(
-                "{:02}  {}   {}",
-                parent.slot_id,
-                parent.handle,
-                parent.status()
-            ),
+            &format!("{}    {}", person(p.index), job(p.index)),
             strong(t.fg_bright),
         );
-        label(left, 2, parent.task.short.to_owned(), fg(t.fg));
         label(
             left,
-            3,
-            parent.active_file.to_owned(),
-            fg(t.accent_secondary),
+            2,
+            l.status(s.assignment(p), p),
+            fg(ink(t, s.assignment(p), p)),
         );
-        hits.register(left, AppAction::FocusPane(parent.index));
+        hits.register(left, AppAction::FocusPane(p.index));
     } else {
-        for (i, line) in wrap(&s.mission.sprint_goal, w as usize - 4)
-            .into_iter()
+        label(
+            left,
+            0,
+            l.pick("Goal  →", "项目目标  →"),
+            strong(t.accent_secondary),
+        );
+        for (i, line) in wrap(l.goal(s.mission), left.width as usize - 4)
+            .iter()
             .enumerate()
         {
-            label(left, 1 + i as u16, line, fg(t.fg));
+            label(left, i as u16 + 1, line, fg(t.fg));
         }
     }
     let children = s.downstream(n.index);
+    let title = if children.is_empty() {
+        l.pick("Ready for review after all tasks", "全部完成后进入审核")
+    } else {
+        l.pick("→  Next tasks", "→  后续任务")
+    };
+    label(right, 0, title, strong(t.ok));
     if children.is_empty() {
-        label(
-            right,
-            0,
-            if s.converging_to_main {
-                "MERGED INTO MAIN".into()
-            } else {
-                "RELEASE CHECK".into()
-            },
-            strong(t.ok),
-        );
-        for (i, line) in wrap(s.mission.acceptance().condition, w as usize - 4)
-            .into_iter()
+        for (i, line) in wrap(l.proof(s.mission), right.width as usize - 4)
+            .iter()
             .enumerate()
         {
-            label(right, 1 + i as u16, line, fg(t.fg));
-        }
-    } else {
-        let name = if matches!(n.lifecycle, NodeLifecycle::Completed { .. }) {
-            "DELIVERED TO"
-        } else {
-            "UNLOCKS"
-        };
-        let visible = children.len().min((r.height - 1) as usize);
-        let range = if visible < children.len() {
-            format!(" 1–{visible} of {}", children.len())
-        } else {
-            children.len().to_string()
-        };
-        label(
-            right,
-            0,
-            format!("→   {name}  {range}"),
-            strong(t.accent_primary),
-        );
-        for (i, p) in children.iter().take(visible).enumerate() {
-            let y = 1 + i as u16;
-            label(
-                right,
-                y,
-                format!("{:02}  {:<12} {}", p.slot_id, p.handle, p.task.short),
-                fg(if p.alert.is_some() {
-                    t.warn
-                } else {
-                    t.fg_bright
-                }),
-            );
-            hits.register(row(right, y), AppAction::FocusPane(p.index));
+            label(right, i as u16 + 1, line, fg(t.fg));
         }
     }
-    label(
-        center,
-        0,
-        format!("{}   ·   {}", n.status(), n.active_file),
-        strong(t.accent_primary),
-    );
-    let width = center.width.saturating_sub(4);
-    let lines = crate::ui::transcript::visible_history(
-        &ctx.workers[ctx.focused],
-        width as usize,
-        (r.height - 1) as usize,
-        t,
-    );
-    for (i, line) in lines.into_iter().take((r.height - 1) as usize).enumerate() {
-        frame.render_widget(
-            fit(line, width as usize),
-            Rect::new(center.x + 2, center.y + 1 + i as u16, width, 1),
-        );
+    for (j, c) in children.iter().take(r.height as usize - 1).enumerate() {
+        let y = j as u16 + 1;
+        let text = if y == r.height - 1 && children.len() > j + 1 {
+            format!(
+                "+{}  {}",
+                children.len() - j,
+                l.pick("more tasks", "项后续任务")
+            )
+        } else {
+            format!("{}    {}", person(c.index), job(c.index))
+        };
+        label(right, y, &text, fg(t.fg_bright));
+        hits.register(row(right, y), AppAction::FocusPane(c.index));
     }
 }

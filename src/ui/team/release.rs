@@ -2,101 +2,211 @@
 use super::*;
 use crate::sim::{GateStatus, ReleaseReview};
 
+pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
+    use crate::action::SwitcherTab;
+    if area.is_empty() {
+        return;
+    }
+    let s = ctx.snapshot;
+    let l = s.lang;
+    let t = ctx.theme;
+    let m = s.mission;
+    let first = row(area, 0);
+    fill(frame, first, t.header_bg);
+    let mut bar = Bar::new(first, hits);
+    let open = |tab| AppAction::OpenSwitcher(Some(tab));
+    bar.link(
+        if area.width < 60 {
+            " DEMO "
+        } else {
+            " imbusy  DEMO "
+        },
+        tag(t, t.warn),
+        open(SwitcherTab::Scenes),
+    );
+    bar.link(
+        format!(" {} ", l.board(ctx.collab_view.id())),
+        strong(t.warn),
+        open(SwitcherTab::CollabViews),
+    );
+    let title = s
+        .atlas
+        .as_ref()
+        .filter(|a| a.projects.len() == 1)
+        .map_or_else(|| l.project(m), |a| l.title(a.scene));
+    bar.link(
+        format!("  {title}  "),
+        strong(t.fg_bright),
+        open(SwitcherTab::Missions),
+    );
+    let (mode, hue) = if ctx.paused {
+        (l.pick("Paused", "已暂停"), t.warn)
+    } else if ctx.showcasing {
+        (l.pick("Showcase", "自动演示"), t.accent_secondary)
+    } else if ctx.touring {
+        (l.pick("Tour", "巡览"), t.accent_secondary)
+    } else {
+        (l.pick("Live", "运行中"), t.ok)
+    };
+    let time = if area.width >= 70 {
+        format!("   {}  ", s.clock_hms)
+    } else {
+        String::new()
+    };
+    let badge = format!(" ● {mode} ");
+    let theme = if area.width >= 120 && !ctx.stealth {
+        format!(" {} ▾ ", t.name)
+    } else {
+        String::new()
+    };
+    let reserve = display_width(&badge) + display_width(&theme) + time.len();
+    let count = s.nodes.len();
+    let size = format!(
+        "  {count} {}  ",
+        if count == 1 {
+            l.pick("agent", "名助手")
+        } else {
+            l.pick("agents", "名助手")
+        }
+    );
+    if bar.left() >= display_width(&size) + reserve {
+        bar.text(size, fg(t.fg));
+    }
+    if area.width >= 108 {
+        let company = l.company(&m.company);
+        if bar.left() > reserve + display_width(company) + 4 {
+            bar.text(format!("  ·  {company}"), fg(t.fg_muted));
+        }
+    }
+    bar.text(" ".repeat(bar.left().saturating_sub(reserve)), fg(t.fg));
+    bar.link(badge, strong(hue), AppAction::TogglePause);
+    bar.text(time, fg(t.fg_bright));
+    bar.link(theme, strong(t.accent_primary), open(SwitcherTab::Themes));
+    bar.paint(frame);
+    if area.height > 1 {
+        status(frame, row(area, 1), ctx, hits);
+    }
+}
+
 pub(crate) fn status(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &mut UiHitMap) {
     use GateStatus::*;
     let s = ctx.snapshot;
+    let l = s.lang;
     let t = ctx.theme;
     let wide = r.width >= 108;
     fill(frame, r, t.panel_bg);
     let mut bar = Bar::new(r, hits);
-    if ctx.paused {
-        bar.text(" PAUSED ", tag(t, t.warn));
-    }
-    if let Some(j) = s.review {
+    if let Some((n, alert)) = s.incident() {
+        let tint = crate::ui::alert_color(alert, t);
+        bar.link(
+            format!(" {} ", l.status(s.assignment(n), n)),
+            tag(t, tint),
+            AppAction::FocusPane(n.index),
+        );
+        bar.link(
+            format!("  {}  ", l.actor(s.mission, n.index)),
+            strong(t.fg_bright),
+            AppAction::FocusPane(n.index),
+        );
+        bar.text(l.problem(alert.detail()), fg(t.fg_bright));
+        let count = s.blocked_count();
+        if count > 0 && bar.left() >= 15 {
+            bar.text(
+                format!("   {count} {}", l.pick("blocked", "项受阻")),
+                strong(t.warn),
+            );
+        }
+    } else if let Some(j) = s.review {
+        let result = if j.stage == ReviewStage::Changes {
+            l.proof(s.mission)
+        } else {
+            l.rule(s.mission)
+        };
         let tint = if j.stage == ReviewStage::Changes {
             t.warn
         } else {
             t.accent_secondary
         };
-        bar.text(format!(" {} ", j.stage.label()), tag(t, tint));
-        bar.text(" ", fg(t.fg));
+        bar.text(format!(" {}  ", l.review(j.stage)), tag(t, tint));
+        bar.text("  ", fg(t.fg));
         reviewers(&mut bar, s, j, t);
-        bar.text(format!("   {}%  ", j.percent()), strong(tint));
-        bar.text(j.action(), fg(t.fg_bright));
-        bar.paint(frame);
-        return;
-    }
-    if wide {
-        bar.text("  PIPELINE   ", strong(t.fg_bright));
-    } else {
-        bar.text(" ", fg(t.fg));
-    }
-    let mut depth = None;
-    for gate in &s.gates {
-        let Some(n) = s
-            .nodes
-            .iter()
-            .find(|n| n.stage == gate.stage && n.is_wave_gatekeeper)
-        else {
-            continue;
-        };
-        let (value, color) = match gate.status {
-            Absent => continue,
-            LockedDone => ("✓".to_owned(), t.ok),
-            ActiveGate | TailFinishing => (format!("{}%", gate.progress_pct), t.accent_primary),
-            UnlockingInFlight => ("↳".into(), t.accent_secondary),
-            BlockedOn(_) => ("·".into(), t.fg_muted),
-        };
-        if let Some(prev) = depth {
-            let arrow = if prev == n.topological_depth {
-                "+"
-            } else {
-                "→"
-            };
-            bar.text(
-                if wide {
-                    format!("  {arrow}  ")
-                } else {
-                    format!(" {arrow} ")
-                },
-                fg(t.fg_muted),
-            );
-        }
-        depth = Some(n.topological_depth);
-        let stage = n.stage.studio_short_name(s.mission.kind);
-        let name = if wide {
-            stage
-        } else {
-            stage.split('/').next().unwrap_or(stage)
-        };
-        bar.link(
-            format!("{name} {value}"),
-            strong(color),
-            AppAction::FocusPane(n.index),
-        );
-    }
-    if let Some(a) = &s.atlas {
-        let (got, count) = a.inputs(a.active);
-        if count > 0 && bar.left() >= 25 {
-            bar.text(
-                format!("  │  IN {got}/{count}"),
-                fg(if got == count { t.ok } else { t.fg_muted }),
-            );
-        }
-    }
-    if bar.left() >= 11 {
-        let (text, color) = if s.converging_to_main {
-            ("  → MAIN ✓", t.ok)
-        } else {
-            ("  → REVIEW", t.fg_muted)
-        };
-        bar.text(text, strong(color));
-    }
-    if bar.left() >= 17 {
+        bar.text(format!("   {}%   ", j.percent()), strong(tint));
+        bar.text(result, fg(t.fg_bright));
+    } else if let Some(repair) = s.atlas.as_ref().and_then(|a| a.projects[a.active].repair) {
         bar.text(
-            format!("   {}/{} tasks", s.done_count, s.nodes.len()),
-            fg(t.fg),
+            format!(" {} ", l.file(repair.delivery.file)),
+            tag(t, t.warn),
         );
+        bar.text(format!("  {}   ", l.issue(repair.delivery.file)), fg(t.fg));
+        bar.link(
+            format!(
+                "{}  {}  {}%",
+                l.actor(s.mission, repair.worker),
+                l.repair(repair.job),
+                repair.job.percent()
+            ),
+            strong(t.warn),
+            AppAction::FocusPane(repair.worker),
+        );
+    } else if let Some(d) = s.receiving() {
+        bar.text(format!(" {} ", l.pick("Waiting", "等待中")), tag(t, t.warn));
+        super::detail::route(&mut bar, s, d, t);
+    } else {
+        bar.text(
+            if wide {
+                l.pick("  Stages    ", "  工作阶段    ")
+            } else {
+                " "
+            },
+            strong(t.fg_bright),
+        );
+        let mut depth = None;
+        for gate in &s.gates {
+            let Some(n) = s
+                .nodes
+                .iter()
+                .find(|n| n.stage == gate.stage && n.is_wave_gatekeeper)
+            else {
+                continue;
+            };
+            let (value, color) = match gate.status {
+                Absent => continue,
+                LockedDone => ("✓".to_owned(), t.ok),
+                ActiveGate | TailFinishing => (format!("{}%", gate.progress_pct), t.accent_primary),
+                UnlockingInFlight => ("↳".into(), t.accent_secondary),
+                BlockedOn(_) => ("·".into(), t.fg_muted),
+            };
+            if let Some(prev) = depth {
+                let arrow = if prev == n.topological_depth {
+                    "+"
+                } else {
+                    "→"
+                };
+                bar.text(
+                    if wide {
+                        format!("  {arrow}  ")
+                    } else {
+                        format!(" {arrow} ")
+                    },
+                    fg(t.fg_muted),
+                );
+            }
+            depth = Some(n.topological_depth);
+            let name = l.stage(s.mission, gate.stage);
+            bar.link(
+                format!("{name} {value}"),
+                strong(color),
+                AppAction::FocusPane(n.index),
+            );
+        }
+        let (text, color) = if s.converging_to_main {
+            (l.pick("  → Done ✓", "  → 已完成 ✓"), t.ok)
+        } else {
+            (l.pick("  → Review", "  → 审核"), t.fg_muted)
+        };
+        if bar.left() >= display_width(text) {
+            bar.text(text, strong(color));
+        }
     }
     bar.paint(frame);
 }
@@ -113,7 +223,7 @@ pub(super) fn reviewers(
         }
         if let Some(i) = id {
             bar.link(
-                s.nodes[i].handle,
+                s.lang.actor(s.mission, i),
                 strong(if index == 1 {
                     t.accent_primary
                 } else {
@@ -122,7 +232,7 @@ pub(super) fn reviewers(
                 AppAction::FocusPane(i),
             );
         } else {
-            bar.text("CI", strong(t.fg_bright));
+            bar.text(s.lang.pick("Auto check", "自动检查"), strong(t.fg_bright));
         }
     }
 }

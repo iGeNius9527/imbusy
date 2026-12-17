@@ -1,15 +1,14 @@
 //! A scene fixes the cast and the exchange graph. A relay can publish
 //! only after merging its inputs.
-use super::{PROJECTS, PipelineStage, Project, check};
+use super::{PipelineStage, Project, check};
 use PipelineStage::{ApiSdk, CoreEngine, QaInfra};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Motif {
     Compass,
-    Eclipse,
-    Festival,
-    Cutover,
-    Skyward,
+    Studio,
+    Orders,
+    Handoff,
     Rush,
 }
 
@@ -94,11 +93,9 @@ impl std::str::FromStr for Cue {
             "changes" => Ok(Self::Changes),
             "release" => Ok(Self::Release),
             "rebuild" => Ok(Self::Repair(Recovery::Rebuild)),
-            "resync" => Ok(Self::Repair(Recovery::Resync)),
-            "rollback" => Ok(Self::Repair(Recovery::Rollback)),
             "replay" => Ok(Self::Repair(Recovery::Replay)),
             _ => Err(format!(
-                "unknown cue '{value}'. Choose handoff, fork, join, incident, rebuild, resync, rollback, replay, review, changes or release"
+                "unknown cue '{value}'. Choose handoff, fork, join, incident, rebuild, replay, review, changes or release"
             )),
         }
     }
@@ -126,13 +123,18 @@ pub struct Scene {
     pub motif: Motif,
     pub objective: &'static str,
     pub outcome: &'static str,
-    pub projects: &'static [Project; 6],
+    /// Project ids may recur in different examples. Each example owns
+    /// its schedule independently of the list of available projects.
+    pub projects: &'static [&'static str],
+    pub board: &'static str,
+    pub agents: usize,
+    pub category: &'static str,
     /// The last team seals the joint release. Independent portfolios keep
     /// shipping at their own pace and have no shared final gate.
     pub finale: Option<usize>,
     pub routes: &'static [Route],
-    pub tour: [usize; 6],
-    pub warmup_ms: [u32; 6],
+    pub tour: &'static [usize],
+    pub warmup_ms: &'static [u32],
 }
 
 impl Scene {
@@ -149,10 +151,11 @@ impl Scene {
     }
 
     pub fn locate(mission: &str) -> Option<(&'static Self, usize)> {
-        SCENES.iter().find_map(|s| {
+        // The full checkout is the default context for a shared project.
+        SCENES.iter().rev().find_map(|s| {
             s.projects
                 .iter()
-                .position(|p| p.id.eq_ignore_ascii_case(mission))
+                .position(|p| p.eq_ignore_ascii_case(mission))
                 .map(|slot| (s, slot))
         })
     }
@@ -166,7 +169,7 @@ impl Scene {
 }
 
 pub fn all_projects() -> impl Iterator<Item = &'static Project> {
-    SCENES.iter().flat_map(|s| s.projects.iter())
+    std::iter::once(&software::SOFTWARE).chain(PROJECTS.iter())
 }
 
 // Keep tickets, checks and the code the agents show together in each brief.
@@ -258,151 +261,96 @@ macro_rules! project {
     };
 }
 
-mod cutover;
-mod eclipse;
-mod festival;
 mod rush;
-mod skyward;
+mod software;
+pub use rush::PROJECTS;
 
-pub static SCENES: [Scene; 6] = [
+pub const DEFAULT_SCENE: &Scene = &SCENES[4];
+
+/// The five examples progress from one task to a joint delivery. The store
+/// reuses the same teams, so visitors can follow people across examples.
+pub static SCENES: [Scene; 5] = [
     Scene {
-        id: "meridian",
-        title: "Meridian Works",
+        id: "simple",
+        title: "Store video",
+        category: "One task",
+        motif: Motif::Studio,
+        objective: "Write, illustrate and edit a short shop video",
+        outcome: "The shop video is ready to show",
+        projects: &["store-video"],
+        board: "stories",
+        agents: 3,
+        finale: Some(0),
+        routes: &[],
+        tour: &[0],
+        warmup_ms: &[0],
+    },
+    Scene {
+        id: "software",
+        title: "Order system",
+        category: "Software development",
+        motif: Motif::Orders,
+        objective: "Fix duplicate orders when a customer clicks twice",
+        outcome: "The fix is live. Each payment creates one order",
+        projects: &["order-service"],
+        board: "kanban",
+        agents: 8,
+        finale: Some(0),
+        routes: &[],
+        tour: &[0],
+        warmup_ms: &[0],
+    },
+    Scene {
+        id: "parallel",
+        title: "Shop preparations",
+        category: "Parallel work",
         motif: Motif::Compass,
-        objective: "Ship the ocean, rail and planetarium releases",
-        outcome: "Ocean, rail and sky releases delivered",
-        projects: &PROJECTS,
+        objective: "Prepare checkout, stock and delivery messages separately",
+        outcome: "All three teams have finished their preparations",
+        projects: &["order-hub", "stock-hold", "ship-notice"],
+        board: "world",
+        agents: 5,
         finale: None,
-        routes: &[
-            send(0, 3, "currents.bin", CoreEngine),
-            send(0, 4, "tides.csv", ApiSdk),
-            send(2, 5, "stars.arrow", ApiSdk),
-        ],
-        tour: [0, 3, 4, 1, 2, 5],
-        warmup_ms: [0, 12_500, 8_000, 28_000, 16_000, 21_000],
+        routes: &[],
+        tour: &[0, 1, 2],
+        warmup_ms: &[0, 3_600, 7_500],
     },
     Scene {
-        id: "eclipse",
-        title: "Chasing Totality",
-        motif: Motif::Eclipse,
-        objective: "Stack 12 observatories into one eclipse mosaic",
-        outcome: "Corona mosaic published with its shadow track",
-        projects: &eclipse::PROJECTS,
-        finale: Some(5),
-        routes: &[
-            send(0, 3, "track.csv", CoreEngine),
-            send(1, 3, "cloud.tif", ApiSdk),
-            send(2, 4, "light.fits", CoreEngine).risk(
-                Recovery::Rebuild,
-                "Bad exposure checksum",
-                "Restack raw exposures",
-            ),
-            send(3, 4, "mask.bin", QaInfra),
-            send(3, 5, "path.geo", ApiSdk),
-            send(4, 5, "corona.avif", QaInfra).risk(
-                Recovery::Replay,
-                "Seam at station 07",
-                "Compare 12 tile edges",
-            ),
-        ],
-        tour: [0, 2, 1, 3, 4, 5],
-        warmup_ms: [0, 9_500, 18_000, 17_500, 12_000, 8_000],
-    },
-    Scene {
-        id: "festival",
-        title: "Midnight Encore",
-        motif: Motif::Festival,
-        objective: "Take four stages live on a single beat",
-        outcome: "Encore cut ready in six languages",
-        projects: &festival::PROJECTS,
-        finale: Some(5),
-        routes: &[
-            send(0, 1, "beat.ltc", CoreEngine),
-            send(0, 2, "tempo.mid", CoreEngine),
-            send(0, 3, "bars.csv", ApiSdk),
-            send(1, 4, "mix.opus", QaInfra),
-            send(2, 4, "lights.dmx", QaInfra),
-            send(3, 4, "lyrics.vtt", QaInfra).risk(
-                Recovery::Resync,
-                "Captions late by 8 frames",
-                "Relock on the next downbeat",
-            ),
-            send(4, 5, "show.m3u8", QaInfra).risk(
-                Recovery::Rebuild,
-                "Encore segment missing",
-                "Restore segment 218",
-            ),
-        ],
-        tour: [0, 1, 2, 3, 4, 5],
-        warmup_ms: [0, 4_500, 9_500, 1_500, 3_800, 1_000],
-    },
-    Scene {
-        id: "cutover",
-        title: "The Last Write",
-        motif: Motif::Cutover,
-        objective: "Move 64 shards without losing a write",
-        outcome: "All 64 shards agree on the new primary",
-        projects: &cutover::PROJECTS,
-        finale: Some(5),
-        routes: &[
-            send(0, 3, "tail.wal", ApiSdk),
-            send(1, 3, "base.parq", CoreEngine),
-            send(2, 3, "keys.csv", ApiSdk).risk(
-                Recovery::Rebuild,
-                "Two keys share a target",
-                "Reindex shard 31",
-            ),
-            send(3, 4, "proof.json", QaInfra),
-            send(0, 4, "fence.lsn", ApiSdk),
-            send(3, 5, "digest.bin", QaInfra),
-            send(4, 5, "trial.rpt", QaInfra).risk(
-                Recovery::Rollback,
-                "Canary lag 920 ms",
-                "Restore primary and retry",
-            ),
-        ],
-        tour: [0, 2, 1, 3, 4, 5],
-        warmup_ms: [0, 16_000, 23_000, 12_000, 7_500, 21_000],
-    },
-    Scene {
-        id: "skyward",
-        title: "Isles of Zephyr",
-        motif: Motif::Skyward,
-        objective: "Open a floating world to 128 explorers",
-        outcome: "All islands open for co-op exploration",
-        projects: &skyward::PROJECTS,
-        finale: Some(5),
-        routes: &[
-            send(0, 1, "map.vox", CoreEngine),
-            send(0, 3, "chunks.bin", ApiSdk),
-            send(1, 3, "paths.nav", QaInfra),
-            send(2, 3, "rules.lua", CoreEngine),
-            send(2, 4, "items.db", ApiSdk),
-            send(3, 4, "replay.log", QaInfra).risk(
-                Recovery::Replay,
-                "World hashes differ",
-                "Replay tick 6144 on both peers",
-            ),
-            send(4, 5, "lobby.pkg", QaInfra).risk(
-                Recovery::Resync,
-                "Lobby clock out of step",
-                "Wait for a shared server tick",
-            ),
-        ],
-        tour: [0, 1, 3, 2, 4, 5],
-        warmup_ms: [0, 19_000, 12_000, 13_000, 23_000, 6_000],
+        id: "handoff",
+        title: "Reserve stock",
+        category: "Team handoff",
+        motif: Motif::Handoff,
+        objective: "The sales team sends the order list to the stock team",
+        outcome: "The stock team has set the ordered items aside",
+        projects: &["order-hub", "stock-hold"],
+        board: "world",
+        agents: 5,
+        finale: Some(1),
+        routes: &[send(0, 1, "lines.csv", ApiSdk)],
+        tour: &[0, 1],
+        warmup_ms: &[0, 6_500],
     },
     Scene {
         id: "rush",
-        title: "Checkout Rush",
+        title: "From order to delivery",
+        category: "Partner companies",
+        board: "world",
+        agents: 8,
         motif: Motif::Rush,
-        objective: "Match 1,200 orders to stock and payment holds",
+        objective: "Pack paid orders with stock and tell customers when they ship",
         outcome: "One notice per tracked parcel",
-        projects: &rush::PROJECTS,
+        projects: &[
+            "order-hub",
+            "stock-hold",
+            "pay-guard",
+            "pick-wave",
+            "label-desk",
+            "ship-notice",
+        ],
         finale: Some(5),
         routes: &[
-            send(0, 1, "lines.csv", CoreEngine),
-            send(0, 2, "orders.json", ApiSdk),
+            send(0, 1, "lines.csv", ApiSdk),
+            send(0, 2, "orders.json", CoreEngine),
             send(1, 3, "holds.csv", QaInfra),
             send(2, 3, "auth.ndj", QaInfra).risk(
                 Recovery::Replay,
@@ -417,7 +365,7 @@ pub static SCENES: [Scene; 6] = [
                 "Recover the carrier receipt",
             ),
         ],
-        tour: [0, 1, 2, 3, 4, 5],
-        warmup_ms: [0, 4_500, 1_750, 2_500, 800, 5_000],
+        tour: &[0, 1, 2, 3, 4, 5],
+        warmup_ms: &[0, 4_500, 1_750, 2_500, 800, 5_000],
     },
 ];

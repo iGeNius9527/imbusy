@@ -25,7 +25,7 @@ fn session() -> App {
         "--seed",
         "42",
         "--mission",
-        "nebula-db",
+        "order-service",
     ]);
     let mut app = App::from_config(ResolvedConfig::load(&args).unwrap());
     // These fixtures edit worker 01, independently of who owns the live gate.

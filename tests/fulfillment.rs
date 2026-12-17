@@ -29,7 +29,7 @@ fn the_two_bad_manifests_are_corrected_before_fulfillment() {
     let missions = builtin_missions();
     let index = missions
         .iter()
-        .position(|m| m.id == scene.projects[0].id)
+        .position(|m| m.id == scene.projects[0])
         .unwrap();
     let mut sim = Simulation::new(Some(42), 24, missions, index, vec![]);
     let mut atlas = Atlas::new(&sim);

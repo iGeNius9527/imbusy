@@ -1,7 +1,7 @@
 //! The World Tree is a projection of the current portfolio. A shared
 //! employer gives projects a common root, never an implicit dependency.
 
-use crate::sim::atlas::{Delivery, DeliveryState, PROJECT_COUNT};
+use crate::sim::atlas::{Delivery, DeliveryState};
 
 use super::atlas::AtlasSnapshot;
 
@@ -31,7 +31,7 @@ pub struct Crossing {
 }
 
 pub struct WorldTree {
-    pub branches: [Branch; PROJECT_COUNT],
+    pub branches: Vec<Branch>,
     pub paths: Vec<Crossing>,
     /// Index of the exchange to annotate. An independent project has no
     /// path to highlight, even if another project in its company is busy.
@@ -50,19 +50,21 @@ fn same_event(a: Delivery, b: Delivery) -> bool {
 impl WorldTree {
     pub fn project(atlas: &AtlasSnapshot<'_>) -> Self {
         use DeliveryState::*;
-        let mut branches = std::array::from_fn(|i| {
-            let (accepted, incoming) = atlas.inputs(i);
-            let root = atlas.projects[..i]
-                .iter()
-                .position(|p| p.mission.company == atlas.projects[i].mission.company)
-                .unwrap_or(i);
-            Branch {
-                root,
-                accepted,
-                incoming,
-                ..Branch::default()
-            }
-        });
+        let mut branches: Vec<_> = (0..atlas.projects.len())
+            .map(|i| {
+                let (accepted, incoming) = atlas.inputs(i);
+                let root = atlas.projects[..i]
+                    .iter()
+                    .position(|p| p.mission.company == atlas.projects[i].mission.company)
+                    .unwrap_or(i);
+                Branch {
+                    root,
+                    accepted,
+                    incoming,
+                    ..Branch::default()
+                }
+            })
+            .collect();
         let paths: Vec<_> = atlas
             .links
             .iter()

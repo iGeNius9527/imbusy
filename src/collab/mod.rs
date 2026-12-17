@@ -205,6 +205,7 @@ pub struct CausalEdge {
 
 /// Immutable, pre-computed frame snapshot consumed by any [`CollabView`] implementation.
 pub struct CollabSnapshot<'a> {
+    pub lang: crate::content::Language,
     pub atlas: Option<atlas::AtlasSnapshot<'a>>,
     pub waiting_for_partner: bool,
     pub review: Option<crate::sim::ReleaseReview>,
@@ -578,6 +579,7 @@ impl<'a> CollabSnapshot<'a> {
         let headline = build_causal_headline(sim, &nodes);
 
         Self {
+            lang: crate::content::Language::default(),
             atlas: None,
             waiting_for_partner: false,
             review: sim.pending_review(),

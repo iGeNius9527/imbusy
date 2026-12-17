@@ -1,4 +1,4 @@
-//! Six concurrent project DAGs, with versioned exports between organizations.
+//! Concurrent project DAGs, with versioned exports between organizations.
 //! All teams see the same mailboxes at the start of a tick. Publish after
 //! everyone has worked so timing is independent of the foreground project.
 
@@ -15,7 +15,7 @@ use crate::content::atlas::{Cue, Motif, PROJECTS, Recovery, SCENES, Scene};
 pub use delivery::{Delivery, DeliveryState, Repair, TRANSIT_MS};
 
 pub const PROJECT_COUNT: usize = PROJECTS.len();
-pub const INDEPENDENT: usize = 1;
+
 pub const HISTORY_LIMIT: usize = 24;
 pub const OUTCOME_MS: u64 = 4_500;
 
@@ -28,7 +28,7 @@ pub struct Exchange {
 pub struct Atlas {
     // The only empty slot is `active`. A switch swaps the foreground session
     // into its slot, including its PRNG, scroll position and in-flight packets.
-    teams: [Option<Simulation>; PROJECT_COUNT],
+    teams: Vec<Option<Simulation>>,
     active: usize,
     pub scene: &'static Scene,
     pub orders: Option<OrderBatch>,
@@ -36,31 +36,43 @@ pub struct Atlas {
     pub history: VecDeque<Exchange>,
     pub elapsed_ms: u64,
     pub round: u32,
-    pub shipped: [bool; PROJECT_COUNT],
+    pub shipped: Vec<bool>,
     pub completed_at: Option<u64>,
 }
 
 impl Atlas {
     pub fn new(foreground: &Simulation) -> Self {
-        let (scene, active) = Self::location(&foreground.current_mission().id);
-        let teams = std::array::from_fn(|i| {
-            if i == active {
-                return None;
-            }
-            let mission = &scene.projects[i];
-            let index = foreground
-                .missions
-                .iter()
-                .position(|m| m.id == mission.id)
-                .expect("the built-in atlas missions are in the application catalog");
-            let seed = foreground.seed ^ 0x9e37_79b9_7f4a_7c15u64.wrapping_mul(i as u64 + 1);
-            let mut team = foreground.new_team(seed, foreground.workers.len(), index);
-            // Warm the actual queues without permitting a premature merge.
-            for _ in 0..scene.warmup_ms[i] / 50 {
-                team.tick_project(50, MergeGate::Waiting);
-            }
-            Some(team)
-        });
+        let (scene, _) = Self::location(&foreground.current_mission().id);
+        Self::for_scene(foreground, scene)
+    }
+
+    pub fn for_scene(foreground: &Simulation, scene: &'static Scene) -> Self {
+        let active = scene
+            .projects
+            .iter()
+            .position(|&id| id == foreground.current_mission().id)
+            .unwrap_or(0);
+        let count = scene.projects.len();
+        let teams = (0..count)
+            .map(|i| {
+                if i == active {
+                    return None;
+                }
+                let mission = scene.projects[i];
+                let index = foreground
+                    .missions
+                    .iter()
+                    .position(|m| m.id == mission)
+                    .expect("the built-in atlas missions are in the application catalog");
+                let seed = foreground.seed ^ 0x9e37_79b9_7f4a_7c15u64.wrapping_mul(i as u64 + 1);
+                let mut team = foreground.new_team(seed, foreground.workers.len(), index);
+                // Warm the actual queues without permitting a premature merge.
+                for _ in 0..scene.warmup_ms[i] / 50 {
+                    team.tick_project(50, MergeGate::Waiting);
+                }
+                Some(team)
+            })
+            .collect();
         let mut atlas = Self {
             scene,
             orders: (scene.motif == Motif::Rush).then(|| OrderBatch::generate(foreground.seed, 1)),
@@ -70,16 +82,16 @@ impl Atlas {
             history: VecDeque::with_capacity(HISTORY_LIMIT),
             elapsed_ms: 0,
             round: 1,
-            shipped: [false; PROJECT_COUNT],
+            shipped: vec![false; count],
             completed_at: None,
         };
         atlas.route(foreground, [false; PROJECT_COUNT], 0);
         atlas
     }
 
-    /// Standalone missions may occupy Meridian's independent rail slot.
+    /// Custom work runs on its own, with no invented peers.
     pub fn location(mission_id: &str) -> (&'static Scene, usize) {
-        Scene::locate(mission_id).unwrap_or((&SCENES[0], INDEPENDENT))
+        Scene::locate(mission_id).unwrap_or((&SCENES[1], 0))
     }
 
     pub fn slot(mission_id: &str) -> usize {
@@ -90,10 +102,11 @@ impl Atlas {
         self.active
     }
 
-    pub fn teams<'a>(&'a self, foreground: &'a Simulation) -> [&'a Simulation; PROJECT_COUNT] {
+    pub fn teams<'a>(&'a self, foreground: &'a Simulation) -> Vec<&'a Simulation> {
         self.teams
-            .each_ref()
+            .iter()
             .map(|t| t.as_ref().unwrap_or(foreground))
+            .collect()
     }
 
     pub fn focus(&mut self, foreground: &mut Simulation, slot: usize) -> bool {
@@ -127,7 +140,7 @@ impl Atlas {
 
     /// The first tick of a story event is a bookmark. A named cue can
     /// target a particular repair, while interactive stepping stops at
-    /// each incident and the release. Meridian steps through exports.
+    /// each incident and the release. A simple handoff stops at the export.
     pub fn cue_target(
         &self,
         foreground: &Simulation,
@@ -156,7 +169,10 @@ impl Atlas {
         if matches!(cue, None | Some(Cue::Release)) && self.completed_at == Some(self.elapsed_ms) {
             return Some((self.scene.finale.unwrap_or(self.active), None));
         }
-        if cue == Some(Cue::Handoff) || (cue.is_none() && self.scene.finale.is_none()) {
+        if cue.is_none() && self.links.is_empty() {
+            return self.cue_target(foreground, Some(Cue::Review));
+        }
+        if cue == Some(Cue::Handoff) || (cue.is_none() && self.links.len() == 1) {
             let d = self
                 .links
                 .iter()
@@ -256,7 +272,7 @@ impl Atlas {
                 for d in self.links.iter().filter(|d| d.to == i) {
                     if let Some(version) = d.revision {
                         team.workers[receiver].note_partner_merge(
-                            self.scene.projects[d.from].id,
+                            self.scene.projects[d.from],
                             d.file,
                             version,
                         );

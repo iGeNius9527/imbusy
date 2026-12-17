@@ -74,7 +74,7 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
     } else if ctx.show_help {
         let board = if ctx.zoomed { "" } else { ctx.collab_view.id() };
-        overlays::render_help_for_board(frame, area, theme, hit_map, board);
+        overlays::render_help_for_board(frame, area, theme, hit_map, board, ctx.snapshot.lang);
     }
 }
 
@@ -107,14 +107,22 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     let n_workers = ctx.workers.len();
     let fullscreen = ctx.zoomed && ctx.stealth;
     let [header, stage, footer] = project_regions(area, fullscreen);
-    if !fullscreen {
-        header::render_header(frame, header, ctx, hit_map);
-    }
-
     let mission = ctx.snapshot.mission;
     let focus_board = !ctx.zoomed && matches!(ctx.collab_view.id(), "stories" | "kanban");
+    if focus_board {
+        team::header(frame, header, ctx, hit_map);
+    } else if !fullscreen {
+        header::render_header(frame, header, ctx, hit_map);
+    }
     let mut stage = stage;
-    if focus_board && ctx.snapshot.atlas.is_some() && team_strip_fits(stage) {
+    if focus_board
+        && ctx
+            .snapshot
+            .atlas
+            .as_ref()
+            .is_some_and(|a| a.projects.len() > 1)
+        && team_strip_fits(stage)
+    {
         team::projects(frame, team::row(stage, 0), ctx, hit_map);
         stage.y += 1;
         stage.height -= 1;
@@ -136,7 +144,12 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
             pane::render_agent_pane(frame, stage, &ctx.workers[idx], mission, true, theme);
         }
     } else {
-        match ctx.collab_view.stage_layout(stage, n_workers) {
+        let layout = if ctx.collab_view.id() == "stories" && ctx.snapshot.atlas.is_some() {
+            CollabStageLayout::TaskTree
+        } else {
+            ctx.collab_view.stage_layout(stage, n_workers)
+        };
+        match layout {
             CollabStageLayout::CenterSpine { width } if n_workers >= 2 => {
                 let spine_w = width.min(stage.width.saturating_sub(48));
                 let rem_w = stage.width.saturating_sub(spine_w);
