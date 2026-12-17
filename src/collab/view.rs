@@ -11,6 +11,8 @@ pub enum CollabStageLayout {
     WorldTree,
     /// The dependency tree occupies the stage. One line identifies the focused task.
     TaskTree,
+    /// Four full-height ticket lanes and one handoff, without tiled logs.
+    TaskBoard,
     /// Open-Book split: `Left Agent Terminals │ Center Collaboration Spine │ Right Agent Terminals`.
     CenterSpine { width: u16 },
     /// Widescreen top collaboration deck (`height` rows) above tiled live task panes.

@@ -52,7 +52,14 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
         line.text(format!(" {value:>3}%"), strong(tint));
     }
     line.paint(frame);
-    if area.height >= 2 {
+    if area.height >= 6 {
+        super::handoff::draw(
+            frame,
+            Rect::new(area.x, area.y + 1, area.width, area.height - 2),
+            ctx,
+            hits,
+        );
+    } else if area.height >= 2 {
         let r = row(area, 1);
         fill(frame, r, t.panel_bg);
         let mut line = Bar::new(r, hits);
@@ -104,7 +111,7 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
         line.paint(frame);
     }
     if area.height >= 3 {
-        let r = row(area, 2);
+        let r = row(area, area.height - 1);
         fill(frame, r, t.panel_bg);
         let mut line = Bar::new(r, hits);
         if !exchange(&mut line, s, t) {

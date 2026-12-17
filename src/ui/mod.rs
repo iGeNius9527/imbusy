@@ -73,7 +73,8 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
     if let Some(sw) = &ctx.switcher {
         switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
     } else if ctx.show_help {
-        overlays::render_help_for_board(frame, area, theme, hit_map, world);
+        let board = if ctx.zoomed { "" } else { ctx.collab_view.id() };
+        overlays::render_help_for_board(frame, area, theme, hit_map, board);
     }
 }
 
@@ -98,7 +99,7 @@ pub(crate) fn project_regions(area: Rect, fullscreen: bool) -> [Rect; 3] {
 }
 
 pub(crate) fn team_strip_fits(stage: Rect) -> bool {
-    stage.width >= 78 && stage.height >= 24
+    stage.width >= 78 && stage.height >= 21
 }
 
 fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_map: &mut UiHitMap) {
@@ -173,6 +174,9 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
                 ctx.collab_view
                     .render(frame, spine_rect, ctx.snapshot, &hit_map.pane_rects, theme);
             }
+            CollabStageLayout::TaskBoard if n_workers != 0 => {
+                views::kanban_flow::render_focused(frame, stage, ctx, hit_map);
+            }
             CollabStageLayout::TaskTree if n_workers != 0 => {
                 views::god_of_stories::render_focused(frame, stage, ctx, hit_map);
             }
@@ -183,8 +187,23 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
                     .split(stage);
 
                 render_tiled_panes(frame, split[1], ctx, hit_map);
-                ctx.collab_view
-                    .render(frame, split[0], ctx.snapshot, &hit_map.pane_rects, theme);
+                if ctx.collab_view.id() == "stories" {
+                    views::god_of_stories::draw_tree(
+                        frame,
+                        split[0],
+                        ctx.snapshot,
+                        theme,
+                        Some(hit_map),
+                    );
+                } else {
+                    ctx.collab_view.render(
+                        frame,
+                        split[0],
+                        ctx.snapshot,
+                        &hit_map.pane_rects,
+                        theme,
+                    );
+                }
             }
             CollabStageLayout::RightDock { width } => {
                 let split = Layout::default()

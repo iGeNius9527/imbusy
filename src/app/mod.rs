@@ -390,10 +390,15 @@ impl App {
             )
         } else {
             format!(
-                "imbusy demo — {} // {} ({} simulated agents · {})",
+                "imbusy demo — {} // {} ({} simulated {} · {})",
                 mission.company,
                 mission.repo_name,
                 self.sim.workers.len(),
+                if self.sim.workers.len() == 1 {
+                    "agent"
+                } else {
+                    "agents"
+                },
                 self.synergy_mode.label()
             )
         };
@@ -759,6 +764,15 @@ impl App {
                 self.following = false;
                 self.move_focus(dir);
             }
+            AppAction::ScrollPane { delta_up, .. }
+                if !self.zoomed && self.synergy_mode == CollabViewHandle::Kanban =>
+            {
+                self.move_focus(if delta_up > 0 {
+                    NavDirection::Up
+                } else {
+                    NavDirection::Down
+                });
+            }
             AppAction::ScrollPane { target, delta_up } => {
                 let idx = target.unwrap_or(self.focused);
                 if let Some(w) = self.sim.workers.get_mut(idx) {
@@ -1003,7 +1017,7 @@ impl App {
 
     fn tiles_hidden(&self) -> bool {
         if self.synergy_mode != CollabViewHandle::Stories {
-            return self.on_map();
+            return self.on_map() || self.synergy_mode == CollabViewHandle::Kanban;
         }
         // A modal deliberately clears the pointer targets and a zoomed
         // report has just one. Ask the normal layout at the latest size.
@@ -1019,6 +1033,16 @@ impl App {
     }
 
     fn move_focus(&mut self, dir: NavDirection) {
+        if !self.zoomed && self.synergy_mode == CollabViewHandle::Kanban {
+            let mut snapshot = CollabSnapshot::capture(&self.sim, self.focused);
+            snapshot.atlas = self
+                .atlas
+                .as_ref()
+                .map(|a| AtlasSnapshot::capture(a, &self.sim));
+            self.focused =
+                crate::collab::board::Board::project(&snapshot).neighbor(self.focused, dir);
+            return;
+        }
         if self.zoomed || self.last_pane_rects.len() <= 1 || self.tiles_hidden() {
             if !self.sim.workers.is_empty() {
                 self.focused = match dir {

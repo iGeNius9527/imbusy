@@ -21,7 +21,7 @@ pub fn render_help_modal(
     theme: &ThemePalette,
     hit_map: &mut UiHitMap,
 ) {
-    render_help_for_board(frame, area, theme, hit_map, false);
+    render_help_for_board(frame, area, theme, hit_map, "");
 }
 
 pub(super) fn render_help_for_board(
@@ -29,8 +29,10 @@ pub(super) fn render_help_for_board(
     area: Rect,
     theme: &ThemePalette,
     hit_map: &mut UiHitMap,
-    world: bool,
+    board: &str,
 ) {
+    let world = board == "world";
+    let kanban = board == "kanban";
     let modal_w = 94u16.min(area.width.saturating_sub(4));
     let modal_h = 27u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
@@ -118,6 +120,8 @@ pub(super) fn render_help_for_board(
             "← →",
             if world {
                 "Change project"
+            } else if kanban {
+                "Change column"
             } else {
                 "Move focus"
             },
@@ -126,13 +130,15 @@ pub(super) fn render_help_for_board(
             "↑ ↓ / Tab",
             if world {
                 "Pin an agent"
+            } else if kanban {
+                "In column / next slot"
             } else {
                 "Select an agent"
             },
         ),
         (
             "End",
-            if world {
+            if world || kanban || board == "stories" {
                 "Follow the active task"
             } else {
                 "Return to live events"

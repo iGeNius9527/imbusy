@@ -55,7 +55,11 @@ pub fn render_header(
         |a| a.projects[a.active].running,
     );
     let blocked = snap.blocked_count();
-    let wait_cnt = snap.waiting_count + snap.sprinting_count;
+    let wait_cnt = snap
+        .nodes
+        .iter()
+        .filter(|n| snap.assignment(n).lane(n) == crate::collab::FlowLane::Blocked)
+        .count();
 
     // Right-hand interactive switcher pills (hidden in `--stealth` mode!)
     let show_right_pills = !ctx.stealth && area.width >= 126;
@@ -113,6 +117,8 @@ pub fn render_header(
     };
     let agents_txt = if left_avail_w < 60 {
         String::new()
+    } else if ctx.workers.len() == 1 {
+        "1 agent ".into()
     } else {
         format!("{} agents ", ctx.workers.len())
     };

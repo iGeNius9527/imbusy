@@ -1,6 +1,7 @@
 //! Shared controls and handoffs for the task tree, Kanban and task reports.
 //! Each piece of text registers the same object it names as its mouse target.
 mod detail;
+mod handoff;
 mod release;
 
 pub(crate) use detail::focus;
@@ -13,6 +14,7 @@ use crate::{
         CollabNode, CollabSnapshot, FlowLane,
         work::{Assignment, ProjectPhase},
     },
+    layout::NavDirection,
     sim::ReviewStage,
     theme::ThemePalette,
     ui::{context::UiFrameContext, views::collab_view_by_quick_key},
@@ -110,7 +112,7 @@ pub(crate) fn projects(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hit
         x += width;
         let (icon, color) = match p.phase() {
             ProjectPhase::Working => ("●", t.accent_primary),
-            ProjectPhase::Review => ("?", t.accent_secondary),
+            ProjectPhase::Review => ("◇", t.accent_secondary),
             ProjectPhase::Fix => ("!", t.warn),
             ProjectPhase::Waiting => ("◷", t.fg_muted),
             ProjectPhase::Shipped => ("✓", t.ok),
@@ -179,9 +181,29 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
         |key| AppAction::QuickToggleCollabView(collab_view_by_quick_key(key).unwrap_or_default());
     let kanban = ctx.collab_view.id() == "kanban";
     let mut bar = Bar::new(r, hits);
-    let gap = if r.width >= 112 { "   " } else { " " };
+    let gap = match r.width {
+        151.. => "   ",
+        132.. => "  ",
+        _ => " ",
+    };
     let keys = [
-        ("↑↓", "agent", AppAction::CycleFocus { reverse: false }, 56),
+        (
+            "←→",
+            "lane",
+            AppAction::MoveFocusSpatial(NavDirection::Right),
+            102,
+        ),
+        (
+            "↑↓",
+            "move",
+            AppAction::MoveFocusSpatial(NavDirection::Down),
+            117,
+        ),
+        if kanban {
+            ("Tab", "card", AppAction::CycleFocus { reverse: false }, 56)
+        } else {
+            ("↑↓", "agent", AppAction::CycleFocus { reverse: false }, 56)
+        },
         (
             "<>",
             "trace",
@@ -201,18 +223,23 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
             "Space",
             if ctx.paused { "play" } else { "pause" },
             AppAction::TogglePause,
-            79,
+            82,
         ),
-        ("s", "menu", AppAction::OpenSwitcher(None), 106),
+        ("s", "menu", AppAction::OpenSwitcher(None), 110),
         ("?", "help", AppAction::ToggleHelp, 36),
         ("q", "quit", AppAction::Quit, 55),
     ];
     bar.text(" ", fg(t.fg));
     for (key, label, action, min) in keys {
+        if !kanban && matches!(action, AppAction::MoveFocusSpatial(_)) {
+            continue;
+        }
         if r.width < min || display_width(key) + label.len() + 1 > bar.left() {
             continue;
         }
         if let Some(reverse) = match key {
+            "←→" => Some(AppAction::MoveFocusSpatial(NavDirection::Left)),
+            "↑↓" if kanban => Some(AppAction::MoveFocusSpatial(NavDirection::Up)),
             "↑↓" => Some(AppAction::CycleFocus { reverse: true }),
             "<>" => Some(AppAction::TraceHandoff { upstream: true }),
             _ => None,

@@ -21,6 +21,7 @@
 //! [`view::CollabView`] against [`CollabSnapshot`] without touching `sim/` or `agents/`.
 
 pub mod atlas;
+pub mod board;
 pub mod inbox;
 pub mod task;
 pub mod view;

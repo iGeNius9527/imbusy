@@ -142,13 +142,23 @@ pub(crate) fn review_report(
     let head = Rect::new(area.x, area.y, area.width, h);
     fill(frame, head, t.panel_bg);
     let mut bar = Bar::new(row(head, 0), hits);
-    bar.text(" DEMO ", tag(t, t.accent_primary));
-    bar.text(
-        format!("  {} v{}   ", j.stage.label(), j.revision),
-        strong(t.warn),
-    );
-    reviewers(&mut bar, s, j, t);
-    bar.text(format!("    {}%", j.percent()), strong(t.accent_secondary));
+    if ctx.stealth || area.height < 17 {
+        bar.text(" DEMO ", tag(t, t.accent_primary));
+        bar.text(
+            format!("  {} v{}   ", j.stage.label(), j.revision),
+            strong(t.warn),
+        );
+        reviewers(&mut bar, s, j, t);
+        bar.text(format!("    {}%", j.percent()), strong(t.accent_secondary));
+    } else {
+        let n = &s.nodes[ctx.focused];
+        bar.text(" RELEASE REVIEW ", tag(t, t.accent_secondary));
+        bar.text(
+            format!("   {}   {}   ", n.ticket_key, n.handle),
+            strong(t.fg_bright),
+        );
+        bar.text(n.task.short, fg(t.fg));
+    }
     bar.paint(frame);
     if h == 4 {
         for (i, (name, desc)) in [

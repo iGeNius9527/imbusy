@@ -658,7 +658,7 @@ pub(crate) fn render_focused(
     );
 }
 
-fn draw_tree(
+pub(crate) fn draw_tree(
     frame: &mut Frame,
     area: Rect,
     snap: &CollabSnapshot<'_>,
@@ -740,7 +740,7 @@ fn draw_tree(
     ]);
     let legend_right = Line::from(vec![
         Span::styled(
-            format!(" {}/{} tasks done ", snap.done_count, snap.nodes.len()),
+            format!(" {}/{} local tasks ", snap.done_count, snap.nodes.len()),
             Style::default().fg(StoryInk::c(ink.alive)),
         ),
         Span::styled("· ", Style::default().fg(ink.faint)),
@@ -1776,7 +1776,7 @@ fn render_book_of_time(
         let line = Line::from(vec![
             Span::styled(" ◆ ", Style::default().fg(StoryInk::c(ink.gold))),
             Span::styled(
-                format!("{alive}/{} tasks done", snap.nodes.len()),
+                format!("{alive}/{} local tasks", snap.nodes.len()),
                 Style::default().fg(ink.dim),
             ),
         ]);
