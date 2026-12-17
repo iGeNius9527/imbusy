@@ -505,33 +505,37 @@
   <text x="446.4" y="765.0" xml:space="preserve" class="t b" fill="#135f68">Sending 36%</text>
   <text x="26.4" y="782.0" xml:space="preserve" class="t b" fill="#135f68">←</text>
   <text x="34.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">→</text>
-  <text x="51.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">column   </text>
-  <text x="127.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↑</text>
-  <text x="135.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↓</text>
-  <text x="152.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">card   </text>
-  <text x="211.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Tab</text>
-  <text x="244.8" y="782.0" xml:space="preserve" class="t" fill="#2f3738">next   </text>
-  <text x="303.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">&lt;&gt;</text>
-  <text x="328.8" y="782.0" xml:space="preserve" class="t" fill="#2f3738">trace   </text>
-  <text x="396.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Enter</text>
-  <text x="446.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">report   </text>
-  <text x="522.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">!</text>
-  <text x="538.8" y="782.0" xml:space="preserve" class="t" fill="#2f3738">find   </text>
-  <text x="597.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">End</text>
-  <text x="631.2" y="782.0" xml:space="preserve" class="t" fill="#2f3738">follow   </text>
-  <text x="706.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">e</text>
-  <text x="723.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">demos   </text>
-  <text x="790.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">b</text>
-  <text x="807.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">explore   </text>
-  <text x="891.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">x</text>
-  <text x="908.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">auto   </text>
-  <text x="967.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Space</text>
-  <text x="1017.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">pause   </text>
-  <text x="1084.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">I</text>
-  <text x="1101.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">中</text>
-  <text x="1118.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">文</text>
-  <text x="1160.4" y="782.0" xml:space="preserve" class="t b" fill="#135f68">?</text>
-  <text x="1177.2" y="782.0" xml:space="preserve" class="t" fill="#2f3738">help   </text>
-  <text x="1236.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">q</text>
-  <text x="1252.8" y="782.0" xml:space="preserve" class="t" fill="#2f3738">quit   </text>
+  <text x="51.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">column  </text>
+  <text x="118.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↑</text>
+  <text x="127.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↓</text>
+  <text x="144.0" y="782.0" xml:space="preserve" class="t" fill="#2f3738">card  </text>
+  <text x="194.4" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Pg</text>
+  <text x="211.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↑</text>
+  <text x="219.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">↓</text>
+  <text x="236.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">project  </text>
+  <text x="312.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Tab</text>
+  <text x="345.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">next  </text>
+  <text x="396.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">&lt;&gt;</text>
+  <text x="421.2" y="782.0" xml:space="preserve" class="t" fill="#2f3738">trace  </text>
+  <text x="480.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Enter</text>
+  <text x="530.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">report  </text>
+  <text x="597.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">!</text>
+  <text x="614.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">find  </text>
+  <text x="664.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">End</text>
+  <text x="698.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">follow  </text>
+  <text x="765.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">e</text>
+  <text x="782.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">demos  </text>
+  <text x="841.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">b</text>
+  <text x="858.0" y="782.0" xml:space="preserve" class="t" fill="#2f3738">explore  </text>
+  <text x="933.6" y="782.0" xml:space="preserve" class="t b" fill="#135f68">x</text>
+  <text x="950.4" y="782.0" xml:space="preserve" class="t" fill="#2f3738">auto  </text>
+  <text x="1000.8" y="782.0" xml:space="preserve" class="t b" fill="#135f68">Space</text>
+  <text x="1051.2" y="782.0" xml:space="preserve" class="t" fill="#2f3738">pause  </text>
+  <text x="1110.0" y="782.0" xml:space="preserve" class="t b" fill="#135f68">I</text>
+  <text x="1126.8" y="782.0" xml:space="preserve" class="t" fill="#2f3738">中</text>
+  <text x="1143.6" y="782.0" xml:space="preserve" class="t" fill="#2f3738">文</text>
+  <text x="1177.2" y="782.0" xml:space="preserve" class="t b" fill="#135f68">?</text>
+  <text x="1194.0" y="782.0" xml:space="preserve" class="t" fill="#2f3738">help  </text>
+  <text x="1244.4" y="782.0" xml:space="preserve" class="t b" fill="#135f68">q</text>
+  <text x="1261.2" y="782.0" xml:space="preserve" class="t" fill="#2f3738">quit  </text>
 </svg>

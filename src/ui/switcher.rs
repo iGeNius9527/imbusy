@@ -460,13 +460,13 @@ fn render_demo_menu(
     }
     let hint = if w < 64 {
         l.pick(
-            " ↑↓ Demo   b Mode   Enter Open",
-            " ↑↓ 示例   b 模式   Enter 打开",
+            " ↑↓ Demo  ←→ Mode  Enter Open",
+            " ↑↓ 示例  ←→ 模式  Enter 打开",
         )
     } else {
         l.pick(
-            "  ↑↓ Demo    b Mode    Enter Open    Tab Settings    ● Current",
-            "  ↑↓ 示例    b 展示模式    Enter 打开    Tab 更多设置    ● 当前示例",
+            "  ↑↓ Demo   ←→ Mode   Enter Open   Tab Settings   ● Current",
+            "  ↑↓ 示例   ←→ 展示模式   Enter 打开   Tab 更多设置   ● 当前示例",
         )
     };
     frame.render_widget(

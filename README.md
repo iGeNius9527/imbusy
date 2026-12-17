@@ -36,7 +36,7 @@ Press `b` or click the mode names to switch without restarting. Both views share
 
 ### Choose a scene
 
-Press `e`. Choose a demo with `↑` or `↓` and its view with `w` or `u`. Press `Enter` to apply or `Esc` to cancel. Selecting a different demo starts its own work. Changing just the view leaves the running demo intact.
+Press `e`. Choose a demo with `↑` or `↓`. Press `←` for Kanban or `→` for Explore. The `w` and `u` shortcuts work here too. Press `Enter` to apply or `Esc` to cancel. Selecting a different demo starts its own work. Changing just the view leaves the running demo intact.
 
 | Demo | What happens | Projects × agents |
 | --- | --- | ---: |
@@ -67,9 +67,10 @@ With `--cue changes` in the software demo you can watch a [reviewer request evid
 | --- | --- |
 | `e` · `n` / `N` | Choose a demo and mode, or start the next / previous demo |
 | `w` / `u` · `b` | Kanban / Explore, or switch between them |
-| `f` | Cycle Kanban filters. Click a filter to select it directly |
+| `f` | Open Kanban from Explore, then cycle the filters. You can also click a filter |
 | `!` or `F` | Search across projects by name, task or file. `Enter` jumps to a match, `Esc` cancels |
 | `←` `→` / `↑` `↓` | Move between columns and cards. In Explore, change projects and select agents |
+| `PgUp` / `PgDn` | Previous / next project in either mode, or scroll inside a report |
 | `Tab` / `Shift+Tab` | Next / previous task |
 | `<` / `>` | Trace work upstream / downstream |
 | `Enter` or `z` · `End` | Open or close a task report. `End` resumes live following |

@@ -41,7 +41,7 @@ pub(super) fn render_help_for_board(
     let world = board == "world";
     let kanban = board == "kanban";
     let modal_w = 94u16.min(area.width.saturating_sub(4));
-    let modal_h = 24u16.min(area.height.saturating_sub(2));
+    let modal_h = 22u16.min(area.height.saturating_sub(2));
     if modal_w < 32 || modal_h < 10 {
         return;
     }
@@ -50,7 +50,18 @@ pub(super) fn render_help_for_board(
     frame.render_widget(Clear, rect);
 
     let close_tag = " [Esc ✕] ";
+    // Keep the demo disclosure visible even when a short terminal has
+    // insufficient rows for the entire shortcut list.
+    let disclosure = if rect.width >= 72 {
+        l.pick(
+            " All work is simulated locally. No live agents, orders or payments. ",
+            " 本地离线模拟。所有人员、任务、订单和付款记录均为虚构。 ",
+        )
+    } else {
+        l.pick(" Local simulation ", " 本地离线模拟 ")
+    };
     let block = Block::default()
+        .title_bottom(Line::styled(disclosure, Style::default().fg(theme.fg_muted)).centered())
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.border_focus))
@@ -164,6 +175,17 @@ pub(super) fn render_help_for_board(
             },
         ),
         (
+            "PgUp / PgDn",
+            if world || kanban {
+                l.pick(
+                    "Switch projects  /  scroll in a report",
+                    "切换项目  /  在详情里翻阅日志",
+                )
+            } else {
+                l.pick("Scroll the report", "翻阅日志")
+            },
+        ),
+        (
             "< / >",
             if world {
                 l.pick("Trace a handoff or adjacent task", "追踪项目交接或前后任务")
@@ -226,18 +248,6 @@ pub(super) fn render_help_for_board(
             Span::styled(format!("  {keys:<15}"), key),
             Span::styled(text, txt),
         ]));
-    }
-    if inner.height as usize > lines.len() + 1 {
-        lines.push(Line::default());
-    }
-    if inner.height as usize > lines.len() {
-        lines.push(Line::styled(
-            l.pick(
-                "  All work is simulated locally. No live agents, orders or payments.",
-                "  本地离线模拟。所有人员、任务、订单和付款记录均为虚构。",
-            ),
-            Style::default().fg(theme.fg_muted),
-        ));
     }
     frame.render_widget(Paragraph::new(lines), inner);
 }

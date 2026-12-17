@@ -33,10 +33,12 @@ pub fn map_key_event(
     if let Some(tab) = switcher_tab {
         use crate::collab::DisplayMode;
         return match key.code {
-            KeyCode::Char('w') if tab == SwitcherTab::Scenes => {
+            // The picker mirrors its layout: vertical rows choose the demo,
+            // left and right choose a mode. Tab still opens advanced settings.
+            KeyCode::Left | KeyCode::Char('w') if tab == SwitcherTab::Scenes => {
                 Some(AppAction::ChooseDemoMode(DisplayMode::Kanban))
             }
-            KeyCode::Char('u') if tab == SwitcherTab::Scenes => {
+            KeyCode::Right | KeyCode::Char('u') if tab == SwitcherTab::Scenes => {
                 Some(AppAction::ChooseDemoMode(DisplayMode::Explore))
             }
             KeyCode::Char('b') if tab == SwitcherTab::Scenes => Some(AppAction::SwitchMode),

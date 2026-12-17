@@ -125,6 +125,9 @@ pub enum AppAction {
     },
     QuickToggleCollabView(usize),
     FocusProject(usize),
+    CycleProject {
+        reverse: bool,
+    },
     ToggleTour,
     ToggleShowcase,
     NextCue,

@@ -476,14 +476,44 @@ impl App {
             return;
         }
         let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
-        if sw_tab.is_none()
-            && !self.show_help
-            && !self.zoomed
-            && self.synergy_mode == CollabViewHandle::Kanban
-            && key.code == event::KeyCode::Char('f')
-        {
-            self.dispatch(AppAction::BoardFilter(self.board_filter.next()));
-            return;
+        if sw_tab.is_none() && !self.show_help && !self.zoomed {
+            use event::KeyCode;
+            match key.code {
+                KeyCode::Char('f') if self.synergy_mode == CollabViewHandle::Kanban => {
+                    self.dispatch(AppAction::BoardFilter(self.board_filter.next()));
+                    return;
+                }
+                // In Explore, open the same card with all filters visible.
+                // Applying a filter here might hide the selected task.
+                KeyCode::Char('f')
+                    if matches!(
+                        self.synergy_mode,
+                        CollabViewHandle::World | CollabViewHandle::Stories
+                    ) =>
+                {
+                    self.dispatch(AppAction::SelectCollabView(
+                        CollabViewHandle::Kanban.index(),
+                    ));
+                    return;
+                }
+                // Columns own the horizontal arrows on the board. Both main
+                // views can page through projects without opening a report.
+                KeyCode::PageUp | KeyCode::PageDown
+                    if matches!(
+                        self.synergy_mode,
+                        CollabViewHandle::Kanban | CollabViewHandle::World
+                    ) && self
+                        .atlas
+                        .as_ref()
+                        .is_some_and(|a| a.scene.projects.len() > 1) =>
+                {
+                    self.dispatch(AppAction::CycleProject {
+                        reverse: key.code == KeyCode::PageUp,
+                    });
+                    return;
+                }
+                _ => {}
+            }
         }
         if let Some(action) = keymap::map_key_event(key, self.show_help, sw_tab) {
             // The World Tree uses digits as project shortcuts.
@@ -681,6 +711,10 @@ impl App {
                         target
                     },
                 );
+            }
+            AppAction::CycleProject { reverse } => {
+                self.camera = Camera::Manual;
+                self.next_project(reverse);
             }
             AppAction::FocusProject(slot) => {
                 self.camera = Camera::Manual;

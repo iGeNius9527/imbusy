@@ -515,3 +515,95 @@ fn checkout_metrics_focus_their_project_in_both_languages() {
         }
     }
 }
+
+#[test]
+fn project_paging_matches_in_both_modes_and_leaves_reports_and_menus_alone() {
+    for demo in ["parallel", "handoff", "rush"] {
+        let mut board = start(&["--scene", demo, "--mode", "kanban", "--tour"]);
+        let mut trees = start(&["--scene", demo, "--mode", "explore", "--tour"]);
+        let count = board.atlas.as_ref().unwrap().scene.projects.len();
+        let original = board.atlas.as_ref().unwrap().active();
+        assert!(render(&mut board, 144, 40).contains("Pg↑↓"));
+        let previous = AppAction::CycleProject { reverse: true };
+        let next = AppAction::CycleProject { reverse: false };
+        for action in [previous, next] {
+            assert!((0..144).any(|x| board.hit_map.hit_test_action(x, 39) == Some(action)));
+        }
+        tap(&mut board, 'f');
+        for (code, offset) in [
+            (KeyCode::PageUp, count - 1),
+            (KeyCode::PageDown, 0),
+            (KeyCode::PageDown, 1),
+        ] {
+            key(&mut board, code);
+            key(&mut trees, code);
+            assert_eq!(
+                board.atlas.as_ref().unwrap().active(),
+                (original + offset) % count
+            );
+            assert_eq!(board.board_filter, BoardFilter::All);
+            same_work(&board, &trees);
+        }
+        for app in [&mut board, &mut trees] {
+            let project = app.atlas.as_ref().unwrap().active();
+            key(app, KeyCode::Enter);
+            assert!(app.zoomed);
+            key(app, KeyCode::PageUp);
+            assert_eq!(app.atlas.as_ref().unwrap().active(), project);
+            key(app, KeyCode::Esc);
+            for dialog in ['!', 'e', '?'] {
+                tap(app, dialog);
+                key(app, KeyCode::PageDown);
+                key(app, KeyCode::Esc);
+                assert_eq!(app.atlas.as_ref().unwrap().active(), project);
+            }
+        }
+        same_work(&board, &trees);
+    }
+    let mut single = start(&["--scene", "software"]);
+    assert!(!render(&mut single, 144, 40).contains("Pg↑↓"));
+}
+
+#[test]
+fn picker_arrows_match_the_mode_columns_and_demo_rows() {
+    use imbusy::collab::DisplayMode;
+    let mut app = start(&["--scene", "software", "--mode", "kanban"]);
+    tap(&mut app, 'e');
+    key(&mut app, KeyCode::Down);
+    for (arrow, mode) in [
+        (KeyCode::Right, DisplayMode::Explore),
+        (KeyCode::Left, DisplayMode::Kanban),
+        (KeyCode::Right, DisplayMode::Explore),
+    ] {
+        // An extra press against either edge cannot open a settings tab.
+        key(&mut app, arrow);
+        key(&mut app, arrow);
+        let sw = app.switcher.as_ref().unwrap();
+        assert_eq!(sw.active_tab, SwitcherTab::Scenes);
+        assert_eq!(sw.cursor, 2);
+        assert_eq!(sw.demo_mode, mode);
+        assert_eq!(app.synergy_mode, SynergyMode::Kanban);
+        assert_eq!(app.sim.current_mission().id, "order-service");
+    }
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.synergy_mode, SynergyMode::World);
+    assert_eq!(app.atlas.as_ref().unwrap().scene.id, "parallel");
+    tap(&mut app, 'e');
+    key(&mut app, KeyCode::Tab);
+    assert_ne!(
+        app.switcher.as_ref().unwrap().active_tab,
+        SwitcherTab::Scenes
+    );
+}
+
+#[test]
+fn filter_key_in_explore_opens_the_same_card_before_filtering() {
+    let mut app = start(&["--scene", "rush", "--mode", "explore", "--cue", "replay"]);
+    let expected = start(&["--scene", "rush", "--mode", "kanban", "--cue", "replay"]);
+    tap(&mut app, 'f');
+    assert_eq!(app.synergy_mode, SynergyMode::Kanban);
+    assert_eq!(app.board_filter, BoardFilter::All);
+    same_work(&app, &expected);
+    tap(&mut app, 'f');
+    assert_eq!(app.board_filter, BoardFilter::Open);
+}

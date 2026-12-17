@@ -212,6 +212,19 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
         3,
     ));
     if board {
+        if ctx
+            .snapshot
+            .atlas
+            .as_ref()
+            .is_some_and(|a| a.projects.len() > 1)
+        {
+            keys.push((
+                "Pg↑↓",
+                l.pick("project", "项目"),
+                AppAction::CycleProject { reverse: false },
+                4,
+            ));
+        }
         keys.push(("Tab", l.pick("next", "下一个"), step, 8));
     }
     if trace {
@@ -305,22 +318,15 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
     bar.text(" ", fg(t.fg));
     for (key, label, action, _) in keys {
         let back = match key {
-            "←→" => Some(AppAction::MoveFocusSpatial(NavDirection::Left)),
-            "↑↓" => Some(AppAction::MoveFocusSpatial(NavDirection::Up)),
-            "<>" => Some(AppAction::TraceHandoff { upstream: true }),
+            "←→" => Some(("←", "→", AppAction::MoveFocusSpatial(NavDirection::Left))),
+            "↑↓" => Some(("↑", "↓", AppAction::MoveFocusSpatial(NavDirection::Up))),
+            "Pg↑↓" => Some(("Pg↑", "↓", AppAction::CycleProject { reverse: true })),
+            "<>" => Some(("<", ">", AppAction::TraceHandoff { upstream: true })),
             _ => None,
         };
-        if let Some(prev) = back {
-            bar.link(
-                key.chars().next().unwrap().to_string(),
-                strong(t.accent_primary),
-                prev,
-            );
-            bar.link(
-                key.chars().last().unwrap().to_string(),
-                strong(t.accent_primary),
-                action,
-            );
+        if let Some((left, right, prev)) = back {
+            bar.link(left, strong(t.accent_primary), prev);
+            bar.link(right, strong(t.accent_primary), action);
         } else {
             bar.link(key, strong(t.accent_primary), action);
         }
