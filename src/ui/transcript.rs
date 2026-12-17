@@ -96,10 +96,13 @@ pub(super) fn visible_history(
             TranscriptRow::StaticCode { raw, .. }
                 if raw.starts_with('+')
                     && persona.layout == BuiltinPersona::Patch
-                    && width >= 78
-                    && let Some(start) = log.comparison(end, remaining, &mut out) =>
+                    && width >= 78 =>
             {
-                end = start;
+                if let Some(start) = log.comparison(end, remaining, &mut out) {
+                    end = start;
+                } else {
+                    out.push(log.line(end, width));
+                }
             }
             TranscriptRow::StaticCode { raw, .. }
                 if raw.starts_with("@@")

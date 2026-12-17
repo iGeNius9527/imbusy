@@ -177,6 +177,33 @@ fn event_formats_preserve_failures_and_pair_source_lines_without_mutating_the_lo
 }
 
 #[test]
+fn patch_keeps_additions_without_a_matching_deletion() {
+    let mut app = session();
+    let worker = &mut app.sim.workers[0];
+    worker.set_persona(find_persona_index("patch").unwrap());
+    worker.rows = [
+        TranscriptRow::StaticCode {
+            lang: CodeLang::Rust,
+            line_no: Some(7),
+            raw: "+let first = 1;",
+        },
+        TranscriptRow::StaticCode {
+            lang: CodeLang::Rust,
+            line_no: Some(8),
+            raw: "+let next = first + 1;",
+        },
+    ]
+    .into();
+
+    let log = as_text(&render_worker_transcript(worker, 8, &ALL_THEMES[0]));
+    assert!(!log.contains("Before") && !log.contains("After"));
+    let mut rows = log.lines();
+    assert!(rows.next().unwrap().contains("let first = 1;"));
+    assert!(rows.next().unwrap().contains("let next = first + 1;"));
+    assert!(rows.next().is_none());
+}
+
+#[test]
 fn deletions_use_old_file_numbers_and_replacements_use_new_file_numbers() {
     let mut app = session();
     let w = &mut app.sim.workers[1];
