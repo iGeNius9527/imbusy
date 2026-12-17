@@ -9,6 +9,8 @@ pub const ORDER_COUNT: u16 = 1_200;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct OrderBatch {
     seed: u64,
+    duplicate_payment: bool,
+    missing_tracking: bool,
     pub reserved: u16,
     pub authorized: u16,
     pub packed: u16,
@@ -29,8 +31,23 @@ impl Manifest {
 impl OrderBatch {
     pub fn generate(seed: u64, round: u32) -> Self {
         let mut rng = FastRng::from_seed(seed ^ u64::from(round).rotate_left(32));
+        // Both repairs are available for the opening bookmarks. Thereafter
+        // each group of four shipments includes a clean run and both kinds
+        // of single incident. A separate stream keeps the order totals stable.
+        let sequence = round.saturating_sub(1);
+        let mut cases = [(true, true), (true, false), (false, true), (false, false)];
+        let mut schedule =
+            FastRng::from_seed(seed.rotate_left(17) ^ u64::from(sequence / 4) ^ 0x53af_e103);
+        if sequence < 4 {
+            schedule.shuffle(&mut cases[1..]);
+        } else {
+            schedule.shuffle(&mut cases);
+        }
+        let (duplicate_payment, missing_tracking) = cases[(sequence % 4) as usize];
         let mut batch = Self {
             seed,
+            duplicate_payment,
+            missing_tracking,
             reserved: 0,
             authorized: 0,
             packed: 0,
@@ -50,19 +67,25 @@ impl OrderBatch {
         Self::generate(self.seed, round)
     }
 
-    /// The first gateway batch contains one repeated callback. One label
-    /// later loses its tracking ID. A retry uses the same cohort and revision.
+    /// A retry corrects a duplicate payment callback or a missing tracking
+    /// number without changing the order cohort or the revision.
     pub fn manifest(self, delivery: Delivery) -> Option<Manifest> {
         if delivery.attempt == 0 {
             return None;
         }
-        let first = u16::from(delivery.attempt == 1);
+        let first = delivery.attempt == 1;
         let (records, expected) = match delivery.file {
             "lines.csv" | "orders.json" => (ORDER_COUNT, ORDER_COUNT),
             "holds.csv" => (self.reserved, self.reserved),
-            "auth.ndj" => (self.authorized + first, self.authorized),
+            "auth.ndj" => (
+                self.authorized + u16::from(first && self.duplicate_payment),
+                self.authorized,
+            ),
             "boxes.csv" | "packed.csv" => (self.packed, self.packed),
-            "track.csv" => (self.packed - first, self.packed),
+            "track.csv" => (
+                self.packed - u16::from(first && self.missing_tracking),
+                self.packed,
+            ),
             _ => return None,
         };
         Some(Manifest { records, expected })

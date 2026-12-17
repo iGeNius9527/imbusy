@@ -126,11 +126,7 @@ pub(crate) fn delivery_label(
             theme.accent_primary,
         ),
         DeliveryState::Repairing(job) => {
-            let label = if compact && job.label() == "ROLLBACK" {
-                "ROLL"
-            } else {
-                job.label()
-            };
+            let label = job.label();
             (format!("{label} {}%", job.percent()), theme.warn)
         }
         DeliveryState::Received if !d.accepted(atlas.orders) => ("CHECK".into(), theme.warn),

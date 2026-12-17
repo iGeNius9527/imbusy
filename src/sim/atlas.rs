@@ -130,12 +130,7 @@ impl Atlas {
     }
 
     pub fn recovery(&self) -> Option<&Delivery> {
-        // During a rollback, highlight the canary that caused the reset.
-        self.links
-            .iter()
-            .zip(self.scene.routes)
-            .find(|(d, r)| r.incident.is_some() && d.repair().is_some())
-            .map(|(d, _)| d)
+        self.links.iter().find(|d| d.repair().is_some())
     }
 
     /// The first tick of a story event is a bookmark. A named cue can
@@ -180,8 +175,7 @@ impl Atlas {
             return Some((d.from, None));
         }
         if cue == Some(Cue::Fork) {
-            // Stop as a producer opens its first path. A resend after a
-            // rollback is part of the original fork.
+            // Only the first attempt opens a new fork.
             let d = self.links.iter().find(|d| {
                 d.state == DeliveryState::InTransit(0)
                     && d.attempt == 1
@@ -197,8 +191,7 @@ impl Atlas {
         }
         if cue == Some(Cue::Join) {
             // A receipt that immediately triggers a repair is not a join.
-            // Check the settled mailboxes after the whole tick, so replay
-            // and resync can complete an input set as well.
+            // Check every mailbox after the tick, including local repairs.
             let d =
                 self.history
                     .iter()
@@ -330,7 +323,7 @@ impl Atlas {
                     .and_then(|b| b.manifest(d))
                     .is_some_and(Manifest::matches)
             {
-                d.state = Repairing(Repair::new(risk, self.elapsed_ms));
+                d.state = Repairing(Repair::new(risk));
             }
             self.links[i] = d;
             if std::mem::discriminant(&previous) != std::mem::discriminant(&d.state)
@@ -341,7 +334,7 @@ impl Atlas {
         }
 
         // Validate a set only once it is complete, before the next merge.
-        // Rollback revokes every input and replays the very same revisions.
+        // A duplicate receipt leaves its verified sibling untouched.
         for (i, route) in self.scene.routes.iter().enumerate() {
             let Some(risk) = route.incident else { continue };
             if risk.kind == Recovery::Rebuild
@@ -358,12 +351,8 @@ impl Atlas {
             {
                 continue;
             }
-            for j in 0..self.links.len() {
-                if i == j || (risk.kind == Recovery::Rollback && self.links[j].to == route.to) {
-                    self.links[j].state = Repairing(Repair::new(risk, self.elapsed_ms));
-                    self.record(self.links[j]);
-                }
-            }
+            self.links[i].state = Repairing(Repair::new(risk));
+            self.record(self.links[i]);
         }
     }
 

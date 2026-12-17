@@ -104,12 +104,8 @@ impl Brush<'_> {
             // A chevron on the path disambiguates direction even for
             // paused frames and terminals without color.
             if related || matches!(d.state, InTransit(_) | Repairing(_)) {
-                let reverse = d
-                    .repair()
-                    .is_some_and(|r| r.incident.kind == Recovery::Rollback);
-                let pos = if reverse { 0.35 } else { 0.65 };
-                let p = at(curve, pos);
-                let q = at(curve, pos + if reverse { 0.03 } else { -0.03 });
+                let p = at(curve, 0.65);
+                let q = at(curve, 0.62);
                 let a = (q.1 - p.1).atan2(q.0 - p.0);
                 let length = (self.h * 0.026).clamp(2., 5.) as usize;
                 for side in [-0.62, 0.62] {
@@ -126,9 +122,7 @@ impl Brush<'_> {
                     self.glow(front, 12., ink, 0.12);
                 }
                 Repairing(job) => {
-                    let t = if matches!(job.incident.kind, Recovery::Rollback) {
-                        1. - job.elapsed_ms as f32 / job.duration_ms as f32
-                    } else if job.incident.kind == Recovery::Rebuild {
+                    let t = if job.incident.kind == Recovery::Rebuild {
                         0.12
                     } else {
                         0.88

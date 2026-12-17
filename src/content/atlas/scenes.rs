@@ -15,8 +15,6 @@ pub enum Motif {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Recovery {
     Rebuild,
-    Resync,
-    Rollback,
     Replay,
 }
 
@@ -24,8 +22,6 @@ impl Recovery {
     pub fn label(self) -> &'static str {
         match self {
             Self::Rebuild => "REBUILD",
-            Self::Resync => "RESYNC",
-            Self::Rollback => "ROLLBACK",
             Self::Replay => "REPLAY",
         }
     }

@@ -168,7 +168,6 @@ impl<'a> AtlasSnapshot<'a> {
                     }
                 }
                 // One unit per ticket, one per accepted input and one for sign-off.
-                // If a rollback revokes two receipts, those units disappear too.
                 let mut units = workers.len() + 1;
                 for d in atlas.links.iter().filter(|d| d.to == i) {
                     units += 1;

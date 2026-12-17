@@ -61,7 +61,7 @@ fn exchanges_have_valid_endpoints_and_acyclic_dependencies() {
             assert!(r.file.len() <= 12);
             if let Some(risk) = r.incident {
                 assert!(!risk.action.is_empty() && !risk.failure.is_empty());
-                if risk.kind == Recovery::Rollback {
+                if risk.kind == Recovery::Replay {
                     assert!(s.routes.iter().any(|d| d.to == r.to && d.file != r.file));
                 }
             }

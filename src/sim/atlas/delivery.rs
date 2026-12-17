@@ -1,6 +1,6 @@
 //! Versioned one-slot mailboxes and simulated recovery jobs. Recreating a
-//! payload sends the same version again. Replaying or resyncing validates it
-//! locally. Rollback is coordinated by the atlas across all inputs.
+//! payload sends the same version again. Replaying a duplicate payment
+//! validates the existing receipts in place.
 
 use crate::{
     content::{
@@ -20,13 +20,9 @@ pub struct Repair {
 }
 
 impl Repair {
-    pub(super) fn new(incident: Incident, now: u64) -> Self {
+    pub(super) fn new(incident: Incident) -> Self {
         let duration_ms = match incident.kind {
             Recovery::Rebuild => 5_200,
-            // Allow at least one full measure for recalibration. All peers
-            // latch on the same four-second scene clock, regardless of focus.
-            Recovery::Resync => 8_000 - (now % 4_000) as u32,
-            Recovery::Rollback => 7_200,
             Recovery::Replay => 6_400,
         };
         Self {
@@ -58,15 +54,13 @@ impl Repair {
 
     pub fn review(self) -> &'static str {
         match self.incident.kind {
-            Recovery::Rebuild => "Verify replacement checksum",
-            Recovery::Resync => "Confirm the shared clock",
-            Recovery::Rollback => "Recheck the entire input set",
-            Recovery::Replay => "Compare both replay digests",
+            Recovery::Rebuild => "Match each parcel to a tracking ID",
+            Recovery::Replay => "Check one receipt per payment",
         }
     }
 
     pub fn resend(self) -> bool {
-        matches!(self.incident.kind, Recovery::Rebuild | Recovery::Rollback)
+        self.incident.kind == Recovery::Rebuild
     }
 }
 
@@ -151,8 +145,6 @@ impl Delivery {
         let job = self.repair()?;
         let (team, role) = match job.incident.kind {
             Recovery::Rebuild => (self.from, "@storage"),
-            Recovery::Resync => (self.to, "@api-go"),
-            Recovery::Rollback => (self.to, "@sre-infra"),
             Recovery::Replay => (self.to, "@core-rs"),
         };
         let workers = &teams[team].workers;

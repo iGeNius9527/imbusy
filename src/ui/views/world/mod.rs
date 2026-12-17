@@ -105,7 +105,7 @@ struct Tree<'a> {
 }
 
 /// The endpoints are shared by the ribbons, labels and hit targets. Keep
-/// them fixed as the camera moves, even during a rollback or a release.
+/// them fixed as the camera moves, even during a repair or a release.
 #[derive(Clone, Copy)]
 struct Tip {
     label: Rect,

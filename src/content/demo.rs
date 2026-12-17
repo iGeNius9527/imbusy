@@ -270,7 +270,6 @@ impl Language {
             (Replay, true) => self.pick("Check receipts", "复核付款回执"),
             (Rebuild, false) => self.pick("Find missing ID", "补齐快递单号"),
             (Rebuild, true) => self.pick("Check tracking", "复核快递单号"),
-            (_, _) => job.task(),
         }
     }
     pub fn issue(self, file: &str) -> &'static str {

@@ -113,3 +113,58 @@ fn the_two_bad_manifests_are_corrected_before_fulfillment() {
     }
     assert_eq!(atlas.orders, Some(OrderBatch::generate(42, 2)));
 }
+
+#[test]
+fn repeat_playback_balances_clean_shipments_and_repairs_across_seeds() {
+    use std::collections::HashSet;
+    let missions = builtin_missions();
+    let start = missions.iter().position(|m| m.id == "order-hub").unwrap();
+    let mut sequences = HashSet::new();
+    for seed in [0, 1, 19, 42, 713] {
+        let mut sim = Simulation::new(Some(seed), 8, missions.clone(), start, vec![]);
+        let mut a = Atlas::new(&sim);
+        let mut schedule = Vec::new();
+        let mut found = [false; 2];
+        let mut last_ready = 0;
+        for step in 0..6400 {
+            if step % 29 == 0 {
+                a.focus(&mut sim, (step / 29) % 6);
+            }
+            a.tick(&mut sim, 125);
+            if let Some(d) = a.recovery() {
+                match d.file {
+                    "auth.ndj" => found[0] = true,
+                    "track.csv" => found[1] = true,
+                    other => panic!("{other}"),
+                }
+                assert!(a.teams(&sim)[d.to].pending_review().is_none());
+            }
+            if a.completed_at.is_some() && a.round != last_ready {
+                let cohort = OrderBatch::generate(seed, a.round);
+                assert_eq!(a.orders, Some(cohort));
+                let status = AtlasSnapshot::capture(&a, &sim).checkout().unwrap();
+                assert_eq!(status.notified, Some(cohort.packed));
+                for d in &a.links {
+                    assert!(d.accepted(a.orders));
+                    let original = cohort
+                        .manifest(imbusy::sim::atlas::Delivery { attempt: 1, ..*d })
+                        .unwrap();
+                    assert_eq!(d.attempt, if original.matches() { 1 } else { 2 });
+                }
+                schedule.push(found);
+                found = [false; 2];
+                last_ready = a.round;
+                if last_ready == 8 {
+                    break;
+                }
+            }
+        }
+        assert_eq!(schedule.len(), 8);
+        assert_eq!(schedule[0], [true, true]);
+        for block in schedule.chunks(4) {
+            assert_eq!(block.iter().collect::<HashSet<_>>().len(), 4);
+        }
+        sequences.insert(schedule);
+    }
+    assert!(sequences.len() > 1);
+}
