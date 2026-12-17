@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use crate::{
     content::{MissionSpec, TaskName, atlas::Scene},
     sim::{
-        HARD_MAX_AGENTS, MERGE_HOLD_MS, Simulation, TaskAlert,
+        AgentWorker, HARD_MAX_AGENTS, MERGE_HOLD_MS, ReleaseReview, Simulation, TaskAlert,
         atlas::{Atlas, Delivery, DeliveryState, Exchange, PROJECT_COUNT, Repair},
     },
 };
@@ -23,6 +23,10 @@ pub enum WorkerState {
 
 pub struct ProjectSummary<'a> {
     pub mission: &'a MissionSpec,
+    pub staff: &'a [AgentWorker],
+    pub lead: usize,
+    pub receiver: usize,
+    pub review: Option<ReleaseReview>,
     pub total: usize,
     pub completed: usize,
     pub running: usize,
@@ -43,7 +47,10 @@ pub struct ProjectSummary<'a> {
 /// Prefer failed gates to active ones. During the parallel tail follow the
 /// remaining worker, even after its gatekeeper has finished.
 pub fn lead(sim: &Simulation) -> usize {
-    let final_gate = sim.dag.waves.last().map(|w| w.gatekeeper_idx);
+    if let Some(job) = sim.pending_review() {
+        return job.owner();
+    }
+    let receiver = sim.release_owner();
     sim.workers
         .iter()
         .enumerate()
@@ -56,7 +63,7 @@ pub fn lead(sim: &Simulation) -> usize {
                 2
             } else if w.dag_state.is_active() {
                 3
-            } else if Some(*index) == final_gate {
+            } else if *index == receiver {
                 4
             } else {
                 5
@@ -85,6 +92,7 @@ pub struct AtlasSnapshot<'a> {
     pub completed_at: Option<u64>,
     pub history: &'a VecDeque<Exchange>,
     pub elapsed_ms: u64,
+    pub orders: Option<crate::sim::atlas::OrderBatch>,
     pub orgs: usize,
     pub agents: usize,
     pub running: usize,
@@ -121,7 +129,8 @@ impl<'a> AtlasSnapshot<'a> {
         let projects: [_; PROJECT_COUNT] = std::array::from_fn(|i| {
             let team = teams[i];
             let workers = &team.workers;
-            let owner = &workers[lead(team)];
+            let lead = lead(team);
+            let owner = &workers[lead];
             let waiting_for = atlas.waiting_for(i, team);
             let merging = team.dag.convergence_hold_ms > 0;
             let mut completed = 0;
@@ -129,13 +138,15 @@ impl<'a> AtlasSnapshot<'a> {
             let mut running = 0;
             let mut progress = 0.;
             let repair = recovery.filter(|r| r.slot == i);
+            let review = team.pending_review().filter(|_| waiting_for.is_none());
             let mut worker_progress = [0.; HARD_MAX_AGENTS];
             let mut states = [WorkerState::Queued; HARD_MAX_AGENTS];
             for (i, worker) in workers.iter().enumerate() {
                 worker_progress[i] = worker.progress_value();
                 progress += worker_progress[i];
                 completed += usize::from(worker.dag_state.is_done());
-                let repairing = repair.is_some_and(|job| job.worker == i);
+                let repairing = repair.is_some_and(|job| job.worker == i)
+                    || review.is_some_and(|job| job.owner() == i);
                 states[i] = if repairing || worker.alert.is_some() {
                     WorkerState::Attention
                 } else if worker.dag_state.is_done() {
@@ -164,6 +175,10 @@ impl<'a> AtlasSnapshot<'a> {
             };
             ProjectSummary {
                 mission: team.current_mission(),
+                staff: workers,
+                receiver: team.release_owner(),
+                lead: repair.map_or(lead, |r| r.worker),
+                review,
                 total: workers.len(),
                 completed,
                 running,
@@ -177,7 +192,7 @@ impl<'a> AtlasSnapshot<'a> {
                 waiting_for,
                 merge: team.dag.convergence_hold_ms.saturating_sub(1) as f32
                     / (MERGE_HOLD_MS - 1) as f32,
-                release: team.bus.next_weave_id().wrapping_sub(u32::from(merging)),
+                release: team.release_id(),
                 pulse: team.bus.core_flare,
             }
         });
@@ -210,6 +225,7 @@ impl<'a> AtlasSnapshot<'a> {
                 .collect(),
             history: &atlas.history,
             elapsed_ms: atlas.elapsed_ms,
+            orders: atlas.orders,
             orgs,
             agents: projects.iter().map(|p| p.total).sum(),
             running: projects.iter().map(|p| p.running).sum(),

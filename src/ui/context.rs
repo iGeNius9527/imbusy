@@ -62,5 +62,6 @@ pub struct UiFrameContext<'a> {
     pub speed: f32,
     pub show_help: bool,
     pub switcher: Option<SwitcherModalView<'a>>,
+    pub inbox: Option<&'a crate::collab::inbox::Inbox>,
     pub toast: Option<&'a SwitchToast>,
 }

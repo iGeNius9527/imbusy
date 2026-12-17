@@ -257,12 +257,11 @@ impl Atlas {
             team.tick_project(dt_ms, gate);
             merged[i] = revision != team.bus.next_weave_id();
             self.shipped[i] |= merged[i];
-            if merged[i]
-                && let Some(gate) = team.dag.waves.last()
-            {
+            if merged[i] {
+                let receiver = team.release_owner();
                 for d in self.links.iter().filter(|d| d.to == i) {
                     if let Some(version) = d.revision {
-                        team.workers[gate.gatekeeper_idx].note_partner_merge(
+                        team.workers[receiver].note_partner_merge(
                             self.scene.projects[d.from].id,
                             d.file,
                             version,
@@ -272,7 +271,7 @@ impl Atlas {
             }
         }
         self.route(foreground, merged, dt_ms);
-        self.assign_repairs(foreground);
+        self.record_assignments(foreground);
         if self.shipped.iter().all(|done| *done) {
             self.completed_at.get_or_insert(self.elapsed_ms);
         }
@@ -358,7 +357,7 @@ impl Atlas {
         }
     }
 
-    fn assign_repairs(&mut self, foreground: &mut Simulation) {
+    fn record_assignments(&mut self, foreground: &mut Simulation) {
         for exchange in self
             .history
             .iter()
@@ -366,6 +365,35 @@ impl Atlas {
             .take_while(|x| x.at_ms == self.elapsed_ms)
         {
             let d = exchange.delivery;
+            if let Some(version) = d.revision
+                && matches!(
+                    d.state,
+                    DeliveryState::InTransit(0) | DeliveryState::Received
+                )
+            {
+                let teams = self.teams(foreground);
+                let sender = d.export_gate(teams[d.from]).unwrap().gatekeeper_idx;
+                let receiver = teams[d.to].release_owner();
+                let rows = self
+                    .orders
+                    .and_then(|b| b.manifest(d))
+                    .map_or(String::new(), |m| format!(" ({} rows)", m.records));
+                let (slot, idx, verb, peer, peer_idx) = if d.state == DeliveryState::Received {
+                    (d.to, receiver, "Received", d.from, sender)
+                } else {
+                    (d.from, sender, "Sent", d.to, receiver)
+                };
+                let direction = if slot == d.from { "to" } else { "from" };
+                let peer_id = &teams[peer].current_mission().id;
+                let handle = teams[peer].workers[peer_idx].role.handle;
+                let detail = format!(
+                    "{verb} {} v{version}{rows} {direction} {peer_id} {handle}.",
+                    d.file
+                );
+                let team = self.teams[slot].as_mut().unwrap_or(&mut *foreground);
+                team.workers[idx].note_partner_task(detail);
+                continue;
+            }
             let Some(job) = d.repair() else { continue };
             let Some((slot, idx)) = d.owner(&self.teams(foreground)) else {
                 continue;

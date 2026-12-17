@@ -83,6 +83,9 @@ pub fn map_key_event(
         KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
         KeyCode::Char('.') => Some(AppAction::NextCue),
         KeyCode::Char(',') => Some(AppAction::NextJunction),
+        KeyCode::Char('!' | 'F') => Some(AppAction::OpenInbox),
+        KeyCode::Char('<') => Some(AppAction::TraceHandoff { upstream: true }),
+        KeyCode::Char('>') => Some(AppAction::TraceHandoff { upstream: false }),
         // Keep the former portfolio shortcut working for existing users.
         KeyCode::Char('a' | 'A') => {
             collab_view_by_quick_key('u').map(AppAction::QuickToggleCollabView)

@@ -27,7 +27,10 @@ fn session() -> App {
         "--mission",
         "nebula-db",
     ]);
-    App::from_config(ResolvedConfig::load(&args).unwrap())
+    let mut app = App::from_config(ResolvedConfig::load(&args).unwrap());
+    // These fixtures edit worker 01, independently of who owns the live gate.
+    app.dispatch(imbusy::action::AppAction::FocusPane(0));
+    app
 }
 
 fn render(app: &mut App, width: u16, height: u16) -> String {

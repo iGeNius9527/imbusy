@@ -124,6 +124,15 @@ pub enum AppAction {
     ToggleShowcase,
     NextCue,
     NextJunction,
+    OpenInbox,
+    InboxSelect(usize),
+    TraceHandoff {
+        upstream: bool,
+    },
+    FocusAssignment {
+        project: usize,
+        worker: usize,
+    },
     SelectScene(usize),
     CycleScene {
         reverse: bool,

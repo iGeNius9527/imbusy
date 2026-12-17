@@ -3,6 +3,7 @@
 mod atlas;
 pub mod keymap;
 pub mod switcher;
+mod work;
 
 use std::{
     io,
@@ -136,6 +137,7 @@ pub struct App {
 
     /// Active interactive In-App Studio Switcher modal session (if open).
     pub switcher: Option<SwitcherSession>,
+    pub inbox: Option<crate::collab::inbox::Inbox>,
     last_switcher_tab: SwitcherTab,
 
     /// Remembers the user's preferred Dark and Light themes for 1-key `d` polarity toggling.
@@ -183,9 +185,13 @@ impl App {
         };
 
         let synergy_mode = CollabViewHandle::from_index(cfg.view_idx);
-        let following = synergy_mode.is_portfolio();
+        let following = matches!(
+            synergy_mode,
+            CollabViewHandle::World | CollabViewHandle::Kanban | CollabViewHandle::Stories
+        );
         let focused = if following { lead(&sim) } else { 0 };
-        let atlas = following.then(|| Atlas::new(&sim));
+        let atlas = (synergy_mode.is_portfolio() || (cfg.connect_scene && following))
+            .then(|| Atlas::new(&sim));
         let mut app = Self {
             scene_seed: sim.seed,
             scene_agents: initial_count,
@@ -217,6 +223,7 @@ impl App {
             last_pane_rects: Vec::new(),
             hit_map: UiHitMap::default(),
             switcher: None,
+            inbox: None,
             last_switcher_tab: SwitcherTab::CollabViews,
             preferred_dark_theme_idx,
             preferred_light_theme_idx,
@@ -256,14 +263,8 @@ impl App {
                 snapshot.headline = format!("Merge waiting for {} from {}", link.file, from.id);
                 snapshot.waiting_for_partner = true;
             }
-            // A cross-team job can outlive the worker's original local gate.
-            // Keep the incident visible in a pinned report and on other boards.
-            if let Some(d) = atlas.recovery()
-                && d.owner(&atlas.teams(&self.sim))
-                    .is_some_and(|(slot, _)| slot == atlas.active())
-            {
-                snapshot.atlas = Some(AtlasSnapshot::capture(atlas, &self.sim));
-            }
+            // Other boards retain the exact same cross-project context.
+            snapshot.atlas = Some(AtlasSnapshot::capture(atlas, &self.sim));
         }
         let collab_view = self.synergy_mode.view();
 
@@ -306,6 +307,7 @@ impl App {
             speed: self.speed,
             show_help: self.show_help,
             switcher: switcher_view,
+            inbox: self.inbox.as_ref(),
             toast: self.toast.as_ref(),
         };
 
@@ -326,7 +328,7 @@ impl App {
             }
 
             let elapsed = last_tick.elapsed();
-            let timeout = if self.paused && self.toast.is_none() {
+            let timeout = if (self.paused || self.inbox.is_some()) && self.toast.is_none() {
                 Duration::from_millis(250)
             } else {
                 frame_interval.saturating_sub(elapsed)
@@ -408,6 +410,10 @@ impl App {
     }
 
     pub fn handle_key(&mut self, key: KeyEvent) {
+        if self.inbox.is_some() {
+            self.inbox_key(key);
+            return;
+        }
         let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
         if let Some(action) = keymap::map_key_event(key, self.show_help, sw_tab) {
             // The numbered markers on the World Tree are projects.
@@ -426,6 +432,10 @@ impl App {
     }
 
     pub fn handle_mouse(&mut self, mouse: MouseEvent) {
+        if self.inbox.is_some() {
+            self.inbox_mouse(mouse);
+            return;
+        }
         if let Some(action) = keymap::map_mouse_event(
             mouse,
             &self.hit_map,
@@ -439,7 +449,7 @@ impl App {
     /// Central deterministic state reducer for all keyboard, mouse, and Switcher commands.
     pub fn dispatch(&mut self, action: AppAction) {
         self.dirty = true;
-        if self.on_map()
+        if self.follows_work()
             && matches!(
                 action,
                 AppAction::FocusPane(_)
@@ -467,7 +477,9 @@ impl App {
                 self.show_help = !self.show_help;
             }
             AppAction::EscapeOrCancel => {
-                if self.switcher.is_some() {
+                if self.inbox.is_some() {
+                    self.inbox = None;
+                } else if self.switcher.is_some() {
                     self.cancel_switcher_preview();
                 } else if self.show_help {
                     self.show_help = false;
@@ -554,6 +566,21 @@ impl App {
             AppAction::ToggleShowcase => self.toggle_camera(true),
             AppAction::NextCue => self.seek_cue(None),
             AppAction::NextJunction => self.seek_event(None, true),
+            AppAction::OpenInbox => {
+                self.inbox = Some(crate::collab::inbox::Inbox::capture(
+                    &self.sim,
+                    self.atlas.as_ref(),
+                ));
+            }
+            AppAction::InboxSelect(i) => {
+                if let Some(e) = self.inbox.as_ref().and_then(|list| list.entry(i)) {
+                    let (project, worker) = (e.project, e.worker);
+                    self.inbox = None;
+                    self.pin_assignment(project, worker);
+                }
+            }
+            AppAction::TraceHandoff { upstream } => self.trace(upstream),
+            AppAction::FocusAssignment { project, worker } => self.pin_assignment(project, worker),
             AppAction::SelectScene(idx) => self.open_scene(idx, false),
             AppAction::CycleScene { reverse } => self.cycle_scene(reverse, false),
 
@@ -728,7 +755,10 @@ impl App {
                     }),
                 }
             }
-            AppAction::MoveFocusSpatial(dir) => self.move_focus(dir),
+            AppAction::MoveFocusSpatial(dir) => {
+                self.following = false;
+                self.move_focus(dir);
+            }
             AppAction::ScrollPane { target, delta_up } => {
                 let idx = target.unwrap_or(self.focused);
                 if let Some(w) = self.sim.workers.get_mut(idx) {
@@ -739,7 +769,7 @@ impl App {
                 if let Some(w) = self.sim.workers.get_mut(self.focused) {
                     w.scroll_up = 0;
                 }
-                if self.on_map() {
+                if self.follows_work() {
                     self.following = true;
                     self.focused = self.live_lead();
                     self.sim.workers[self.focused].scroll_up = 0;

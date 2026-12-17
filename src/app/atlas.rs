@@ -202,17 +202,20 @@ impl App {
 
     /// Shared clock for the TUI, exported frames and headless playback.
     pub fn advance(&mut self, dt_ms: u32) -> bool {
-        if self.paused || dt_ms == 0 {
+        if self.paused || self.inbox.is_some() || dt_ms == 0 {
             return false;
         }
         let Some(atlas) = &mut self.atlas else {
-            return self.sim.tick(dt_ms);
+            let changed = self.sim.tick(dt_ms);
+            self.update_lead();
+            return changed;
         };
         let previous_round = atlas.round;
         atlas.tick(&mut self.sim, dt_ms);
         if self.on_map() && self.switcher.is_none() && !self.show_help {
             self.advance_camera(dt_ms, previous_round);
         }
+        self.update_lead();
         true
     }
 
@@ -262,7 +265,10 @@ impl App {
                 }
             }
         }
-        if self.following {
+    }
+
+    fn update_lead(&mut self) {
+        if self.following && self.follows_work() && self.switcher.is_none() && !self.show_help {
             self.focused = self.live_lead();
         }
     }

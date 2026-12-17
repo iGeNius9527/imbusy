@@ -1,6 +1,7 @@
 pub mod context;
 pub mod header;
 pub mod highlight;
+mod inbox;
 pub mod loom;
 pub mod overlays;
 pub mod pane;
@@ -59,6 +60,11 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         render_project(frame, area, ctx, hit_map);
     }
 
+    if let Some(list) = ctx.inbox {
+        hit_map.clear_for_frame(n_workers);
+        inbox::draw(frame, area, theme, list, hit_map);
+        return;
+    }
     if ctx.switcher.is_some() || ctx.show_help {
         // Clicks outside the modal must never activate a card underneath it.
         hit_map.clear_for_frame(n_workers);

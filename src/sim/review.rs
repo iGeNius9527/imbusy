@@ -123,6 +123,12 @@ impl Simulation {
         (author, reviewer)
     }
 
+    /// This person receives partner files and signs off on their use.
+    pub fn release_owner(&self) -> usize {
+        let (author, reviewer) = self.review_pair();
+        reviewer.unwrap_or(author)
+    }
+
     pub fn release_id(&self) -> u32 {
         self.bus
             .next_weave_id()

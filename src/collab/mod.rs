@@ -21,8 +21,10 @@
 //! [`view::CollabView`] against [`CollabSnapshot`] without touching `sim/` or `agents/`.
 
 pub mod atlas;
+pub mod inbox;
 pub mod task;
 pub mod view;
+pub mod work;
 pub mod workflow;
 pub mod world;
 
@@ -203,6 +205,8 @@ pub struct CausalEdge {
 pub struct CollabSnapshot<'a> {
     pub atlas: Option<atlas::AtlasSnapshot<'a>>,
     pub waiting_for_partner: bool,
+    pub review: Option<crate::sim::ReleaseReview>,
+    pub release: u32,
     pub mission: &'a MissionSpec,
     pub sprint_number: u32,
     pub commits_landed: u32,
@@ -397,8 +401,7 @@ impl<'a> CollabSnapshot<'a> {
                 }
             };
 
-            let ticket_num = (sim.bus.sprint_number % 90 + 10) * 10 + (w.slot_id as u32);
-            let ticket_key = format!("{}-{ticket_num}", sim.current_mission().ticket_prefix);
+            let ticket_key = work::ticket(sim, w.slot_id);
             let logical_distance_to_main = num_depths.saturating_sub(topological_depth).max(1);
 
             nodes.push(CollabNode {
@@ -574,6 +577,8 @@ impl<'a> CollabSnapshot<'a> {
         Self {
             atlas: None,
             waiting_for_partner: false,
+            review: sim.pending_review(),
+            release: sim.release_id(),
             mission: sim.current_mission(),
             sprint_number: sim.bus.sprint_number,
             commits_landed: sim.bus.commits_landed,
@@ -648,5 +653,18 @@ fn build_causal_headline(sim: &Simulation, nodes: &[CollabNode<'_>]) -> String {
             sim.bus.in_flight.len()
         );
     }
-    "◈ ALL GATES CONVERGED → SACRED MAINLINE".to_string()
+    if let Some(job) = sim.pending_review() {
+        return format!(
+            "{} v{} · {} · {}",
+            job.stage.label(),
+            job.revision,
+            sim.workers[job.owner()].role.handle,
+            job.action()
+        );
+    }
+    if sim.dag.convergence_hold_ms > 0 {
+        format!("v{} approved and merged into main", sim.release_id())
+    } else {
+        "Local tasks complete · awaiting release".into()
+    }
 }

@@ -75,6 +75,8 @@ pub struct ResolvedConfig {
     pub tour: bool,
     pub showcase: bool,
     pub cue: Option<Cue>,
+    /// Keep all teams on the clock when opening a scene in a project view.
+    pub connect_scene: bool,
     pub theme_idx: usize,
     pub missions: Vec<MissionSpec>,
     pub mission_idx: usize,
@@ -272,7 +274,7 @@ impl ResolvedConfig {
                         valid.join(", ")
                     )
                 })?,
-            None if portfolio(view_idx) => missions
+            None if portfolio(view_idx) || cue.is_some() => missions
                 .iter()
                 .position(|m| m.id == crate::content::atlas::PROJECTS[0].id)
                 .expect("built-in world mission"),
@@ -367,6 +369,7 @@ impl ResolvedConfig {
             tour,
             showcase,
             cue,
+            connect_scene: scene.is_some() || cue.is_some(),
             theme_idx,
             missions,
             mission_idx,
