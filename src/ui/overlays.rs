@@ -241,11 +241,11 @@ pub(super) fn render_help_for_board(
             l.pick("Switch language  ·  中文", "切换语言  ·  English"),
         ),
         (
-            if local { "L → o / T" } else { "x / o" },
+            if local { "L → o/h/T" } else { "x / o" },
             if local {
                 l.pick(
-                    "Match table headings  /  display checklist text",
-                    "根据表头识别岗位  /  显示自选清单原文",
+                    "Table or folder  /  paste headings  /  show checklist text",
+                    "表格或文件夹  /  粘贴表头  /  显示清单原文",
                 )
             } else {
                 l.pick(

@@ -30,6 +30,8 @@ struct Rename {
 pub struct Plan {
     pub profile: Profile,
     pub volume: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
     #[serde(skip)]
     pub detection: Option<Detection>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -44,6 +46,7 @@ impl Plan {
         Self {
             profile,
             volume: profile.volume(),
+            unit: None,
             detection: None,
             checklist: Vec::new(),
             title: None,
@@ -61,6 +64,7 @@ impl Plan {
         if self.profile != profile {
             self.profile = profile;
             self.volume = profile.volume();
+            self.unit = None;
             self.edits.clear();
         }
     }
@@ -70,6 +74,24 @@ impl Plan {
         self.edits.clear();
         self.title = title;
         self.checklist = tasks;
+        Ok(())
+    }
+
+    pub fn unit(&self, l: Language) -> &str {
+        self.unit.as_deref().unwrap_or_else(|| self.profile.unit(l))
+    }
+
+    fn validate_unit(unit: &str, l: Language) -> Result<(), &'static str> {
+        if unit.is_empty()
+            || unit.chars().count() > 10
+            || !unit.chars().all(char::is_alphabetic)
+            || !(1..=10).contains(&unicode_width::UnicodeWidthStr::width(unit))
+        {
+            return Err(l.pick(
+                "Use a short unit such as boxes or pallets, up to 10 columns.",
+                "请用简短的单位，如箱、件或托盘，最长 10 列。",
+            ));
+        }
         Ok(())
     }
 
@@ -111,6 +133,9 @@ impl Plan {
                 "Expected 1–99999 items and 1–24 tasks.",
                 "每批数量限 1 到 99999，任务限 1 到 24 项",
             ));
+        }
+        if let Some(unit) = &self.unit {
+            Self::validate_unit(unit, l)?;
         }
         for text in self.title.iter().chain(&self.checklist) {
             validate_label(text, l)?;

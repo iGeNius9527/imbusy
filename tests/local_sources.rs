@@ -579,3 +579,126 @@ fn all_checklist_sizes_preserve_order_and_wait_for_the_entire_group() {
         );
     }
 }
+
+#[test]
+fn paste_headings_without_a_file_retains_only_the_first_rows_matching_terms() {
+    use imbusy::local::Field;
+    use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+    let key = |app: &mut App, k| app.handle_key(KeyEvent::new(k, KeyModifiers::NONE));
+    for (manual, text, profile) in [
+        (
+            false,
+            "SecretCol\t面单号\t拣货区\r\n934285\t库存\t库位\t实盘数量",
+            Profile::Packing,
+        ),
+        (
+            true,
+            "SecretCol,到货日期,实收数量\n934285,工单,售后,回访",
+            Profile::Receiving,
+        ),
+        (
+            true,
+            "SecretCol,Counted quantity,bin\r934285,shipment,parcel",
+            Profile::Warehouse,
+        ),
+        (
+            true,
+            "SecretCol\tremarks\n934285,shipment,parcel",
+            Profile::Office,
+        ),
+    ] {
+        let mut app = App::from_config(settings(&["--setup"]).unwrap());
+        if manual {
+            key(&mut app, KeyCode::Char('h'));
+        }
+        app.handle_event(Event::Paste(text.to_owned()));
+        assert_eq!(app.setup.as_ref().unwrap().field(), Some(Field::Headings));
+        assert_eq!(app.setup.as_ref().unwrap().preview(), "••••••••");
+        for _ in 0..2 {
+            let svg = app.render_svg_snapshot(80, 24);
+            assert!(!svg.contains("SecretCol") && !svg.contains("934285"));
+            key(&mut app, KeyCode::Enter);
+        }
+        let work = app.sim.current_mission().local.as_ref().unwrap();
+        assert_eq!(work.profile, profile);
+        assert_eq!(work.detection.as_ref().unwrap().origin, Origin::Header);
+        let saved = toml::to_string_pretty(&**work).unwrap();
+        let svg = app.render_svg_snapshot(120, 40);
+        for label in [
+            "SecretCol",
+            "934285",
+            "面单号",
+            "Counted quantity",
+            "remarks",
+        ] {
+            assert!(!saved.contains(label) && !svg.contains(label));
+        }
+    }
+    let mut app = App::from_config(settings(&["--setup"]).unwrap());
+    key(&mut app, KeyCode::Char('h'));
+    for s in ["  ".to_string(), "x".repeat(32769), "\x1b[2J".to_string()] {
+        app.handle_event(Event::Paste(s));
+        key(&mut app, KeyCode::Enter);
+        assert!(app.setup.as_ref().unwrap().error.is_some());
+        key(&mut app, KeyCode::Esc);
+        key(&mut app, KeyCode::Char('h'));
+    }
+    // A file path typed into the headings field must never open that file.
+    let dir = Fixture::new();
+    let source = dir.file("discreet.csv", "拣货,运单,面单号");
+    app.handle_event(Event::Paste(source.to_string_lossy().into_owned()));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.setup.unwrap().plan.profile, Profile::Office);
+}
+
+#[test]
+fn only_explicit_display_units_can_override_a_template() {
+    for unit in [
+        "",
+        "X Y",
+        "box\n",
+        "shipmentXYZ",
+        "x\u{2066}y",
+        "箱箱箱箱箱箱",
+        "20",
+    ] {
+        assert!(settings(&["--profile", "warehouse", "--unit", unit]).is_err());
+    }
+    assert!(settings(&["--unit", "bags"]).is_err());
+    let r = std::process::Command::new(env!("CARGO_BIN_EXE_imbusy"))
+        .args([
+            "--config",
+            "config/config.example.toml",
+            "--list",
+            "--profile",
+            "packing",
+            "--volume",
+            "42",
+            "--unit",
+            "bags",
+        ])
+        .output()
+        .unwrap();
+    assert!(r.status.success());
+    assert!(String::from_utf8(r.stdout).unwrap().contains("42 bags"));
+    let d = Fixture::new();
+    let p = d.file("config.toml", "profile='office'\nunit='pages'\nvolume=12");
+    let path = p.to_str().unwrap();
+    for (opts, unit) in [
+        (vec![], "pages"),
+        (vec!["--unit", "orders"], "orders"),
+        (vec!["--profile", "packing"], "parcels"),
+    ] {
+        let cli = CliArgs::parse_from(["imbusy", "--config", path].into_iter().chain(opts));
+        let app = App::from_config(ResolvedConfig::load(&cli).unwrap());
+        assert_eq!(
+            app.sim
+                .current_mission()
+                .local
+                .as_ref()
+                .unwrap()
+                .unit(Language::En),
+            unit
+        );
+    }
+}

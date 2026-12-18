@@ -29,7 +29,7 @@ pub(crate) fn strip(
         height: rows,
         ..area
     };
-    let unit = plan.profile.unit(l);
+    let unit = plan.unit(l);
     fill(frame, band, t.composer_bg);
     hits.register(band, AppAction::ToggleZoom);
     balance(frame, row(area, 0), t, l, unit, p, !ctx.stealth);
@@ -173,7 +173,7 @@ pub(crate) fn report(
     let l = s.lang;
     let t = ctx.theme;
     let p = plan.profile;
-    let unit = p.unit(l);
+    let unit = plan.unit(l);
     let at = ctx.sample.min(book.history().len() - 1);
     let point = book.history()[at];
     let h = area.height;

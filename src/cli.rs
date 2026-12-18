@@ -43,6 +43,10 @@ pub struct CliArgs {
     #[arg(long, value_name="COUNT", value_parser=clap::value_parser!(u32).range(1..=99999))]
     pub volume: Option<u32>,
 
+    /// Display a custom unit such as boxes or pallets for the simulated batch.
+    #[arg(long, value_name = "NAME")]
+    pub unit: Option<String>,
+
     /// Set the initial number of simulated agents per project (1 to 24).
     #[arg(short = 'n', long = "agents")]
     pub agents: Option<usize>,

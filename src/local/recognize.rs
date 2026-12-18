@@ -366,7 +366,14 @@ impl Scan {
     }
 }
 
-const LIMIT: u64 = 32 * 1024;
+pub(super) const LIMIT: u64 = 32 * 1024;
+
+/// Explicitly pasted headings have no fallback path and never name a file.
+pub(super) fn pasted_header(line: &str) -> Detection {
+    let mut scan = Scan::default();
+    scan.inspect(line);
+    scan.suggest(Origin::Header)
+}
 
 fn header(file: File) -> std::io::Result<String> {
     let mut reader = BufReader::new(file.take(LIMIT));

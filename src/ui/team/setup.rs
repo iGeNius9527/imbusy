@@ -137,10 +137,21 @@ pub(crate) fn draw(
         strong(t.accent_primary),
         local(Command::Edit(Field::Source)),
     );
+    if w >= 46 {
+        source.link(
+            if w >= 75 {
+                l.pick(" h Headings ", " h 粘贴表头 ")
+            } else {
+                l.pick(" h Row ", " h 表头 ")
+            },
+            strong(t.accent_primary),
+            local(Command::Edit(Field::Headings)),
+        );
+    }
     if w >= 36 {
         source.link(
-            if w >= 68 {
-                l.pick("   T  Show my checklist  ", "   T  显示清单原文  ")
+            if w >= 75 {
+                l.pick("  T Show my checklist ", "  T 显示清单原文 ")
             } else {
                 l.pick(" T List ", " T 清单 ")
             },
@@ -199,8 +210,8 @@ pub(crate) fn draw(
         } else {
             hint.text(
                 l.pick(
-                    "  Choose a job or drop a table. Only headings or names guide the match.",
-                    "  可直接选岗位，也可拖入表格。只根据表头或名称推荐岗位。",
+                    "  Choose a job, drop a table or paste headings to get a suggestion.",
+                    "  选岗位、拖入表格或粘贴一行表头。仅依据表头或名称推荐岗位。",
                 ),
                 fg(t.fg_muted),
             );
@@ -375,7 +386,7 @@ pub(crate) fn draw(
     }
     batch.link(" − ", tag(t, t.panel_bg), local(Command::Adjust(-1)));
     batch.link(
-        format!("  {} {}  ", plan.volume, p.unit(l)),
+        format!("  {} {}  ", plan.volume, plan.unit(l)),
         strong(t.warn),
         local(Command::Edit(Field::Volume)),
     );
@@ -384,7 +395,7 @@ pub(crate) fn draw(
         batch.text(l.pick("    ←→ Adjust", "    ←→ 调整"), fg(t.fg));
     }
     batch.link(
-        l.pick("   v Set", "   v 输入数量"),
+        l.pick("   v Set size & unit", "   v 数量和单位"),
         strong(t.accent_primary),
         local(Command::Edit(Field::Volume)),
     );
@@ -421,7 +432,7 @@ pub(crate) fn draw(
     }
 }
 
-// For a path all text, including errors, comes from fixed messages.
+// For masked inputs all displayed text, including errors, comes from fixed messages.
 fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, f: Field) {
     let h = 4.min(a.height - 2);
     let box_r = Rect::new(a.x, a.bottom() - 1 - h, a.width, h);
@@ -432,7 +443,10 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
             "Save or replace my-work.toml?",
             "保存本次设置，替换上次保存的 my-work.toml？",
         );
-        let details=l.pick("Stores job, mode, batch size and custom names in plain text. No source paths, hints or table values.","将以明文保存岗位、模式、模拟批量和自填名称。不保存原始路径、识别线索或表内数值。");
+        let details = l.pick(
+            "Stores job, mode, batch size, unit and custom names in plain text. No source paths, hints or table values.",
+            "将以明文保存岗位、模式、模拟批量、单位和自填名称。不保存原始路径、识别线索或表内数值。",
+        );
         frame.render_widget(
             fit(Line::styled(format!("  {question}"), strong(t.warn)), w),
             row(box_r, 0),
@@ -462,6 +476,17 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
                 "支持 XLSX、CSV、TSV、TXT、MD 和文件夹。仅显示岗位建议及线索。",
             ),
         ),
+        Field::Headings => (
+            l.pick("Hidden text", "隐藏原文"),
+            l.pick(
+                "Copy column names from your sheet and paste here",
+                "从表格复制一行列名，在此粘贴",
+            ),
+            l.pick(
+                "Only the first row is matched. No file is opened. Original text stays hidden.",
+                "只用首行推荐岗位，不打开任何文件，不显示或保存表头原文。",
+            ),
+        ),
         Field::Checklist => (
             l.pick("Visible text", "公开文字"),
             l.pick(
@@ -475,10 +500,13 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
         ),
         Field::Volume => (
             l.pick("Batch size", "模拟批量"),
-            l.pick("Enter a number from 1 to 99999", "请输入 1 到 99999 的整数"),
             l.pick(
-                "Sets the simulation only. No file will be changed.",
-                "只改变演示数量，不会修改文件。",
+                "Enter 1–99999 and an optional unit, e.g. 80 boxes",
+                "输入 1 到 99999，可带单位，如 80 箱、200 件",
+            ),
+            l.pick(
+                "A unit is visible on screen. Enter just a number to keep the current unit.",
+                "单位会显示在屏幕上。只输入数字则沿用原单位。",
             ),
         ),
         Field::Title | Field::Task(_) => (

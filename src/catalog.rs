@@ -20,7 +20,9 @@ use imbusy::{
 
 pub(super) fn list(args: &CliArgs) -> ExitCode {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    let local = args.profile.is_some()
+    let local = args.setup
+        || args.unit.is_some()
+        || args.profile.is_some()
         || args.local.is_some()
         || args.tasks.is_some()
         || args.volume.is_some();
@@ -129,7 +131,7 @@ fn assignments(
             plan.profile.id(),
             l.pick("Simulated", "模拟"),
             plan.volume,
-            plan.profile.unit(l)
+            plan.unit(l)
         )?;
         if let Some(d) = &plan.detection {
             writeln!(

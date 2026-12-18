@@ -88,6 +88,7 @@ mod tests {
         let mut plan = Plan::detected(recognize(&source, l).unwrap());
         assert_eq!(plan.profile, Profile::Warehouse);
         plan.volume = 73;
+        plan.unit = Some("托盘".into());
         plan.rename(1, "Obsolete".into());
         plan.rename(1, "核对散货区".into());
         plan.title = Some("下午班".into());
@@ -115,6 +116,7 @@ mod tests {
         let new = Saved::read(&output, l).unwrap();
         assert!(new.work.detection.is_none());
         assert_eq!(new.work.volume, 73);
+        assert_eq!(new.work.unit(Language::En), "托盘");
         assert_eq!(new.work.task(l, 1), "核对散货区");
         assert_eq!(new.work.task(l, 0), "整理库位清单");
         assert_eq!(new.work.task(Language::En, 0), "List storage bins");

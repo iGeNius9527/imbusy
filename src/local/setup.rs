@@ -7,6 +7,7 @@ use std::path::PathBuf;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     Source,
+    Headings,
     Checklist,
     Volume,
     Title,
@@ -16,7 +17,7 @@ pub enum Field {
 
 impl Field {
     pub fn masked(self) -> bool {
-        matches!(self, Self::Source | Self::Checklist)
+        matches!(self, Self::Source | Self::Headings | Self::Checklist)
     }
 }
 
@@ -82,13 +83,33 @@ impl Setup {
     }
     pub fn input(&mut self, s: &str, l: Language) {
         let Some(field) = self.field else { return };
-        let s = s.trim_end_matches(['\r', '\n']);
+        // A spreadsheet selection can include many rows. Retain only
+        // the first one, including its column separators.
+        let s = if field == Field::Headings {
+            s.split(['\r', '\n']).next().unwrap_or_default()
+        } else {
+            s.trim_end_matches(['\r', '\n'])
+        };
         if field == Field::Save {
             return;
         }
         if field == Field::Volume {
-            if s.len() + self.buffer.len() > 5 || !s.bytes().all(|b| b.is_ascii_digit()) {
+            if s.len() + self.buffer.len() > 48
+                || !s
+                    .chars()
+                    .all(|c| c.is_ascii_digit() || c == ' ' || c.is_alphabetic())
+            {
                 self.error = Some(volume_error(l));
+                return;
+            }
+        } else if field == Field::Headings {
+            if s.len() + self.buffer.len() > recognize::LIMIT as usize
+                || s.chars().any(|c| c != '\t' && c.is_control())
+            {
+                self.error = Some(l.pick(
+                    "Use a plain row of headings up to 32 KiB.",
+                    "请粘贴一行 32 KiB 以内的纯文本表头",
+                ));
                 return;
             }
         } else if field.masked() {
@@ -114,6 +135,13 @@ impl Setup {
     fn commit_field(&mut self, field: Field, l: Language) -> Result<(), &'static str> {
         let text = self.buffer.trim();
         match field {
+            Field::Headings => {
+                if text.is_empty() {
+                    return Err(l.pick("Paste a row of headings.", "请粘贴一行表头"));
+                }
+                self.plan = Plan::detected(recognize::pasted_header(text));
+                self.first = 0;
+            }
             Field::Source | Field::Checklist => {
                 let path =
                     drag_path(text).ok_or(l.pick("Enter one local path.", "请输入一个本地路径"))?;
@@ -125,11 +153,18 @@ impl Setup {
                 self.first = 0;
             }
             Field::Volume => {
-                self.plan.volume = text
+                let end = text.bytes().take_while(u8::is_ascii_digit).count();
+                let volume = text[..end]
                     .parse::<u32>()
                     .ok()
                     .filter(|n| (1..=99999).contains(n))
                     .ok_or(volume_error(l))?;
+                let unit = text[end..].trim();
+                if !unit.is_empty() {
+                    Plan::validate_unit(unit, l)?;
+                    self.plan.unit = Some(unit.to_owned());
+                }
+                self.plan.volume = volume;
             }
             Field::Title => {
                 validate_label(text, l)?;

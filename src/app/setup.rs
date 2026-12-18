@@ -79,7 +79,13 @@ impl App {
     pub(super) fn paste(&mut self, text: &str) {
         if let Some(editor) = &mut self.setup {
             if editor.field().is_none() {
-                editor.update(Command::Edit(Field::Source), self.lang);
+                let first = text.split(['\r', '\n']).next().unwrap_or_default();
+                let field = if first.contains('\t') {
+                    Field::Headings
+                } else {
+                    Field::Source
+                };
+                editor.update(Command::Edit(field), self.lang);
             }
             editor.input(text, self.lang);
             self.dirty = true;
@@ -108,6 +114,7 @@ impl App {
             Enter => Command::Accept,
             code if editor.field().is_some() => {
                 match code {
+                    Tab if editor.field() == Some(Field::Headings) => editor.input("\t", self.lang),
                     Backspace => editor.backspace(),
                     Char('u') if ctrl => editor.clear(),
                     Char(ch) if !ctrl && !ch.is_control() => {
@@ -136,6 +143,7 @@ impl App {
                 return;
             }
             Char('o') => Command::Edit(Field::Source),
+            Char('h') => Command::Edit(Field::Headings),
             Char('T') => Command::Edit(Field::Checklist),
             Char('r') => Command::Reset,
             Tab | PageDown | PageUp => Command::Page,

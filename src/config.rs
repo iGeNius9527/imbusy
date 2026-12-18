@@ -45,6 +45,7 @@ pub struct FileConfig {
     pub work: Option<crate::local::Plan>,
     pub profile: Option<crate::local::Profile>,
     pub volume: Option<u32>,
+    pub unit: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -484,8 +485,13 @@ fn resolve_local(
     });
     if saved.is_none() && !cli.setup && source.is_none() && cli.tasks.is_none() && preset.is_none()
     {
-        if cli.volume.is_some() {
-            return Err("--volume requires --profile, --local or --tasks".into());
+        if cli.volume.is_some() || cli.unit.is_some() {
+            return Err(l
+                .pick(
+                    "Batch settings require --setup, --profile, --local or --tasks.",
+                    "请配合 --setup、--profile、--local 或 --tasks 设置模拟批量和单位。",
+                )
+                .into());
         }
         return Ok(None);
     }
@@ -520,6 +526,11 @@ fn resolve_local(
     }
     if let Some(n) = cli.volume.or(cfg.volume) {
         plan.volume = n;
+    }
+    if let Some(unit) = &cli.unit {
+        plan.unit = Some(unit.clone());
+    } else if saved.is_none() && preset == cfg.profile && cfg.profile.is_some() {
+        plan.unit = cfg.unit.clone();
     }
     if let Some(path) = &cli.tasks {
         plan.load_tasks(path, l)?;

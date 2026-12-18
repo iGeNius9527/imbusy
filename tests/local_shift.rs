@@ -381,3 +381,47 @@ fn picker_hits_only_activate_the_displayed_control_and_small_frames_are_safe() {
         Profile::Support
     );
 }
+
+#[test]
+fn a_shift_can_count_custom_units_in_both_languages_and_views() {
+    use KeyCode::*;
+    use ratatui::crossterm::event::Event;
+    let mut app = work(&["--setup", "--profile", "packing"]);
+    for invalid in [
+        "0",
+        "100000",
+        "5 boxes7",
+        "90 per box",
+        "2\u{202e}box",
+        "箱",
+    ] {
+        key(&mut app, Char('v'));
+        app.handle_event(Event::Paste(invalid.into()));
+        key(&mut app, Enter);
+        let editor = app.setup.as_ref().unwrap();
+        assert!(editor.error.is_some(), "{invalid}");
+        assert_eq!(editor.plan.volume, 160);
+        assert!(editor.plan.unit.is_none());
+        key(&mut app, Esc);
+    }
+    for (text, expected) in [
+        ("80 箱", "80箱"),
+        ("200件", "200件"),
+        ("99", "99件"),
+        ("36 cartons", "36cartons"),
+    ] {
+        key(&mut app, Char('v'));
+        app.handle_event(Event::Paste(text.into()));
+        key(&mut app, Enter);
+        assert!(visible(&mut app, 80, 24).contains(expected));
+    }
+    key(&mut app, Enter);
+    assert_eq!(ledger(&app).latest().total, 36);
+    for k in ['w', 'b', 'z', 'I', 'z', 'b'] {
+        key(&mut app, Char(k));
+        assert!(visible(&mut app, 80, 24).contains("36cartons"), "{k}");
+    }
+    key(&mut app, Char('L'));
+    key(&mut app, Down);
+    assert!(app.setup.unwrap().plan.unit.is_none());
+}
