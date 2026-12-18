@@ -452,3 +452,76 @@ fn a_portable_work_setup_is_validated_and_cannot_supply_file_paths() {
         assert!(ResolvedConfig::load(&cli).is_err());
     }
 }
+
+#[test]
+fn utf16_reads_whole_characters_and_stops_at_bare_carriage_return() {
+    let d = Fixture::new();
+    for separator in ["\r", "\n", "\r\n"] {
+        let line = format!("上架,收货单,供应商{separator}工单,报修,售后,库存,面单,打包");
+        for convert in [u16::to_le_bytes, u16::to_be_bytes] {
+            let bytes = std::iter::once(0xfeff)
+                .chain(line.encode_utf16())
+                .flat_map(convert)
+                .collect::<Vec<_>>();
+            let hint = recognize(&d.file("table.csv", bytes), Language::Zh).unwrap();
+            assert_eq!(hint.profile, Profile::Receiving);
+            let neutral = format!("普通标题{separator}工单,库存,包裹,快递单");
+            let bytes = std::iter::once(0xfeff)
+                .chain(neutral.encode_utf16())
+                .flat_map(convert)
+                .collect::<Vec<_>>();
+            assert!(
+                !recognize(&d.file("table.csv", bytes), Language::Zh)
+                    .unwrap()
+                    .matched()
+            );
+        }
+    }
+}
+#[test]
+fn numeric_xml_references_and_cdata_are_header_text() {
+    let d = Fixture::new();
+    let row = r#"<row><c t="inlineStr"><is><t>&#x5e93;&#x4f4d;</t></is></c><c t="str"><v><![CDATA[实盘]]></v></c></row>"#;
+    let path = d.workbook("worksheets/other.xml", row);
+    let matched = recognize(&path, Language::En).unwrap();
+    assert_eq!(matched.clues(Language::Zh), "盘点 · 库位");
+}
+
+#[test]
+fn export_can_replace_a_preview_without_modifying_an_input_or_its_aliases() {
+    let dir = Fixture::new();
+    let bytes = b"bin,stock count\nA1,934285\n";
+    let input = dir.file("source.csv", bytes);
+    let output = dir.0.join("preview.svg");
+    let config = dir.file("my-work.toml", "lang='en'");
+    let export = |out: &std::path::Path| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_imbusy"))
+            .arg("--config")
+            .arg(&config)
+            .arg("--local")
+            .arg(&input)
+            .arg("--dump-svg")
+            .arg(out)
+            .output()
+            .unwrap()
+    };
+    assert!(!export(&input).status.success());
+    assert!(!export(&config).status.success());
+    assert_eq!(fs::read_to_string(&config).unwrap(), "lang='en'");
+    fs::hard_link(&input, &output).unwrap();
+    let _ = export(&output);
+    assert_eq!(fs::read(&input).unwrap(), bytes);
+    fs::remove_file(&output).unwrap();
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(&input, &output).unwrap();
+        assert!(!export(&output).status.success());
+        fs::remove_file(&output).unwrap();
+    }
+    for _ in 0..2 {
+        assert!(export(&output).status.success());
+        let svg = fs::read_to_string(&output).unwrap();
+        assert!(svg.contains("Stock count") && !svg.contains("934285"));
+        assert_eq!(fs::read(&input).unwrap(), bytes);
+    }
+}

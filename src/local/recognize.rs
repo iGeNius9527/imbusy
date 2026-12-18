@@ -369,18 +369,39 @@ impl Scan {
 const LIMIT: u64 = 32 * 1024;
 
 fn header(file: File) -> std::io::Result<String> {
-    let mut data = Vec::new();
     let mut reader = BufReader::new(file.take(LIMIT));
-    reader.read_until(b'\n', &mut data)?;
-    // For UTF-16 LE the high byte of the newline was not consumed.
-    if data.starts_with(&[0xff, 0xfe]) || data.starts_with(&[0xfe, 0xff]) {
-        if data.len() % 2 == 1 {
-            data.pop();
+    // Test complete UTF-16 code units. The low byte in 上 (U+4E0A) is also
+    // the ASCII newline byte. A bare CR must stop us before any data row.
+    if let Some((encoding, _)) = encoding_rs::Encoding::for_bom(reader.fill_buf()?)
+        && (encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE)
+    {
+        reader.consume(2);
+        let mut bytes = reader.bytes();
+        let mut label = Vec::new();
+        while let Some(a) = bytes.next().transpose()? {
+            let Some(b) = bytes.next().transpose()? else {
+                break;
+            };
+            let c = if encoding == encoding_rs::UTF_16LE {
+                u16::from_le_bytes([a, b])
+            } else {
+                u16::from_be_bytes([a, b])
+            };
+            if matches!(c, 10 | 13) {
+                break;
+            }
+            label.push(c);
         }
-        let (enc, skip) = encoding_rs::Encoding::for_bom(&data).unwrap();
-        return Ok(enc.decode(&data[skip..]).0.into_owned());
+        return Ok(String::from_utf16_lossy(&label));
     }
-    data.truncate(data.iter().position(|&b| b == b'\r').unwrap_or(data.len()));
+    let mut data = Vec::new();
+    for byte in reader.bytes() {
+        let byte = byte?;
+        if matches!(byte, b'\r' | b'\n') {
+            break;
+        }
+        data.push(byte);
+    }
     Ok(String::from_utf8(data)
         .unwrap_or_else(|err| encoding_rs::GBK.decode(err.as_bytes()).0.into_owned()))
 }

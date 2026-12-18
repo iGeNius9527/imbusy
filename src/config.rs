@@ -489,10 +489,14 @@ fn resolve_local(
         }
         return Ok(None);
     }
-    for path in [source, cli.tasks.as_deref()].into_iter().flatten() {
+    let config = cli.config.clone().or_else(default_config_path);
+    for path in [source, cli.tasks.as_deref(), config.as_deref()]
+        .into_iter()
+        .flatten()
+    {
         if let Some(out) = &cli.dump_svg
             && out.exists()
-            && fs::canonicalize(out).ok() == fs::canonicalize(path).ok()
+            && crate::local::aliases(path, out)
         {
             return Err(l
                 .pick(

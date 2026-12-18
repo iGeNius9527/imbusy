@@ -32,6 +32,17 @@ fn main() -> ExitCode {
             }
         }
         let svg = app.render_svg_snapshot(args.width, args.height);
+        if app.sim.current_mission().local.is_some() {
+            if let Err(err) = imbusy::local::write_private(svg_path, &svg) {
+                eprintln!(
+                    "{} ({})",
+                    app.lang.pick("Cannot save the preview", "无法保存预览图"),
+                    err.kind()
+                );
+                return ExitCode::FAILURE;
+            }
+            return ExitCode::SUCCESS;
+        }
         if let Some(parent) = svg_path.parent()
             && !parent.as_os_str().is_empty()
             && let Err(err) = fs::create_dir_all(parent)

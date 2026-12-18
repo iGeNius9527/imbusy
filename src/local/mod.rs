@@ -1,6 +1,7 @@
 //! Recognition only suggests a job. A checklist, direct edits or a saved
 //! setup can supply the labels a user has chosen to display.
 mod ledger;
+mod output;
 mod recognize;
 mod saved;
 mod setup;
@@ -8,6 +9,8 @@ mod sheet;
 mod workflow;
 
 pub use ledger::{HISTORY_SECONDS, Ledger, Sample};
+pub(crate) use output::aliases;
+pub use output::write_private;
 pub use recognize::{Detection, Origin, recognize};
 pub use setup::{Command, Field, Setup};
 pub use workflow::Profile;

@@ -4,7 +4,7 @@ use super::Plan;
 use crate::{collab::DisplayMode, content::Language};
 use std::{
     fs,
-    io::{self, Read, Write},
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 
@@ -70,23 +70,7 @@ impl Saved {
             Err(e) => return Err(e),
         }
         let body = toml::to_string_pretty(self).map_err(|_| io::ErrorKind::InvalidData)?;
-        fs::create_dir_all(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
-        let tmp = path.with_file_name(format!(".my-work-{}.tmp", std::process::id()));
-        let mut opts = fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o600);
-        }
-        let mut f = opts.open(&tmp)?;
-        let result = write!(f, "{MARKER}{body}").and_then(|_| f.sync_all());
-        drop(f);
-        let result = result.and_then(|_| fs::rename(&tmp, path));
-        if result.is_err() {
-            let _ = fs::remove_file(&tmp);
-        }
-        result
+        super::write_private(path, &format!("{MARKER}{body}"))
     }
 }
 

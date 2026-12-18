@@ -99,6 +99,8 @@ fn shared_strings(
         match e {
             Event::Start(tag) if tag.local_name().as_ref() == b"t" => in_text = wanted.contains(&i),
             Event::Text(text) if in_text => value.push_str(&text.decode()?),
+            Event::CData(text) if in_text => value.push_str(&text.decode()?),
+            Event::GeneralRef(r) if in_text => value.push(r.resolve_char_ref()?.unwrap_or(' ')),
             Event::End(tag) if tag.local_name().as_ref() == b"t" => in_text = false,
             Event::End(tag) if tag.local_name().as_ref() == b"si" => {
                 if wanted.remove(&i) {
@@ -145,6 +147,8 @@ pub(super) fn headings(file: File) -> Result<Vec<String>> {
                 _ => {}
             },
             Event::Text(t) if capture => text.push_str(&t.decode()?),
+            Event::CData(t) if capture => text.push_str(&t.decode()?),
+            Event::GeneralRef(r) if capture => text.push(r.resolve_char_ref()?.unwrap_or(' ')),
             Event::End(tag) => match tag.local_name().as_ref() {
                 b"v" | b"t" => capture = false,
                 b"c" if first && !formula && !text.is_empty() => {
