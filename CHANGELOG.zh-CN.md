@@ -8,9 +8,10 @@
 
 ### 新增
 
+- 在 Git 根目录启动会打开[匿名开发小组](assets/preview-git-zh.svg)。按 `L` 调整工作类型，按 `Enter` 查看模拟补丁、测试结果和下一步交接。没有仓库也能用 `--profile software`。
 - 按 `L` 或运行 `imbusy --setup --lang zh` 打开[我的工作](docs/LOCAL-WORK.zh-CN.md)。可选岗位、按 `h` 粘贴表头、按 `v` 改批量和单位，也可改任务名。在预览里用 `s` 保存、`p` 取用。
 - `--local` 从表头或文件夹内的名称推荐岗位，`--profile` 直接指定岗位，`--tasks` 显示文本或 Markdown 清单里的名称。发布包附带中英文虚构样例。
-- 在本地小组的看板或探索里按 `Enter` [查看折线读数](assets/preview-readings-zh.png)，了解两条线的负责人、计算方式和本批最近 90 秒的模拟变化。
+- 在按批次模拟的看板或探索里按 `Enter` [查看折线读数](assets/preview-readings-zh.png)，了解两条线的负责人、计算方式和本批最近 90 秒的模拟变化。
 
 - 同一批任务支持两种展示方式。按 `w` 看[看板](assets/preview-kanban-zh.svg)，按 `u` 看[探索](assets/preview-explore-zh.svg)，按 `b` 在同一任务上切换。世界树和故事树同屏联动，80 列终端使用紧凑布局。
 - 用 `f` 筛选卡片，`!` 跨项目搜索，`<` 和 `>` 追踪上下游，`End` 恢复跟随当前进度。按 `U` 或 `y` 单看一棵树。
@@ -20,13 +21,15 @@
 
 ### 变更
 
-- **示例迁移。** 保留 `simple`、`software`、`parallel`、`handoff` 和 `rush` 五个示例。请用 `--list` 查看新目录，替换旧脚本和 TOML 中的场景与项目 ID。默认打开 `rush` 的探索模式，软件开发示例默认打开看板。未手动指定时，团队人数随示例调整。
+- `--use-cwd` 现在和 `--local .` 一样匹配当前文件夹，界面不再带入真实目录名和分支名。用 `--no-auto-git` 或 `auto_git = false` 跳过启动识别。详见[本地输入和隐私说明](docs/LOCAL-WORK.zh-CN.md)。
+- **示例迁移。** 保留 `simple`、`software`、`parallel`、`handoff` 和 `rush` 五个示例。请用 `--list` 查看新目录，替换旧脚本和 TOML 中的场景与项目 ID。在 Git 根目录以外，默认打开 `rush` 的探索模式，软件开发示例默认打开看板。未手动指定时，团队人数随示例调整。
 - 移除双页 Time Atlas 视图。旧别名 `atlas` 和快捷键 `a` 进入世界树。专用布局仍可用 `--board` 选择。配置文件中使用 `mode` 或 `board` 之一。
 - 任务窗口使用只读报告。请将 `--personas` 或 TOML `personas` 中原先的产品名换成 `outline`、`patch` 等[报告 ID](README.zh-CN.md#只读任务视图)。旧配色别名仍然可用。
 - 开发、持续集成和发布构建使用 [Rust 1.100.1](rust-toolchain.toml) 和锁定的依赖。持续集成另测 Rust 1.88.0。发布包附带项目许可、目标平台的依赖声明和 Rust 标准库声明。
 
 ### Rust API
 
+- `ResolvedConfig::launch_in` 在指定目录执行启动识别。`ResolvedConfig::load` 保留显式选择，不随宿主仓库改变。本地岗位新增 `Profile::Software`。
 - `App::advance` 推进模拟，`Atlas::for_scene` 创建指定示例的团队。`AtlasSnapshot` 和 `CollabSnapshot` 提供项目、分工和交接信息，`DisplayMode` 选择主展示方式。
 - 报告使用 `PersonaSpec.id`、`BuiltinPersona`、`EventFormat` 和共享渲染器。基准测试覆盖单个团队以及同一批多项目任务的两种展示方式。
 

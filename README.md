@@ -36,7 +36,17 @@ Press `b` or click the mode names to switch without restarting. Both views share
 
 ### My work
 
-Want to show one warehouse shift? Press **`L`** (capital L) or run `imbusy --setup`. Choose a job with `↑` / `↓`, press `v` to set a batch size such as `80 boxes` and press `Enter` to confirm. Press `0` to rename the job or `1` to `5` to change an assignment. Press `Enter` on the preview to start. Use `e` to return to the five demos.
+**In a Git project** run `imbusy` from the folder containing `.git`. One team of eight agents opens on a [software Kanban board](assets/preview-git.svg). For example, `Cargo.toml` and a `fix/…` branch pick a Rust bug fix. Press `Enter` for the sample patch, simulated test and next handoff. Press `L` and use `←` / `→` to change the type of work.
+
+The app displays broad clues such as Rust, tests and CI. The project name, branch, paths, code and test results on the board come from the demo. No Git command runs. Use `--no-auto-git` to skip startup detection, or `--profile software` for a generic development team without reading a repository.
+
+```sh
+imbusy --setup --local .
+imbusy --profile software --mode explore
+imbusy --no-auto-git
+```
+
+**For a warehouse shift** press **`L`** (capital L) or run `imbusy --setup`. Choose a job with `↑` / `↓`, press `v` to set a batch size such as `80 boxes` and press `Enter` to confirm. Press `0` to rename the job or `1` to `5` to change an assignment. Press `Enter` on the preview to start. Use `e` to return to the five demos.
 
 [Set up one team](assets/preview-setup.svg) · [Stock count](assets/preview-work.svg) · [Inspect the numbers](assets/preview-readings.png)
 
@@ -62,7 +72,7 @@ Press `e`. Choose a demo with `↑` or `↓`. Press `←` for Kanban or `→` fo
 | `handoff` · Reserve stock | Sales sends the order list so the stock team can reserve the items. | 2 × 5 |
 | `rush` · From order to delivery | A shop, bank, warehouse and courier coordinate packing, pickup and customer notices. | 6 × 8 |
 
-With no configuration, `imbusy` opens `rush` in Explore. Starting `software` opens Kanban by default. Both modes work with every demo. `-n` sets the number of agents **per project** from 1 to 24.
+Outside Git roots, the default is `rush` in Explore. An explicit scene takes priority everywhere. The built-in `--scene software` demo opens the order system in Kanban. Both modes work with every demo. `-n` sets the number of agents **per project** from 1 to 24.
 
 ```sh
 imbusy --list
@@ -129,7 +139,7 @@ cargo run --release --locked -- --config examples/world.toml --mode kanban --see
 cargo run --release --locked -- --config examples/world.toml --mode explore --seed 42 --width 154 --height 44 --advance-ms 1100 --dump-svg explore.svg
 ```
 
-With `--seed` the simulated clock starts at `00:00:00`. Use `--advance-ms` for a repeatable snapshot. See the [configuration template](config/config.example.toml) and `imbusy --help`. Without `--config` the app looks for `$XDG_CONFIG_HOME/imbusy/config.toml` or, if that variable is unset, `$HOME/.config/imbusy/config.toml`. Keep `use_cwd = false` when sharing screens to avoid displaying your directory or branch.
+With `--seed` the simulated clock starts at `00:00:00`. Use `--advance-ms` for a repeatable snapshot. See the [configuration template](config/config.example.toml) and `imbusy --help`. Without `--config` the app looks for `$XDG_CONFIG_HOME/imbusy/config.toml` or, if that variable is unset, `$HOME/.config/imbusy/config.toml`. Set `auto_git = false` to disable startup detection in your default config. An explicit `--config` opts out unless it sets `auto_git = true`. The `--use-cwd` shortcut matches the current folder like `--local .`, including ordinary folders.
 
 ## Read-only task reports
 

@@ -13,11 +13,13 @@
   <rect x="135.6" y="38.0" width="689.2" height="17.4" fill="#1a2e3a"/>
   <rect x="18.0" y="55.0" width="806.8" height="17.4" fill="#152531"/>
   <rect x="18.0" y="72.0" width="806.8" height="17.4" fill="#152531"/>
-  <rect x="18.0" y="89.0" width="806.8" height="17.4" fill="#152531"/>
-  <rect x="18.0" y="106.0" width="269.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="89.0" width="269.2" height="17.4" fill="#111e2b"/>
+  <rect x="286.8" y="89.0" width="8.8" height="17.4" fill="#152531"/>
+  <rect x="295.2" y="89.0" width="529.6" height="17.4" fill="#1c2936"/>
+  <rect x="18.0" y="106.0" width="269.2" height="17.4" fill="#7ad8d4"/>
   <rect x="286.8" y="106.0" width="8.8" height="17.4" fill="#152531"/>
   <rect x="295.2" y="106.0" width="529.6" height="17.4" fill="#1c2936"/>
-  <rect x="18.0" y="123.0" width="269.2" height="17.4" fill="#7ad8d4"/>
+  <rect x="18.0" y="123.0" width="269.2" height="17.4" fill="#111e2b"/>
   <rect x="286.8" y="123.0" width="8.8" height="17.4" fill="#152531"/>
   <rect x="295.2" y="123.0" width="529.6" height="17.4" fill="#1c2936"/>
   <rect x="18.0" y="140.0" width="269.2" height="17.4" fill="#111e2b"/>
@@ -128,112 +130,116 @@
   <text x="328.8" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">·</text>
   <text x="345.6" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">库</text>
   <text x="362.4" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">位</text>
-  <text x="34.8" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">↑</text>
-  <text x="43.2" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">↓</text>
-  <text x="60.0" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">选</text>
-  <text x="76.8" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">择</text>
-  <text x="93.6" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">岗</text>
-  <text x="110.4" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">位</text>
-  <text x="312.0" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">0  </text>
-  <text x="337.2" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
-  <text x="354.0" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">存</text>
-  <text x="370.8" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
-  <text x="387.6" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
-  <text x="664.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">点</text>
-  <text x="681.6" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">击</text>
-  <text x="698.4" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">或</text>
-  <text x="715.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">按</text>
-  <text x="740.4" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">0</text>
-  <text x="748.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
-  <text x="757.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">5 </text>
-  <text x="774.0" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">改</text>
-  <text x="790.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">名</text>
-  <text x="26.4" y="136.0" xml:space="preserve" class="t b" fill="#10121a">▸</text>
-  <text x="43.2" y="136.0" xml:space="preserve" class="t b" fill="#10121a">库</text>
-  <text x="60.0" y="136.0" xml:space="preserve" class="t b" fill="#10121a">存</text>
-  <text x="76.8" y="136.0" xml:space="preserve" class="t b" fill="#10121a">盘</text>
-  <text x="93.6" y="136.0" xml:space="preserve" class="t b" fill="#10121a">点</text>
-  <text x="118.8" y="136.0" xml:space="preserve" class="t b" fill="#10121a">✓</text>
-  <text x="312.0" y="136.0" xml:space="preserve" class="t b" fill="#7ad8d4">1  </text>
-  <text x="337.2" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">整</text>
-  <text x="354.0" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">理</text>
-  <text x="370.8" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
-  <text x="387.6" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">位</text>
-  <text x="404.4" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">清</text>
-  <text x="421.2" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">单</text>
-  <text x="715.2" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="740.4" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">库</text>
-  <text x="757.2" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">位</text>
-  <text x="774.0" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">清</text>
-  <text x="790.8" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
-  <text x="43.2" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">到</text>
-  <text x="60.0" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">货</text>
-  <text x="76.8" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">入</text>
-  <text x="93.6" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">库</text>
-  <text x="312.0" y="170.0" xml:space="preserve" class="t b" fill="#7ad8d4">2  </text>
-  <text x="337.2" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">清</text>
-  <text x="354.0" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
-  <text x="370.8" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">货</text>
-  <text x="387.6" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">架</text>
-  <text x="404.4" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">实</text>
-  <text x="421.2" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">物</text>
-  <text x="732.0" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="757.2" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">实</text>
-  <text x="774.0" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
-  <text x="790.8" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">表</text>
-  <text x="43.2" y="204.0" xml:space="preserve" class="t" fill="#d0dfec">拣</text>
-  <text x="60.0" y="204.0" xml:space="preserve" class="t" fill="#d0dfec">货</text>
-  <text x="76.8" y="204.0" xml:space="preserve" class="t" fill="#d0dfec">打</text>
-  <text x="93.6" y="204.0" xml:space="preserve" class="t" fill="#d0dfec">包</text>
-  <text x="312.0" y="204.0" xml:space="preserve" class="t b" fill="#7ad8d4">3  </text>
-  <text x="337.2" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">核</text>
-  <text x="354.0" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">对</text>
-  <text x="370.8" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
-  <text x="387.6" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">存</text>
-  <text x="404.4" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">账</text>
-  <text x="715.2" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="740.4" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">差</text>
-  <text x="757.2" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">异</text>
-  <text x="774.0" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">清</text>
-  <text x="790.8" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
-  <text x="43.2" y="238.0" xml:space="preserve" class="t" fill="#d0dfec">销</text>
-  <text x="60.0" y="238.0" xml:space="preserve" class="t" fill="#d0dfec">售</text>
-  <text x="76.8" y="238.0" xml:space="preserve" class="t" fill="#d0dfec">跟</text>
-  <text x="93.6" y="238.0" xml:space="preserve" class="t" fill="#d0dfec">单</text>
-  <text x="312.0" y="238.0" xml:space="preserve" class="t b" fill="#7ad8d4">4  </text>
-  <text x="337.2" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">复</text>
-  <text x="354.0" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
-  <text x="370.8" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">差</text>
-  <text x="387.6" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">异</text>
-  <text x="404.4" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
-  <text x="421.2" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">位</text>
-  <text x="698.4" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="723.6" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">复</text>
-  <text x="740.4" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
-  <text x="757.2" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">签</text>
-  <text x="774.0" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">字</text>
-  <text x="790.8" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
-  <text x="43.2" y="272.0" xml:space="preserve" class="t" fill="#d0dfec">客</text>
-  <text x="60.0" y="272.0" xml:space="preserve" class="t" fill="#d0dfec">服</text>
-  <text x="76.8" y="272.0" xml:space="preserve" class="t" fill="#d0dfec">工</text>
-  <text x="93.6" y="272.0" xml:space="preserve" class="t" fill="#d0dfec">单</text>
-  <text x="312.0" y="272.0" xml:space="preserve" class="t b" fill="#7ad8d4">5  </text>
-  <text x="337.2" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">交</text>
-  <text x="354.0" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">接</text>
-  <text x="370.8" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
-  <text x="387.6" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
-  <text x="404.4" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">结</text>
-  <text x="421.2" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">果</text>
-  <text x="698.4" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="723.6" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
-  <text x="740.4" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">点</text>
-  <text x="757.2" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">交</text>
-  <text x="774.0" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">班</text>
-  <text x="790.8" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">表</text>
-  <text x="43.2" y="306.0" xml:space="preserve" class="t" fill="#d0dfec">日</text>
-  <text x="60.0" y="306.0" xml:space="preserve" class="t" fill="#d0dfec">常</text>
-  <text x="76.8" y="306.0" xml:space="preserve" class="t" fill="#d0dfec">事</text>
-  <text x="93.6" y="306.0" xml:space="preserve" class="t" fill="#d0dfec">务</text>
+  <text x="34.8" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">↑</text>
+  <text x="43.2" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">↓</text>
+  <text x="60.0" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">选</text>
+  <text x="76.8" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">择</text>
+  <text x="93.6" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">岗</text>
+  <text x="110.4" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">位</text>
+  <text x="312.0" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">0  </text>
+  <text x="337.2" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
+  <text x="354.0" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">存</text>
+  <text x="370.8" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
+  <text x="387.6" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
+  <text x="664.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">点</text>
+  <text x="681.6" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">击</text>
+  <text x="698.4" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">或</text>
+  <text x="715.2" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">按</text>
+  <text x="740.4" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">0</text>
+  <text x="748.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
+  <text x="757.2" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">5 </text>
+  <text x="774.0" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">改</text>
+  <text x="790.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">名</text>
+  <text x="26.4" y="119.0" xml:space="preserve" class="t b" fill="#10121a">▸</text>
+  <text x="43.2" y="119.0" xml:space="preserve" class="t b" fill="#10121a">库</text>
+  <text x="60.0" y="119.0" xml:space="preserve" class="t b" fill="#10121a">存</text>
+  <text x="76.8" y="119.0" xml:space="preserve" class="t b" fill="#10121a">盘</text>
+  <text x="93.6" y="119.0" xml:space="preserve" class="t b" fill="#10121a">点</text>
+  <text x="118.8" y="119.0" xml:space="preserve" class="t b" fill="#10121a">✓</text>
+  <text x="312.0" y="119.0" xml:space="preserve" class="t b" fill="#7ad8d4">1  </text>
+  <text x="337.2" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">整</text>
+  <text x="354.0" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">理</text>
+  <text x="370.8" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
+  <text x="387.6" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">位</text>
+  <text x="404.4" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">清</text>
+  <text x="421.2" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">单</text>
+  <text x="715.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="740.4" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">库</text>
+  <text x="757.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">位</text>
+  <text x="774.0" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">清</text>
+  <text x="790.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
+  <text x="43.2" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">到</text>
+  <text x="60.0" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">货</text>
+  <text x="76.8" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">入</text>
+  <text x="93.6" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">库</text>
+  <text x="312.0" y="153.0" xml:space="preserve" class="t b" fill="#7ad8d4">2  </text>
+  <text x="337.2" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">清</text>
+  <text x="354.0" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
+  <text x="370.8" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">货</text>
+  <text x="387.6" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">架</text>
+  <text x="404.4" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">实</text>
+  <text x="421.2" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">物</text>
+  <text x="732.0" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="757.2" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">实</text>
+  <text x="774.0" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
+  <text x="790.8" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">表</text>
+  <text x="43.2" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">拣</text>
+  <text x="60.0" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">货</text>
+  <text x="76.8" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">打</text>
+  <text x="93.6" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">包</text>
+  <text x="312.0" y="187.0" xml:space="preserve" class="t b" fill="#7ad8d4">3  </text>
+  <text x="337.2" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">核</text>
+  <text x="354.0" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">对</text>
+  <text x="370.8" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
+  <text x="387.6" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">存</text>
+  <text x="404.4" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">账</text>
+  <text x="715.2" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="740.4" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">差</text>
+  <text x="757.2" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">异</text>
+  <text x="774.0" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">清</text>
+  <text x="790.8" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
+  <text x="43.2" y="221.0" xml:space="preserve" class="t" fill="#d0dfec">销</text>
+  <text x="60.0" y="221.0" xml:space="preserve" class="t" fill="#d0dfec">售</text>
+  <text x="76.8" y="221.0" xml:space="preserve" class="t" fill="#d0dfec">跟</text>
+  <text x="93.6" y="221.0" xml:space="preserve" class="t" fill="#d0dfec">单</text>
+  <text x="312.0" y="221.0" xml:space="preserve" class="t b" fill="#7ad8d4">4  </text>
+  <text x="337.2" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">复</text>
+  <text x="354.0" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
+  <text x="370.8" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">差</text>
+  <text x="387.6" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">异</text>
+  <text x="404.4" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">库</text>
+  <text x="421.2" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">位</text>
+  <text x="698.4" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="723.6" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">复</text>
+  <text x="740.4" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
+  <text x="757.2" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">签</text>
+  <text x="774.0" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">字</text>
+  <text x="790.8" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">单</text>
+  <text x="43.2" y="255.0" xml:space="preserve" class="t" fill="#d0dfec">客</text>
+  <text x="60.0" y="255.0" xml:space="preserve" class="t" fill="#d0dfec">服</text>
+  <text x="76.8" y="255.0" xml:space="preserve" class="t" fill="#d0dfec">工</text>
+  <text x="93.6" y="255.0" xml:space="preserve" class="t" fill="#d0dfec">单</text>
+  <text x="312.0" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">5  </text>
+  <text x="337.2" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">交</text>
+  <text x="354.0" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">接</text>
+  <text x="370.8" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">盘</text>
+  <text x="387.6" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">点</text>
+  <text x="404.4" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">结</text>
+  <text x="421.2" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">果</text>
+  <text x="698.4" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="723.6" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">盘</text>
+  <text x="740.4" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">点</text>
+  <text x="757.2" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">交</text>
+  <text x="774.0" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">班</text>
+  <text x="790.8" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">表</text>
+  <text x="43.2" y="289.0" xml:space="preserve" class="t" fill="#d0dfec">日</text>
+  <text x="60.0" y="289.0" xml:space="preserve" class="t" fill="#d0dfec">常</text>
+  <text x="76.8" y="289.0" xml:space="preserve" class="t" fill="#d0dfec">事</text>
+  <text x="93.6" y="289.0" xml:space="preserve" class="t" fill="#d0dfec">务</text>
+  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#d0dfec">软</text>
+  <text x="60.0" y="323.0" xml:space="preserve" class="t" fill="#d0dfec">件</text>
+  <text x="76.8" y="323.0" xml:space="preserve" class="t" fill="#d0dfec">开</text>
+  <text x="93.6" y="323.0" xml:space="preserve" class="t" fill="#d0dfec">发</text>
   <text x="34.8" y="357.0" xml:space="preserve" class="t b" fill="#c6adf4">目</text>
   <text x="51.6" y="357.0" xml:space="preserve" class="t b" fill="#c6adf4">标</text>
   <text x="118.8" y="357.0" xml:space="preserve" class="t" fill="#f4f7fa">核</text>

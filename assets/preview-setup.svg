@@ -13,11 +13,13 @@
   <rect x="135.6" y="38.0" width="689.2" height="17.4" fill="#1a2e3a"/>
   <rect x="18.0" y="55.0" width="806.8" height="17.4" fill="#152531"/>
   <rect x="18.0" y="72.0" width="806.8" height="17.4" fill="#152531"/>
-  <rect x="18.0" y="89.0" width="806.8" height="17.4" fill="#152531"/>
-  <rect x="18.0" y="106.0" width="269.2" height="17.4" fill="#111e2b"/>
+  <rect x="18.0" y="89.0" width="269.2" height="17.4" fill="#111e2b"/>
+  <rect x="286.8" y="89.0" width="8.8" height="17.4" fill="#152531"/>
+  <rect x="295.2" y="89.0" width="529.6" height="17.4" fill="#1c2936"/>
+  <rect x="18.0" y="106.0" width="269.2" height="17.4" fill="#7ad8d4"/>
   <rect x="286.8" y="106.0" width="8.8" height="17.4" fill="#152531"/>
   <rect x="295.2" y="106.0" width="529.6" height="17.4" fill="#1c2936"/>
-  <rect x="18.0" y="123.0" width="269.2" height="17.4" fill="#7ad8d4"/>
+  <rect x="18.0" y="123.0" width="269.2" height="17.4" fill="#111e2b"/>
   <rect x="286.8" y="123.0" width="8.8" height="17.4" fill="#152531"/>
   <rect x="295.2" y="123.0" width="529.6" height="17.4" fill="#1c2936"/>
   <rect x="18.0" y="140.0" width="269.2" height="17.4" fill="#111e2b"/>
@@ -91,41 +93,42 @@
   <text x="446.4" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">Bin </text>
   <text x="480.0" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">·</text>
   <text x="496.8" y="85.0" xml:space="preserve" class="t" fill="#d0dfec">Item code                              </text>
-  <text x="34.8" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">↑</text>
-  <text x="43.2" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">↓</text>
-  <text x="60.0" y="119.0" xml:space="preserve" class="t b" fill="#9eacb9">Job                        </text>
-  <text x="312.0" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">0  Stock count</text>
-  <text x="580.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">Click or type 0</text>
-  <text x="706.8" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
-  <text x="715.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">5 to rename  </text>
-  <text x="26.4" y="136.0" xml:space="preserve" class="t b" fill="#10121a">▸</text>
-  <text x="43.2" y="136.0" xml:space="preserve" class="t b" fill="#10121a">Stock count </text>
-  <text x="144.0" y="136.0" xml:space="preserve" class="t b" fill="#10121a">✓</text>
-  <text x="312.0" y="136.0" xml:space="preserve" class="t b" fill="#7ad8d4">1  </text>
-  <text x="337.2" y="136.0" xml:space="preserve" class="t b" fill="#f4f7fa">List storage bins</text>
-  <text x="715.2" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="740.4" y="136.0" xml:space="preserve" class="t" fill="#9eacb9">Bin list  </text>
-  <text x="43.2" y="170.0" xml:space="preserve" class="t" fill="#d0dfec">Goods receiving               </text>
-  <text x="312.0" y="170.0" xml:space="preserve" class="t b" fill="#7ad8d4">2  </text>
-  <text x="337.2" y="170.0" xml:space="preserve" class="t b" fill="#f4f7fa">Count the shelves</text>
-  <text x="690.0" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="715.2" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">Count sheet  </text>
-  <text x="43.2" y="204.0" xml:space="preserve" class="t" fill="#d0dfec">Packing orders                </text>
-  <text x="312.0" y="204.0" xml:space="preserve" class="t b" fill="#7ad8d4">3  </text>
-  <text x="337.2" y="204.0" xml:space="preserve" class="t b" fill="#f4f7fa">Compare the ledger</text>
-  <text x="690.0" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="715.2" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">Differences  </text>
-  <text x="43.2" y="238.0" xml:space="preserve" class="t" fill="#d0dfec">Sales orders                  </text>
-  <text x="312.0" y="238.0" xml:space="preserve" class="t b" fill="#7ad8d4">4  </text>
-  <text x="337.2" y="238.0" xml:space="preserve" class="t b" fill="#f4f7fa">Recount exceptions</text>
-  <text x="673.2" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="698.4" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">Recount sheet  </text>
-  <text x="43.2" y="272.0" xml:space="preserve" class="t" fill="#d0dfec">Service requests              </text>
-  <text x="312.0" y="272.0" xml:space="preserve" class="t b" fill="#7ad8d4">5  </text>
-  <text x="337.2" y="272.0" xml:space="preserve" class="t b" fill="#f4f7fa">Close the count</text>
-  <text x="681.6" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
-  <text x="706.8" y="272.0" xml:space="preserve" class="t" fill="#9eacb9">Shift record  </text>
-  <text x="43.2" y="306.0" xml:space="preserve" class="t" fill="#d0dfec">Daily work                                                                                   </text>
+  <text x="34.8" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">↑</text>
+  <text x="43.2" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">↓</text>
+  <text x="60.0" y="102.0" xml:space="preserve" class="t b" fill="#9eacb9">Job                        </text>
+  <text x="312.0" y="102.0" xml:space="preserve" class="t b" fill="#f4f7fa">0  Stock count</text>
+  <text x="580.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">Click or type 0</text>
+  <text x="706.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">–</text>
+  <text x="715.2" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">5 to rename  </text>
+  <text x="26.4" y="119.0" xml:space="preserve" class="t b" fill="#10121a">▸</text>
+  <text x="43.2" y="119.0" xml:space="preserve" class="t b" fill="#10121a">Stock count </text>
+  <text x="144.0" y="119.0" xml:space="preserve" class="t b" fill="#10121a">✓</text>
+  <text x="312.0" y="119.0" xml:space="preserve" class="t b" fill="#7ad8d4">1  </text>
+  <text x="337.2" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">List storage bins</text>
+  <text x="715.2" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="740.4" y="119.0" xml:space="preserve" class="t" fill="#9eacb9">Bin list  </text>
+  <text x="43.2" y="153.0" xml:space="preserve" class="t" fill="#d0dfec">Goods receiving               </text>
+  <text x="312.0" y="153.0" xml:space="preserve" class="t b" fill="#7ad8d4">2  </text>
+  <text x="337.2" y="153.0" xml:space="preserve" class="t b" fill="#f4f7fa">Count the shelves</text>
+  <text x="690.0" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="715.2" y="153.0" xml:space="preserve" class="t" fill="#9eacb9">Count sheet  </text>
+  <text x="43.2" y="187.0" xml:space="preserve" class="t" fill="#d0dfec">Packing orders                </text>
+  <text x="312.0" y="187.0" xml:space="preserve" class="t b" fill="#7ad8d4">3  </text>
+  <text x="337.2" y="187.0" xml:space="preserve" class="t b" fill="#f4f7fa">Compare the ledger</text>
+  <text x="690.0" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="715.2" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">Differences  </text>
+  <text x="43.2" y="221.0" xml:space="preserve" class="t" fill="#d0dfec">Sales orders                  </text>
+  <text x="312.0" y="221.0" xml:space="preserve" class="t b" fill="#7ad8d4">4  </text>
+  <text x="337.2" y="221.0" xml:space="preserve" class="t b" fill="#f4f7fa">Recount exceptions</text>
+  <text x="673.2" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="698.4" y="221.0" xml:space="preserve" class="t" fill="#9eacb9">Recount sheet  </text>
+  <text x="43.2" y="255.0" xml:space="preserve" class="t" fill="#d0dfec">Service requests              </text>
+  <text x="312.0" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">5  </text>
+  <text x="337.2" y="255.0" xml:space="preserve" class="t b" fill="#f4f7fa">Close the count</text>
+  <text x="681.6" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">→</text>
+  <text x="706.8" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">Shift record  </text>
+  <text x="43.2" y="289.0" xml:space="preserve" class="t" fill="#d0dfec">Daily work                                                                                   </text>
+  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#d0dfec">Software development                                                                         </text>
   <text x="34.8" y="357.0" xml:space="preserve" class="t b" fill="#c6adf4">Goal    </text>
   <text x="102.0" y="357.0" xml:space="preserve" class="t" fill="#f4f7fa">Match stock on the shelves to the inventory ledger</text>
   <text x="34.8" y="374.0" xml:space="preserve" class="t b" fill="#c6adf4">Check   </text>

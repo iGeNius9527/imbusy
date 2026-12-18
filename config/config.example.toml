@@ -9,10 +9,13 @@
 # mission = "order-hub"
 
 # To start with one team, choose a profile in place of a scene.
-# profile = "warehouse"   # warehouse, receiving, packing, sales, support, office
+# profile = "warehouse"   # software, warehouse, receiving, packing, sales, support, office
 # volume = 120            # simulated items per batch, from 1 to 99999
 # unit = "pallets"        # optional display unit, up to 10 terminal columns
-# Press L to edit a preview. File and folder inputs require an explicit selection.
+# Press L to preview. Software uses tasks and ignores batch settings.
+# A plain launch at a Git root opens one anonymous software team.
+# Set false to disable this, or true to allow it with an explicit --config.
+# auto_git = false
 
 # Use the recommended team sizes. Uncomment an override for larger teams.
 # agents = 12       # per project, from 1 to 24
@@ -26,5 +29,5 @@ layout = "bento"
 speed = 1.0
 fps = 20
 stealth = false
-use_cwd = false     # opt in to showing the local directory and branch
+use_cwd = false     # true also matches non-Git folders using generic job keywords
 # personas = ["outline", "panel", "steps"]

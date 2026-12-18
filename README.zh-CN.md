@@ -36,7 +36,17 @@ imbusy --scene software --mode kanban --seed 42 --lang zh
 
 ### 我的工作
 
-只想看自己仓库的一个班次？按 **大写 `L`** 或运行 `imbusy --setup --lang zh`。用 `↑` / `↓` 选岗位，按 `v` 输入本批数量，例如 `80 箱`，然后回车。按 `0` 改标题，按 `1` 到 `5` 改任务名。预览满意后按 `Enter` 开始。按 `e` 随时回到五个演示场景。
+**在 Git 项目里**，进入含 `.git` 的目录，运行 `imbusy --lang zh`，就会打开一个 8 人小组的[软件开发看板](assets/preview-git-zh.svg)。比如，检测到 `Cargo.toml` 和 `fix/…` 分支时，会演示 Rust 项目修复重复导入的问题。按 `Enter` 查看示例补丁、模拟测试和下游交接。按 `L` 后用 `←` / `→` 切换任务类型。
+
+界面只展示 Rust、测试目录、持续集成等通用线索。项目名、分支、文件路径、代码和测试结果都来自演示模板。程序不会运行 Git 命令。用 `--no-auto-git` 跳过自动识别，或用 `--profile software` 直接看通用开发示例，无需读取仓库。
+
+```sh
+imbusy --lang zh --setup --local .
+imbusy --lang zh --profile software --mode explore
+imbusy --lang zh --no-auto-git
+```
+
+**想演示仓库里的一班工作**，按 **大写 `L`** 或运行 `imbusy --setup --lang zh`。用 `↑` / `↓` 选岗位，按 `v` 输入本批数量，例如 `80 箱`，然后回车。按 `0` 改标题，按 `1` 到 `5` 改任务名。预览满意后按 `Enter` 开始。按 `e` 随时回到五个演示场景。
 
 [设置一个小组](assets/preview-setup-zh.svg) · [库存盘点看板](assets/preview-work-zh.svg) · [查看折线读数](assets/preview-readings-zh.png)
 
@@ -62,7 +72,7 @@ imbusy --lang zh --profile packing --tasks examples/packing.zh-CN.txt --mode exp
 | `handoff` · 接单与备货 | 销售交出订单清单，库存团队按单留货。 | 2 × 5 |
 | `rush` · 从下单到发货 | 商店、银行、仓储公司和快递公司共同完成打包、揽件和通知。 | 6 × 8 |
 
-没有配置时，直接运行 `imbusy` 会打开「从下单到发货」的探索模式。单独启动 `software` 默认进入看板。五个示例都支持两种展示方式。用 `-n` 指定**每个项目**的人数，范围为 1 至 24。
+在 Git 根目录以外，默认打开「从下单到发货」的探索模式。手动选择的场景始终优先。`--scene software` 会打开内置「订单系统」看板。五个示例都支持两种展示方式。用 `-n` 指定**每个项目**的人数，范围为 1 至 24。
 
 ```sh
 imbusy --list --lang zh
@@ -129,7 +139,7 @@ cargo run --release --locked -- --config examples/world.toml --mode kanban --see
 cargo run --release --locked -- --config examples/world.toml --mode explore --seed 42 --width 154 --height 44 --advance-ms 1100 --dump-svg explore.svg --lang zh
 ```
 
-指定 `--seed` 后，模拟时钟从 `00:00:00` 开始。用 `--advance-ms` 可重复截取同一时刻。更多选项见[配置示例](config/config.example.toml)和 `imbusy --help`。未指定 `--config` 时，程序会查找 `$XDG_CONFIG_HOME/imbusy/config.toml`，若未设置该变量则查找 `$HOME/.config/imbusy/config.toml`。分享屏幕时建议保留 `use_cwd = false`，避免显示本地目录和分支。
+指定 `--seed` 后，模拟时钟从 `00:00:00` 开始。用 `--advance-ms` 可重复截取同一时刻。更多选项见[配置示例](config/config.example.toml)和 `imbusy --help`。未指定 `--config` 时，程序会查找 `$XDG_CONFIG_HOME/imbusy/config.toml`，若未设置该变量则查找 `$HOME/.config/imbusy/config.toml`。在默认配置中设置 `auto_git = false` 可关闭启动识别。显式传入 `--config` 时，只有设置了 `auto_git = true` 才会自动匹配 Git。`--use-cwd` 与 `--local .` 一样，也会匹配普通文件夹。
 
 ## 只读任务视图
 

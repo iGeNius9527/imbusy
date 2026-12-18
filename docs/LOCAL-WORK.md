@@ -2,7 +2,31 @@
 
 [简体中文](LOCAL-WORK.zh-CN.md)
 
-Follow a single team through a shift. Use column headings to suggest a workflow, or give the team your own task names. The dashboard marks the work as a demo. All progress, counts, exceptions and handoffs are simulated offline. The app never posts inventory changes, ships orders or writes back to a source table.
+Follow a single team through a development task or a shift. Start in a Git project, match column headings or give the team your own task names. The dashboard marks the work as a demo. All progress, counts, exceptions and handoffs are simulated offline. The app never posts inventory changes, ships orders or writes back to a source table.
+
+## Start in a Git project
+
+In a folder containing `.git`, run `imbusy`. The default is a single software team in Kanban. Press `b` to see the same work in Explore. Press `Enter` to inspect a sample change, follow a simulated test from failure to retry, and see which tasks it holds up. Use `↑` / `↓` to change tasks, `Space` to pause and `Esc` to go back.
+
+To select a project from elsewhere, press `L` then `o`, drop the project folder and press `Enter`. In the preview, `←` / `→` cycles through development, bug fixes, features, tests, documentation, releases and refactoring. `r` restores the suggestion. Press `Enter` again to start. To switch to a warehouse shift, use `↑` / `↓` to choose a different job.
+
+```sh
+imbusy --list --local .
+imbusy --setup --local .
+imbusy --profile software --mode explore
+imbusy --no-auto-git
+```
+
+### What the Git label means
+
+- Only the selected folder is checked. A `.git` directory or regular file selects software before any business keywords. There is no search in parent folders. Worktree and submodule marker files stay closed. The app ignores symbolic links used as Git markers or HEAD files.
+- Project markers choose an example. For instance, `Cargo.toml` suggests Rust, `package.json` suggests Web and `pyproject.toml` suggests Python. If the fixed markers miss, the app checks up to 256 top-level entries for project extensions such as `.csproj`. Standard test, docs and CI locations can add badges. Source and manifest contents stay closed.
+- The recognizer reads at most 29 bytes of a regular `.git/HEAD`. It stops at the slash after a category such as `fix/` or `feat/`. A detached HEAD, unfamiliar branch or unreadable HEAD falls back to general development. The app never uses a commit ID, author, remote URL or real name in the simulation. It runs no Git commands, hooks, tests or builds.
+- **Git · Masked** means the screen may reveal a technology, a category and the presence of tests, docs or CI. Names, patches, commands, outcomes and progress come from the demo. Any labels you supply yourself remain visible. For a presentation that reveals no repository hints, use `--profile software`.
+
+An explicit scene, job, checklist or local source takes priority over startup detection. `--mode explore` only changes the view. `--list` alone still lists the catalog. `--use-cwd` matches the current folder like `--local .` and can also suggest jobs from ordinary folders.
+
+Use `--no-auto-git` once, or set `auto_git = false` in your default `config.toml`. Supplying `--config` skips Git detection unless that file opts in with `auto_git = true`. An explicit `--local`, `--use-cwd` or `o` still matches the folder you select. Leave `use_cwd = false` to keep ordinary folders out of startup matching.
 
 ## Start a shift
 
@@ -50,9 +74,9 @@ imbusy --profile receiving --volume 64 --unit pallets
 | --- | --- |
 | `.xlsx` | Text from the first row of the first sheet. Numbers and formulas are skipped. For encrypted, linked, older or very large workbooks, export the headings to CSV first. The workbook limit is 64 MiB. |
 | `.csv`, `.tsv`, `.txt`, `.md` | The first line, up to 32 KiB. Supports UTF-8, GBK and UTF-16 with a byte order mark. An unclear result falls back to the file name. |
-| Folder | Names from the first 256 top-level entries. Dotfiles, `~$` lock files and symbolic links are skipped. Files inside stay closed. An unclear result falls back to the folder name. |
+| Ordinary folder | Names from the first 256 top-level entries. Dotfiles, `~$` lock files and symbolic links are skipped. Files inside stay closed. An unclear result falls back to the folder name. |
 
-Matching runs once when you select a source. There is no background monitoring or recursive search. Row counts and values in the original table never drive the charts. Use trusted local files. Command-line paths may appear in shell history or process lists. When sharing a screen, pick a job directly or give `o` a file containing only the headings.
+Matching runs once at startup for a Git root or when you select a source. There is no background monitoring or recursive search. Row counts and values in the original table never drive the charts. Use trusted local files. Command-line paths may appear in shell history or process lists. When sharing a screen, pick a job directly or give `o` a file containing only the headings.
 
 ## Press T to display your checklist
 
@@ -75,7 +99,7 @@ imbusy --profile packing --tasks examples/packing.txt --mode explore
 
 ## Read the lines
 
-Press `Enter` on the board or in Explore to freeze the simulation. Use `←` and `→` to inspect up to 90 seconds of the current batch. `Home` and `End` jump to the first and latest available samples. Use `↑` and `↓` to select a task. The task panel stays at the time you opened the report while the chart follows the cursor. `Esc` or `Enter` restores the previous playback state.
+The six non-software jobs simulate batches. Press `Enter` on the board or in Explore to freeze the simulation. Use `←` and `→` to inspect up to 90 seconds of the current batch. `Home` and `End` jump to the first and latest available samples. Use `↑` and `↓` to select a task. The task panel stays at the time you opened the report while the chart follows the cursor. `Esc` or `Enter` restores the previous playback state.
 
 ![Inspect a snapshot of 120 bins with 40 checked and 80 pending](../assets/preview-readings.png)
 
@@ -87,6 +111,6 @@ Each line uses its owner's highest progress this batch. A retry never subtracts 
 
 ## Use the same setup tomorrow
 
-On the preview, press `s`, read the prompt and confirm with `Enter`. Next time, open My work, press `p` and review the setup before starting. Saving replaces a single **plain-text** file containing the job, simulated batch size, unit, view and any titles or checklist items you supplied. It leaves out source paths, recognition details, table contents and playback progress.
+On the preview, press `s`, read the prompt and confirm with `Enter`. Next time, open My work, press `p` and review the setup before starting. Saving replaces one **plain-text** file containing the job, view, settings and any titles or checklist items you supplied. A software plan stores the generic technology and type of work. File paths, real branch names, recognition badges, table data and playback progress are omitted.
 
 The file is `my-work.toml` under `$XDG_CONFIG_HOME/imbusy` or, if unset, `$HOME/.config/imbusy`. Delete this file to forget the setup. Your usual `config.toml` stays unchanged. To launch with the saved setup directly, pass its path to `--config`.

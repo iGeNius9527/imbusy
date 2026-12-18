@@ -27,7 +27,7 @@ fmt:
 bench:
 	cargo run --release --locked --example bench_resource
 
-# Keep personal defaults (especially use_cwd) out of published screenshots.
+# Keep personal defaults and the current checkout out of published screenshots.
 PREVIEW = cargo run --release --locked -- --config config/config.example.toml
 
 preview-world:
@@ -37,6 +37,7 @@ preview-world:
 
 # Only the sample headings are needed to suggest a stock count.
 preview-work:
+	python3 scripts/preview_git.py $(PREVIEW)
 	$(PREVIEW) --local examples/stock.csv --setup --seed 42 --width 96 --height 28 --dump-svg assets/preview-setup.svg
 	$(PREVIEW) --local examples/stock.zh-CN.csv --lang zh --setup --seed 42 --width 96 --height 28 --dump-svg assets/preview-setup-zh.svg
 	$(PREVIEW) --local examples/stock.csv --mode kanban --seed 42 --advance-ms 8950 --width 120 --height 34 --dump-svg assets/preview-work.svg

@@ -8,9 +8,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
+- Starting in a Git root opens an [anonymous software team](assets/preview-git.svg). Press `L` to adjust the type of work or `Enter` for a simulated patch, test outcome and next handoff. `--profile software` also works without a repository.
 - Press `L` or run `imbusy --setup` for [My work](docs/LOCAL-WORK.md). Choose a job, paste headings with `h`, adjust the simulated quantity and unit with `v` or edit task names. Save a setup with `s` or recall it with `p` from the preview.
 - `--local` suggests a job from column headings or folder names. `--profile` chooses one directly. `--tasks` displays the titles of a short text or Markdown checklist. The archive includes fictional samples in English and Chinese.
-- Press `Enter` in either view of a local team to [inspect the counts](assets/preview-readings.png). See both owners, the calculation and up to 90 seconds of history for the current simulated batch.
+- Press `Enter` in either view of a simulated batch to [inspect the counts](assets/preview-readings.png). See both owners, the calculation and up to 90 seconds of history for the current simulated batch.
 
 - Two views share one running demo. Press `w` for [Kanban](assets/preview.svg), `u` for [Explore](assets/preview-blocked.svg) or `b` to switch on the selected task. The World Tree and Story Tree appear together, with a compact layout at 80 columns.
 - Filter a board with `f`, search across projects with `!`, trace work with `<` and `>`, then press `End` to resume live following. Press `U` or `y` to focus either tree.
@@ -20,13 +21,15 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Changed
 
-- **Demo migration.** The five demos are `simple`, `software`, `parallel`, `handoff` and `rush`. Replace earlier scene and mission IDs in scripts and TOML using `--list`. The default is `rush` in Explore. The software example starts in Kanban. Team sizes follow the demo unless overridden.
+- `--use-cwd` now matches the current folder like `--local .`. Actual folder and branch names are no longer copied into the display. Use `--no-auto-git` or `auto_git = false` to skip startup detection. See [local inputs and privacy](docs/LOCAL-WORK.md).
+- **Demo migration.** The five demos are `simple`, `software`, `parallel`, `handoff` and `rush`. Replace earlier scene and mission IDs in scripts and TOML using `--list`. Outside Git roots the default is `rush` in Explore. The software example starts in Kanban. Team sizes follow the demo unless overridden.
 - The two-page Time Atlas view was removed. The `atlas` alias and `a` shortcut open the World Tree. Specialized layouts remain available via `--board`. Choose either `mode` or `board` in a configuration.
 - Task panes use read-only reports. Replace former product names in `--personas` or TOML `personas` with [report IDs](README.md#read-only-task-reports) such as `outline` and `patch`. Theme aliases still work.
 - Development, CI and release builds use [Rust 1.100.1](rust-toolchain.toml) and locked dependencies. CI also tests Rust 1.88.0. Release packaging includes the project licenses, target-specific dependency notices and Rust standard library notices.
 
 ### Rust API
 
+- Use `ResolvedConfig::launch_in` for startup detection at a chosen directory. `ResolvedConfig::load` keeps explicit selections independent of the host checkout. Local profiles now include `Profile::Software`.
 - `App::advance` drives the session. `Atlas::for_scene` creates the teams for a particular demo. `AtlasSnapshot` and `CollabSnapshot` provide the data for projects, task assignments and handoffs. `DisplayMode` selects the main presentation.
 - Use `PersonaSpec.id`, `BuiltinPersona`, `EventFormat` and the shared renderers for reports. The benchmark covers one team and a matching multi-project workload in both modes.
 

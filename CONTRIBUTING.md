@@ -40,7 +40,7 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
-- Use synthetic headings and labels for input tests. Check that a unique value in a data row or path never appears in the terminal, saved setup or SVG. Only explicit checklist labels should appear verbatim. Use `make preview-work` for the setup and stock count previews.
+- Use fictional headers, repositories and labels for input tests. Check that a unique value in a data row, path, branch suffix or manifest never appears in the terminal, saved setup or SVG. Only explicitly supplied display names should appear verbatim. See [Git recognition tests](tests/local_git.rs). Use `make preview-work` with Python 3 to render the sample Git board, setup and stock count.
 - CI also tests the minimum Rust version in [Cargo.toml](Cargo.toml). To reproduce that check, install Rust 1.88.0 with `rustup toolchain install 1.88.0 --profile minimal` and run `cargo +1.88.0 test --locked --all-targets`.
 - Add a regression test for changed behavior. For rendering or simulation changes, `cargo run --release --locked --example bench_resource` compares one team with the same multi-project simulation in Kanban and Explore. It excludes terminal I/O.
 - For UI work, try English and Chinese at 80×24 and 144×40. Pause on one task, switch modes twice and check that its owner, progress and handoff still match. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview-world` for World Tree or `make preview` for the full set of SVGs. Review the diff.
