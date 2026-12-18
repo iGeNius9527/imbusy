@@ -8,6 +8,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
+- Press `L` or run `imbusy --setup` for [My work](docs/LOCAL-WORK.md). Choose a job, adjust the simulated batch size and edit task names. Save a setup with `s` or recall it with `p` from the preview.
+- `--local` suggests a job from column headings or folder names. `--profile` chooses one directly. `--tasks` displays the titles of a short text or Markdown checklist. The archive includes fictional samples in English and Chinese.
+- Press `Enter` in either view of a local team to [inspect the counts](assets/preview-readings.png). See both owners, the calculation and up to 90 seconds of history for the current simulated batch.
+
 - Two views share one running demo. Press `w` for [Kanban](assets/preview.svg), `u` for [Explore](assets/preview-blocked.svg) or `b` to switch on the selected task. The World Tree and Story Tree appear together, with a compact layout at 80 columns.
 - Filter a board with `f`, search across projects with `!`, trace work with `<` and `>`, then press `End` to resume live following. Press `U` or `y` to focus either tree.
 - Pick a demo and mode separately with `e` or `--scene` and `--mode`. Use `--lang zh` or `I` for Chinese names, assignments, menus and help. Try the [showcase](examples/showcase.toml) or the [shipping example](examples/world.toml).

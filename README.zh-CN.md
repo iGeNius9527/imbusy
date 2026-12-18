@@ -4,11 +4,11 @@
 
 **你负责摸鱼，终端负责看起来很忙。消耗 0 个 Token。**
 
-[English](README.md) · [快速上手](#快速上手) · [演示场景](#演示场景) · [快捷键](#常用快捷键) · [参与贡献](CONTRIBUTING.zh-CN.md)
+[English](README.md) · [快速上手](#快速上手) · [我的工作](#我的工作) · [演示场景](#演示场景) · [快捷键](#常用快捷键) · [参与贡献](CONTRIBUTING.zh-CN.md)
 
 </div>
 
-**imbusy** 是一款离线运行的终端屏保，模拟多位智能助手协同工作。谁在修问题、谁在等交接、什么时候能发货，都能在屏幕上看清。团队、文件和命令均为虚构，不需要 API 密钥，不调用大模型，也不连接你的项目管理系统。
+**imbusy** 是一款离线运行的终端屏保，模拟多位智能助手协同工作。谁在修问题、谁在等交接、什么时候能发货，都能在屏幕上看清。可以播放内置示例，也可以用自己熟悉的任务名称。进度和数量均为模拟数据。无需 API 密钥，不调用大模型，也不连接项目管理系统。
 
 ![从修复重复下单到跨公司发货，在看板与探索之间切换](assets/scenes.gif)
 
@@ -33,6 +33,22 @@ imbusy --scene software --mode kanban --seed 42 --lang zh
 | `u` | **探索** | 左侧**世界树**展示公司、项目及交付关系。选择一个项目，右侧**故事树**同步显示谁在做、谁在等、下一步由谁核对。 |
 
 按 `b` 或点击顶部的模式名称即可切换。两种视图共用同一时钟、项目、选中任务和进度。建议使用 **144 × 40** 左右的终端。缩到 **80 × 24** 时，左侧改用紧凑的项目层级，为右侧任务树留出空间。按 `Enter` 可展开单个任务的详细报告。
+
+### 我的工作
+
+只想看自己仓库的一个班次？按 **大写 `L`** 或运行 `imbusy --setup --lang zh`。用 `↑` / `↓` 选岗位，按 `v` 输入本批数量并回车。按 `0` 改标题，按 `1` 到 `5` 改任务名。预览满意后按 `Enter` 开始。按 `e` 随时回到五个演示场景。
+
+[设置一个小组](assets/preview-setup-zh.svg) · [库存盘点看板](assets/preview-work-zh.svg) · [查看折线读数](assets/preview-readings-zh.png)
+
+比如小周清点了 **120 个库位**，小雨已核对 **40 个**，还剩 **80 个**待复核。在看板或树上按 `Enter`，用 `←` / `→` 回看每个时刻，能看到两条线各自对应的任务、负责人和计算方式。
+
+```sh
+imbusy --lang zh --profile warehouse --volume 120
+imbusy --lang zh --setup --local examples/stock.zh-CN.csv
+imbusy --lang zh --profile packing --tasks examples/packing.zh-CN.txt --mode explore
+```
+
+在「我的工作」里按 **`o`**，粘贴表格或文件夹路径。程序在本机匹配关键词，推荐岗位，界面隐藏原始名称、路径和表中数字。按 **`T`** 则会**直接显示清单里的标题和任务名**。可以先拿仓库附带的[空白盘点表头](examples/stock.zh-CN.csv)和[打包清单](examples/packing.zh-CN.txt)试用。详见[文件识别、保存与隐私说明](docs/LOCAL-WORK.zh-CN.md)。
 
 ### 演示场景
 
@@ -65,6 +81,7 @@ imbusy --showcase --mode explore --seed 42 --lang zh
 
 | 按键 | 作用 |
 | --- | --- |
+| `L` | 打开「我的工作」预览或编辑一个小组。在预览里按 `s` 保存方案，按 `p` 取用 |
 | `e` · `n` / `N` | 选择示例与展示方式，或切换到下一个 / 上一个示例 |
 | `w` / `u` · `b` | 看板 / 探索，或在两者间切换 |
 | `f` | 从探索打开看板，在看板里轮换筛选条件，也可以直接点击筛选项 |
@@ -146,4 +163,4 @@ cargo run --release --locked -- --config examples/world.toml --mode explore --se
 
 [贡献指南](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [架构设计（英文）](docs/ARCHITECTURE.md) · [添加任务和视图（英文）](docs/EXTENDING.md) · [安全问题反馈（英文）](SECURITY.md)
 
-画面中的团队和事件均为虚构。本项目独立开发，与第三方编程工具厂商无关联。你可以选择 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 协议使用本项目。第三方组件沿用其各自的许可条款。
+内置示例中的团队和事件均为虚构。本项目独立开发，与第三方编程工具厂商无关联。你可以选择 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 协议使用本项目。第三方组件沿用其各自的许可条款。

@@ -4,11 +4,11 @@
 
 **Look busy. Spend zero tokens.**
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Scenes](#choose-a-scene) · [Shortcuts](#keyboard-shortcuts) · [Contribute](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [My work](#my-work) · [Scenes](#choose-a-scene) · [Shortcuts](#keyboard-shortcuts) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
-**imbusy** is an offline terminal screensaver that simulates a team of agents. See who is fixing a bug, who is waiting for a file and what gets released next. The teams, files and commands are fictional. It runs without API keys, model calls or connections to your issue tracker.
+**imbusy** is an offline terminal screensaver that simulates a team of agents. See who is fixing a bug, who is waiting for a file and what gets released next. Try a fictional project or use your own task names. All progress and quantities are simulated. It runs without API keys, model calls or connections to your issue tracker.
 
 ![A team fixes duplicate orders, then follows a shipment across companies in Kanban and Explore.](assets/imbusy.gif)
 
@@ -33,6 +33,22 @@ A shopper clicks twice and gets two orders. Find **Leo** on the development card
 | `u` | **Explore** | The **World Tree** on the left shows companies, projects and deliveries. Select a project to see its **Story Tree** on the right, with owners, dependencies and checks. |
 
 Press `b` or click the mode names to switch without restarting. Both views share the clock, project, selected task and progress. Use a terminal around **144 × 40** for the full trees. At **80 × 24** a compact project hierarchy leaves room for the task tree. Press `Enter` to inspect a single task.
+
+### My work
+
+Want to show one warehouse shift? Press **`L`** (capital L) or run `imbusy --setup`. Choose a job with `↑` / `↓`, press `v` to set the batch size and press `Enter` to confirm. Press `0` to rename the job or `1` to `5` to change an assignment. Press `Enter` on the preview to start. Use `e` to return to the five demos.
+
+[Set up one team](assets/preview-setup.svg) · [Stock count](assets/preview-work.svg) · [Inspect the numbers](assets/preview-readings.png)
+
+In this example Tom has counted all **120 bins**. Eva has checked **40**, leaving **80** to compare. Press `Enter` on the board or tree, then `←` / `→` to see who moved each line, when and how the count was calculated.
+
+```sh
+imbusy --profile warehouse --volume 120
+imbusy --setup --local examples/stock.csv
+imbusy --profile packing --tasks examples/packing.txt --mode explore
+```
+
+Inside My work, press **`o`** to paste a table or folder path. A local keyword match suggests a job. Original names, paths and figures stay off the dashboard. **`T`** loads a checklist whose titles **will appear on screen**. The examples above use the [sample headings](examples/stock.csv) and [packing list](examples/packing.txt) in the repository. See the [guide to inputs, saving and privacy](docs/LOCAL-WORK.md).
 
 ### Choose a scene
 
@@ -65,6 +81,7 @@ With `--cue changes` in the software demo you can watch a [reviewer request evid
 
 | Key | Action |
 | --- | --- |
+| `L` | Open My work to preview or edit a single team. Press `s` there to save a setup or `p` to load it for review |
 | `e` · `n` / `N` | Choose a demo and mode, or start the next / previous demo |
 | `w` / `u` · `b` | Kanban / Explore, or switch between them |
 | `f` | Open Kanban from Explore, then cycle the filters. You can also click a filter |
@@ -146,4 +163,4 @@ The `store-video` mission also includes `script`, `image`, `video` and `audio` r
 
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Architecture](docs/ARCHITECTURE.md) · [Adding a mission or report](docs/EXTENDING.md) · [Security](SECURITY.md)
 
-The teams and incidents are fictional. This project is independent of coding tool vendors. Available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party components retain their own licenses.
+The built-in teams and incidents are fictional. This project is independent of coding tool vendors. Available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party components retain their own licenses.

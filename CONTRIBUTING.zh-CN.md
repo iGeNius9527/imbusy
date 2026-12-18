@@ -21,6 +21,7 @@ cargo run --release --locked -- --config config/config.example.toml --scene rush
 
 | 想改什么 | 可以先看 |
 | --- | --- |
+| 我的工作 | 从[岗位流程](src/local/workflow.rs)、[关键词匹配](src/local/recognize.rs)和[批次计数](src/local/ledger.rs)入手，试用[本地业务指南](docs/LOCAL-WORK.zh-CN.md)。 |
 | 独立项目 | 复制[示例 TOML](examples/custom_mission.toml)，用 `--config` 加载。 |
 | 协作场景或文件交接 | 从[场景定义](src/content/atlas/scenes.rs)选一个文件，跟到[交付状态机](src/sim/atlas/delivery.rs)。 |
 | 两种展示方式 | 从[共享任务分工](src/collab/work.rs)入手，对照[看板](src/ui/views/kanban_flow.rs)和[双树联动](src/ui/views/world/explore.rs)。 |
@@ -39,6 +40,7 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
+- 输入测试请使用虚构的表头和任务名。在数据行和路径中各放一个独特的测试值，检查它们不会出现在终端、保存的方案或导出图中。只有主动提供的显示名称可以保留原文。运行 `make preview-work` 更新设置页和盘点看板预览。
 - CI 还会测试 [Cargo.toml](Cargo.toml) 声明的最低 Rust 版本。要复现这项检查，先运行 `rustup toolchain install 1.88.0 --profile minimal`，再运行 `cargo +1.88.0 test --locked --all-targets`。
 - 行为有变化时补上回归测试。改动渲染或模拟逻辑后，可以运行 `cargo run --release --locked --example bench_resource`，比较单个团队和同一批多项目任务在看板、探索两种方式下的耗时。结果不含终端输出时间。
 - 界面改动请在 80×24 和 144×40 下试用中英文界面。选定任务后暂停，来回切换两次展示方式，核对负责人、进度和交接对象。检查字符对齐、键盘导航，以及全屏报告与导出图里的 `DEMO` 标识。用 `make preview-world` 更新世界树预览，或用 `make preview` 更新全部 SVG，再检查差异。

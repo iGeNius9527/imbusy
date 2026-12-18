@@ -8,6 +8,10 @@
 
 ### 新增
 
+- 按 `L` 或运行 `imbusy --setup --lang zh` 打开[我的工作](docs/LOCAL-WORK.zh-CN.md)。选择岗位、调整模拟批量、改任务名，在预览里用 `s` 保存、`p` 取用。
+- `--local` 从表头或文件夹内的名称推荐岗位，`--profile` 直接指定岗位，`--tasks` 显示文本或 Markdown 清单里的名称。发布包附带中英文虚构样例。
+- 在本地小组的看板或探索里按 `Enter` [查看折线读数](assets/preview-readings-zh.png)，了解两条线的负责人、计算方式和本批最近 90 秒的模拟变化。
+
 - 同一批任务支持两种展示方式。按 `w` 看[看板](assets/preview-kanban-zh.svg)，按 `u` 看[探索](assets/preview-explore-zh.svg)，按 `b` 在同一任务上切换。世界树和故事树同屏联动，80 列终端使用紧凑布局。
 - 用 `f` 筛选卡片，`!` 跨项目搜索，`<` 和 `>` 追踪上下游，`End` 恢复跟随当前进度。按 `U` 或 `y` 单看一棵树。
 - 用 `e` 或 `--scene` 和 `--mode` 分别选择示例和展示方式。用 `--lang zh` 或 `I` 切换中文姓名、任务、菜单和帮助。可以试试[轮播配置](examples/showcase.toml)或[发货示例](examples/world.toml)。

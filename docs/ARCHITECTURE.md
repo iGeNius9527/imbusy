@@ -24,6 +24,17 @@ scene + seed + team sizes
 - [The application](../src/app/atlas.rs) keeps the selected team in `App.sim`. Switching projects swaps whole simulations, preserving pending messages and scrollback. Other teams continue working while one project is selected. The demo picker stages its choice of mode and scene until the user confirms.
 - [Language](../src/content/demo.rs) supplies English and Chinese project labels, names, task descriptions and evidence. Stable mission IDs, worker slots and file names keep the selection intact when labels change. Internal identifiers are useful for lookup and reproducibility.
 
+## Following a local team
+
+[My work](LOCAL-WORK.md) supplies a single mission to the same two renderers. It leaves the five-scene registry intact. The [setup controller](../src/app/setup.rs) pauses the current session and edits a draft. Applying a changed plan replaces the local mission and begins a batch. Switching views preserves the batch. A cancelled preview leaves the original team in place.
+
+1. [Recognition](../src/local/recognize.rs) scores fixed English and Chinese concepts once each. A clear header wins over a file name. A directory contributes only top-level names. The [XLSX reader](../src/local/sheet.rs) resolves internal worksheet relationships and header strings under size limits. Only the profile, origin category and dictionary labels survive recognition.
+2. A [plan](../src/local/mod.rs) combines a job, quantity and optional display names. [Templates](../src/local/workflow.rs) supply the unit, stages, evidence and recovery steps. A separate opt-in checklist supplies one assignment per line. Only the plan and mode serialize to [saved settings](../src/local/saved.rs), with recognition skipped.
+3. Local stages run in order. Each stage lead waits for all parallel assignments in that group to finish before releasing the next stage. The [ledger](../src/local/ledger.rs) samples two leads after the simulation advances. Each count is the batch size times the owner's peak integer progress divided by 100, rounded down. Checked is capped at logged. Checked, pending and unstarted always add up to the batch size.
+4. The [report](../src/ui/team/shift.rs) inspects the same samples that supply the board and trees. The ledger keeps the latest sample per simulated second, up to 90 entries, then resets at the next batch. The report freezes the team while the chart cursor moves through these samples.
+
+[Source tests](../tests/local_sources.rs) cover recognition, redaction, file boundaries and all 24 checklist sizes. [Shift tests](../tests/local_shift.rs) cover the batch arithmetic, user input and terminal layouts.
+
 ## From an order to a shipment
 
 1. [Team simulations](../src/sim/mod.rs) own a task graph, workers, a seeded random stream and an event bus. An upstream task unblocks its dependents. A failed check sends work back to its owner. [Release review](../src/sim/review.rs) can ask the author for evidence and check the revision again. A single-member team uses an automated check.

@@ -1,0 +1,6 @@
+# Afternoon dispatch
+Sort orders by pickup time
+Pick items for each order
+Check quantities and seal boxes
+Match labels to parcels
+Hand parcels to the driver

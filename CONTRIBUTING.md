@@ -21,6 +21,7 @@ Press `Space` to pause and `b` to find the same task in Kanban. Press `Enter` fo
 
 | Change | Useful starting point |
 | --- | --- |
+| My work | Start with [job descriptions](src/local/workflow.rs), [matching](src/local/recognize.rs) and the [batch counters](src/local/ledger.rs). Try the [walkthrough](docs/LOCAL-WORK.md). |
 | A standalone project | Copy the [sample TOML](examples/custom_mission.toml) and run it with `--config`. |
 | A scene or handoff | Follow a file from [the scene registry](src/content/atlas/scenes.rs) to the [delivery state machine](src/sim/atlas/delivery.rs). |
 | Two modes | Start with [shared assignments](src/collab/work.rs), then compare the [board](src/ui/views/kanban_flow.rs) and [linked trees](src/ui/views/world/explore.rs). |
@@ -39,6 +40,7 @@ cargo test --locked --all-targets
 cargo doc --locked --no-deps
 ```
 
+- Use synthetic headings and labels for input tests. Check that a unique value in a data row or path never appears in the terminal, saved setup or SVG. Only explicit checklist labels should appear verbatim. Use `make preview-work` for the setup and stock count previews.
 - CI also tests the minimum Rust version in [Cargo.toml](Cargo.toml). To reproduce that check, install Rust 1.88.0 with `rustup toolchain install 1.88.0 --profile minimal` and run `cargo +1.88.0 test --locked --all-targets`.
 - Add a regression test for changed behavior. For rendering or simulation changes, `cargo run --release --locked --example bench_resource` compares one team with the same multi-project simulation in Kanban and Explore. It excludes terminal I/O.
 - For UI work, try English and Chinese at 80×24 and 144×40. Pause on one task, switch modes twice and check that its owner, progress and handoff still match. Check glyph alignment, keyboard navigation, and the `DEMO` label in full-screen reports and exports. Use `make preview-world` for World Tree or `make preview` for the full set of SVGs. Review the diff.

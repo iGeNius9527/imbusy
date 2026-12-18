@@ -1,4 +1,4 @@
-.PHONY: all build release run stealth test lint fmt check bench preview preview-world clean
+.PHONY: all build release run stealth test lint fmt check bench preview preview-world preview-work clean
 
 all: lint test release
 
@@ -35,8 +35,15 @@ preview-world:
 	$(PREVIEW) --scene rush --mode explore --cue join --seed 42 --advance-ms 490 --width 154 --height 44 --dump-svg assets/preview-join.svg
 	$(PREVIEW) --scene rush --mode explore --cue replay -n 24 --theme light --seed 42 --advance-ms 800 --width 154 --height 44 --dump-svg assets/preview-replay.svg
 
+# Only the sample headings are needed to suggest a stock count.
+preview-work:
+	$(PREVIEW) --local examples/stock.csv --setup --seed 42 --width 96 --height 28 --dump-svg assets/preview-setup.svg
+	$(PREVIEW) --local examples/stock.zh-CN.csv --lang zh --setup --seed 42 --width 96 --height 28 --dump-svg assets/preview-setup-zh.svg
+	$(PREVIEW) --local examples/stock.csv --mode kanban --seed 42 --advance-ms 8950 --width 120 --height 34 --dump-svg assets/preview-work.svg
+	$(PREVIEW) --local examples/stock.zh-CN.csv --lang zh --mode kanban --seed 42 --advance-ms 8950 --width 120 --height 34 --dump-svg assets/preview-work-zh.svg
+
 # The paired frames use the same seed, viewport and elapsed time.
-preview: preview-world
+preview: preview-world preview-work
 	$(PREVIEW) --scene software --mode kanban --seed 42 --advance-ms 1800 --width 144 --height 40 --dump-svg assets/preview.svg
 	$(PREVIEW) --scene software --mode explore --seed 42 --advance-ms 1800 --width 144 --height 40 --dump-svg assets/preview-blocked.svg
 	$(PREVIEW) --scene software --mode kanban --lang zh --seed 42 --advance-ms 1800 --width 144 --height 40 --dump-svg assets/preview-kanban-zh.svg
