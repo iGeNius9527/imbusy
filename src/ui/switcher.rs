@@ -458,21 +458,31 @@ fn render_demo_menu(
         );
         hits.register(row, AppAction::SwitcherClickRow(i));
     }
-    let hint = if w < 64 {
+    let button = l.pick(" L My work ", " L 我的工作 ");
+    let width = display_width(button) as u16;
+    let r = Rect::new(area.right() - width, area.bottom() - 1, width, 1);
+    let hint = if w < 50 {
+        l.pick(" ↑↓ Demo  Enter Open", " ↑↓ 示例  Enter 打开")
+    } else if w < 72 {
         l.pick(
             " ↑↓ Demo  ←→ Mode  Enter Open",
             " ↑↓ 示例  ←→ 模式  Enter 打开",
         )
     } else {
         l.pick(
-            "  ↑↓ Demo   ←→ Mode   Enter Open   Tab Settings   ● Current",
-            "  ↑↓ 示例   ←→ 展示模式   Enter 打开   Tab 更多设置   ● 当前示例",
+            " ↑↓ Demo  ←→ Mode  Enter Open  Tab Settings  ● Current",
+            " ↑↓ 示例  ←→ 模式  Enter 打开  Tab 更多设置  ● 当前示例",
         )
     };
     frame.render_widget(
         Paragraph::new(hint).style(normal.fg(theme.fg_muted)),
-        Rect::new(area.x, area.bottom() - 1, area.width, 1),
+        Rect::new(area.x, r.y, area.width - width, 1),
     );
+    frame.render_widget(
+        Line::styled(button, super::team::tag(theme, theme.accent_secondary)),
+        r,
+    );
+    hits.register(r, AppAction::OpenLocal);
 }
 
 fn selection_row_bg(is_selected: bool, theme: &ThemePalette) -> Color {

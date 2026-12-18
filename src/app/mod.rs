@@ -2,6 +2,7 @@
 
 mod atlas;
 pub mod keymap;
+mod setup;
 pub mod switcher;
 mod work;
 
@@ -150,6 +151,7 @@ pub struct App {
 
     /// Active interactive In-App Studio Switcher modal session (if open).
     pub switcher: Option<SwitcherSession>,
+    pub setup: Option<crate::local::Setup>,
     pub inbox: Option<crate::collab::inbox::Inbox>,
     last_switcher_tab: SwitcherTab,
 
@@ -270,6 +272,7 @@ impl App {
             last_pane_rects: Vec::new(),
             hit_map: UiHitMap::default(),
             switcher: None,
+            setup: None,
             inbox: None,
             last_switcher_tab: SwitcherTab::CollabViews,
             preferred_dark_theme_idx,
@@ -277,6 +280,9 @@ impl App {
             toast: None,
             dirty: true,
         };
+        if cfg.setup {
+            app.open_local();
+        }
         if let Some(cue) = cfg.cue {
             app.seek_cue(Some(cue));
             // The bookmark belongs to the whole scene, including a team view.
@@ -295,6 +301,13 @@ impl App {
     pub fn render_frame(&mut self, frame: &mut Frame) {
         let focused = self.focused.min(self.sim.workers.len().saturating_sub(1));
         let theme = self.theme();
+        if let Some(editor) = &self.setup {
+            self.hit_map.clear_for_frame(self.sim.workers.len());
+            ui::team::setup::draw(frame, theme, self.lang, editor, &mut self.hit_map);
+            self.last_area = Some(frame.area());
+            self.last_pane_rects.clone_from(&self.hit_map.pane_rects);
+            return;
+        }
         let mut snapshot = CollabSnapshot::capture(&self.sim, focused);
         snapshot.lang = self.lang;
         if self.on_map() {
@@ -383,7 +396,7 @@ impl App {
             }
 
             let elapsed = last_tick.elapsed();
-            let timeout = if (self.paused || self.inbox.is_some()) && self.toast.is_none() {
+            let timeout = if self.clock_stopped() && self.toast.is_none() {
                 Duration::from_millis(250)
             } else {
                 frame_interval.saturating_sub(elapsed)
@@ -426,7 +439,11 @@ impl App {
             .draw(|frame| self.render_frame(frame))
             .expect("infallible TestBackend draw");
         let mission = self.sim.current_mission();
-        let title = if self.on_map() {
+        let title = if self.setup.is_some() {
+            self.lang
+                .pick("imbusy DEMO  ·  My work", "imbusy DEMO  ·  我的工作")
+                .to_string()
+        } else if self.on_map() {
             format!(
                 "imbusy DEMO  ·  {}  ·  {}  /  {}",
                 if self.world_only {
@@ -469,12 +486,17 @@ impl App {
         match ev {
             Event::Key(key) if key.kind == KeyEventKind::Press => self.handle_key(key),
             Event::Mouse(mouse) => self.handle_mouse(mouse),
+            Event::Paste(text) => self.paste(&text),
             Event::Resize(_, _) => self.dirty = true,
             _ => {}
         }
     }
 
     pub fn handle_key(&mut self, key: KeyEvent) {
+        if self.setup.is_some() {
+            self.setup_key(key);
+            return;
+        }
         if self.inbox.is_some() {
             self.inbox_key(key);
             return;
@@ -560,6 +582,10 @@ impl App {
     }
 
     pub fn handle_mouse(&mut self, mouse: MouseEvent) {
+        if self.setup.is_some() {
+            self.setup_mouse(mouse);
+            return;
+        }
         if self.inbox.is_some() {
             self.inbox_mouse(mouse);
             return;
@@ -613,6 +639,8 @@ impl App {
 
         match action {
             AppAction::Quit => self.should_quit = true,
+            AppAction::OpenLocal => self.open_local(),
+            AppAction::Local(cmd) => self.local_command(cmd),
             AppAction::ToggleHelp => {
                 if self.switcher.is_some() {
                     self.cancel_switcher_preview();
@@ -620,7 +648,9 @@ impl App {
                 self.show_help = !self.show_help;
             }
             AppAction::EscapeOrCancel => {
-                if self.inbox.is_some() {
+                if self.setup.is_some() {
+                    self.local_command(crate::local::Command::Cancel);
+                } else if self.inbox.is_some() {
                     self.inbox = None;
                 } else if self.switcher.is_some() {
                     self.cancel_switcher_preview();

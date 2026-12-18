@@ -3,6 +3,7 @@
 mod detail;
 mod handoff;
 mod release;
+pub(crate) mod setup;
 pub(crate) mod shift;
 
 pub(crate) use detail::focus;
@@ -277,7 +278,9 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
     } else if !board {
         keys.push(("u", l.pick("both", "双树"), view('u'), 4));
     }
-    if ctx.snapshot.mission.local.is_none() {
+    if ctx.snapshot.mission.local.is_some() || (!world && r.width < 94) {
+        keys.push(("L", l.pick("my work", "我的工作"), AppAction::OpenLocal, 1));
+    } else {
         keys.push((
             "x",
             if ctx.showcasing {

@@ -185,7 +185,10 @@ pub(crate) fn report(
     head.text(
         format!(
             "  {}  ",
-            truncate_to_width(plan.title(l), w.saturating_sub(40).max(9))
+            truncate_to_width(
+                plan.title(l),
+                w.saturating_sub(if w >= 62 { 49 } else { 20 }).max(6)
+            )
         ),
         strong(t.fg_bright),
     );
@@ -203,7 +206,12 @@ pub(crate) fn report(
             strong(t.accent_secondary),
         );
     }
-    let stamp = format!("  {:02}:{:02}  ", point.second / 60, point.second % 60);
+    let stamp = format!(
+        "  {:02}:{:02}.{:02}  ",
+        point.second / 60,
+        point.second % 60,
+        point.centisecond
+    );
     head.text(
         " ".repeat(head.left().saturating_sub(stamp.len())),
         fg(t.fg),

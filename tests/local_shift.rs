@@ -253,3 +253,131 @@ fn switching_to_the_demo_and_back_keeps_the_two_clocks_separate() {
         assert!(!visible(&mut app, 120, 34).contains("src/"));
     }
 }
+
+#[test]
+fn my_work_is_editable_and_replaces_only_the_local_slot() {
+    use KeyCode::*;
+    let mut app = work(&["--mode", "explore", "--scene", "handoff"]);
+    let count = app.sim.missions.len();
+    let before = visible(&mut app, 80, 24);
+    assert!(before.contains("LMywork"));
+    key(&mut app, Char('e'));
+    key(&mut app, Left);
+    key(&mut app, Char('L'));
+    assert!(app.switcher.is_none());
+    for code in [Down, Down, Char('v'), Char('0'), Enter] {
+        key(&mut app, code);
+    }
+    assert!(app.setup.as_ref().unwrap().error.is_some());
+    key(&mut app, Backspace);
+    for code in [Char('6'), Char('4'), Enter, Right] {
+        key(&mut app, code);
+    }
+    for (n, label) in [('0', "晚班交运"), ('1', "分拣加急订单")] {
+        key(&mut app, Char(n));
+        for c in label.chars() {
+            key(&mut app, Char(c));
+        }
+        key(&mut app, Enter);
+    }
+    key(&mut app, Char('I'));
+    let preview = visible(&mut app, 80, 24);
+    for label in ["拣货打包", "晚班交运", "分拣加急订单", "按单拣货", "65包裹"]
+    {
+        assert!(preview.contains(label), "{label}");
+    }
+    key(&mut app, Enter);
+    assert_eq!(app.sim.missions.len(), count + 1);
+    assert_eq!(app.synergy_mode, CollabViewHandle::Kanban);
+    let plan = app.sim.current_mission().local.as_ref().unwrap();
+    assert_eq!(plan.task(Language::En, 0), "分拣加急订单");
+    assert_eq!(plan.task(Language::En, 1), "Pick the items");
+    assert_eq!(ledger(&app).latest().total, 65);
+    for _ in 0..30 {
+        app.advance(50);
+    }
+    let before = ledger(&app).latest();
+    for code in [Char('L'), Char('b'), Enter] {
+        key(&mut app, code);
+    }
+    assert_eq!(app.synergy_mode, CollabViewHandle::World);
+    assert_eq!(before, ledger(&app).latest());
+    for _ in 0..8 {
+        for code in [Char('L'), Char('r'), Down, Enter] {
+            key(&mut app, code);
+        }
+        assert_eq!(app.sim.missions.len(), count + 1);
+        assert_eq!(app.sim.workers.len(), 5);
+        assert_ne!(
+            app.sim
+                .current_mission()
+                .local
+                .as_ref()
+                .unwrap()
+                .title(Language::Zh),
+            "晚班交运"
+        );
+    }
+    for code in [Char('e'), Enter] {
+        key(&mut app, code);
+    }
+    assert!(app.sim.current_mission().local.is_none());
+    assert_eq!(
+        app.sim.workers.len(),
+        imbusy::content::atlas::SCENES[0].agents
+    );
+}
+
+#[test]
+fn picker_hits_only_activate_the_displayed_control_and_small_frames_are_safe() {
+    use imbusy::local::{Command, Field};
+    use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+    let click = |app: &mut App, target: AppAction| {
+        visible(app, 80, 24);
+        for y in 0..24 {
+            for x in 0..80 {
+                if app.hit_map.hit_test_action(x, y) == Some(target) {
+                    app.handle_mouse(MouseEvent {
+                        kind: MouseEventKind::Down(MouseButton::Left),
+                        column: x,
+                        row: y,
+                        modifiers: KeyModifiers::NONE,
+                    });
+                    return;
+                }
+            }
+        }
+        panic!("no visible target {target:?}");
+    };
+    let mut app = work(&["--scene", "rush", "--mode", "explore"]);
+    click(&mut app, AppAction::OpenLocal);
+    click(
+        &mut app,
+        AppAction::Local(Command::Select(Profile::Support)),
+    );
+    click(&mut app, AppAction::Local(Command::Adjust(1)));
+    click(&mut app, AppAction::Local(Command::Edit(Field::Source)));
+    for (w, h) in [
+        (20, 6),
+        (44, 14),
+        (45, 13),
+        (52, 19),
+        (64, 22),
+        (70, 23),
+        (100, 25),
+        (112, 27),
+        (128, 43),
+    ] {
+        visible(&mut app, w, h);
+    }
+    click(&mut app, AppAction::Local(Command::Cancel));
+    let draft = app.setup.as_ref().unwrap();
+    assert_eq!(draft.plan.profile, Profile::Support);
+    assert_eq!(draft.plan.volume, Profile::Support.volume() + 1);
+    click(&mut app, AppAction::Local(Command::Accept));
+    assert!(app.setup.is_none());
+    assert_eq!(
+        app.sim.current_mission().local.as_ref().unwrap().profile,
+        Profile::Support
+    );
+}

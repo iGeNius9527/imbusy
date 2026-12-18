@@ -71,6 +71,7 @@ fn default_branch() -> String {
 /// Resolved runtime settings merging built-in defaults, optional TOML config, and CLI flags.
 #[derive(Debug, Clone)]
 pub struct ResolvedConfig {
+    pub setup: bool,
     pub lang: crate::content::Language,
     pub exact_agents: Option<usize>,
     pub min_agents: usize,
@@ -391,6 +392,7 @@ impl ResolvedConfig {
         let stealth = cli.stealth || file_cfg.stealth.unwrap_or(false);
 
         Ok(Self {
+            setup: cli.setup,
             lang,
             exact_agents,
             min_agents,
@@ -480,7 +482,7 @@ fn resolve_local(
         cfg.profile
             .filter(|_| !other && source.is_none() && cli.tasks.is_none())
     });
-    if source.is_none() && cli.tasks.is_none() && preset.is_none() {
+    if !cli.setup && source.is_none() && cli.tasks.is_none() && preset.is_none() {
         if cli.volume.is_some() {
             return Err("--volume requires --profile, --local or --tasks".into());
         }
@@ -501,7 +503,11 @@ fn resolve_local(
     }
     let mut plan = match source {
         Some(path) => Plan::detected(recognize(path, l)?),
-        None => Plan::new(preset.unwrap_or(Profile::Office)),
+        None => Plan::new(preset.unwrap_or(if cli.setup && cli.tasks.is_none() {
+            Profile::Warehouse
+        } else {
+            Profile::Office
+        })),
     };
     if let Some(p) = preset {
         plan.set_profile(p);

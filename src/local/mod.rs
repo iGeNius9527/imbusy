@@ -2,11 +2,13 @@
 //! checklist is allowed to carry the user's own wording into the UI.
 mod ledger;
 mod recognize;
+mod setup;
 mod sheet;
 mod workflow;
 
 pub use ledger::{HISTORY_SECONDS, Ledger, Sample};
 pub use recognize::{Detection, Origin, recognize};
+pub use setup::{Command, Field, Setup};
 pub use workflow::Profile;
 
 use crate::content::{Language, MissionKind, MissionSpec};
@@ -19,6 +21,7 @@ pub struct Plan {
     pub detection: Option<Detection>,
     pub checklist: Vec<String>,
     pub title: Option<String>,
+    edits: std::collections::BTreeMap<usize, String>,
 }
 
 impl Plan {
@@ -29,6 +32,7 @@ impl Plan {
             detection: None,
             checklist: Vec::new(),
             title: None,
+            edits: Default::default(),
         }
     }
 
@@ -42,11 +46,13 @@ impl Plan {
         if self.profile != profile {
             self.profile = profile;
             self.volume = profile.volume();
+            self.edits.clear();
         }
     }
 
     pub fn load_tasks(&mut self, path: &Path, l: Language) -> Result<(), &'static str> {
         let (title, tasks) = recognize::read_checklist(path, l)?;
+        self.edits.clear();
         self.title = title;
         self.checklist = tasks;
         Ok(())
@@ -59,9 +65,14 @@ impl Plan {
     }
 
     pub fn task(&self, l: Language, i: usize) -> &str {
-        self.checklist
-            .get(i)
-            .map_or_else(|| self.profile.task(l, i), String::as_str)
+        self.label(i).unwrap_or_else(|| self.profile.task(l, i))
+    }
+
+    pub fn label(&self, i: usize) -> Option<&str> {
+        self.edits
+            .get(&i)
+            .or_else(|| self.checklist.get(i))
+            .map(String::as_str)
     }
 
     pub fn count(&self) -> usize {

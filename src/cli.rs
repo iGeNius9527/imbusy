@@ -23,6 +23,10 @@ pub struct CliArgs {
     #[arg(long, value_enum, ignore_case = true)]
     pub lang: Option<crate::content::Language>,
 
+    /// Open the My Work editor with editable roles, quantities and tasks.
+    #[arg(long, conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board","list"])]
+    pub setup: bool,
+
     /// Infer one team's work from a table header or folder names, without showing the source.
     #[arg(long, value_name="PATH", conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board"])]
     pub local: Option<PathBuf>,

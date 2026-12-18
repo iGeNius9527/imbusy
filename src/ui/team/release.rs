@@ -59,7 +59,11 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         bar.link(
             format!("  {title}  "),
             strong(t.fg_bright),
-            open(SwitcherTab::Missions),
+            if m.local.is_some() {
+                AppAction::OpenLocal
+            } else {
+                open(SwitcherTab::Missions)
+            },
         );
     }
     let (mode, hue) = if ctx.paused {
@@ -92,7 +96,11 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
     } else {
         String::new()
     };
-    let reserve = display_width(&badge) + display_width(&theme) + time.len();
+    let status_width = display_width(&badge) + display_width(&theme) + time.len();
+    let local = l.pick(" L My work ", " L 我的工作 ");
+    let shortcut =
+        !ctx.stealth && m.local.is_none() && bar.left() >= display_width(local) + status_width;
+    let reserve = status_width + if shortcut { display_width(local) } else { 0 };
     let count = |n: usize, en: &str, zh: &str| {
         if l == crate::content::Language::Zh {
             format!("{n} {zh}")
@@ -140,6 +148,9 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         }
     }
     bar.text(" ".repeat(bar.left().saturating_sub(reserve)), fg(t.fg));
+    if shortcut {
+        bar.link(local, strong(t.accent_secondary), AppAction::OpenLocal);
+    }
     bar.link(badge, strong(hue), AppAction::TogglePause);
     bar.text(time, fg(t.fg_bright));
     bar.link(theme, strong(t.accent_primary), open(SwitcherTab::Themes));

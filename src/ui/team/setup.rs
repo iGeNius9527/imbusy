@@ -1,0 +1,483 @@
+//! A preview of one local team. Source paths never enter the presentation.
+use super::*;
+use crate::{
+    collab::DisplayMode,
+    content::Language,
+    local::{Command, Field, Profile, Setup},
+    ui::overlays::centered_rect,
+};
+
+fn local(cmd: Command) -> AppAction {
+    AppAction::Local(cmd)
+}
+
+pub(crate) fn draw(
+    frame: &mut Frame,
+    t: &ThemePalette,
+    l: Language,
+    ed: &Setup,
+    hits: &mut UiHitMap,
+) {
+    let screen = frame.area();
+    fill(frame, screen, t.bg);
+    if screen.width < 20 || screen.height < 6 {
+        return;
+    }
+    let a = centered_rect(screen, 106, 27);
+    fill(frame, a, t.modal_bg);
+    let w = a.width as usize;
+    let h = a.height;
+    let p = ed.plan.profile;
+    let top = row(a, 0);
+    fill(frame, top, t.header_bg);
+    let mut head = Bar::new(top, hits);
+    if w >= 46 {
+        head.text(" imbusy  DEMO ", tag(t, t.warn));
+    }
+    head.text(l.pick("  My work  ", "  我的工作  "), strong(t.fg_bright));
+    if w >= 67 {
+        head.text(
+            l.pick("One team · Offline", "一个小组 · 离线模拟"),
+            fg(t.fg_muted),
+        );
+    }
+    let lang = l.pick(" I 中文 ", " I EN ");
+    let cancel = l.pick(" Esc Back ", " Esc 返回 ");
+    let pad = head
+        .left()
+        .saturating_sub(display_width(lang) + display_width(cancel) + 1);
+    head.text(" ".repeat(pad), fg(t.fg));
+    if w >= 36 {
+        head.link(lang, strong(t.accent_primary), AppAction::ToggleLanguage);
+    }
+    head.link(cancel, strong(t.fg_bright), local(Command::Cancel));
+    head.paint(frame);
+
+    let big = h >= 23 && w >= 52;
+    let normal = h >= 19 && w >= 52;
+    let plan = &ed.plan;
+    let mode = |key| l.board(key);
+    let controls = row(a, h - 1);
+    fill(frame, controls, t.header_bg);
+    let mut bar = Bar::new(controls, hits);
+    if ed.field().is_some() {
+        bar.link(
+            l.pick(" Enter Preview ", " Enter 预览 "),
+            tag(t, t.ok),
+            local(Command::Accept),
+        );
+        bar.link(
+            l.pick("   Esc Cancel   ", "   Esc 取消   "),
+            strong(t.fg_bright),
+            local(Command::Cancel),
+        );
+        bar.text(l.pick("Ctrl+U Clear", "Ctrl+U 清空"), fg(t.fg_muted));
+    } else {
+        bar.link(
+            l.pick(" Enter Start ", " Enter 开始 "),
+            tag(t, t.ok),
+            local(Command::Accept),
+        );
+        if w >= 42 {
+            for (m, key, name) in [
+                (DisplayMode::Kanban, "w", mode("kanban")),
+                (DisplayMode::Explore, "u", mode("explore")),
+            ] {
+                bar.text("  ", fg(t.fg));
+                bar.link(
+                    format!(" {key} {name} "),
+                    if ed.mode == m {
+                        tag(t, t.accent_primary)
+                    } else {
+                        fg(t.fg)
+                    },
+                    local(Command::Mode(m)),
+                );
+            }
+        }
+        if w >= 57 {
+            bar.link(
+                l.pick("   r Reset", "   r 重置"),
+                fg(t.fg),
+                local(Command::Reset),
+            );
+        }
+        if w >= 70 {
+            let count = if l == Language::Zh {
+                format!("{} 名助手  ", plan.count())
+            } else {
+                format!(
+                    "{} {}  ",
+                    plan.count(),
+                    if plan.count() == 1 { "agent" } else { "agents" }
+                )
+            };
+            bar.text(
+                " ".repeat(bar.left().saturating_sub(display_width(&count))),
+                fg(t.fg),
+            );
+            bar.text(count, fg(t.fg_muted));
+        }
+    }
+    bar.paint(frame);
+
+    let mut source = Bar::new(row(a, 1), hits);
+    source.link(
+        if w >= 56 {
+            l.pick("  o  Table or folder  ", "  o  表格或文件夹  ")
+        } else {
+            l.pick(" o File ", " o 表格 ")
+        },
+        strong(t.accent_primary),
+        local(Command::Edit(Field::Source)),
+    );
+    if w >= 36 {
+        source.link(
+            if w >= 56 {
+                l.pick("   T  Show my checklist  ", "   T  显示清单原文  ")
+            } else {
+                l.pick(" T List ", " T 清单 ")
+            },
+            strong(t.accent_secondary),
+            local(Command::Edit(Field::Checklist)),
+        );
+    }
+    source.paint(frame);
+
+    if normal {
+        let r = row(a, 2);
+        let mut hint = Bar::new(r, hits);
+        if let Some(d) = &plan.detection {
+            let mark = if !d.matched() {
+                l.pick("No match", "未识别")
+            } else if d.profile == p {
+                l.pick("Suggested", "自动推荐")
+            } else {
+                l.pick("Overridden", "手动调整")
+            };
+            hint.text(
+                format!("  {mark}    "),
+                strong(if d.matched() { t.ok } else { t.warn }),
+            );
+            hint.text(
+                format!("{}   ·   {}", d.origin.name(l), d.clues(l)),
+                fg(t.fg),
+            );
+        } else if !plan.checklist.is_empty() {
+            hint.text(
+                l.pick(
+                    "  Checklist titles and tasks will be visible.",
+                    "  将原样显示清单的标题和任务名。",
+                ),
+                strong(t.warn),
+            );
+        } else {
+            hint.text(
+                l.pick(
+                    "  Choose a job or drop a table. Only headings or names guide the match.",
+                    "  可直接选岗位，也可拖入表格。只根据表头或名称推荐岗位。",
+                ),
+                fg(t.fg_muted),
+            );
+        }
+        hint.paint(frame);
+    }
+    let bottom = if normal { h - 6 } else { h - 3 };
+    let stride = if big { 2 } else { 1 };
+    let y = if h == 23 {
+        3
+    } else if normal {
+        4
+    } else {
+        2
+    };
+    if h >= 13 && w >= 45 {
+        let split = (a.width / 3).clamp(18, 32);
+        let roles = Rect::new(a.x, a.y + y, split, stride * 6 + 1);
+        let preview = Rect::new(
+            roles.right() + 1,
+            roles.y,
+            a.width - split - 1,
+            roles.height,
+        );
+        fill(frame, roles, t.panel_bg);
+        fill(frame, preview, t.composer_bg);
+        frame.render_widget(
+            Line::styled(l.pick("  ↑↓ Job", "  ↑↓ 选择岗位"), strong(t.fg_muted)),
+            row(roles, 0),
+        );
+        for (i, role) in Profile::ALL.into_iter().enumerate() {
+            let r = row(roles, 1 + i as u16 * stride);
+            let active = role == p;
+            let style = if active {
+                fill(frame, r, t.accent_primary);
+                tag(t, t.accent_primary)
+            } else {
+                fg(t.fg)
+            };
+            let badge = if plan
+                .detection
+                .as_ref()
+                .is_some_and(|d| d.matched() && d.profile == role)
+            {
+                " ✓"
+            } else {
+                ""
+            };
+            let text = format!(
+                "{}{}{badge}",
+                if active { " ▸ " } else { "   " },
+                role.name(l)
+            );
+            frame.render_widget(fit(Line::styled(text, style), r.width as usize), r);
+            hits.register(
+                Rect {
+                    height: stride,
+                    ..r
+                },
+                local(Command::Select(role)),
+            );
+        }
+        let mut title = Bar::new(row(preview, 0), hits);
+        title.link(
+            format!("  0  {}", plan.title(l)),
+            strong(t.fg_bright),
+            local(Command::Edit(Field::Title)),
+        );
+        let hint = l.pick("Click or type 0–5 to rename  ", "点击或按 0–5 改名  ");
+        let has_hint = display_width(hint) + 2 < title.left();
+        if has_hint {
+            title.text(" ".repeat(title.left() - display_width(hint)), fg(t.fg));
+            title.text(hint, fg(t.fg_muted));
+        }
+        title.paint(frame);
+        for i in 0..5.min(plan.count() - ed.first) {
+            let idx = i + ed.first;
+            let r = row(preview, 1 + i as u16 * stride);
+            let mut line = Bar::new(r, hits);
+            line.text(format!("  {}  ", i + 1), strong(t.accent_primary));
+            line.text(plan.task(l, idx).to_string(), strong(t.fg_bright));
+            if plan.label(idx).is_none() && idx < 5 {
+                let output = format!("→  {}  ", p.output(l, idx));
+                let space = display_width(&output);
+                if line.left() >= space + 2 {
+                    line.text(" ".repeat(line.left() - space), fg(t.fg));
+                    line.text(output, fg(t.fg_muted));
+                }
+            }
+            line.paint(frame);
+            hits.register(
+                Rect {
+                    height: stride,
+                    ..r
+                },
+                local(Command::Edit(Field::Task(idx))),
+            );
+        }
+        let r = row(preview, 1 + stride * 5);
+        if plan.count() > 5 {
+            let text = format!(
+                "  {}  {}–{} / {}",
+                l.pick("Tab Next", "Tab 翻页"),
+                ed.first + 1,
+                (ed.first + 5).min(plan.count()),
+                plan.count()
+            );
+            frame.render_widget(Line::styled(text, strong(t.accent_secondary)), r);
+            hits.register(r, local(Command::Page));
+        } else if !has_hint {
+            frame.render_widget(
+                fit(
+                    Line::styled(l.pick("  0–5 Edit names", "  0–5 修改名称"), fg(t.fg_muted)),
+                    r.width as usize,
+                ),
+                r,
+            );
+        }
+    } else {
+        let mut choice = Bar::new(row(a, 2), hits);
+        choice.link(
+            format!(" ↑↓ {} ", p.name(l)),
+            tag(t, t.accent_primary),
+            local(Command::Select(ed.next(false))),
+        );
+        choice.paint(frame);
+        for i in 0..(plan.count() - ed.first)
+            .min(h.saturating_sub(6) as usize)
+            .min(5)
+        {
+            let mut bar = Bar::new(row(a, 3 + i as u16), hits);
+            bar.link(
+                format!(" {}  {}", i + 1, plan.task(l, i + ed.first)),
+                fg(t.fg),
+                local(Command::Edit(Field::Task(i + ed.first))),
+            );
+            bar.paint(frame);
+        }
+    }
+    if normal {
+        if h >= 26 {
+            for (offset, kind, body) in [
+                (3, l.pick("Goal", "目标"), p.goal(l)),
+                (2, l.pick("Check", "验收"), p.rule(l)),
+                (1, l.pick("Proof", "凭证"), p.proof(l)),
+            ] {
+                let line = Line::from(vec![
+                    Span::styled(format!("  {kind:<6}  "), strong(t.accent_secondary)),
+                    Span::styled(body, fg(t.fg_bright)),
+                ]);
+                frame.render_widget(fit(line, w), row(a, bottom - offset));
+            }
+        } else {
+            let line = Line::from(vec![
+                Span::styled(
+                    l.pick("  Goal   ", "  目标    "),
+                    strong(t.accent_secondary),
+                ),
+                Span::styled(p.goal(l), fg(t.fg_bright)),
+            ]);
+            frame.render_widget(fit(line, w), row(a, bottom - 1));
+        }
+    }
+    let r = row(a, bottom);
+    fill(frame, r, t.header_bg);
+    let mut batch = Bar::new(r, hits);
+    if w >= 46 {
+        batch.text(
+            l.pick("  Simulated batch    ", "  模拟批量    "),
+            strong(t.fg_bright),
+        );
+    }
+    batch.link(" − ", tag(t, t.panel_bg), local(Command::Adjust(-1)));
+    batch.link(
+        format!("  {} {}  ", plan.volume, p.unit(l)),
+        strong(t.warn),
+        local(Command::Edit(Field::Volume)),
+    );
+    batch.link(" + ", tag(t, t.panel_bg), local(Command::Adjust(1)));
+    if w >= 62 {
+        batch.text(l.pick("    ←→ Adjust", "    ←→ 调整"), fg(t.fg));
+    }
+    batch.link(
+        l.pick("   v Set", "   v 输入数量"),
+        strong(t.accent_primary),
+        local(Command::Edit(Field::Volume)),
+    );
+    batch.paint(frame);
+    if let Some(f) = ed.field() {
+        input(frame, a, ed, t, l, f);
+    } else if normal {
+        let text = if plan.checklist.is_empty() {
+            l.pick(
+                "Quantities are simulated. Source paths and original figures stay hidden.",
+                "数量随模拟任务推进。原始路径和表内数字不会显示。",
+            )
+        } else {
+            l.pick(
+                "Your task names are visible in the TUI and exports. Counts are simulated.",
+                "清单名称会出现在屏幕和导出图中，所有数量均为模拟。",
+            )
+        };
+        frame.render_widget(
+            fit(Line::styled(format!("  {text}"), fg(t.fg_muted)), w),
+            row(a, bottom + 2),
+        );
+    }
+}
+
+// For a path all text, including errors, comes from fixed messages.
+fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, f: Field) {
+    let h = 4.min(a.height - 2);
+    let box_r = Rect::new(a.x, a.bottom() - 1 - h, a.width, h);
+    fill(frame, box_r, t.composer_bg);
+    let w = a.width as usize;
+    let (name, prompt, help) = match f {
+        Field::Source => (
+            l.pick("Private path", "隐藏路径"),
+            l.pick(
+                "Paste or drag a spreadsheet or a folder",
+                "粘贴路径，或拖入表格或文件夹",
+            ),
+            l.pick(
+                "XLSX, CSV, TSV, TXT, MD or folder. Only a job suggestion is shown.",
+                "支持 XLSX、CSV、TSV、TXT、MD 和文件夹。仅显示岗位建议及线索。",
+            ),
+        ),
+        Field::Checklist => (
+            l.pick("Visible text", "公开文字"),
+            l.pick(
+                "Paste or drag a UTF-8 TXT or MD checklist",
+                "粘贴或拖入 UTF-8 文本或 Markdown 清单",
+            ),
+            l.pick(
+                "Its title and tasks will be shown. Use sanitized names only.",
+                "清单的标题和任务名将原样显示，请先去掉敏感信息。",
+            ),
+        ),
+        Field::Volume => (
+            l.pick("Batch size", "模拟批量"),
+            l.pick("Enter a number from 1 to 99999", "请输入 1 到 99999 的整数"),
+            l.pick(
+                "Sets the simulation only. No file will be changed.",
+                "只改变演示数量，不会修改文件。",
+            ),
+        ),
+        Field::Title | Field::Task(_) => (
+            l.pick("New name", "新名称"),
+            l.pick("Type the new name", "输入新名称"),
+            l.pick(
+                "Visible on screen and in exports. Use a short, non-sensitive name.",
+                "新名称会出现在屏幕和导出图中，请勿填写敏感信息。",
+            ),
+        ),
+    };
+    let title = Line::from(vec![
+        Span::styled(
+            format!(" {name} "),
+            tag(
+                t,
+                if f == Field::Checklist {
+                    t.warn
+                } else {
+                    t.accent_primary
+                },
+            ),
+        ),
+        Span::styled(format!("  {prompt}"), strong(t.fg_bright)),
+    ]);
+    frame.render_widget(fit(title, w), row(box_r, 0));
+    let display = ed.preview();
+    let limit = w.saturating_sub(6);
+    let mut value = display;
+    while display_width(value) > limit {
+        value = &value[value.chars().next().unwrap().len_utf8()..];
+    }
+    frame.render_widget(
+        fit(
+            Line::styled(format!("  › {value}▏"), strong(t.accent_primary)),
+            w,
+        ),
+        row(box_r, 1),
+    );
+    let (text, c) = ed.error.map_or(
+        (
+            help,
+            if f == Field::Checklist {
+                t.warn
+            } else {
+                t.fg_muted
+            },
+        ),
+        |error| (error, t.err),
+    );
+    for (i, line) in wrap(text, w - 4)
+        .into_iter()
+        .take((h - 2) as usize)
+        .enumerate()
+    {
+        frame.render_widget(
+            Line::styled(format!("  {line}"), fg(c)),
+            row(box_r, 2 + i as u16),
+        );
+    }
+}

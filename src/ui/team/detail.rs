@@ -16,7 +16,20 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
     fill(frame, first, t.header_bg);
     hits.register(first, AppAction::ToggleZoom);
     let mut line = Bar::new(first, hits);
-    if !ctx.stealth && area.width >= 64 {
+    if ctx.zoomed
+        && let Some(book) = s.atlas.as_ref().and_then(|a| a.ledger)
+    {
+        let now = book.latest().second;
+        line.text(
+            format!(
+                " {} {:02}:{:02} ",
+                l.pick("Task at", "当前任务"),
+                now / 60,
+                now % 60
+            ),
+            tag(t, t.accent_primary),
+        );
+    } else if !ctx.stealth && area.width >= 64 {
         let mode = if ctx.following {
             l.pick("Follow", "跟随")
         } else {
@@ -46,7 +59,7 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
         line.text("━".repeat(done), strong(tint));
         line.text("─".repeat(len - done), fg(t.border_muted));
         line.text(format!(" {pct:>3}%"), strong(tint));
-    } else if area.height >= 6 && line.left() >= 22 && !ctx.stealth {
+    } else if area.height >= 6 && line.left() >= 22 && !ctx.stealth && !ctx.zoomed {
         let label = l.pick("Enter  View report  ", "Enter  查看详情  ");
         line.text(" ".repeat(line.left() - display_width(label)), fg(t.fg));
         line.text(label, fg(t.fg_muted));

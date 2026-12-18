@@ -191,6 +191,8 @@ pub enum AppAction {
     SnapPaneToLiveTail,
     ToggleZoom,
     InspectSample(usize),
+    OpenLocal,
+    Local(crate::local::Command),
 
     // --- Playback & Display Controls ---
     TogglePause,

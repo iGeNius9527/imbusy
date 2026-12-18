@@ -296,13 +296,16 @@ impl App {
         self.set_toast("CUE", "No matching event within the playback limit".into());
     }
 
+    pub(super) fn clock_stopped(&self) -> bool {
+        self.paused
+            || self.inbox.is_some()
+            || self.setup.is_some()
+            || (self.zoomed && self.sim.current_mission().local.is_some())
+    }
+
     /// Shared clock for the TUI, exported frames and headless playback.
     pub fn advance(&mut self, dt_ms: u32) -> bool {
-        if self.paused
-            || self.inbox.is_some()
-            || dt_ms == 0
-            || (self.zoomed && self.sim.current_mission().local.is_some())
-        {
+        if self.clock_stopped() || dt_ms == 0 {
             return false;
         }
         let Some(atlas) = &mut self.atlas else {

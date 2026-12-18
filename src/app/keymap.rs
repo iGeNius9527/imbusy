@@ -29,6 +29,10 @@ pub fn map_key_event(
         }
     }
 
+    if key.code == KeyCode::Char('L') {
+        return Some(AppAction::OpenLocal);
+    }
+
     // 1. Interactive Studio Switcher modal keymap
     if let Some(tab) = switcher_tab {
         use crate::collab::DisplayMode;
@@ -126,9 +130,7 @@ pub fn map_key_event(
         KeyCode::Tab => Some(AppAction::CycleFocus { reverse: false }),
         KeyCode::BackTab => Some(AppAction::CycleFocus { reverse: true }),
         KeyCode::Left | KeyCode::Char('h') => Some(AppAction::MoveFocusSpatial(NavDirection::Left)),
-        KeyCode::Right | KeyCode::Char('L') => {
-            Some(AppAction::MoveFocusSpatial(NavDirection::Right))
-        }
+        KeyCode::Right => Some(AppAction::MoveFocusSpatial(NavDirection::Right)),
         KeyCode::Up | KeyCode::Char('k') => Some(AppAction::MoveFocusSpatial(NavDirection::Up)),
         KeyCode::Down | KeyCode::Char('j') => Some(AppAction::MoveFocusSpatial(NavDirection::Down)),
         KeyCode::PageUp => Some(AppAction::ScrollPane {

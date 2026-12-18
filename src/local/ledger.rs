@@ -9,6 +9,7 @@ pub const HISTORY_SECONDS: usize = 90;
 pub struct Sample {
     /// Whole seconds since the start of this batch, not wall time.
     pub second: u64,
+    pub centisecond: u8,
     pub total: u32,
     pub logged: u32,
     pub checked: u32,
@@ -86,6 +87,7 @@ impl Ledger {
         let total = plan.volume;
         let point = Sample {
             second,
+            centisecond: (((elapsed - self.started) % 1000) / 10) as u8,
             total,
             logged: total * u32::from(log_pct) / 100,
             checked: total * u32::from(check_pct) / 100,

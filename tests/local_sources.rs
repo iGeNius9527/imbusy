@@ -286,3 +286,137 @@ fn local_is_a_single_team_override_and_never_enters_the_demo_tour() {
             .is_none()
     );
 }
+
+#[test]
+fn a_drop_is_masked_and_does_not_apply_until_the_second_enter() {
+    use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+    let d = Fixture::new();
+    let input = d.file(
+        "Hidden Company.csv",
+        "库位,账面数,实盘数量,PrivateLabel\nSecretClient,557713,1000,SECRET\n",
+    );
+    let key = |app: &mut App, k| app.handle_key(KeyEvent::new(k, KeyModifiers::NONE));
+    let mut app = App::from_config(
+        settings(&["--scene", "rush", "--lang", "zh", "--mode", "kanban"]).unwrap(),
+    );
+    app.advance(50);
+    let original = app.render_svg_snapshot(100, 28);
+    key(&mut app, KeyCode::Char('L'));
+    let source = input.to_str().unwrap();
+    #[cfg(unix)]
+    let pasted = source.replace(' ', r"\ ");
+    #[cfg(not(unix))]
+    let pasted = format!("\"{source}\"");
+    app.handle_event(Event::Paste(pasted));
+    let hidden = |app: &mut App| {
+        let svg = app.render_svg_snapshot(100, 28);
+        for word in [
+            "Hidden",
+            "PrivateLabel",
+            "SecretClient",
+            "557713",
+            "SECRET",
+            "imbusy-work-",
+            "Company.csv",
+        ] {
+            assert!(!svg.contains(word), "leaked {word}");
+        }
+    };
+    assert_eq!(app.setup.as_ref().unwrap().preview(), "••••••••");
+    hidden(&mut app);
+    assert!(!app.advance(500));
+    key(&mut app, KeyCode::Enter);
+    let draft = app.setup.as_ref().unwrap();
+    assert!(draft.preview().is_empty());
+    assert!(draft.field().is_none());
+    assert_eq!(
+        draft.plan.detection.as_ref().unwrap().profile,
+        Profile::Warehouse
+    );
+    hidden(&mut app);
+    assert!(app.sim.current_mission().local.is_none());
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(original, app.render_svg_snapshot(100, 28));
+    key(&mut app, KeyCode::Char('L'));
+    key(&mut app, KeyCode::Char('o'));
+    app.handle_event(Event::Paste(format!("\"{source}\"\r\n")));
+    for _ in 0..2 {
+        key(&mut app, KeyCode::Enter);
+    }
+    assert!(app.setup.is_none());
+    let plan = app.sim.current_mission().local.as_ref().unwrap();
+    assert_eq!(plan.profile, Profile::Warehouse);
+    assert_eq!(plan.volume, 120);
+    assert_eq!(app.sim.workers.len(), 5);
+    assert_eq!(app.atlas.as_ref().unwrap().teams(&app.sim).len(), 1);
+    fs::remove_file(input).unwrap();
+    for c in ['b', 'b', '!', '!', 'z', 'z', 'L'] {
+        key(&mut app, KeyCode::Char(c));
+        hidden(&mut app);
+    }
+    assert_eq!(app.setup.as_ref().unwrap().plan.profile, Profile::Warehouse);
+}
+
+#[test]
+fn invalid_source_stays_private_and_the_checklist_requires_an_explicit_choice() {
+    use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+    let d = Fixture::new();
+    let input = d.file(
+        "private packing.txt",
+        "# Dispatch\nWeigh crates\nSign manifest\n",
+    );
+    let key = |app: &mut App, k| app.handle_key(KeyEvent::new(k, KeyModifiers::NONE));
+    let mut app = App::from_config(settings(&["--setup", "--lang", "en"]).unwrap());
+    for text in [
+        "https://example.invalid/PrivatePath.csv",
+        "PrivatePath missing.csv",
+        "a.csv\nPrivatePath.csv",
+    ] {
+        app.handle_event(Event::Paste(text.to_string()));
+        key(&mut app, KeyCode::Enter);
+        let ed = app.setup.as_ref().unwrap();
+        assert!(ed.error.is_some());
+        assert!(!app.render_svg_snapshot(80, 24).contains("PrivatePath"));
+        key(&mut app, KeyCode::Esc);
+    }
+    app.handle_event(Event::Paste(input.to_string_lossy().into_owned()));
+    key(&mut app, KeyCode::Enter);
+    assert!(app.setup.as_ref().unwrap().plan.checklist.is_empty());
+    assert!(!app.render_svg_snapshot(96, 24).contains("Weigh crates"));
+    key(&mut app, KeyCode::Char('T'));
+    let screen = app.render_svg_snapshot(96, 24);
+    assert!(screen.contains("Visible text"));
+    app.handle_event(Event::Paste(input.to_string_lossy().into_owned()));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.setup.as_ref().unwrap().plan.count(), 2);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.render_svg_snapshot(120, 32).contains("Dispatch"));
+    for c in ['+', '-', 'r'] {
+        key(&mut app, KeyCode::Char(c));
+        assert_eq!(app.sim.workers.len(), 2);
+    }
+    fs::write(
+        &input,
+        (1..=24).map(|i| format!("Item {i}\n")).collect::<String>(),
+    )
+    .unwrap();
+    for c in ['L', 'T'] {
+        key(&mut app, KeyCode::Char(c));
+    }
+    app.handle_event(Event::Paste(input.to_string_lossy().into_owned()));
+    key(&mut app, KeyCode::Enter);
+    for _ in 0..4 {
+        key(&mut app, KeyCode::Tab);
+    }
+    assert_eq!(app.setup.as_ref().unwrap().first, 20);
+    key(&mut app, KeyCode::Char('4'));
+    app.handle_event(Event::Paste("Hand over keys".into()));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.setup.as_ref().unwrap().plan.task(Language::En, 23),
+        "Hand over keys"
+    );
+    app.render_svg_snapshot(40, 14);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.sim.workers.len(), 24);
+}

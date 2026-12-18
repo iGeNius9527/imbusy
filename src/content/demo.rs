@@ -367,9 +367,8 @@ impl Language {
     pub fn explanation(self, m: &MissionSpec, worker: usize) -> &str {
         if let Some(plan) = &m.local {
             return plan
-                .checklist
-                .get(worker)
-                .map_or_else(|| plan.profile.detail(self, worker), String::as_str);
+                .label(worker)
+                .unwrap_or_else(|| plan.profile.detail(self, worker));
         }
         if self == Self::En {
             return m

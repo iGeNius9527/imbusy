@@ -508,15 +508,7 @@ pub(super) fn read_checklist(
             }
             (false, item)
         };
-        if label.is_empty() || label.chars().count() > 72 || label.chars().any(|c| {
-            c.is_control()
-                || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{2028}'|'\u{2029}')
-        }) {
-            return Err(l.pick(
-                "Use short, plain task names up to 72 characters.",
-                "任务名请使用不含控制字符的短句，限 72 个字符",
-            ));
-        }
+        validate_label(label, l)?;
         if is_title {
             if title.is_some() || !tasks.is_empty() {
                 return Err(l.pick(
@@ -536,4 +528,20 @@ pub(super) fn read_checklist(
         ));
     }
     Ok((title, tasks))
+}
+
+pub(super) fn validate_label(label: &str, l: Language) -> Result<(), &'static str> {
+    if label.is_empty()
+        || label.chars().count() > 72
+        || label.chars().any(|c| {
+            c.is_control()
+                || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{2028}'|'\u{2029}')
+        })
+    {
+        return Err(l.pick(
+            "Use a plain name of 1 to 72 characters.",
+            "请用 1 到 72 个字符的纯文本名称",
+        ));
+    }
+    Ok(())
 }

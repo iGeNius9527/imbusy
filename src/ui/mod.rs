@@ -74,7 +74,15 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
         switcher::render_switcher_modal(frame, area, ctx, sw, hit_map);
     } else if ctx.show_help {
         let board = if ctx.zoomed { "" } else { ctx.collab_view.id() };
-        overlays::render_help_for_board(frame, area, theme, hit_map, board, ctx.snapshot.lang);
+        overlays::render_help_for_board(
+            frame,
+            area,
+            theme,
+            hit_map,
+            board,
+            ctx.snapshot.lang,
+            ctx.snapshot.mission.local.is_some(),
+        );
     }
 }
 
