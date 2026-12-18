@@ -108,6 +108,13 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     let fullscreen = ctx.zoomed && ctx.stealth;
     let [header, stage, footer] = project_regions(area, fullscreen);
     let mission = ctx.snapshot.mission;
+    if ctx.zoomed
+        && let Some(plan) = &mission.local
+        && let Some(book) = ctx.snapshot.atlas.as_ref().and_then(|a| a.ledger)
+    {
+        team::shift::report(frame, area, ctx, hit_map, plan, book);
+        return;
+    }
     let focus_board = !ctx.zoomed && matches!(ctx.collab_view.id(), "stories" | "kanban");
     if focus_board {
         team::header(frame, header, ctx, hit_map);
@@ -115,6 +122,11 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
         header::render_header(frame, header, ctx, hit_map);
     }
     let mut stage = stage;
+    if focus_board && mission.local.is_some() {
+        let n = team::shift::strip(frame, stage, ctx, hit_map);
+        stage.y += n;
+        stage.height -= n;
+    }
     if focus_board
         && ctx
             .snapshot

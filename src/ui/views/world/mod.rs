@@ -217,6 +217,10 @@ pub fn render_workspace(
         tree.checkout(frame, row(area, top), ctx.theme, batch, hits);
         top += 1;
     }
+    if atlas.ledger.is_some() {
+        let band = Rect::new(area.x, area.y + top, area.width, area.height - top - 1);
+        top += crate::ui::team::shift::strip(frame, band, ctx, hits);
+    }
     let bottom = area.height - 1;
     footer(frame, row(area, bottom), ctx, hits);
     let details = if extended {

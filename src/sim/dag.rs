@@ -116,6 +116,8 @@ pub struct SprintDag {
     /// Brief pause timer (ms) after the final wave finishes so the Mainline Convergence flare
     /// is clearly visible before rolling into the next Sprint Wave cycle.
     pub convergence_hold_ms: u32,
+    // A shift has a single finishing sequence. Sign-off follows the recount.
+    pub(super) parallel_finish: bool,
 }
 
 impl SprintDag {
@@ -176,6 +178,7 @@ impl SprintDag {
             waves,
             active_wave_idx: initial_active,
             convergence_hold_ms: 0,
+            parallel_finish: true,
         }
     }
 
@@ -192,7 +195,8 @@ impl SprintDag {
             (wa.stage, wb.stage),
             (PipelineStage::UiDocs, PipelineStage::QaInfra)
                 | (PipelineStage::QaInfra, PipelineStage::UiDocs)
-        ) && self.waves.len() >= 4
+        ) && self.parallel_finish
+            && self.waves.len() >= 4
     }
 
     /// Returns all wave indices currently at the active frontier (1 wave, or 2 when UI + QA run in parallel).

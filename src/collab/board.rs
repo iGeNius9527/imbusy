@@ -58,6 +58,7 @@ impl WorkType {
         match s.assignment(n) {
             Assignment::Check(_) => Self::Review,
             Assignment::Repair(_) | Assignment::Intake(_) => Self::Delivery,
+            Assignment::Build if s.mission.local.is_some() => Self::Task,
             Assignment::Build if s.mission.id == "order-service" => match n.handle {
                 "@core-rs" | "@api-go" | "@web-ts" | "@sdk-py" => Self::Bug,
                 "@qa-fuzz" | "@perf-bench" | "@compat-go" => Self::Test,

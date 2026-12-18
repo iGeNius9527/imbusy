@@ -137,6 +137,7 @@ pub struct App {
     pub board_filter: BoardFilter,
     pub focused: usize,
     pub zoomed: bool,
+    sample: usize,
     pub paused: bool,
     pub stealth: bool,
     pub show_help: bool,
@@ -236,7 +237,8 @@ impl App {
         let mut app = Self {
             lang: cfg.lang,
             scene_seed,
-            scene_agents: (!cfg.use_scene_size).then_some(initial_count),
+            scene_agents: (!cfg.use_scene_size && sim.current_mission().local.is_none())
+                .then_some(initial_count),
             sim,
             atlas,
             preview_atlas: None,
@@ -257,6 +259,7 @@ impl App {
             board_filter: BoardFilter::All,
             focused,
             zoomed: false,
+            sample: usize::MAX,
             paused: false,
             stealth: cfg.stealth,
             show_help: false,
@@ -350,6 +353,7 @@ impl App {
             theme_idx: self.theme_idx % ALL_THEMES.len(),
             focused,
             zoomed: self.zoomed,
+            sample: self.sample,
             paused: self.paused,
             touring: matches!(self.camera, Camera::Tour(_)),
             showcasing: matches!(self.camera, Camera::Showcase(_)),
@@ -476,6 +480,26 @@ impl App {
             return;
         }
         let sw_tab = self.switcher.as_ref().map(|s| s.active_tab);
+        if sw_tab.is_none()
+            && !self.show_help
+            && self.zoomed
+            && let Some(ledger) = self.atlas.as_ref().and_then(|a| a.ledger.as_ref())
+        {
+            use event::KeyCode;
+            let end = ledger.history().len() - 1;
+            let at = self.sample.min(end);
+            let index = match key.code {
+                KeyCode::Left => Some(at.saturating_sub(1)),
+                KeyCode::Right => Some((at + 1).min(end)),
+                KeyCode::Home => Some(0),
+                KeyCode::End => Some(end),
+                _ => None,
+            };
+            if let Some(idx) = index {
+                self.dispatch(AppAction::InspectSample(idx));
+                return;
+            }
+        }
         if sw_tab.is_none() && !self.show_help && !self.zoomed {
             use event::KeyCode;
             match key.code {
@@ -553,6 +577,20 @@ impl App {
     /// Central deterministic state reducer for all keyboard, mouse, and Switcher commands.
     pub fn dispatch(&mut self, action: AppAction) {
         self.dirty = true;
+        let resize = matches!(
+            action,
+            AppAction::AddAgent
+                | AppAction::RemoveAgent
+                | AppAction::SetAgentCount(_)
+                | AppAction::RerollAgents
+        );
+        let current_size = self.sim.workers.len();
+        if let Some(plan) = &self.sim.current_mission().local
+            && ((resize && !plan.checklist.is_empty())
+                || matches!(action, AppAction::ToggleTour | AppAction::ToggleShowcase))
+        {
+            return;
+        }
         if self.follows_work()
             && matches!(
                 action,
@@ -955,7 +993,11 @@ impl App {
                 }
             }
             AppAction::ToggleZoom if self.filtering() && self.board().first().is_none() => {}
-            AppAction::ToggleZoom => self.zoomed = !self.zoomed,
+            AppAction::ToggleZoom => {
+                self.sample = usize::MAX;
+                self.zoomed = !self.zoomed;
+            }
+            AppAction::InspectSample(index) => self.sample = index,
 
             // --- Playback & Stealth ---
             AppAction::TogglePause => self.paused = !self.paused,
@@ -975,6 +1017,14 @@ impl App {
                 self.speed = (self.speed * factor).clamp(0.25, 4.0);
                 self.set_toast("SPEED", format!("{:.2}x stream cadence", self.speed));
             }
+        }
+        if resize
+            && self.sim.current_mission().local.is_some()
+            && (current_size != self.sim.workers.len() || matches!(action, AppAction::RerollAgents))
+        {
+            self.atlas = Some(Atlas::new(&self.sim));
+            self.zoomed = false;
+            self.toast = None;
         }
         // A resized team or a report closed on another owner can leave
         // the current filter without a visible selection.
@@ -1052,7 +1102,7 @@ impl App {
         match sw.active_tab {
             SwitcherTab::CollabViews => {
                 self.zoomed = false;
-                self.synergy_mode = CollabViewHandle::from_index(sw.cursor);
+                self.synergy_mode = self.supported_board(CollabViewHandle::from_index(sw.cursor));
             }
             SwitcherTab::Themes => {
                 self.theme_idx = sw.cursor % ALL_THEMES.len();
@@ -1070,7 +1120,7 @@ impl App {
                 if sw.cursor < BUILTIN_LAYOUTS.len() {
                     self.zoomed = false;
                     if self.tiles_hidden() {
-                        self.synergy_mode = CollabViewHandle::Minimal;
+                        self.synergy_mode = self.supported_board(CollabViewHandle::Minimal);
                     }
                     self.layout_mode = LayoutMode::from_index(sw.cursor);
                 } else {

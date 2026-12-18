@@ -156,9 +156,11 @@ pub(super) fn headline(
     } else if let Some((label, text)) = junction(a, l) {
         (label, t.accent_primary, text)
     } else if let Some(j) = p.review {
-        let [from, to] = j
-            .handoff()
-            .map(|w| w.map_or(l.pick("Tests", "自动检查"), |i| l.actor(p.mission, i)));
+        let [from, to] = j.handoff().map(|w| {
+            w.map_or(l.pick("Auto check", "自动检查"), |i| {
+                l.actor(p.mission, i)
+            })
+        });
         let goal = if j.stage == crate::sim::ReviewStage::Changes {
             l.proof(p.mission)
         } else {

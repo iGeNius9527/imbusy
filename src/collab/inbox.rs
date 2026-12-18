@@ -195,7 +195,9 @@ impl Inbox {
             }
             let files = files.join("   ");
             let terms = terms.join(" ");
-            let text = format!(
+            let text = if m.local.is_some() {
+                format!("{detail} {files} {task} {status} {terms}")
+            } else {format!(
                 "{} {} {} {} {} {} {} {} {} {} {} {} {detail} {files} {task} {status} {terms} {} {}",
                 m.id,
                 m.repo_name,
@@ -209,7 +211,7 @@ impl Inbox {
                 node.task.title,
                 node.gate_label,
                 node.persona_id, assignment.status(node),assignment.task(node)
-            )
+            )}
             .to_lowercase();
             self.entries.push(Entry {
                 project,

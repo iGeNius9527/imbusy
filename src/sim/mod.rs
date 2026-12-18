@@ -174,6 +174,7 @@ impl Simulation {
         let stages: Vec<PipelineStage> = self.workers.iter().map(|w| w.role.stage).collect();
         self.dag = SprintDag::build(&stages);
         let mission = self.missions[self.mission_idx].clone();
+        self.dag.parallel_finish = mission.local.is_none();
 
         self.bus.handoffs.clear();
         self.bus.in_flight.clear();

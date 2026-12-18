@@ -190,6 +190,7 @@ pub enum AppAction {
     },
     SnapPaneToLiveTail,
     ToggleZoom,
+    InspectSample(usize),
 
     // --- Playback & Display Controls ---
     TogglePause,

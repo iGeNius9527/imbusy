@@ -3,6 +3,7 @@
 mod detail;
 mod handoff;
 mod release;
+pub(crate) mod shift;
 
 pub(crate) use detail::focus;
 pub(crate) use release::{header, review_report, status};
@@ -189,7 +190,7 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
             .is_some_and(|a| !a.links.is_empty());
     let step = AppAction::CycleFocus { reverse: false };
     let mut keys = Vec::new();
-    if board || world {
+    if board || (world && ctx.snapshot.mission.local.is_none()) {
         keys.push((
             "←→",
             if world {
@@ -276,16 +277,18 @@ pub(crate) fn footer(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits:
     } else if !board {
         keys.push(("u", l.pick("both", "双树"), view('u'), 4));
     }
-    keys.push((
-        "x",
-        if ctx.showcasing {
-            l.pick("stop", "停止")
-        } else {
-            l.pick("auto", "轮播")
-        },
-        AppAction::ToggleShowcase,
-        7,
-    ));
+    if ctx.snapshot.mission.local.is_none() {
+        keys.push((
+            "x",
+            if ctx.showcasing {
+                l.pick("stop", "停止")
+            } else {
+                l.pick("auto", "轮播")
+            },
+            AppAction::ToggleShowcase,
+            7,
+        ));
+    }
     if world {
         keys.push((".", l.pick("event", "事件"), AppAction::NextCue, 7));
     }

@@ -1,9 +1,11 @@
 //! Local files provide hints for a fictional shift. Only an explicit
 //! checklist is allowed to carry the user's own wording into the UI.
+mod ledger;
 mod recognize;
 mod sheet;
 mod workflow;
 
+pub use ledger::{HISTORY_SECONDS, Ledger, Sample};
 pub use recognize::{Detection, Origin, recognize};
 pub use workflow::Profile;
 

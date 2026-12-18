@@ -23,7 +23,23 @@ impl App {
         self.synergy_mode.is_portfolio() && !self.zoomed
     }
 
+    // Legacy tiled views show a programming transcript. A local workflow
+    // has business assignments and its own report in the two main views.
+    pub(super) fn supported_board(&self, view: CollabViewHandle) -> CollabViewHandle {
+        if self.sim.current_mission().local.is_some()
+            && !matches!(
+                view,
+                CollabViewHandle::Kanban | CollabViewHandle::World | CollabViewHandle::Stories
+            )
+        {
+            CollabViewHandle::Kanban
+        } else {
+            view
+        }
+    }
+
     pub(super) fn select_board(&mut self, view: CollabViewHandle) {
+        let view = self.supported_board(view);
         let keep_camera = self.follows_work()
             && matches!(
                 view,
@@ -103,11 +119,12 @@ impl App {
     /// independent of which team the camera happened to be following.
     fn load_cast(&mut self, idx: usize, scene: &'static Scene) {
         self.board_filter = Default::default();
-        self.sim = self.sim.new_team(
-            self.scene_seed,
-            self.scene_agents.unwrap_or(scene.agents),
-            idx,
-        );
+        let count = self.sim.missions[idx]
+            .local
+            .as_ref()
+            .map_or(self.scene_agents.unwrap_or(scene.agents), |p| p.count());
+        self.sim = self.sim.new_team(self.scene_seed, count, idx);
+        self.synergy_mode = self.supported_board(self.synergy_mode);
         self.atlas = Some(Atlas::for_scene(&self.sim, scene));
         self.preview_atlas = None;
         self.following = true;
@@ -158,11 +175,14 @@ impl App {
                     .map(|i| (a.scene, i))
             })
             .unwrap_or_else(|| Atlas::location(id));
-        if self
-            .atlas
-            .as_ref()
-            .is_some_and(|a| a.scene.id != scene.id || a.scene.projects[slot] != id)
+        if self.sim.current_mission().local.is_some()
+            || self.sim.missions[idx].local.is_some()
+            || self
+                .atlas
+                .as_ref()
+                .is_some_and(|a| a.scene.id != scene.id || a.scene.projects[slot] != id)
         {
+            self.zoomed = false;
             self.load_cast(idx, scene);
         } else {
             self.select_project(slot);
@@ -278,7 +298,11 @@ impl App {
 
     /// Shared clock for the TUI, exported frames and headless playback.
     pub fn advance(&mut self, dt_ms: u32) -> bool {
-        if self.paused || self.inbox.is_some() || dt_ms == 0 {
+        if self.paused
+            || self.inbox.is_some()
+            || dt_ms == 0
+            || (self.zoomed && self.sim.current_mission().local.is_some())
+        {
             return false;
         }
         let Some(atlas) = &mut self.atlas else {

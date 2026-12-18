@@ -59,6 +59,7 @@ pub struct UiFrameContext<'a> {
     pub theme_idx: usize,
     pub focused: usize,
     pub zoomed: bool,
+    pub sample: usize,
     pub paused: bool,
     pub touring: bool,
     pub showcasing: bool,

@@ -45,12 +45,17 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
             AppAction::QuickToggleCollabView(collab_view_by_quick_key(key).unwrap()),
         );
     }
-    if !world && area.width >= 54 {
+    if (!world || m.local.is_some()) && area.width >= 54 {
         let title = s
             .atlas
             .as_ref()
             .filter(|a| a.projects.len() == 1 && a.scene.contains(&m.id))
             .map_or_else(|| l.project(m), |a| l.title(a.scene));
+        let title = if m.local.is_some() {
+            crate::ui::truncate_to_width(title, bar.left().saturating_sub(25).max(10))
+        } else {
+            title.to_string()
+        };
         bar.link(
             format!("  {title}  "),
             strong(t.fg_bright),
@@ -95,7 +100,10 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
             format!("{n} {en}{}", if n == 1 { "" } else { "s" })
         }
     };
-    if world && let Some(a) = &s.atlas {
+    if world
+        && m.local.is_none()
+        && let Some(a) = &s.atlas
+    {
         let orgs = if l == crate::content::Language::Zh {
             format!("{} 家公司", a.orgs)
         } else if a.orgs == 1 {

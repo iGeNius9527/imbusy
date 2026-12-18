@@ -32,6 +32,7 @@ pub struct Atlas {
     active: usize,
     pub scene: &'static Scene,
     pub orders: Option<OrderBatch>,
+    pub ledger: Option<crate::local::Ledger>,
     pub links: Vec<Delivery>,
     pub history: VecDeque<Exchange>,
     pub elapsed_ms: u64,
@@ -75,6 +76,7 @@ impl Atlas {
             .collect();
         let mut atlas = Self {
             scene,
+            ledger: crate::local::Ledger::new(foreground),
             orders: (scene.motif == Motif::Rush).then(|| OrderBatch::generate(foreground.seed, 1)),
             active,
             teams,
@@ -243,7 +245,8 @@ impl Atlas {
 
         let mut merged = [false; PROJECT_COUNT];
         for (i, slot) in self.teams.iter_mut().enumerate() {
-            let gate = if self.scene.finale.is_some() && self.shipped[i] {
+            let gate = if (self.scene.finale.is_some() || self.ledger.is_some()) && self.shipped[i]
+            {
                 MergeGate::Parked
             } else if self
                 .links
@@ -277,6 +280,9 @@ impl Atlas {
         self.record_assignments(foreground);
         if self.shipped.iter().all(|done| *done) {
             self.completed_at.get_or_insert(self.elapsed_ms);
+        }
+        if let Some(ledger) = &mut self.ledger {
+            ledger.observe(foreground, self.elapsed_ms, self.round);
         }
         true
     }
