@@ -41,12 +41,24 @@ def notice_files(target):
             yield path, f"third-party/rust/licenses/{path.name}"
 
 
+def work_files():
+    """Ship the guide and the same fictional inputs used in its walkthrough."""
+    for name in (
+        "docs/LOCAL-WORK.md", "docs/LOCAL-WORK.zh-CN.md",
+        "examples/stock.csv", "examples/stock.zh-CN.csv",
+        "examples/packing.txt", "examples/packing.zh-CN.txt",
+        "assets/preview-readings.png", "assets/preview-readings-zh.png",
+    ):
+        yield ROOT / name, name
+
+
 def package(target, archive):
     exe = "imbusy.exe" if "windows" in target else "imbusy"
     files = [
         (ROOT / "target" / target / "release" / exe, exe),
         (ROOT / "LICENSE-MIT", "LICENSE-MIT"),
         (ROOT / "LICENSE-APACHE", "LICENSE-APACHE"),
+        *work_files(),
         *notice_files(target),
     ]
     if archive.name.endswith(".tar.gz"):

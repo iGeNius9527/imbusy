@@ -45,3 +45,5 @@ jobs:
           cargo run --locked --release -- --list
           cargo run --locked --release -- --config config/config.example.toml --mode kanban --scene software --seed 42 --width 80 --height 24 --dump-svg preview_board.svg
           cargo run --locked --release -- --config examples/world.toml --lang zh -n 24 --seed 42 --dump-svg preview_explore.svg
+          cargo run --locked --release -- --config config/config.example.toml --local examples/stock.zh-CN.csv --lang zh --seed 42 --advance-ms 8200 --width 80 --height 24 --dump-svg preview_local.svg
+          cargo run --locked --release -- --config config/config.example.toml --tasks examples/packing.txt --profile packing --mode explore --list
