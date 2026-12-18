@@ -43,7 +43,16 @@ jobs:
         run: |
           cargo build --locked --release
           cargo run --locked --release -- --list
+          cargo run --locked --release -- --seed 42 --width 80 --height 24 --dump-svg preview_git.svg
+          cargo run --locked --release -- --lang zh --local . --mode explore --seed 42 --width 100 --height 30 --dump-svg preview_git_zh.svg
           cargo run --locked --release -- --config config/config.example.toml --mode kanban --scene software --seed 42 --width 80 --height 24 --dump-svg preview_board.svg
           cargo run --locked --release -- --config examples/world.toml --lang zh -n 24 --seed 42 --dump-svg preview_explore.svg
           cargo run --locked --release -- --config config/config.example.toml --local examples/stock.zh-CN.csv --lang zh --seed 42 --advance-ms 8200 --width 80 --height 24 --dump-svg preview_local.svg
           cargo run --locked --release -- --config config/config.example.toml --tasks examples/packing.txt --profile packing --mode explore --list
+      - name: Check Git labels in both exported views
+        shell: python
+        run: |
+          import xml.etree.ElementTree as ET
+          for path, label in [("preview_git.svg", "Git·Masked"), ("preview_git_zh.svg", "Git·已脱敏")]:
+              text = "".join(ET.parse(path).getroot().itertext())
+              assert label in "".join(text.split()), path
