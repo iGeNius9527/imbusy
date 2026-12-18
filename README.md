@@ -36,7 +36,7 @@ Press `b` or click the mode names to switch without restarting. Both views share
 
 ### My work
 
-Want to show one warehouse shift? Press **`L`** (capital L) or run `imbusy --setup`. Choose a job with `↑` / `↓`, press `v` to set the batch size and press `Enter` to confirm. Press `0` to rename the job or `1` to `5` to change an assignment. Press `Enter` on the preview to start. Use `e` to return to the five demos.
+Want to show one warehouse shift? Press **`L`** (capital L) or run `imbusy --setup`. Choose a job with `↑` / `↓`, press `v` to set a batch size such as `80 boxes` and press `Enter` to confirm. Press `0` to rename the job or `1` to `5` to change an assignment. Press `Enter` on the preview to start. Use `e` to return to the five demos.
 
 [Set up one team](assets/preview-setup.svg) · [Stock count](assets/preview-work.svg) · [Inspect the numbers](assets/preview-readings.png)
 
@@ -48,7 +48,7 @@ imbusy --setup --local examples/stock.csv
 imbusy --profile packing --tasks examples/packing.txt --mode explore
 ```
 
-Inside My work, press **`o`** to paste a table or folder path. A local keyword match suggests a job. Original names, paths and figures stay off the dashboard. **`T`** loads a checklist whose titles **will appear on screen**. The examples above use the [sample headings](examples/stock.csv) and [packing list](examples/packing.txt) in the repository. See the [guide to inputs, saving and privacy](docs/LOCAL-WORK.md).
+Inside My work, press **`h`** to paste column headings or **`o`** to paste a table or folder path. A local keyword match suggests a job. Original names, paths and figures stay off the dashboard. **`T`** loads a checklist whose titles **will appear on screen**. The examples above use the [sample headings](examples/stock.csv) and [packing list](examples/packing.txt) in the repository. See the [guide to inputs, saving and privacy](docs/LOCAL-WORK.md).
 
 ### Choose a scene
 

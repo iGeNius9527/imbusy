@@ -9,7 +9,7 @@ Follow a single team through a shift. Use column headings to suggest a workflow,
 Run `imbusy --setup` or press capital `L` on the board, in Explore or in the demo picker. From an unpacked command-line release, use `./imbusy` or `.\imbusy.exe` on Windows in the unpacked directory. The sample files below are in `examples`.
 
 1. Select **Stock count** with `↑` or `↓`. Review the tasks, outputs and acceptance criteria.
-2. Press `v`, type `120` and press `Enter`. You can also adjust the batch size with `←` and `→`. Choose a number from 1 to 99999.
+2. Press `v`, type `120` and press `Enter`. You can also adjust the batch size with `←` and `→`. Choose a number from 1 to 99999. You can also type `80 boxes` or `200 pcs`. The unit is visible and accepts letters up to 10 terminal columns. A number on its own keeps the current unit.
 3. Press `0`, type “Afternoon count” and press `Enter`. Press `2` to rename the second task to “Count loose goods”. You can also click a row.
 4. Press `w` for Kanban or `u` for Explore. Press `Enter` on the preview to start. Press `b` to follow the same task in the other view, `e` to return to the demos or `q` to quit from the main screen.
 
@@ -24,6 +24,16 @@ When entering text, `Ctrl+U` clears the field and `Esc` cancels the edit. On the
 | Service requests | `--profile support` | 48 tickets |
 | Daily work | `--profile office` | 32 items |
 
+## Press h to paste headings
+
+Already looking at a spreadsheet? Copy the row of column names. In My work press `h`, paste and press `Enter` to preview. Try this row.
+
+```text
+Arrival date,Purchase order,Supplier,Received qty
+```
+
+The app suggests Goods receiving. The field masks your input and matches only the first line, up to 32 KiB. This action opens no files. The app never reads the clipboard on its own. Copy just the headings. If your terminal supports bracketed paste, you can also paste a tab-separated header directly on the preview.
+
 ## Press o to suggest a job
 
 In My work, press lowercase `o` and drag **one** table or folder into the terminal, or paste its path. The input field masks the path. Press `Enter` to preview the suggestion, then `Enter` again to start.
@@ -33,7 +43,7 @@ Try the [sample stock sheet](../examples/stock.csv). It contains only column hea
 ```sh
 imbusy --list --local examples/stock.csv
 imbusy --setup --local examples/stock.csv
-imbusy --profile receiving --volume 64
+imbusy --profile receiving --volume 64 --unit pallets
 ```
 
 | Input | What the app matches |
@@ -57,7 +67,7 @@ Match labels to parcels
 Hand parcels to the driver
 ```
 
-Select Packing orders, press capital `T`, enter the checklist path and press `Enter` to preview. Use `Tab` to page through longer lists and `1` to `5` to rename a task on the current page. Each task gets one agent. For lists longer than five tasks, the first task prepares the work and the last signs it off. The middle tasks form three groups in list order. Work within a group runs in parallel. The whole group must finish before the next starts. The job supplies the units and acceptance criteria. Custom names stay as written when you change languages.
+Select Packing orders, press capital `T`, enter the checklist path and press `Enter` to preview. Use `Tab` to page through longer lists and `1` to `5` to rename a task on the current page. Each task gets one agent. For lists longer than five tasks, the first task prepares the work and the last signs it off. The middle tasks form three groups in list order. Work within a group runs in parallel. The whole group must finish before the next starts. The job supplies the default unit and acceptance criteria. Custom names stay as written when you change languages.
 
 ```sh
 imbusy --profile packing --tasks examples/packing.txt --mode explore
@@ -77,6 +87,6 @@ Each line uses its owner's highest progress this batch. A retry never subtracts 
 
 ## Use the same setup tomorrow
 
-On the preview, press `s`, read the prompt and confirm with `Enter`. Next time, open My work, press `p` and review the setup before starting. Saving replaces a single **plain-text** file containing the job, simulated batch size, view and any titles or checklist items you supplied. It leaves out source paths, recognition details, table contents and playback progress.
+On the preview, press `s`, read the prompt and confirm with `Enter`. Next time, open My work, press `p` and review the setup before starting. Saving replaces a single **plain-text** file containing the job, simulated batch size, unit, view and any titles or checklist items you supplied. It leaves out source paths, recognition details, table contents and playback progress.
 
 The file is `my-work.toml` under `$XDG_CONFIG_HOME/imbusy` or, if unset, `$HOME/.config/imbusy`. Delete this file to forget the setup. Your usual `config.toml` stays unchanged. To launch with the saved setup directly, pass its path to `--config`.

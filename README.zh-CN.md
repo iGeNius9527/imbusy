@@ -36,7 +36,7 @@ imbusy --scene software --mode kanban --seed 42 --lang zh
 
 ### 我的工作
 
-只想看自己仓库的一个班次？按 **大写 `L`** 或运行 `imbusy --setup --lang zh`。用 `↑` / `↓` 选岗位，按 `v` 输入本批数量并回车。按 `0` 改标题，按 `1` 到 `5` 改任务名。预览满意后按 `Enter` 开始。按 `e` 随时回到五个演示场景。
+只想看自己仓库的一个班次？按 **大写 `L`** 或运行 `imbusy --setup --lang zh`。用 `↑` / `↓` 选岗位，按 `v` 输入本批数量，例如 `80 箱`，然后回车。按 `0` 改标题，按 `1` 到 `5` 改任务名。预览满意后按 `Enter` 开始。按 `e` 随时回到五个演示场景。
 
 [设置一个小组](assets/preview-setup-zh.svg) · [库存盘点看板](assets/preview-work-zh.svg) · [查看折线读数](assets/preview-readings-zh.png)
 
@@ -48,7 +48,7 @@ imbusy --lang zh --setup --local examples/stock.zh-CN.csv
 imbusy --lang zh --profile packing --tasks examples/packing.zh-CN.txt --mode explore
 ```
 
-在「我的工作」里按 **`o`**，粘贴表格或文件夹路径。程序在本机匹配关键词，推荐岗位，界面隐藏原始名称、路径和表中数字。按 **`T`** 则会**直接显示清单里的标题和任务名**。可以先拿仓库附带的[空白盘点表头](examples/stock.zh-CN.csv)和[打包清单](examples/packing.zh-CN.txt)试用。详见[文件识别、保存与隐私说明](docs/LOCAL-WORK.zh-CN.md)。
+在「我的工作」里按 **`h`** 粘贴一行表头，或按 **`o`** 粘贴表格或文件夹路径。程序在本机匹配关键词，推荐岗位，界面隐藏原始名称、路径和表中数字。按 **`T`** 则会**直接显示清单里的标题和任务名**。可以先拿仓库附带的[空白盘点表头](examples/stock.zh-CN.csv)和[打包清单](examples/packing.zh-CN.txt)试用。详见[文件识别、保存与隐私说明](docs/LOCAL-WORK.zh-CN.md)。
 
 ### 演示场景
 

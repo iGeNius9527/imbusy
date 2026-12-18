@@ -79,8 +79,8 @@
   <text x="690.0" y="51.0" xml:space="preserve" class="t b" fill="#7ad8d4">中</text>
   <text x="706.8" y="51.0" xml:space="preserve" class="t b" fill="#7ad8d4">文</text>
   <text x="740.4" y="51.0" xml:space="preserve" class="t b" fill="#f4f7fa">Esc Back </text>
-  <text x="34.8" y="68.0" xml:space="preserve" class="t b" fill="#7ad8d4">o  Table or folder  </text>
-  <text x="228.0" y="68.0" xml:space="preserve" class="t b" fill="#c6adf4">T  Show my checklist  </text>
+  <text x="34.8" y="68.0" xml:space="preserve" class="t b" fill="#7ad8d4">o  Table or folder   h Headings </text>
+  <text x="320.4" y="68.0" xml:space="preserve" class="t b" fill="#c6adf4">T Show my checklist </text>
   <text x="673.2" y="68.0" xml:space="preserve" class="t b" fill="#79d6ab">s Save </text>
   <text x="740.4" y="68.0" xml:space="preserve" class="t b" fill="#f4f7fa">p Recall </text>
   <text x="34.8" y="85.0" xml:space="preserve" class="t b" fill="#79d6ab">Suggested    </text>
@@ -139,7 +139,7 @@
   <text x="379.2" y="408.0" xml:space="preserve" class="t" fill="#d0dfec">←</text>
   <text x="387.6" y="408.0" xml:space="preserve" class="t" fill="#d0dfec">→</text>
   <text x="404.4" y="408.0" xml:space="preserve" class="t" fill="#d0dfec">Adjust</text>
-  <text x="480.0" y="408.0" xml:space="preserve" class="t b" fill="#7ad8d4">v Set</text>
+  <text x="480.0" y="408.0" xml:space="preserve" class="t b" fill="#7ad8d4">v Set size &amp; unit</text>
   <text x="34.8" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">Quantities are simulated. Source paths and original figures stay hidden.                      </text>
   <text x="26.4" y="493.0" xml:space="preserve" class="t b" fill="#10121a">Enter Start </text>
   <text x="152.4" y="493.0" xml:space="preserve" class="t b" fill="#10121a">w Kanban </text>

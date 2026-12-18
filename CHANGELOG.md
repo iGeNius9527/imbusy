@@ -8,7 +8,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
-- Press `L` or run `imbusy --setup` for [My work](docs/LOCAL-WORK.md). Choose a job, adjust the simulated batch size and edit task names. Save a setup with `s` or recall it with `p` from the preview.
+- Press `L` or run `imbusy --setup` for [My work](docs/LOCAL-WORK.md). Choose a job, paste headings with `h`, adjust the simulated quantity and unit with `v` or edit task names. Save a setup with `s` or recall it with `p` from the preview.
 - `--local` suggests a job from column headings or folder names. `--profile` chooses one directly. `--tasks` displays the titles of a short text or Markdown checklist. The archive includes fictional samples in English and Chinese.
 - Press `Enter` in either view of a local team to [inspect the counts](assets/preview-readings.png). See both owners, the calculation and up to 90 seconds of history for the current simulated batch.
 

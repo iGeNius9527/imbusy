@@ -8,7 +8,7 @@
 
 ### 新增
 
-- 按 `L` 或运行 `imbusy --setup --lang zh` 打开[我的工作](docs/LOCAL-WORK.zh-CN.md)。选择岗位、调整模拟批量、改任务名，在预览里用 `s` 保存、`p` 取用。
+- 按 `L` 或运行 `imbusy --setup --lang zh` 打开[我的工作](docs/LOCAL-WORK.zh-CN.md)。可选岗位、按 `h` 粘贴表头、按 `v` 改批量和单位，也可改任务名。在预览里用 `s` 保存、`p` 取用。
 - `--local` 从表头或文件夹内的名称推荐岗位，`--profile` 直接指定岗位，`--tasks` 显示文本或 Markdown 清单里的名称。发布包附带中英文虚构样例。
 - 在本地小组的看板或探索里按 `Enter` [查看折线读数](assets/preview-readings-zh.png)，了解两条线的负责人、计算方式和本批最近 90 秒的模拟变化。
 

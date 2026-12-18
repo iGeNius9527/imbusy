@@ -11,6 +11,7 @@
 # To start with one team, choose a profile in place of a scene.
 # profile = "warehouse"   # warehouse, receiving, packing, sales, support, office
 # volume = 120            # simulated items per batch, from 1 to 99999
+# unit = "pallets"        # optional display unit, up to 10 terminal columns
 # Press L to edit a preview. File and folder inputs require an explicit selection.
 
 # Use the recommended team sizes. Uncomment an override for larger teams.
