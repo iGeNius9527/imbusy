@@ -54,7 +54,7 @@ pub(super) fn draw(
     {
         lines.push(Line::styled(format!("   {text}"), fg(t.fg)));
     }
-    if matches!(a, Assignment::Build) && s.mission.id == "order-service" {
+    if matches!(a, Assignment::Build) && s.mission.is_software() {
         lines.push(Line::styled(
             format!("   {}", n.active_file),
             fg(t.accent_secondary),

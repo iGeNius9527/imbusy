@@ -14,6 +14,9 @@ pub(crate) fn strip(
     hits: &mut UiHitMap,
 ) -> u16 {
     let s = ctx.snapshot;
+    if let Some(dev) = s.mission.development() {
+        return software_strip(frame, area, ctx, hits, dev);
+    }
     let (Some(plan), Some(book)) = (&s.mission.local, s.atlas.as_ref().and_then(|a| a.ledger))
     else {
         return 0;
@@ -79,6 +82,73 @@ pub(crate) fn strip(
     }
     bar.paint(frame);
     rows
+}
+
+/// Only fixed dictionary entries and counters from the simulator can
+/// appear here. Keep the provenance label visible in both main modes.
+fn software_strip(
+    frame: &mut Frame,
+    area: Rect,
+    ctx: &UiFrameContext<'_>,
+    hits: &mut UiHitMap,
+    dev: crate::local::Software,
+) -> u16 {
+    if area.height < 8 || area.width < 35 {
+        return 0;
+    }
+    let s = ctx.snapshot;
+    let t = ctx.theme;
+    let l = s.lang;
+    let source = s
+        .mission
+        .local
+        .as_ref()
+        .and_then(|p| p.detection.as_ref())
+        .filter(|d| d.origin == crate::local::Origin::Git);
+    let r = row(area, 0);
+    fill(frame, r, t.composer_bg);
+    let mut bar = Bar::new(r, hits);
+    let badge = if source.is_some() {
+        l.pick(" Git · Masked ", " Git · 已脱敏 ")
+    } else {
+        l.pick(" Software ", " 软件开发 ")
+    };
+    bar.link(badge, tag(t, t.accent_secondary), AppAction::OpenLocal);
+    let context = source.filter(|d| d.software == Some(dev)).map_or_else(
+        || format!("{} · {}", dev.stack.label(), dev.intent.label(l)),
+        |d| d.clues(l),
+    );
+    let (patch, file) = s.mission.work_sample(ctx.workers[ctx.focused].role);
+    let title = l.pick("Sample patch", "模拟补丁");
+    let totals = format!("  +{} −{}  ", patch.added, patch.removed);
+    let summary = format!("   {title}  {file}{totals}");
+    let short = format!("  {}  {file}  ", l.pick("Sample", "模拟文件"));
+    let minimum = dev.intent.label(l);
+    let label_with_stack = format!("{} · {minimum}", dev.stack.label());
+    let space = bar.left().saturating_sub(2);
+    let right = if display_width(&summary) + display_width(&label_with_stack) <= space {
+        summary.as_str()
+    } else if display_width(&short) + display_width(minimum) <= space {
+        short.as_str()
+    } else {
+        l.pick(" Simulated ", " 模拟 ")
+    };
+    let available = space.saturating_sub(display_width(right));
+    let label = [context.as_str(), label_with_stack.as_str(), minimum]
+        .into_iter()
+        .find(|label| display_width(label) <= available)
+        .unwrap_or(minimum);
+    bar.text(
+        format!("  {}", truncate_to_width(label, available)),
+        strong(t.fg_bright),
+    );
+    bar.text(
+        " ".repeat(bar.left().saturating_sub(display_width(right))),
+        fg(t.fg),
+    );
+    bar.link(right, strong(t.accent_primary), AppAction::ToggleZoom);
+    bar.paint(frame);
+    1
 }
 
 fn balance(

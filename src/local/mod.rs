@@ -1,13 +1,17 @@
 //! Recognition only suggests a job. A checklist, direct edits or a saved
 //! setup can supply the labels a user has chosen to display.
+mod git;
 mod ledger;
 mod output;
 mod recognize;
 mod saved;
 mod setup;
 mod sheet;
+mod software;
 mod workflow;
 
+pub(crate) use git::repository;
+pub use git::{Intent, Software, Stack};
 pub use ledger::{HISTORY_SECONDS, Ledger, Sample};
 pub(crate) use output::aliases;
 pub use output::write_private;
@@ -29,6 +33,8 @@ struct Rename {
 #[serde(deny_unknown_fields)]
 pub struct Plan {
     pub profile: Profile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub software: Option<Software>,
     pub volume: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
@@ -45,6 +51,7 @@ impl Plan {
     pub fn new(profile: Profile) -> Self {
         Self {
             profile,
+            software: (profile == Profile::Software).then(Software::default),
             volume: profile.volume(),
             unit: None,
             detection: None,
@@ -56,6 +63,7 @@ impl Plan {
 
     pub fn detected(d: Detection) -> Self {
         let mut plan = Self::new(d.profile);
+        plan.software = d.software;
         plan.detection = Some(d);
         plan
     }
@@ -63,6 +71,12 @@ impl Plan {
     pub fn set_profile(&mut self, profile: Profile) {
         if self.profile != profile {
             self.profile = profile;
+            self.software = (profile == Profile::Software).then(|| {
+                self.detection
+                    .as_ref()
+                    .and_then(|d| d.software)
+                    .unwrap_or_default()
+            });
             self.volume = profile.volume();
             self.unit = None;
             self.edits.clear();
@@ -96,13 +110,14 @@ impl Plan {
     }
 
     pub fn title(&self, l: Language) -> &str {
-        self.title
-            .as_deref()
-            .unwrap_or_else(|| self.profile.name(l))
+        self.title.as_deref().unwrap_or_else(|| {
+            self.software
+                .map_or_else(|| self.profile.name(l), |s| s.title(l))
+        })
     }
 
     pub fn task(&self, l: Language, i: usize) -> &str {
-        self.label(i).unwrap_or_else(|| self.profile.task(l, i))
+        self.label(i).unwrap_or_else(|| self.default_task(l, i).0)
     }
 
     pub fn label(&self, i: usize) -> Option<&str> {
@@ -128,6 +143,14 @@ impl Plan {
 
     pub(crate) fn validate(&self, l: Language) -> Result<(), &'static str> {
         use recognize::validate_label;
+        if self.software.is_some() != (self.profile == Profile::Software)
+            || (self.software.is_some() && self.unit.is_some())
+        {
+            return Err(l.pick(
+                "Choose a software template without a batch unit.",
+                "软件开发使用代码任务，请勿设置批量单位。",
+            ));
+        }
         if !(1..=99_999).contains(&self.volume) || self.count() > crate::sim::HARD_MAX_AGENTS {
             return Err(l.pick(
                 "Expected 1–99999 items and 1–24 tasks.",
@@ -154,7 +177,7 @@ impl Plan {
 
     pub fn count(&self) -> usize {
         if self.checklist.is_empty() {
-            5
+            if self.software.is_some() { 8 } else { 5 }
         } else {
             self.checklist.len()
         }
@@ -166,15 +189,28 @@ impl Plan {
         MissionSpec {
             id: format!("local-{}", p.id()),
             company: "My team".into(),
-            ticket_prefix: "DAY".into(),
+            ticket_prefix: if self.software.is_some() {
+                "DEV"
+            } else {
+                "DAY"
+            }
+            .into(),
             kind: MissionKind::Engineering,
-            repo_name: self.title(en).to_string(),
-            branch: "daily".into(),
-            sprint_goal: p.goal(en).into(),
+            repo_name: self
+                .software
+                .map_or_else(|| self.title(en).to_string(), |s| s.alias().to_owned()),
+            branch: self.software.map_or("daily", |s| s.branch()).into(),
+            sprint_goal: self.goal(en).into(),
             milestones: (0..self.count())
                 .map(|i| self.task(en, i).to_owned())
                 .collect(),
-            artifacts: (0..5).map(|i| p.output(en, i).to_string()).collect(),
+            artifacts: (0..if self.software.is_some() {
+                self.count()
+            } else {
+                5
+            })
+                .map(|i| self.output(en, i).to_string())
+                .collect(),
             local: Some(Arc::new(self)),
         }
     }

@@ -20,7 +20,8 @@ use imbusy::{
 
 pub(super) fn list(args: &CliArgs) -> ExitCode {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    let local = args.setup
+    let local = args.use_cwd
+        || args.setup
         || args.unit.is_some()
         || args.profile.is_some()
         || args.local.is_some()
@@ -124,15 +125,25 @@ fn assignments(
     l: Language,
 ) -> io::Result<()> {
     if let Some(plan) = &m.local {
-        writeln!(
-            out,
-            "DEMO   ·   {}    {}   ·   {} {} {}",
-            l.pick("Local work", "本地业务"),
-            plan.profile.id(),
-            l.pick("Simulated", "模拟"),
-            plan.volume,
-            plan.unit(l)
-        )?;
+        if let Some(dev) = plan.software {
+            writeln!(
+                out,
+                "DEMO   ·   software   ·   {}   ·   {}   ·   {}",
+                plan.profile.name(l),
+                dev.title(l),
+                dev.intent.label(l)
+            )?;
+        } else {
+            writeln!(
+                out,
+                "DEMO   ·   {}    {}   ·   {} {} {}",
+                l.pick("Local work", "本地业务"),
+                plan.profile.id(),
+                l.pick("Simulated", "模拟"),
+                plan.volume,
+                plan.unit(l)
+            )?;
+        }
         if let Some(d) = &plan.detection {
             writeln!(
                 out,

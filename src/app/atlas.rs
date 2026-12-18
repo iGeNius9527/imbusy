@@ -300,7 +300,7 @@ impl App {
         self.paused
             || self.inbox.is_some()
             || self.setup.is_some()
-            || (self.zoomed && self.sim.current_mission().local.is_some())
+            || (self.zoomed && self.sim.current_mission().is_shift())
     }
 
     /// Shared clock for the TUI, exported frames and headless playback.

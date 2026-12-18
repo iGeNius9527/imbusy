@@ -13,6 +13,7 @@ pub enum Origin {
     Header,
     FileName,
     Directory,
+    Git,
 }
 
 impl Origin {
@@ -21,6 +22,7 @@ impl Origin {
             Self::Header => l.pick("Column headings", "表头"),
             Self::FileName => l.pick("File name", "文件名"),
             Self::Directory => l.pick("Folder names", "目录内名称"),
+            Self::Git => l.pick("Git project", "Git 项目"),
         }
     }
 }
@@ -30,7 +32,8 @@ type Pair = (&'static str, &'static str);
 pub struct Detection {
     pub profile: Profile,
     pub origin: Origin,
-    clues: Vec<Pair>,
+    pub(super) clues: Vec<Pair>,
+    pub(crate) software: Option<super::Software>,
 }
 impl Detection {
     pub fn clues(&self, l: Language) -> String {
@@ -345,9 +348,10 @@ impl Scan {
             profile: Office,
             origin,
             clues: Vec::new(),
+            software: None,
         };
         let mut best = (0, 0);
-        for profile in Profile::ALL {
+        for profile in Profile::BUSINESS {
             let signals = || matches().filter(|s| s.0 == profile);
             let score = (
                 signals().map(|s| s.1).sum::<u8>(),
@@ -427,6 +431,11 @@ pub fn recognize(path: &Path, l: Language) -> Result<Detection, &'static str> {
     let info = fs::symlink_metadata(path).map_err(|_| io)?;
     let mut scan = Scan::default();
     if info.is_dir() {
+        // A repository can contain sales reports or warehouse fixtures.
+        // Code takes precedence over business words in its file names.
+        if let Some(repo) = super::git::repository(path) {
+            return Ok(repo);
+        }
         for e in fs::read_dir(path).map_err(|_| io)?.take(256).flatten() {
             if e.file_name().as_encoded_bytes().starts_with(b".")
                 || e.file_name().as_encoded_bytes().starts_with(b"~$")

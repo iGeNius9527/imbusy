@@ -227,15 +227,27 @@ impl Setup {
                 }
                 Err(e) => self.error = Some(e),
             },
-            Command::Select(p) => self.plan.set_profile(p),
+            Command::Select(p) => {
+                self.first = 0;
+                self.plan.set_profile(p);
+            }
+            Command::Edit(Field::Volume) if self.plan.software.is_some() => (),
             Command::Adjust(n) => {
-                self.plan.volume = self.plan.volume.saturating_add_signed(n).clamp(1, 99999)
+                if let Some(dev) = self.plan.software.as_mut() {
+                    dev.intent = dev.intent.next(n);
+                } else {
+                    self.plan.volume = self.plan.volume.saturating_add_signed(n).clamp(1, 99999);
+                }
             }
             Command::Mode(m) => self.mode = m,
             Command::Edit(Field::Task(i)) if i >= self.plan.count() => (),
             Command::Edit(f) => self.field = Some(f),
             Command::Reset => {
-                self.plan = Plan::new(self.plan.profile);
+                let profile = self.plan.profile;
+                self.plan = match self.plan.detection.take() {
+                    Some(d) if d.profile == profile && d.software.is_some() => Plan::detected(d),
+                    _ => Plan::new(profile),
+                };
                 self.first = 0;
             }
             Command::Page => {

@@ -195,7 +195,7 @@ impl Inbox {
             }
             let files = files.join("   ");
             let terms = terms.join(" ");
-            let text = if m.local.is_some() {
+            let text = if m.is_shift() {
                 format!("{detail} {files} {task} {status} {terms}")
             } else {format!(
                 "{} {} {} {} {} {} {} {} {} {} {} {} {detail} {files} {task} {status} {terms} {} {}",

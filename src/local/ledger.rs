@@ -35,7 +35,9 @@ pub struct Ledger {
 
 impl Ledger {
     pub(crate) fn new(team: &Simulation) -> Option<Self> {
-        team.current_mission().local.as_ref()?;
+        if !team.current_mission().is_shift() {
+            return None;
+        }
         // A small team can combine list preparation with recording.
         let owners = match team.dag.waves.as_slice() {
             [_, a, b, ..] | [a, b] => [a.gatekeeper_idx, b.gatekeeper_idx],

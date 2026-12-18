@@ -128,7 +128,7 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
                 strong(t.ok),
             );
             line.text(l.rule(s.mission), fg(t.fg_bright));
-            if s.mission.id == "order-service" && display_width(n.active_file) + 12 <= line.left() {
+            if s.mission.is_software() && display_width(n.active_file) + 12 <= line.left() {
                 line.text(
                     format!("    {}  {}", l.pick("File", "文件"), n.active_file),
                     fg(t.fg_muted),

@@ -24,7 +24,9 @@ impl Language {
         if self == Self::Zh { Self::En } else { Self::Zh }
     }
     pub fn actor(self, m: &MissionSpec, worker: usize) -> &'static str {
-        let roster = if m.local.is_some() {
+        let roster = if m.development().is_some() {
+            "order-service"
+        } else if m.local.is_some() {
             "store-video"
         } else {
             &m.id
@@ -75,7 +77,7 @@ impl Language {
     }
     pub fn goal(self, m: &MissionSpec) -> &str {
         if let Some(plan) = &m.local {
-            return plan.profile.goal(self);
+            return plan.goal(self);
         }
         match m.id.as_str() {
             "store-video" => self.pick(
@@ -368,7 +370,7 @@ impl Language {
         if let Some(plan) = &m.local {
             return plan
                 .label(worker)
-                .unwrap_or_else(|| plan.profile.detail(self, worker));
+                .unwrap_or_else(|| plan.default_task(self, worker).1);
         }
         if self == Self::En {
             return m

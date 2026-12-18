@@ -444,11 +444,33 @@ pub struct MissionSpec {
 }
 
 impl MissionSpec {
+    pub fn development(&self) -> Option<crate::local::Software> {
+        self.local.as_ref()?.software
+    }
+
+    pub fn is_software(&self) -> bool {
+        self.id == "order-service" || self.development().is_some()
+    }
+
+    pub fn is_shift(&self) -> bool {
+        self.local.as_ref().is_some_and(|p| p.software.is_none())
+    }
+
+    pub fn role_index(&self, role: RoleSpec) -> usize {
+        self.role_pool()
+            .iter()
+            .position(|r| r.handle == role.handle)
+            .unwrap_or(0)
+    }
+
     pub fn role_at(&self, i: usize) -> RoleSpec {
         let roles = self.role_pool();
         let mut role = roles[i % roles.len()];
         if let Some(plan) = &self.local {
             role.stage = plan.stage_for(i);
+            if let Some(software) = plan.software {
+                software.role(i, &mut role);
+            }
         }
         role
     }

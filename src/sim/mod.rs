@@ -173,7 +173,10 @@ impl Simulation {
         let stages: Vec<PipelineStage> = self.workers.iter().map(|w| w.role.stage).collect();
         self.dag = SprintDag::build(&stages);
         let mission = self.missions[self.mission_idx].clone();
-        self.dag.parallel_finish = mission.local.is_none();
+        self.dag.parallel_finish = mission
+            .local
+            .as_ref()
+            .is_none_or(|p| p.software.is_some() && p.checklist.is_empty());
 
         self.bus.handoffs.clear();
         self.bus.in_flight.clear();
@@ -586,6 +589,7 @@ impl Simulation {
             .current_mission()
             .local
             .as_ref()
+            .filter(|p| p.software.is_none() || !p.checklist.is_empty())
             .and_then(|_| self.dag.waves.get(self.dag.active_wave_idx))
             .filter(|wave| {
                 wave.member_indices

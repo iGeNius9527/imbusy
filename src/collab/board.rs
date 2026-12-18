@@ -58,9 +58,15 @@ impl WorkType {
         match s.assignment(n) {
             Assignment::Check(_) => Self::Review,
             Assignment::Repair(_) | Assignment::Intake(_) => Self::Delivery,
-            Assignment::Build if s.mission.local.is_some() => Self::Task,
-            Assignment::Build if s.mission.id == "order-service" => match n.handle {
-                "@core-rs" | "@api-go" | "@web-ts" | "@sdk-py" => Self::Bug,
+            Assignment::Build if s.mission.is_shift() => Self::Task,
+            Assignment::Build if s.mission.is_software() => match n.handle {
+                "@core-rs" | "@api-go" | "@web-ts" | "@sdk-py"
+                    if s.mission
+                        .development()
+                        .is_none_or(|d| d.intent == crate::local::Intent::Fix) =>
+                {
+                    Self::Bug
+                }
                 "@qa-fuzz" | "@perf-bench" | "@compat-go" => Self::Test,
                 "@oracle-rs" | "@sec-audit" => Self::Review,
                 "@release" => Self::Release,

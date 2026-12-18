@@ -14,6 +14,7 @@ pub enum Profile {
     Sales,
     Support,
     Office,
+    Software,
 }
 
 type CopyPair = (&'static str, &'static str);
@@ -40,13 +41,22 @@ struct Workflow {
 }
 
 impl Profile {
-    pub const ALL: [Self; 6] = [
+    pub const BUSINESS: [Self; 6] = [
         Self::Warehouse,
         Self::Receiving,
         Self::Packing,
         Self::Sales,
         Self::Support,
         Self::Office,
+    ];
+    pub const ALL: [Self; 7] = [
+        Self::Warehouse,
+        Self::Receiving,
+        Self::Packing,
+        Self::Sales,
+        Self::Support,
+        Self::Office,
+        Self::Software,
     ];
     pub fn id(self) -> &'static str {
         match self {
@@ -56,6 +66,7 @@ impl Profile {
             Self::Sales => "sales",
             Self::Support => "support",
             Self::Office => "office",
+            Self::Software => "software",
         }
     }
 
@@ -67,6 +78,7 @@ impl Profile {
             Self::Sales => &ORDERS,
             Self::Support => &SERVICE,
             Self::Office => &OFFICE,
+            Self::Software => &DEVELOPMENT,
         }
     }
     pub fn volume(self) -> u32 {
@@ -133,6 +145,76 @@ impl Profile {
         })
     }
 }
+
+static DEVELOPMENT: Workflow = Workflow {
+    name: ("Software development", "软件开发"),
+    goal: (
+        "Import a file safely, even after a retry",
+        "让同一文件重复导入时也能安全完成",
+    ),
+    unit: ("builds", "构建"),
+    volume: 1,
+    rule: (
+        "Importing twice leaves one copy of each row",
+        "同一文件导入两次，每条记录只保留一份",
+    ),
+    proof: (
+        "Attach the retry test and a sample import report",
+        "附上重试测试和导入结果样例",
+    ),
+    issue: ("A retry inserted duplicate rows", "重试后出现重复记录"),
+    fix: (
+        "Check the row key before saving and replay the import",
+        "写入前检查记录是否存在，再回放导入流程",
+    ),
+    steps: [
+        Step {
+            stage: ("Triage", "需求"),
+            title: ("Define import rules", "梳理导入规则"),
+            detail: (
+                "Agree on how to handle empty rows and repeated uploads",
+                "明确空行和重复上传的处理方式",
+            ),
+            output: ("Import rules", "导入规则"),
+        },
+        Step {
+            stage: ("Develop", "开发"),
+            title: ("Handle retries", "处理重复导入"),
+            detail: (
+                "Look up each record before writing it to storage",
+                "写入前先检查同一条记录是否已存在",
+            ),
+            output: ("Import routine", "导入逻辑"),
+        },
+        Step {
+            stage: ("API", "接口"),
+            title: ("Return a summary", "返回导入结果"),
+            detail: (
+                "Report how many rows were added or skipped",
+                "接口分别返回新增和跳过的记录数",
+            ),
+            output: ("Response", "接口结果"),
+        },
+        Step {
+            stage: ("Interface", "界面"),
+            title: ("Show skipped rows", "标出跳过的行"),
+            detail: (
+                "Display skipped rows alongside the reason for each one",
+                "在导入结果中逐行说明跳过原因",
+            ),
+            output: ("Import report", "导入报告"),
+        },
+        Step {
+            stage: ("Test", "测试"),
+            title: ("Retry the import", "回归测试"),
+            detail: (
+                "Import the same sample twice and compare the saved rows",
+                "将同一份样表导入两次，检查记录是否重复",
+            ),
+            output: ("Test results", "测试结果"),
+        },
+    ],
+};
 
 static COUNT: Workflow = Workflow {
     name: ("Stock count", "库存盘点"),
@@ -569,6 +651,11 @@ impl super::Plan {
     /// into at most three parallel teams.
     pub(crate) fn stage_for(&self, i: usize) -> PipelineStage {
         let n = self.checklist.len();
+        if self.software.is_some() && n == 0 {
+            return crate::content::atlas::ATLAS_ROLES
+                [i % crate::content::atlas::ATLAS_ROLES.len()]
+            .stage;
+        }
         if n > 5 && i < n {
             return if i == 0 {
                 PipelineStage::SpecArch

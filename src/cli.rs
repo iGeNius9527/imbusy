@@ -16,7 +16,7 @@ pub use crate::collab::DisplayMode;
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Pick a demo with --scene and a display with --mode. Try --scene software --mode kanban or --scene rush --mode explore. Press b to switch views on the same task, or e to choose a demo. For a single work team press L, try --profile warehouse or use --local PATH. Everything runs offline."
+    long_about = "Pick a demo with --scene and a display with --mode. Try --scene software --mode kanban or --scene rush --mode explore. Press b to switch views on the same task, or e to choose a demo. At a Git root, start with an anonymous software project. Press L for My work, use --local PATH to select a source or --no-auto-git to skip startup detection. Everything runs offline."
 )]
 pub struct CliArgs {
     /// Language for the demo boards, task names and project descriptions.
@@ -27,7 +27,7 @@ pub struct CliArgs {
     #[arg(long, conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board","list"])]
     pub setup: bool,
 
-    /// Infer one team's work from a table header or folder names, without showing the source.
+    /// Choose a team from a Git project, table header or folder names. Original labels stay hidden.
     #[arg(long, value_name="PATH", conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board"])]
     pub local: Option<PathBuf>,
 
@@ -120,9 +120,13 @@ pub struct CliArgs {
     #[arg(long = "stealth")]
     pub stealth: bool,
 
-    /// Adopt current working directory name (and git branch if present) as the simulated repo.
+    /// Match the current folder as a local source, including Git projects. Names stay private.
     #[arg(long = "use-cwd")]
     pub use_cwd: bool,
+
+    /// Skip automatic Git detection at startup. You can still select a folder with --local.
+    #[arg(long, conflicts_with = "use_cwd")]
+    pub no_auto_git: bool,
 
     /// Path to an optional TOML configuration file (custom missions, defaults, report filters).
     #[arg(short = 'c', long = "config")]

@@ -53,7 +53,7 @@ pub(crate) fn draw(
     head.link(cancel, strong(t.fg_bright), local(Command::Cancel));
     head.paint(frame);
 
-    let big = h >= 23 && w >= 52;
+    let big = h >= 24 && w >= 52;
     let normal = h >= 19 && w >= 52;
     let plan = &ed.plan;
     let mode = |key| l.board(key);
@@ -186,7 +186,7 @@ pub(crate) fn draw(
         } else if let Some(d) = &plan.detection {
             let mark = if !d.matched() {
                 l.pick("No match", "未识别")
-            } else if d.profile == p {
+            } else if d.profile == p && d.software == plan.software {
                 l.pick("Suggested", "自动推荐")
             } else {
                 l.pick("Overridden", "手动调整")
@@ -210,8 +210,8 @@ pub(crate) fn draw(
         } else {
             hint.text(
                 l.pick(
-                    "  Choose a job, drop a table or paste headings to get a suggestion.",
-                    "  选岗位、拖入表格或粘贴一行表头。仅依据表头或名称推荐岗位。",
+                    "  Pick a job, drop a Git folder or table, or paste headings.",
+                    "  可选岗位、拖入 Git 项目或表格，也可以粘贴一行表头。",
                 ),
                 fg(t.fg_muted),
             );
@@ -220,16 +220,11 @@ pub(crate) fn draw(
     }
     let bottom = if normal { h - 6 } else { h - 3 };
     let stride = if big { 2 } else { 1 };
-    let y = if h == 23 {
-        3
-    } else if normal {
-        4
-    } else {
-        2
-    };
+    let y = if normal { 3 } else { 2 };
     if h >= 13 && w >= 45 {
         let split = (a.width / 3).clamp(18, 32);
-        let roles = Rect::new(a.x, a.y + y, split, stride * 6 + 1);
+        let last = Profile::ALL.len() as u16 - 1;
+        let roles = Rect::new(a.x, a.y + y, split, 2 + stride * last);
         let preview = Rect::new(
             roles.right() + 1,
             roles.y,
@@ -268,7 +263,7 @@ pub(crate) fn draw(
             frame.render_widget(fit(Line::styled(text, style), r.width as usize), r);
             hits.register(
                 Rect {
-                    height: stride,
+                    height: if i as u16 == last { 1 } else { stride },
                     ..r
                 },
                 local(Command::Select(role)),
@@ -293,8 +288,8 @@ pub(crate) fn draw(
             let mut line = Bar::new(r, hits);
             line.text(format!("  {}  ", i + 1), strong(t.accent_primary));
             line.text(plan.task(l, idx).to_string(), strong(t.fg_bright));
-            if plan.label(idx).is_none() && idx < 5 {
-                let output = format!("→  {}  ", p.output(l, idx));
+            if plan.label(idx).is_none() && (idx < 5 || plan.software.is_some()) {
+                let output = format!("→  {}  ", plan.output(l, idx));
                 let space = display_width(&output);
                 if line.left() >= space + 2 {
                     line.text(" ".repeat(line.left() - space), fg(t.fg));
@@ -354,7 +349,7 @@ pub(crate) fn draw(
     if normal {
         if h >= 26 {
             for (offset, kind, body) in [
-                (3, l.pick("Goal", "目标"), p.goal(l)),
+                (3, l.pick("Goal", "目标"), plan.goal(l)),
                 (2, l.pick("Check", "验收"), p.rule(l)),
                 (1, l.pick("Proof", "凭证"), p.proof(l)),
             ] {
@@ -370,7 +365,7 @@ pub(crate) fn draw(
                     l.pick("  Goal   ", "  目标    "),
                     strong(t.accent_secondary),
                 ),
-                Span::styled(p.goal(l), fg(t.fg_bright)),
+                Span::styled(plan.goal(l), fg(t.fg_bright)),
             ]);
             frame.render_widget(fit(line, w), row(a, bottom - 1));
         }
@@ -378,27 +373,49 @@ pub(crate) fn draw(
     let r = row(a, bottom);
     fill(frame, r, t.header_bg);
     let mut batch = Bar::new(r, hits);
-    if w >= 46 {
-        batch.text(
-            l.pick("  Simulated batch    ", "  模拟批量    "),
-            strong(t.fg_bright),
+    if let Some(dev) = plan.software {
+        if w >= 46 {
+            batch.text(
+                l.pick("  Simulated work    ", "  模拟工作    "),
+                strong(t.fg_bright),
+            );
+        }
+        batch.link(" ← ", tag(t, t.panel_bg), local(Command::Adjust(-1)));
+        batch.link(
+            format!("  {}  ", dev.intent.label(l)),
+            strong(t.warn),
+            local(Command::Adjust(1)),
+        );
+        batch.link(" → ", tag(t, t.panel_bg), local(Command::Adjust(1)));
+        if w >= 61 {
+            batch.text(
+                l.pick("   ←→ Choose task type", "   ←→ 切换工作类型"),
+                strong(t.accent_primary),
+            );
+        }
+    } else {
+        if w >= 46 {
+            batch.text(
+                l.pick("  Simulated batch    ", "  模拟批量    "),
+                strong(t.fg_bright),
+            );
+        }
+        batch.link(" − ", tag(t, t.panel_bg), local(Command::Adjust(-1)));
+        batch.link(
+            format!("  {} {}  ", plan.volume, plan.unit(l)),
+            strong(t.warn),
+            local(Command::Edit(Field::Volume)),
+        );
+        batch.link(" + ", tag(t, t.panel_bg), local(Command::Adjust(1)));
+        if w >= 62 {
+            batch.text(l.pick("    ←→ Adjust", "    ←→ 调整"), fg(t.fg));
+        }
+        batch.link(
+            l.pick("   v Set size & unit", "   v 数量和单位"),
+            strong(t.accent_primary),
+            local(Command::Edit(Field::Volume)),
         );
     }
-    batch.link(" − ", tag(t, t.panel_bg), local(Command::Adjust(-1)));
-    batch.link(
-        format!("  {} {}  ", plan.volume, plan.unit(l)),
-        strong(t.warn),
-        local(Command::Edit(Field::Volume)),
-    );
-    batch.link(" + ", tag(t, t.panel_bg), local(Command::Adjust(1)));
-    if w >= 62 {
-        batch.text(l.pick("    ←→ Adjust", "    ←→ 调整"), fg(t.fg));
-    }
-    batch.link(
-        l.pick("   v Set size & unit", "   v 数量和单位"),
-        strong(t.accent_primary),
-        local(Command::Edit(Field::Volume)),
-    );
     batch.paint(frame);
     if let Some(f) = ed.field() {
         input(frame, a, ed, t, l, f);
@@ -414,7 +431,12 @@ pub(crate) fn draw(
             row(a, h - 2),
         );
     } else if normal {
-        let text = if plan.checklist.is_empty() {
+        let text = if plan.software.is_some() && plan.checklist.is_empty() {
+            l.pick(
+                "Repo names, branches and code stay private. All changes are simulated.",
+                "真实目录名、分支名和代码不会显示。任务、补丁和测试结果均为模拟。",
+            )
+        } else if plan.checklist.is_empty() {
             l.pick(
                 "Quantities are simulated. Source paths and original figures stay hidden.",
                 "数量随模拟任务推进。原始路径和表内数字不会显示。",
@@ -444,8 +466,8 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
             "保存本次设置，替换上次保存的 my-work.toml？",
         );
         let details = l.pick(
-            "Stores job, mode, batch size, unit and custom names in plain text. No source paths, hints or table values.",
-            "将以明文保存岗位、模式、模拟批量、单位和自填名称。不保存原始路径、识别线索或表内数值。",
+            "Saves the template, settings and custom names in plain text. No paths, branch names or file contents.",
+            "将以明文保存模板、设置和自填名称。不会保存原始路径、真实分支名或文件内容。",
         );
         frame.render_widget(
             fit(Line::styled(format!("  {question}"), strong(t.warn)), w),
@@ -468,12 +490,12 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
         Field::Source => (
             l.pick("Private path", "隐藏路径"),
             l.pick(
-                "Paste or drag a spreadsheet or a folder",
-                "粘贴路径，或拖入表格或文件夹",
+                "Paste a path or drop a Git project, table or folder",
+                "粘贴路径，或拖入 Git 项目、表格或文件夹",
             ),
             l.pick(
-                "XLSX, CSV, TSV, TXT, MD or folder. Only a job suggestion is shown.",
-                "支持 XLSX、CSV、TSV、TXT、MD 和文件夹。仅显示岗位建议及线索。",
+                "Git folders, XLSX, CSV, TSV, TXT or MD. Only general clues are shown.",
+                "支持 Git 目录、XLSX、CSV、TSV、TXT 和 MD。只展示通用线索。",
             ),
         ),
         Field::Headings => (

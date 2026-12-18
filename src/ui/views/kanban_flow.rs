@@ -342,7 +342,7 @@ impl Lane<'_, '_> {
         let head = row(r, 0);
         fill(frame, head, self.tint);
         let l = self.snapshot.lang;
-        let software = self.snapshot.mission.id == "order-service";
+        let software = self.snapshot.mission.is_software();
         let label = match (self.number, software, r.width) {
             (0, ..) => l.pick("To do", "待开始"),
             (1, true, _) => l.pick("In development", "开发中"),

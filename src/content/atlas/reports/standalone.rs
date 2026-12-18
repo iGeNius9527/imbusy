@@ -8,6 +8,15 @@ use crate::content::{
 impl MissionSpec {
     /// Stable for a worker through the initial read, the edit and the handoff.
     pub fn work_sample(&self, role: RoleSpec) -> (CodeSnippet, &str) {
+        if let Some(software) = self.development() {
+            let (path, lang, lines) = software.sample(self.role_index(role));
+            let role = RoleSpec {
+                primary_lang: lang,
+                prefers_docs: lang == CodeLang::Markdown,
+                ..role
+            };
+            return (sample(role, path, 1, lines), path);
+        }
         if let Some(project) = self.project() {
             let patch = project.patch(role);
             return (patch, patch.default_path);
@@ -61,6 +70,15 @@ impl MissionSpec {
     }
 
     pub(crate) fn verification(&self, role: RoleSpec) -> (&'static str, &'static [&'static str]) {
+        if let Some(software) = self.development() {
+            return (
+                software.test(),
+                &[
+                    "PASS  initial import accepted",
+                    "PASS  retry added no duplicates",
+                ],
+            );
+        }
         if let Some(project) = self.project() {
             return project.verify(role);
         }

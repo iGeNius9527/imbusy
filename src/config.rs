@@ -41,6 +41,7 @@ pub struct FileConfig {
     pub fps: Option<u16>,
     pub stealth: Option<bool>,
     pub use_cwd: Option<bool>,
+    pub auto_git: Option<bool>,
     pub custom_missions: Vec<CustomMissionConfig>,
     pub work: Option<crate::local::Plan>,
     pub profile: Option<crate::local::Profile>,
@@ -97,7 +98,19 @@ pub struct ResolvedConfig {
 }
 
 impl ResolvedConfig {
+    /// Resolve an explicit request without inferring a project from the
+    /// host process's directory (also used by the catalog and examples).
     pub fn load(cli: &CliArgs) -> Result<Self, String> {
+        Self::resolve(cli, None)
+    }
+
+    /// Interactive or headless application launch from the given directory.
+    /// A caller can pass a path without changing the process working directory.
+    pub fn launch_in(cli: &CliArgs, root: &Path) -> Result<Self, String> {
+        Self::resolve(cli, Some(root))
+    }
+
+    fn resolve(cli: &CliArgs, root: Option<&Path>) -> Result<Self, String> {
         let file_cfg = if let Some(path) = &cli.config {
             load_toml_file(path)?
         } else if let Some(default_path) = default_config_path()
@@ -109,7 +122,7 @@ impl ResolvedConfig {
         };
 
         let lang = cli.lang.or(file_cfg.lang).unwrap_or_default();
-        let local = resolve_local(cli, &file_cfg, lang)?;
+        let local = resolve_local(cli, &file_cfg, lang, root)?;
         let min_override = cli.min_agents.or(file_cfg.min_agents);
         let max_override = cli.max_agents.or(file_cfg.max_agents);
         let mut min_agents = min_override
@@ -286,16 +299,6 @@ impl ResolvedConfig {
             });
         }
 
-        let use_cwd = local.is_none() && (cli.use_cwd || file_cfg.use_cwd.unwrap_or(false));
-        if use_cwd && let Some((cwd_repo, cwd_branch)) = detect_local_cwd_context() {
-            for m in &mut missions {
-                m.repo_name = cwd_repo.clone();
-                if let Some(br) = &cwd_branch {
-                    m.branch = br.clone();
-                }
-            }
-        }
-
         let mission_idx = match mission_query {
             Some(q) => missions
                 .iter()
@@ -437,44 +440,27 @@ pub(crate) fn default_config_path() -> Option<PathBuf> {
     std::env::home_dir().map(|home| home.join(".config").join("imbusy").join("config.toml"))
 }
 
-/// Reads current directory basename and `.git/HEAD` branch without spawning any subprocesses!
-fn detect_local_cwd_context() -> Option<(String, Option<String>)> {
-    let cwd = env::current_dir().ok()?;
-    let name = cwd.file_name()?.to_string_lossy().into_owned();
-    let mut dir: Option<&Path> = Some(cwd.as_path());
-    let mut branch = None;
-    while let Some(d) = dir {
-        let head = d.join(".git").join("HEAD");
-        if let Ok(contents) = fs::read_to_string(&head) {
-            let trimmed = contents.trim();
-            if let Some(rest) = trimmed.strip_prefix("ref: refs/heads/") {
-                branch = Some(rest.to_string());
-            } else if trimmed.len() >= 7 {
-                branch = Some(trimmed[..7].to_string());
-            }
-            break;
-        }
-        dir = d.parent();
-    }
-    Some((name, branch))
-}
-
-/// Input paths always require an explicit selection. A saved profile never
-/// remembers the location, reads other folders or pulls in a configured tour.
+/// A direct launch may select a Git root. Configured workflows and
+/// explicit sources take precedence. Never walk up to a parent directory.
 fn resolve_local(
     cli: &CliArgs,
     cfg: &FileConfig,
     l: crate::content::Language,
+    root: Option<&Path>,
 ) -> Result<Option<crate::local::Plan>, String> {
     use crate::local::{Plan, Profile, recognize};
-    let source = cli.local.as_deref();
     let other = cli.scene.is_some()
         || cli.mission.is_some()
         || cli.cue.is_some()
         || cli.tour
         || cli.showcase
-        || cli.board.is_some()
-        || cli.use_cwd;
+        || cli.board.is_some();
+    let cwd = root.unwrap_or(Path::new("."));
+    let mut source = cli
+        .local
+        .as_deref()
+        .or((cli.use_cwd && !other).then_some(cwd));
+    let mut guessed = None;
     let saved = cfg
         .work
         .as_ref()
@@ -483,9 +469,8 @@ fn resolve_local(
         cfg.profile
             .filter(|_| !other && source.is_none() && cli.tasks.is_none())
     });
-    if saved.is_none() && !cli.setup && source.is_none() && cli.tasks.is_none() && preset.is_none()
-    {
-        if cli.volume.is_some() || cli.unit.is_some() {
+    if saved.is_none() && source.is_none() && cli.tasks.is_none() && preset.is_none() {
+        if !cli.setup && (cli.volume.is_some() || cli.unit.is_some()) {
             return Err(l
                 .pick(
                     "Batch settings require --setup, --profile, --local or --tasks.",
@@ -493,7 +478,27 @@ fn resolve_local(
                 )
                 .into());
         }
-        return Ok(None);
+        let auto = !cli.no_auto_git
+            && !other
+            && !cli.list
+            && cli.volume.is_none()
+            && cli.unit.is_none()
+            && cfg.scene.is_none()
+            && cfg.mission.is_none()
+            && cfg.board.is_none()
+            && cfg.cue.is_none()
+            && !cfg.showcase.unwrap_or(false)
+            && !cfg.tour.unwrap_or(false);
+        if auto {
+            if cfg.use_cwd == Some(true) {
+                source = Some(cwd);
+            } else if cfg.auto_git.unwrap_or(cli.config.is_none()) {
+                guessed = root.and_then(crate::local::repository);
+            }
+        }
+        if !cli.setup && guessed.is_none() && source.is_none() {
+            return Ok(None);
+        }
     }
     let config = cli.config.clone().or_else(default_config_path);
     for path in [source, cli.tasks.as_deref(), config.as_deref()]
@@ -512,10 +517,11 @@ fn resolve_local(
                 .into());
         }
     }
-    let mut plan = match (source, saved) {
-        (Some(path), _) => Plan::detected(recognize(path, l)?),
-        (None, Some(saved)) => saved.clone(),
-        (None, None) => Plan::new(preset.unwrap_or(if cli.setup && cli.tasks.is_none() {
+    let mut plan = match (source, saved, guessed) {
+        (Some(path), _, _) => Plan::detected(recognize(path, l)?),
+        (_, Some(saved), _) => saved.clone(),
+        (_, _, Some(d)) => Plan::detected(d),
+        _ => Plan::new(preset.unwrap_or(if cli.setup && cli.tasks.is_none() {
             Profile::Warehouse
         } else {
             Profile::Office
@@ -524,12 +530,26 @@ fn resolve_local(
     if let Some(p) = preset {
         plan.set_profile(p);
     }
-    if let Some(n) = cli.volume.or(cfg.volume) {
+    if plan.profile == Profile::Software {
+        if cli.volume.is_some() || cli.unit.is_some() {
+            return Err(l
+                .pick(
+                    "Software uses tasks. Set the team size with -n.",
+                    "软件开发按任务展示，请用 -n 设置助手人数。",
+                )
+                .into());
+        }
+        plan.software.get_or_insert_default();
+    } else if let Some(n) = cli.volume.or(cfg.volume) {
         plan.volume = n;
     }
     if let Some(unit) = &cli.unit {
         plan.unit = Some(unit.clone());
-    } else if saved.is_none() && preset == cfg.profile && cfg.profile.is_some() {
+    } else if plan.software.is_none()
+        && saved.is_none()
+        && preset == cfg.profile
+        && cfg.profile.is_some()
+    {
         plan.unit = cfg.unit.clone();
     }
     if let Some(path) = &cli.tasks {

@@ -12,7 +12,7 @@ fn main() -> ExitCode {
         return catalog::list(&args);
     }
 
-    let cfg = match ResolvedConfig::load(&args) {
+    let cfg = match ResolvedConfig::launch_in(&args, std::path::Path::new(".")) {
         Ok(c) => c,
         Err(err) => {
             eprintln!("error: {err}");

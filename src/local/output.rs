@@ -20,17 +20,33 @@ pub(crate) fn aliases(input: &Path, output: &Path) -> bool {
     matches!((input.canonicalize(),output.canonicalize()),(Ok(a),Ok(b)) if a==b)
 }
 
+fn git_metadata(path: &Path) -> bool {
+    path.iter().any(|part| part.eq_ignore_ascii_case(".git"))
+}
+
 pub fn write_private(path: &Path, text: &str) -> io::Result<()> {
+    // A repository can also be the selected source. Never replace its
+    // worktree marker or anything under .git, even via a directory alias.
+    if git_metadata(path) {
+        return Err(io::ErrorKind::PermissionDenied.into());
+    }
     if let Ok(m) = fs::symlink_metadata(path)
         && (!m.is_file() || m.permissions().readonly())
     {
         return Err(io::ErrorKind::PermissionDenied.into());
     }
-    if let Some(dir) = path.parent()
-        && !dir.as_os_str().is_empty()
-    {
-        fs::create_dir_all(dir)?;
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let existing = dir
+        .ancestors()
+        .find(|p| !p.as_os_str().is_empty() && p.exists())
+        .unwrap_or(Path::new("."));
+    if git_metadata(&existing.canonicalize()?) {
+        return Err(io::ErrorKind::PermissionDenied.into());
     }
+    fs::create_dir_all(dir)?;
     let tmp = path.with_file_name(format!(".imbusy-{}.tmp", std::process::id()));
     let mut opts = fs::OpenOptions::new();
     opts.create_new(true).write(true);

@@ -182,7 +182,7 @@ fn both_views_and_the_mouse_inspector_read_the_same_batch() {
 
 #[test]
 fn reports_are_localized_business_work_at_terminal_breakpoints() {
-    for p in Profile::ALL {
+    for p in Profile::BUSINESS {
         let mut app = work(&["--profile", p.id(), "--volume", "99999"]);
         for _ in 0..64 {
             app.advance(50);
@@ -307,7 +307,12 @@ fn my_work_is_editable_and_replaces_only_the_local_slot() {
             key(&mut app, code);
         }
         assert_eq!(app.sim.missions.len(), count + 1);
-        assert_eq!(app.sim.workers.len(), 5);
+        let size = if app.sim.current_mission().is_software() {
+            8
+        } else {
+            5
+        };
+        assert_eq!(app.sim.workers.len(), size);
         assert_ne!(
             app.sim
                 .current_mission()

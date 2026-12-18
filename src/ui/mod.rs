@@ -81,7 +81,7 @@ pub fn render_workspace(frame: &mut Frame, ctx: &UiFrameContext<'_>, hit_map: &m
             hit_map,
             board,
             ctx.snapshot.lang,
-            ctx.snapshot.mission.local.is_some(),
+            ctx.snapshot.mission.is_shift(),
         );
     }
 }
