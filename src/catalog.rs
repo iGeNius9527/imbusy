@@ -153,7 +153,7 @@ fn assignments(
                 l.pick("Source data hidden", "不展示原始数据")
             )?;
         }
-        if !plan.checklist.is_empty() {
+        if plan.has_custom_names() {
             writeln!(
                 out,
                 "{}",

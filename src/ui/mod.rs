@@ -117,6 +117,12 @@ fn render_project(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit_m
     let [header, stage, footer] = project_regions(area, fullscreen);
     let mission = ctx.snapshot.mission;
     if ctx.zoomed
+        && let Some(dev) = mission.development()
+    {
+        team::software::report(frame, area, ctx, hit_map, dev);
+        return;
+    }
+    if ctx.zoomed
         && let Some(plan) = &mission.local
         && let Some(book) = ctx.snapshot.atlas.as_ref().and_then(|a| a.ledger)
     {

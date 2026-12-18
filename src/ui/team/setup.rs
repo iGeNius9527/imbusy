@@ -350,8 +350,8 @@ pub(crate) fn draw(
         if h >= 26 {
             for (offset, kind, body) in [
                 (3, l.pick("Goal", "目标"), plan.goal(l)),
-                (2, l.pick("Check", "验收"), p.rule(l)),
-                (1, l.pick("Proof", "凭证"), p.proof(l)),
+                (2, l.pick("Check", "验收"), plan.rule(l)),
+                (1, l.pick("Proof", "凭证"), plan.proof(l)),
             ] {
                 let line = Line::from(vec![
                     Span::styled(format!("  {kind:<6}  "), strong(t.accent_secondary)),
@@ -419,6 +419,22 @@ pub(crate) fn draw(
     batch.paint(frame);
     if let Some(f) = ed.field() {
         input(frame, a, ed, t, l, f);
+    } else if !normal && ed.error.or(ed.notice).is_none() && plan.software.is_some() {
+        let hint = if plan.has_custom_names() {
+            l.pick("Custom names visible", "自填名称会显示")
+        } else if plan
+            .detection
+            .as_ref()
+            .is_some_and(|d| d.origin == crate::local::Origin::Git)
+        {
+            l.pick("Git masked · Simulated changes", "Git 已脱敏 · 仅模拟改动")
+        } else {
+            l.pick("Simulated changes", "仅模拟改动")
+        };
+        frame.render_widget(
+            fit(Line::styled(format!(" {hint}"), fg(t.fg_muted)), w),
+            row(a, h - 2),
+        );
     } else if !normal && let Some(message) = ed.error.or(ed.notice) {
         frame.render_widget(
             fit(
@@ -431,20 +447,20 @@ pub(crate) fn draw(
             row(a, h - 2),
         );
     } else if normal {
-        let text = if plan.software.is_some() && plan.checklist.is_empty() {
+        let text = if plan.has_custom_names() {
+            l.pick(
+                "Your custom names appear on screen and in exports. Progress is simulated.",
+                "自填名称会出现在屏幕和导出图中，所有进度均为模拟。",
+            )
+        } else if plan.software.is_some() {
             l.pick(
                 "Repo names, branches and code stay private. All changes are simulated.",
                 "真实目录名、分支名和代码不会显示。任务、补丁和测试结果均为模拟。",
             )
-        } else if plan.checklist.is_empty() {
+        } else {
             l.pick(
                 "Quantities are simulated. Source paths and original figures stay hidden.",
                 "数量随模拟任务推进。原始路径和表内数字不会显示。",
-            )
-        } else {
-            l.pick(
-                "Your task names are visible in the TUI and exports. Counts are simulated.",
-                "清单名称会出现在屏幕和导出图中，所有数量均为模拟。",
             )
         };
         frame.render_widget(

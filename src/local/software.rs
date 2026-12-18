@@ -11,6 +11,16 @@ impl Plan {
             .map_or_else(|| self.profile.goal(l), |s| s.goal(l))
     }
 
+    pub fn rule(&self, l: Language) -> &'static str {
+        self.software
+            .map_or_else(|| self.profile.rule(l), |s| s.acceptance(l).0)
+    }
+
+    pub fn proof(&self, l: Language) -> &'static str {
+        self.software
+            .map_or_else(|| self.profile.proof(l), |s| s.acceptance(l).1)
+    }
+
     pub fn default_task(&self, l: Language, i: usize) -> CopyPair {
         self.software.map_or_else(
             || (self.profile.task(l, i), self.profile.detail(l, i)),
@@ -91,6 +101,62 @@ impl Software {
             ),
         }
     }
+    fn acceptance(self, l: Language) -> CopyPair {
+        match self.intent {
+            Intent::Feature => (
+                l.pick(
+                    "Every skipped row has a reason",
+                    "每一行被跳过的数据都有原因说明",
+                ),
+                l.pick(
+                    "Compare the row numbers and reasons with the sample",
+                    "核对样表中的行号和跳过原因",
+                ),
+            ),
+            Intent::Test => (
+                l.pick(
+                    "Retries and resumed uploads both pass",
+                    "重复上传和断点续传均通过测试",
+                ),
+                l.pick(
+                    "Show the results of both regression tests",
+                    "附上两种重试场景的回归结果",
+                ),
+            ),
+            Intent::Docs => (
+                l.pick(
+                    "A reader can retry without duplicating rows",
+                    "照着指南重试不会增加重复记录",
+                ),
+                l.pick(
+                    "Follow the guide on a fresh sample",
+                    "换一份样表，按指南逐步验证",
+                ),
+            ),
+            Intent::Release => (
+                l.pick(
+                    "No records change after rollback",
+                    "回滚后，原有记录保持不变",
+                ),
+                l.pick(
+                    "Compare imports before and after rollback",
+                    "对比回滚前后的导入清单",
+                ),
+            ),
+            Intent::Refactor => (
+                l.pick(
+                    "All import paths skip the same rows",
+                    "所有导入入口跳过的记录一致",
+                ),
+                l.pick(
+                    "Compare the batch and upload results",
+                    "对比批量导入与手动上传的结果",
+                ),
+            ),
+            _ => (Profile::Software.rule(l), Profile::Software.proof(l)),
+        }
+    }
+
     pub fn task(self, l: Language, i: usize) -> CopyPair {
         let (name, detail): (CopyPair, CopyPair) = match (i, self.intent) {
             (0, Intent::Fix) => (
@@ -201,6 +267,34 @@ impl Software {
                 ),
                 _ => return (Profile::Software.task(l, i), Profile::Software.detail(l, i)),
             },
+            (2, Intent::Feature) => (
+                ("Return skip reasons", "返回跳过原因"),
+                (
+                    "Include each skipped row number and its reason",
+                    "为每条跳过的记录返回行号和原因",
+                ),
+            ),
+            (3, Intent::Feature) => (
+                ("Show row details", "逐行显示原因"),
+                (
+                    "Show users which records were already saved",
+                    "在导入结果里说明哪些记录已经存在",
+                ),
+            ),
+            (4, Intent::Docs) => (
+                ("Review the steps", "校对操作步骤"),
+                (
+                    "Follow the guide on a second file and verify the result",
+                    "换一份文件照着指南操作并核对结果",
+                ),
+            ),
+            (4, Intent::Test) => (
+                ("Run the full suite", "运行完整回归测试"),
+                (
+                    "Check repeated and interrupted imports together",
+                    "一起验证重复导入和中断重试",
+                ),
+            ),
             (3, _) if self.stack == Stack::Rust => (
                 ("Print the summary", "输出命令行摘要"),
                 (
@@ -295,6 +389,33 @@ impl Software {
     pub fn sample(self, i: usize) -> Patch {
         use CodeLang::*;
         match i {
+            0 if self.intent == Intent::Release => (
+                "docs/rollout.md",
+                Markdown,
+                &[
+                    "# Import rollout",
+                    "Import the sample on the new version.",
+                    "Roll back and compare stored rows.",
+                ],
+            ),
+            0 if self.intent == Intent::Docs => (
+                "docs/retry.md",
+                Markdown,
+                &[
+                    "# Retry a file import",
+                    "Open the interrupted import and choose Resume.",
+                    "Check the skipped rows before closing the summary.",
+                ],
+            ),
+            0 if self.intent == Intent::Feature => (
+                "docs/summary.md",
+                Markdown,
+                &[
+                    "# Skipped rows",
+                    "Show the original row number.",
+                    "Explain why the row was skipped.",
+                ],
+            ),
             0 => (
                 "docs/import.md",
                 Markdown,
@@ -387,12 +508,43 @@ impl Software {
                     ],
                 ),
             },
+            2 if self.intent == Intent::Feature => (
+                "api/reasons.go",
+                Go,
+                &[
+                    "-summary.Skipped++",
+                    "+summary.Skip(row.Number, AlreadySaved)",
+                ],
+            ),
+            2 if self.stack == Stack::Rust => (
+                "src/report.rs",
+                Rust,
+                &["-Ok(total)", "+Ok(Report { added, skipped })"],
+            ),
+            2 if self.stack == Stack::Web => (
+                "api/summary.ts",
+                TypeScript,
+                &["-return { total }", "+return { added, skipped }"],
+            ),
+            2 if self.stack == Stack::Python => (
+                "tools/report.py",
+                Python,
+                &["-return total", "+return Summary(added, skipped)"],
+            ),
             2 => (
                 "api/summary.go",
                 Go,
                 &[
                     "-return Summary{Total: n}",
                     "+return Summary{Added: n-skipped, Skipped: skipped}",
+                ],
+            ),
+            3 if self.intent == Intent::Feature => (
+                "ui/reasons.ts",
+                TypeScript,
+                &[
+                    "-return skipped.length",
+                    "+return skipped.map(row => [row.number, row.reason])",
                 ],
             ),
             3 if self.stack == Stack::Rust => (
@@ -407,6 +559,46 @@ impl Software {
                 "ui/summary.ts",
                 TypeScript,
                 &["-return 'Done'", "+return formatCounts(added, skipped)"],
+            ),
+            4 if self.intent == Intent::Release => (
+                "tests/rollback.sh",
+                Shell,
+                &[
+                    "+import_sample",
+                    "+restore_previous_version",
+                    "+compare_imports",
+                ],
+            ),
+            4 if self.stack == Stack::Rust => (
+                "tests/import_retry.rs",
+                Rust,
+                &[
+                    "+#[test]",
+                    "+fn import_retry() {",
+                    "+    load(&sample);",
+                    "+    assert_eq!(load(&sample).added, 0);",
+                    "+}",
+                ],
+            ),
+            4 if self.stack == Stack::Web => (
+                "tests/import.test.ts",
+                TypeScript,
+                &[
+                    "+it('skips repeated rows', async () => {",
+                    "+  await send(sample)",
+                    "+  expect((await send(sample)).added).toBe(0)",
+                    "+})",
+                ],
+            ),
+            4 if self.stack == Stack::Go => (
+                "imports/retry_test.go",
+                Go,
+                &[
+                    "+func TestImport(t *testing.T) {",
+                    "+  save(sample)",
+                    "+  require.Zero(t, save(sample).Added)",
+                    "+}",
+                ],
             ),
             4 => (
                 "tests/test_import.py",

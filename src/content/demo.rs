@@ -117,7 +117,7 @@ impl Language {
     }
     pub fn rule(self, m: &MissionSpec) -> &'static str {
         if let Some(plan) = &m.local {
-            return plan.profile.rule(self);
+            return plan.rule(self);
         }
         match m.id.as_str() {
             "store-video" => self.pick("The offer is readable on a phone", "手机上能看清优惠内容"),
@@ -145,7 +145,7 @@ impl Language {
     }
     pub fn proof(self, m: &MissionSpec) -> &'static str {
         if let Some(plan) = &m.local {
-            return plan.profile.proof(self);
+            return plan.proof(self);
         }
         match m.id.as_str() {
             "store-video" => self.pick(

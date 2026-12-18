@@ -460,3 +460,131 @@ fn software_teams_have_simulated_changes_and_restart_without_a_batch_counter() {
         assert!(review && app.atlas.as_ref().unwrap().round >= 3, "{n}");
     }
 }
+
+#[test]
+fn software_report_links_the_visible_patch_to_its_simulated_check() {
+    use KeyCode::*;
+    use imbusy::action::AppAction;
+    let dir = Repo::rust("PrivateOne");
+    let mut app = dir.app(&["--use-cwd", "--lang", "zh"]);
+    for _ in 0..36 {
+        app.advance(50);
+    }
+    app.dispatch(AppAction::FocusPane(1));
+    key(&mut app, Enter);
+    assert!(app.zoomed);
+    let svg = app.render_svg_snapshot(120, 34);
+    private(&svg);
+    let text = glyphs(&svg);
+    for term in [
+        "已脱敏",
+        "修复重复写入",
+        "src/import.rs",
+        "模拟测试",
+        "cargo test import_retry",
+        "同组任务",
+        "最近动态",
+        "未通过",
+    ] {
+        assert!(text.contains(term), "{term}");
+    }
+    assert!(!text.contains("1420"));
+    let hit = app.hit_map.hit_test_action(110, 12);
+    assert!(matches!(hit, Some(AppAction::FocusPane(2))));
+    app.dispatch(hit.unwrap());
+    assert_eq!(app.focused, 2);
+    assert!(glyphs(&app.render_svg_snapshot(120, 34)).contains("src/report.rs"));
+    key(&mut app, Up);
+    assert_eq!(app.focused, 1);
+    for _ in 0..62 {
+        app.advance(50);
+    }
+    assert!(glyphs(&app.render_svg_snapshot(100, 26)).contains("已通过"));
+    key(&mut app, Char('I'));
+    for i in 0..8 {
+        app.dispatch(AppAction::FocusPane(i));
+        let file = app
+            .sim
+            .current_mission()
+            .work_sample(app.sim.workers[i].role)
+            .1
+            .to_owned();
+        let report = app.render_svg_snapshot(112, 30);
+        let text = glyphs(&report);
+        assert!(text.contains(&file) && text.contains("Mock test"), "{file}");
+        private(&report);
+    }
+    for (w, h) in [
+        (20, 6),
+        (35, 9),
+        (58, 13),
+        (70, 18),
+        (80, 24),
+        (86, 21),
+        (152, 44),
+    ] {
+        private(&app.render_svg_snapshot(w, h));
+    }
+    key(&mut app, Esc);
+    assert!(!app.zoomed);
+    assert_eq!(app.focused, 7);
+}
+
+#[test]
+fn manual_template_and_task_edits_are_explicit_and_portable() {
+    use KeyCode::*;
+    let dir = Repo::rust("PrivateOne");
+    let mut app = dir.app(&["--profile", "software", "--setup"]);
+    assert!(app.setup.as_ref().unwrap().plan.detection.is_none());
+    let mut goals = std::collections::HashSet::new();
+    for _ in 0..7 {
+        let plan = &app.setup.as_ref().unwrap().plan;
+        assert!(goals.insert(plan.goal(Language::Zh)));
+        let m = plan.clone().mission();
+        assert_eq!(m.acceptance().condition, Language::En.rule(&m));
+        assert_eq!(m.acceptance().evidence, Language::En.proof(&m));
+        private(&app.render_svg_snapshot(100, 28));
+        key(&mut app, Right);
+    }
+    key(&mut app, Char('v'));
+    assert!(app.setup.as_ref().unwrap().field().is_none());
+    key(&mut app, Tab);
+    key(&mut app, Char('2'));
+    app.handle_event(Event::Paste("Verify sample upload".into()));
+    key(&mut app, Enter);
+    let text = glyphs(&app.render_svg_snapshot(100, 28));
+    assert!(text.contains("Verify sample upload") && text.contains("custom names"));
+    key(&mut app, Enter);
+    let plan = app.sim.current_mission().local.as_ref().unwrap();
+    assert_eq!(plan.task(Language::Zh, 6), "Verify sample upload");
+    assert!(plan.has_custom_names());
+    assert!(
+        !dir.run(&["--profile", "software", "--volume", "60", "--list"])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn a_fixed_intent_and_stack_select_related_examples() {
+    let dir = Repo::new();
+    for (marker, file, command) in [
+        ("package.json", "src/import.ts", "npm test"),
+        ("pyproject.toml", "tools/import_rows.py", "pytest"),
+        ("go.mod", "internal/imports/rows.go", "go test"),
+        ("Cargo.toml", "src/import.rs", "cargo test"),
+    ] {
+        dir.file(marker, "PrivateOne");
+        dir.file(".git/HEAD", "ref: refs/heads/feature/HiddenTwo\n");
+        let plan = dir.plan();
+        assert_eq!(plan.output(Language::En, 1), file);
+        assert_eq!(plan.output(Language::En, 2), "api/reasons.go");
+        assert!(plan.rule(Language::En).contains("reason"));
+        assert!(plan.software.unwrap().test().starts_with(command));
+        private(&format!("{plan:?}"));
+    }
+    dir.file(".git/HEAD", "ref: refs/heads/release/HiddenTwo\n");
+    let plan = dir.plan();
+    assert!(plan.proof(Language::Zh).contains("回滚"));
+    assert_eq!(plan.output(Language::En, 4), "tests/rollback.sh");
+}

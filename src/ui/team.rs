@@ -5,6 +5,7 @@ mod handoff;
 mod release;
 pub(crate) mod setup;
 pub(crate) mod shift;
+pub(crate) mod software;
 
 pub(crate) use detail::focus;
 pub(crate) use release::{header, review_report, status};

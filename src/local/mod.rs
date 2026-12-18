@@ -91,6 +91,10 @@ impl Plan {
         Ok(())
     }
 
+    pub fn has_custom_names(&self) -> bool {
+        self.title.is_some() || !self.checklist.is_empty() || !self.edits.is_empty()
+    }
+
     pub fn unit(&self, l: Language) -> &str {
         self.unit.as_deref().unwrap_or_else(|| self.profile.unit(l))
     }

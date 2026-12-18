@@ -114,19 +114,29 @@ fn software_strip(
         l.pick(" Software ", " 软件开发 ")
     };
     bar.link(badge, tag(t, t.accent_secondary), AppAction::OpenLocal);
-    let context = source.filter(|d| d.software == Some(dev)).map_or_else(
-        || format!("{} · {}", dev.stack.label(), dev.intent.label(l)),
-        |d| d.clues(l),
-    );
+    let category = dev.intent.label(l);
+    let label_with_stack = if dev.stack == crate::local::Stack::General {
+        category.to_owned()
+    } else {
+        format!("{} · {category}", dev.stack.label())
+    };
+    let context = source
+        .filter(|d| d.software == Some(dev))
+        .map_or_else(|| label_with_stack.clone(), |d| d.clues(l));
     let (patch, file) = s.mission.work_sample(ctx.workers[ctx.focused].role);
     let title = l.pick("Sample patch", "模拟补丁");
     let totals = format!("  +{} −{}  ", patch.added, patch.removed);
     let summary = format!("   {title}  {file}{totals}");
     let short = format!("  {}  {file}  ", l.pick("Sample", "模拟文件"));
-    let minimum = dev.intent.label(l);
-    let label_with_stack = format!("{} · {minimum}", dev.stack.label());
+    let minimum = category;
     let space = bar.left().saturating_sub(2);
-    let right = if display_width(&summary) + display_width(&label_with_stack) <= space {
+    let right = if ctx.zoomed {
+        if !ctx.stealth && area.width >= 70 {
+            l.pick("   L  Customize  ", "   L  调整模拟内容  ")
+        } else {
+            ""
+        }
+    } else if display_width(&summary) + display_width(&label_with_stack) <= space {
         summary.as_str()
     } else if display_width(&short) + display_width(minimum) <= space {
         short.as_str()
@@ -146,7 +156,12 @@ fn software_strip(
         " ".repeat(bar.left().saturating_sub(display_width(right))),
         fg(t.fg),
     );
-    bar.link(right, strong(t.accent_primary), AppAction::ToggleZoom);
+    let action = if ctx.zoomed {
+        AppAction::OpenLocal
+    } else {
+        AppAction::ToggleZoom
+    };
+    bar.link(right, strong(t.accent_primary), action);
     bar.paint(frame);
     1
 }
