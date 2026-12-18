@@ -20,7 +20,11 @@ use imbusy::{
 
 pub(super) fn list(args: &CliArgs) -> ExitCode {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    let result = if args.scene.is_some() || args.mission.is_some() {
+    let local = args.profile.is_some()
+        || args.local.is_some()
+        || args.tasks.is_some()
+        || args.volume.is_some();
+    let result = if local || args.scene.is_some() || args.mission.is_some() {
         let cfg = match ResolvedConfig::load(args) {
             Ok(cfg) => cfg,
             Err(err) => {
@@ -29,7 +33,7 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
             }
         };
         let mission = &cfg.missions[cfg.mission_idx];
-        if args.mission.is_some() {
+        if local || args.mission.is_some() {
             assignments(&mut out, mission, cfg.exact_agents, cfg.lang)
         } else {
             let scene = &SCENES[cfg.scene_idx.expect("validated demo")];
@@ -114,6 +118,33 @@ fn assignments(
     count: Option<usize>,
     l: Language,
 ) -> io::Result<()> {
+    if let Some(plan) = &m.local {
+        writeln!(
+            out,
+            "DEMO   ·   {}    {}   ·   {} {} {}",
+            l.pick("Local work", "本地业务"),
+            plan.profile.id(),
+            l.pick("Simulated", "模拟"),
+            plan.volume,
+            plan.profile.unit(l)
+        )?;
+        if let Some(d) = &plan.detection {
+            writeln!(
+                out,
+                "{}   ·   {}   ·   {}",
+                d.origin.name(l),
+                d.clues(l),
+                l.pick("Source data hidden", "不展示原始数据")
+            )?;
+        }
+        if !plan.checklist.is_empty() {
+            writeln!(
+                out,
+                "{}",
+                l.pick("Showing your own task labels", "显示自填任务名称")
+            )?;
+        }
+    }
     let pool = m.role_pool();
     let defaults = Scene::locate(&m.id).map_or(pool.len(), |(s, _)| s.agents);
     let roles = &pool[..count.unwrap_or(defaults).min(pool.len())];
@@ -165,6 +196,11 @@ fn all(out: &mut impl Write, l: Language) -> io::Result<()> {
         out,
         "{}    --mode kanban    ·    --mode explore",
         l.pick("Display", "展示方式")
+    )?;
+    writeln!(
+        out,
+        "{}    --profile warehouse    ·    --local <path>    ·    --tasks <file>",
+        l.pick("Local work", "本地业务")
     )?;
     for scene in &SCENES {
         writeln!(

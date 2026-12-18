@@ -17,6 +17,10 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm",
 serde = { version = "1.0", features = ["derive"] }
 toml = "0.8"
 unicode-width = "0.2"
+# Read a bounded table header without launching a spreadsheet application.
+encoding_rs = "0.8"
+quick-xml = "0.38"
+zip = { version = "~9.7.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [profile.release]
 opt-level = 3

@@ -315,7 +315,7 @@ fn compact(
             ));
         }
         line.push_span(Span::styled(
-            l.assignment(s.mission, n.index, a),
+            l.assignment(s.mission, n.index, a).to_owned(),
             strong(t.fg_bright),
         ));
         if n.is_focused {

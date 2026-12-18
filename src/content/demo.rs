@@ -24,12 +24,20 @@ impl Language {
         if self == Self::Zh { Self::En } else { Self::Zh }
     }
     pub fn actor(self, m: &MissionSpec, worker: usize) -> &'static str {
-        people::team(&m.id).get(worker).map_or_else(
+        let roster = if m.local.is_some() {
+            "store-video"
+        } else {
+            &m.id
+        };
+        people::team(roster).get(worker).map_or_else(
             || m.role_pool().get(worker).map_or("Agent", |r| r.title),
             |&(en, zh, _)| self.pick(en, zh),
         )
     }
-    pub fn task(self, m: &MissionSpec, worker: usize) -> &'static str {
+    pub fn task(self, m: &MissionSpec, worker: usize) -> &str {
+        if let Some(plan) = &m.local {
+            return plan.task(self, worker);
+        }
         if self == Self::Zh
             && let Some(&(_, _, task)) = people::team(&m.id).get(worker)
         {
@@ -40,6 +48,9 @@ impl Language {
             .map_or("Task", |&r| m.task(r).short)
     }
     pub fn project(self, m: &MissionSpec) -> &str {
+        if let Some(plan) = &m.local {
+            return plan.title(self);
+        }
         match m.id.as_str() {
             "store-video" => self.pick("Store video", "店铺短片"),
             "order-service" => self.pick("Order system", "订单系统"),
@@ -54,6 +65,7 @@ impl Language {
     }
     pub fn company(self, name: &str) -> &str {
         match name {
+            "My team" => self.pick("My team", "本组"),
             "Shop" => self.pick("Shop", "商店"),
             "Bank" => self.pick("Bank", "银行"),
             "Warehouse" => self.pick("Warehouse", "仓储公司"),
@@ -62,6 +74,9 @@ impl Language {
         }
     }
     pub fn goal(self, m: &MissionSpec) -> &str {
+        if let Some(plan) = &m.local {
+            return plan.profile.goal(self);
+        }
         match m.id.as_str() {
             "store-video" => self.pick(
                 "Show the weekend offer on two mugs",
@@ -99,6 +114,9 @@ impl Language {
         }
     }
     pub fn rule(self, m: &MissionSpec) -> &'static str {
+        if let Some(plan) = &m.local {
+            return plan.profile.rule(self);
+        }
         match m.id.as_str() {
             "store-video" => self.pick("The offer is readable on a phone", "手机上能看清优惠内容"),
             "order-service" => self.pick(
@@ -124,6 +142,9 @@ impl Language {
         }
     }
     pub fn proof(self, m: &MissionSpec) -> &'static str {
+        if let Some(plan) = &m.local {
+            return plan.profile.proof(self);
+        }
         match m.id.as_str() {
             "store-video" => self.pick(
                 "Show the last frame at phone size",
@@ -167,6 +188,9 @@ impl Language {
         }
     }
     pub fn stage(self, m: &MissionSpec, stage: PipelineStage) -> &'static str {
+        if let Some(plan) = &m.local {
+            return plan.profile.stage(self, stage);
+        }
         let stages = match m.id.as_str() {
             "store-video" => [
                 ("Script", "文案"),
@@ -324,7 +348,7 @@ impl Language {
         m: &MissionSpec,
         worker: usize,
         job: crate::collab::work::Assignment,
-    ) -> &'static str {
+    ) -> &str {
         use crate::collab::work::Assignment::*;
         match job {
             Build => self.task(m, worker),
@@ -340,7 +364,13 @@ impl Language {
 }
 
 impl Language {
-    pub fn explanation(self, m: &MissionSpec, worker: usize) -> &'static str {
+    pub fn explanation(self, m: &MissionSpec, worker: usize) -> &str {
+        if let Some(plan) = &m.local {
+            return plan
+                .checklist
+                .get(worker)
+                .map_or_else(|| plan.profile.detail(self, worker), String::as_str);
+        }
         if self == Self::En {
             return m
                 .role_pool()
@@ -452,6 +482,9 @@ impl Language {
     pub fn problem(self, detail: &'static str) -> &'static str {
         if self == Self::En {
             return detail;
+        }
+        if let Some(localized) = crate::local::Profile::translate_issue(detail, self) {
+            return localized;
         }
         match detail {
             "Title outside the safe area" => "标题超出手机画面",

@@ -72,7 +72,7 @@ pub(super) fn draw(
                     t.accent_primary
                 }),
             ),
-            Span::styled(l.task(s.mission, id), fg(t.fg)),
+            Span::styled(l.task(s.mission, id).to_owned(), fg(t.fg)),
         ])
     };
     if let Some(repair) = s.repair_crew(n.index) {

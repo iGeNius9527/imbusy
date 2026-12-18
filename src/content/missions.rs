@@ -429,6 +429,8 @@ pub const MULTIMODAL_STUDIO_ROLES: &[RoleSpec] = &[
 /// A cohesive engineering or multi-modal creative production sprint shared across all running agents.
 #[derive(Debug, Clone)]
 pub struct MissionSpec {
+    /// Set only for a local work session. The source path is discarded at import.
+    pub local: Option<std::sync::Arc<crate::local::Plan>>,
     pub id: String,
     pub kind: MissionKind,
     /// Short 3–4 letter issue key prefix (e.g. `"NEB"`, `"VTX"`, `"LUM"`).
@@ -453,6 +455,7 @@ impl MissionSpec {
 pub fn builtin_missions() -> Vec<MissionSpec> {
     let mut missions: Vec<_> = super::atlas::all_projects().map(|p| p.mission()).collect();
     missions.push(MissionSpec {
+        local: None,
         id: "store-video".into(),
         kind: MissionKind::MultimodalStudio,
         ticket_prefix: "AD".into(),

@@ -42,6 +42,8 @@ pub struct FileConfig {
     pub stealth: Option<bool>,
     pub use_cwd: Option<bool>,
     pub custom_missions: Vec<CustomMissionConfig>,
+    pub profile: Option<crate::local::Profile>,
+    pub volume: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -103,6 +105,8 @@ impl ResolvedConfig {
             FileConfig::default()
         };
 
+        let lang = cli.lang.or(file_cfg.lang).unwrap_or_default();
+        let local = resolve_local(cli, &file_cfg, lang)?;
         let min_override = cli.min_agents.or(file_cfg.min_agents);
         let max_override = cli.max_agents.or(file_cfg.max_agents);
         let mut min_agents = min_override
@@ -115,10 +119,23 @@ impl ResolvedConfig {
             std::mem::swap(&mut min_agents, &mut max_agents);
         }
 
-        let exact_agents = cli
-            .agents
-            .or(file_cfg.agents)
-            .map(|n| n.clamp(1, HARD_MAX_AGENTS));
+        let exact_agents = if let Some(plan) = &local {
+            if !plan.checklist.is_empty() {
+                Some(plan.count())
+            } else if cli.min_agents.is_some() || cli.max_agents.is_some() {
+                cli.agents.map(|n| n.clamp(1, HARD_MAX_AGENTS))
+            } else {
+                Some(
+                    cli.agents
+                        .unwrap_or_else(|| plan.count())
+                        .clamp(1, HARD_MAX_AGENTS),
+                )
+            }
+        } else {
+            cli.agents
+                .or(file_cfg.agents)
+                .map(|n| n.clamp(1, HARD_MAX_AGENTS))
+        };
 
         let use_scene_size =
             exact_agents.is_none() && min_override.is_none() && max_override.is_none();
@@ -136,21 +153,24 @@ impl ResolvedConfig {
         let layout = LayoutMode::from_index(layout_idx);
 
         // An explicit CLI selection replaces the file's scene/mission pair.
-        let (scene_query, mission_query) = if cli.scene.is_some() || cli.mission.is_some() {
+        let (scene_query, mission_query) = if local.is_some() {
+            (None, None)
+        } else if cli.scene.is_some() || cli.mission.is_some() {
             (cli.scene.as_deref(), cli.mission.as_deref())
         } else {
             (file_cfg.scene.as_deref(), file_cfg.mission.as_deref())
         };
         let cue_query = cli.cue.as_deref().or_else(|| {
-            if cli.scene.is_some() || cli.mission.is_some() {
+            if local.is_some() || cli.scene.is_some() || cli.mission.is_some() {
                 None
             } else {
                 file_cfg.cue.as_deref()
             }
         });
         let cue = cue_query.map(str::parse::<Cue>).transpose()?;
-        let showcase = cli.showcase || (!cli.tour && file_cfg.showcase.unwrap_or(false));
-        let tour = !showcase && (cli.tour || file_cfg.tour.unwrap_or(false));
+        let showcase =
+            local.is_none() && (cli.showcase || (!cli.tour && file_cfg.showcase.unwrap_or(false)));
+        let tour = local.is_none() && !showcase && (cli.tour || file_cfg.tour.unwrap_or(false));
         let explicit_mode = cli.mode.or(file_cfg.mode.filter(|_| cli.board.is_none()));
         let scene = match scene_query {
             Some(q) => Some(Scene::find(q).ok_or_else(|| {
@@ -159,7 +179,9 @@ impl ResolvedConfig {
             })?),
             None if mission_query.is_none() && cue.is_some() => Some(DEFAULT_SCENE),
             None if showcase && mission_query.is_none() => Some(&SCENES[0]),
-            None if mission_query.is_none() && explicit_mode.is_some() => Some(DEFAULT_SCENE),
+            None if local.is_none() && mission_query.is_none() && explicit_mode.is_some() => {
+                Some(DEFAULT_SCENE)
+            }
             None => None,
         };
         let mission_query = mission_query.or_else(|| scene.map(|s| s.projects[0]));
@@ -172,6 +194,7 @@ impl ResolvedConfig {
         let board_query = explicit_mode
             .map(crate::collab::DisplayMode::board)
             .or(cli.board.as_deref())
+            .or(local.as_ref().map(|_| "kanban"))
             .or(file_cfg.board.as_deref())
             .or(tour.then_some("world"))
             .or_else(|| {
@@ -230,6 +253,7 @@ impl ResolvedConfig {
                 }
             });
             missions.push(MissionSpec {
+                local: None,
                 id: cm.id,
                 kind: cm.kind,
                 ticket_prefix: prefix,
@@ -259,7 +283,7 @@ impl ResolvedConfig {
             });
         }
 
-        let use_cwd = cli.use_cwd || file_cfg.use_cwd.unwrap_or(false);
+        let use_cwd = local.is_none() && (cli.use_cwd || file_cfg.use_cwd.unwrap_or(false));
         if use_cwd && let Some((cwd_repo, cwd_branch)) = detect_local_cwd_context() {
             for m in &mut missions {
                 m.repo_name = cwd_repo.clone();
@@ -280,12 +304,17 @@ impl ResolvedConfig {
                         valid.join(", ")
                     )
                 })?,
+            None if local.is_some() => missions.len(),
             None if portfolio(view_idx) || cue.is_some() => missions
                 .iter()
                 .position(|m| m.id == DEFAULT_SCENE.projects[0])
                 .expect("built-in world mission"),
             None => 0,
         };
+
+        if let Some(plan) = local {
+            missions.push(plan.mission());
+        }
 
         if let Some(scene) = scene
             && !scene
@@ -362,7 +391,7 @@ impl ResolvedConfig {
         let stealth = cli.stealth || file_cfg.stealth.unwrap_or(false);
 
         Ok(Self {
-            lang: cli.lang.or(file_cfg.lang).unwrap_or_default(),
+            lang,
             exact_agents,
             min_agents,
             max_agents,
@@ -429,4 +458,62 @@ fn detect_local_cwd_context() -> Option<(String, Option<String>)> {
         dir = d.parent();
     }
     Some((name, branch))
+}
+
+/// File paths always require a deliberate CLI action. A saved profile never
+/// remembers the location, reads other folders or pulls in a configured tour.
+fn resolve_local(
+    cli: &CliArgs,
+    cfg: &FileConfig,
+    l: crate::content::Language,
+) -> Result<Option<crate::local::Plan>, String> {
+    use crate::local::{Plan, Profile, recognize};
+    let source = cli.local.as_deref();
+    let other = cli.scene.is_some()
+        || cli.mission.is_some()
+        || cli.cue.is_some()
+        || cli.tour
+        || cli.showcase
+        || cli.board.is_some()
+        || cli.use_cwd;
+    let preset = cli.profile.or_else(|| {
+        cfg.profile
+            .filter(|_| !other && source.is_none() && cli.tasks.is_none())
+    });
+    if source.is_none() && cli.tasks.is_none() && preset.is_none() {
+        if cli.volume.is_some() {
+            return Err("--volume requires --profile, --local or --tasks".into());
+        }
+        return Ok(None);
+    }
+    for path in [source, cli.tasks.as_deref()].into_iter().flatten() {
+        if let Some(out) = &cli.dump_svg
+            && out.exists()
+            && fs::canonicalize(out).ok() == fs::canonicalize(path).ok()
+        {
+            return Err(l
+                .pick(
+                    "Choose a different SVG output file.",
+                    "请另选一个文件保存 SVG，避免覆盖输入文件",
+                )
+                .into());
+        }
+    }
+    let mut plan = match source {
+        Some(path) => Plan::detected(recognize(path, l)?),
+        None => Plan::new(preset.unwrap_or(Profile::Office)),
+    };
+    if let Some(p) = preset {
+        plan.set_profile(p);
+    }
+    if let Some(n) = cli.volume.or(cfg.volume) {
+        if !(1..=99_999).contains(&n) {
+            return Err("volume must be between 1 and 99999".into());
+        }
+        plan.volume = n;
+    }
+    if let Some(path) = &cli.tasks {
+        plan.load_tasks(path, l)?;
+    }
+    Ok(Some(plan))
 }

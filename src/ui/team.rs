@@ -364,7 +364,7 @@ pub(crate) fn wrap(text: &str, w: usize) -> Vec<String> {
     lines
 }
 
-pub(crate) fn description(s: &CollabSnapshot<'_>, n: &CollabNode<'_>) -> &'static str {
+pub(crate) fn description<'a>(s: &CollabSnapshot<'a>, n: &CollabNode<'_>) -> &'a str {
     let l = s.lang;
     match s.assignment(n) {
         Assignment::Repair(r) => l.issue(r.delivery.file),

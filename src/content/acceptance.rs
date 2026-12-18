@@ -10,6 +10,12 @@ pub struct Acceptance {
 
 impl MissionSpec {
     pub fn acceptance(&self) -> Acceptance {
+        if let Some(local) = &self.local {
+            return Acceptance {
+                condition: local.profile.rule(super::Language::En),
+                evidence: local.profile.proof(super::Language::En),
+            };
+        }
         let (condition, evidence) = match self.id.as_str() {
             "order-service" => (
                 "A second click returns the original order",

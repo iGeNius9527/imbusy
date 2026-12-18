@@ -199,7 +199,7 @@ pub(super) fn draw(
         let subject = if remaining >= 52 && e.priority <= Priority::Review {
             &e.detail
         } else {
-            e.task
+            &e.task
         };
         line.push_span(Span::styled(
             truncate_to_width(subject, remaining),

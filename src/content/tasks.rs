@@ -29,6 +29,17 @@ pub struct CheckScenario {
 
 impl MissionSpec {
     pub fn task(&self, role: RoleSpec) -> TaskName {
+        if let Some(local) = &self.local {
+            let i = self
+                .role_pool()
+                .iter()
+                .position(|r| r.handle == role.handle)
+                .unwrap_or(0);
+            return TaskName {
+                short: local.profile.task(super::Language::En, i),
+                title: local.profile.detail(super::Language::En, i),
+            };
+        }
         if let Some(task) = self.project().and_then(|p| p.task(role.handle)) {
             return task;
         }
@@ -106,6 +117,9 @@ impl MissionSpec {
     }
 
     pub fn check_scenario(&self, stage: PipelineStage) -> CheckScenario {
+        if let Some(local) = &self.local {
+            return local.profile.check();
+        }
         use PipelineStage::*;
         if let Some(check) = self.project().and_then(|p| p.check(stage)) {
             return check;

@@ -6,6 +6,7 @@ pub mod collab;
 pub mod config;
 pub mod content;
 pub mod layout;
+pub mod local;
 pub mod sim;
 pub mod terminal;
 pub mod theme;

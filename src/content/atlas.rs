@@ -63,6 +63,7 @@ pub struct Project {
 impl Project {
     pub fn mission(&'static self) -> MissionSpec {
         MissionSpec {
+            local: None,
             id: self.id.into(),
             kind: MissionKind::Engineering,
             ticket_prefix: self.prefix.into(),

@@ -16,12 +16,28 @@ pub use crate::collab::DisplayMode;
     name = "imbusy",
     version,
     about = "Offline multi-agent terminal simulator",
-    long_about = "Pick a demo with --scene and a display with --mode. Try --scene software --mode kanban or --scene rush --mode explore. Press b to switch views on the same task, or e to choose a demo. Everything runs offline."
+    long_about = "Pick a demo with --scene and a display with --mode. Try --scene software --mode kanban or --scene rush --mode explore. Press b to switch views on the same task, or e to choose a demo. For a single work team press L, try --profile warehouse or use --local PATH. Everything runs offline."
 )]
 pub struct CliArgs {
     /// Language for the demo boards, task names and project descriptions.
     #[arg(long, value_enum, ignore_case = true)]
     pub lang: Option<crate::content::Language>,
+
+    /// Infer one team's work from a table header or folder names, without showing the source.
+    #[arg(long, value_name="PATH", conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board"])]
+    pub local: Option<PathBuf>,
+
+    /// Choose or override a local work profile. No file is needed.
+    #[arg(long, value_enum, ignore_case=true, conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board"])]
+    pub profile: Option<crate::local::Profile>,
+
+    /// Display your own short task names from a UTF-8 TXT or Markdown list (one per line).
+    #[arg(long, value_name="PATH", conflicts_with_all=["scene","mission","cue","showcase","tour","use_cwd","board","agents","min_agents","max_agents"])]
+    pub tasks: Option<PathBuf>,
+
+    /// Simulated items per batch for a local work profile (1 to 99999).
+    #[arg(long, value_name="COUNT", value_parser=clap::value_parser!(u32).range(1..=99999))]
+    pub volume: Option<u32>,
 
     /// Set the initial number of simulated agents per project (1 to 24).
     #[arg(short = 'n', long = "agents")]
