@@ -420,3 +420,35 @@ fn invalid_source_stays_private_and_the_checklist_requires_an_explicit_choice() 
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.sim.workers.len(), 24);
 }
+
+#[test]
+fn a_portable_work_setup_is_validated_and_cannot_supply_file_paths() {
+    let d = Fixture::new();
+    let toml = "mode='explore'\n[work]\nprofile='receiving'\nvolume=44\ntitle='Morning'\nchecklist=['Unload','Check cases','Put away']\n";
+    let p = d.file("my-work.toml", toml);
+    let path = p.to_str().unwrap();
+    let cli = CliArgs::parse_from(["imbusy", "--config", path]);
+    let app = App::from_config(ResolvedConfig::load(&cli).unwrap());
+    assert_eq!(app.sim.workers.len(), 3);
+    let m = app.sim.current_mission();
+    assert_eq!(Language::En.project(m), "Morning");
+    assert_eq!(Language::Zh.task(m, 2), "Put away");
+    let cmd = std::process::Command::new(env!("CARGO_BIN_EXE_imbusy"))
+        .args(["--list", "--config", path])
+        .output()
+        .unwrap();
+    assert!(cmd.status.success());
+    assert!(String::from_utf8(cmd.stdout).unwrap().contains("Put away"));
+    for mutation in [
+        toml.to_owned() + "local='/bogus.csv'\n",
+        toml.to_owned() + "detection={origin='FileName'}\n",
+        toml.replace("44", "0"),
+        toml.replace("44", "100000"),
+        toml.replace("Unload", "x\u{202e}y"),
+        toml.replace("Unload", ""),
+        toml.to_owned() + "[[work.edits]]\nposition=1\nname='wrong'\n",
+    ] {
+        fs::write(&p, mutation).unwrap();
+        assert!(ResolvedConfig::load(&cli).is_err());
+    }
+}

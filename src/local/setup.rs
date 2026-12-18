@@ -1,6 +1,6 @@
 //! Transactional editor. A pasted path exists only during input and
 //! recognition. Only the screened draft is ever passed to the simulator.
-use super::{Plan, Profile, recognize, recognize::validate_label};
+use super::{Plan, Profile, recognize, recognize::validate_label, saved::Saved};
 use crate::{collab::DisplayMode, content::Language};
 use std::path::PathBuf;
 
@@ -10,6 +10,7 @@ pub enum Field {
     Checklist,
     Volume,
     Title,
+    Save,
     Task(usize),
 }
 
@@ -25,6 +26,7 @@ pub enum Command {
     Adjust(i32),
     Edit(Field),
     Page,
+    Recall,
     Mode(DisplayMode),
     Reset,
     Accept,
@@ -36,6 +38,7 @@ pub struct Setup {
     pub mode: DisplayMode,
     pub first: usize,
     pub error: Option<&'static str>,
+    pub notice: Option<&'static str>,
     field: Option<Field>,
     buffer: String,
 }
@@ -46,6 +49,7 @@ impl Setup {
             mode,
             first: 0,
             error: None,
+            notice: None,
             field: None,
             buffer: String::new(),
         }
@@ -79,6 +83,9 @@ impl Setup {
     pub fn input(&mut self, s: &str, l: Language) {
         let Some(field) = self.field else { return };
         let s = s.trim_end_matches(['\r', '\n']);
+        if field == Field::Save {
+            return;
+        }
         if field == Field::Volume {
             if s.len() + self.buffer.len() > 5 || !s.bytes().all(|b| b.is_ascii_digit()) {
                 self.error = Some(volume_error(l));
@@ -130,7 +137,18 @@ impl Setup {
             }
             Field::Task(i) => {
                 validate_label(text, l)?;
-                self.plan.edits.insert(i, text.to_owned());
+                self.plan.rename(i, text.to_owned());
+            }
+            Field::Save => {
+                Saved {
+                    work: self.plan.clone(),
+                    mode: self.mode,
+                }
+                .remember(l)?;
+                self.notice = Some(l.pick(
+                    "Saved. Use p to recall this setup.",
+                    "方案已保存。下次按 p 即可取用。",
+                ));
             }
         }
         Ok(())
@@ -160,7 +178,20 @@ impl Setup {
             return;
         }
         self.error = None;
+        self.notice = None;
         match cmd {
+            Command::Recall => match Saved::recall(l) {
+                Ok(p) => {
+                    self.plan = p.work;
+                    self.mode = p.mode;
+                    self.first = 0;
+                    self.notice = Some(l.pick(
+                        "Saved setup loaded for preview.",
+                        "已载入保存的方案，按 Enter 开始。",
+                    ));
+                }
+                Err(e) => self.error = Some(e),
+            },
             Command::Select(p) => self.plan.set_profile(p),
             Command::Adjust(n) => {
                 self.plan.volume = self.plan.volume.saturating_add_signed(n).clamp(1, 99999)

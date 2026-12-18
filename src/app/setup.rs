@@ -127,6 +127,14 @@ impl App {
             Char(c @ '1'..='5') => {
                 Command::Edit(Field::Task(editor.first + (c as usize - '1' as usize)))
             }
+            Char('s') => Command::Edit(Field::Save),
+            Char('p') => Command::Recall,
+            // A terminal without bracketed paste may deliver a dropped
+            // absolute path as individual keystrokes.
+            Char(ch @ ('/' | '~' | '.' | '"' | '\'' | '\\')) => {
+                self.paste(&ch.to_string());
+                return;
+            }
             Char('o') => Command::Edit(Field::Source),
             Char('T') => Command::Edit(Field::Checklist),
             Char('r') => Command::Reset,

@@ -1,7 +1,8 @@
-//! Local files provide hints for a fictional shift. Only an explicit
-//! checklist is allowed to carry the user's own wording into the UI.
+//! Recognition only suggests a job. A checklist, direct edits or a saved
+//! setup can supply the labels a user has chosen to display.
 mod ledger;
 mod recognize;
+mod saved;
 mod setup;
 mod sheet;
 mod workflow;
@@ -14,14 +15,25 @@ pub use workflow::Profile;
 use crate::content::{Language, MissionKind, MissionSpec};
 use std::{path::Path, sync::Arc};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rename {
+    position: usize,
+    name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Plan {
     pub profile: Profile,
     pub volume: u32,
+    #[serde(skip)]
     pub detection: Option<Detection>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checklist: Vec<String>,
     pub title: Option<String>,
-    edits: std::collections::BTreeMap<usize, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    edits: Vec<Rename>,
 }
 
 impl Plan {
@@ -70,9 +82,46 @@ impl Plan {
 
     pub fn label(&self, i: usize) -> Option<&str> {
         self.edits
-            .get(&i)
+            .iter()
+            .find(|e| e.position == i + 1)
+            .map(|e| &e.name)
             .or_else(|| self.checklist.get(i))
             .map(String::as_str)
+    }
+
+    fn rename(&mut self, i: usize, name: String) {
+        if let Some(item) = self.checklist.get_mut(i) {
+            *item = name;
+        } else {
+            self.edits.retain(|e| e.position != i + 1);
+            self.edits.push(Rename {
+                position: i + 1,
+                name,
+            });
+        }
+    }
+
+    pub(crate) fn validate(&self, l: Language) -> Result<(), &'static str> {
+        use recognize::validate_label;
+        if !(1..=99_999).contains(&self.volume) || self.count() > crate::sim::HARD_MAX_AGENTS {
+            return Err(l.pick(
+                "Expected 1–99999 items and 1–24 tasks.",
+                "每批数量限 1 到 99999，任务限 1 到 24 项",
+            ));
+        }
+        for text in self.title.iter().chain(&self.checklist) {
+            validate_label(text, l)?;
+        }
+        for (i, e) in self.edits.iter().enumerate() {
+            if !self.checklist.is_empty()
+                || !(1..=self.count()).contains(&e.position)
+                || self.edits[..i].iter().any(|j| j.position == e.position)
+            {
+                return Err(l.pick("Invalid task position.", "任务位置无效"));
+            }
+            validate_label(&e.name, l)?;
+        }
+        Ok(())
     }
 
     pub fn count(&self) -> usize {

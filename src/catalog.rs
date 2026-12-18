@@ -24,7 +24,8 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
         || args.local.is_some()
         || args.tasks.is_some()
         || args.volume.is_some();
-    let result = if local || args.scene.is_some() || args.mission.is_some() {
+    let result = if local || args.config.is_some() || args.scene.is_some() || args.mission.is_some()
+    {
         let cfg = match ResolvedConfig::load(args) {
             Ok(cfg) => cfg,
             Err(err) => {
@@ -33,8 +34,10 @@ pub(super) fn list(args: &CliArgs) -> ExitCode {
             }
         };
         let mission = &cfg.missions[cfg.mission_idx];
-        if local || args.mission.is_some() {
+        if mission.local.is_some() || args.mission.is_some() {
             assignments(&mut out, mission, cfg.exact_agents, cfg.lang)
+        } else if args.scene.is_none() {
+            all(&mut out, cfg.lang)
         } else {
             let scene = &SCENES[cfg.scene_idx.expect("validated demo")];
             brief(&mut out, scene, cfg.lang)

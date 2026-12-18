@@ -42,6 +42,7 @@ pub struct FileConfig {
     pub stealth: Option<bool>,
     pub use_cwd: Option<bool>,
     pub custom_missions: Vec<CustomMissionConfig>,
+    pub work: Option<crate::local::Plan>,
     pub profile: Option<crate::local::Profile>,
     pub volume: Option<u32>,
 }
@@ -426,18 +427,13 @@ fn load_toml_file(path: &Path) -> Result<FileConfig, String> {
         .map_err(|e| format!("failed to parse TOML in '{}': {e}", path.display()))
 }
 
-fn default_config_path() -> Option<PathBuf> {
+pub(crate) fn default_config_path() -> Option<PathBuf> {
     if let Ok(xdg) = env::var("XDG_CONFIG_HOME")
         && !xdg.is_empty()
     {
         return Some(PathBuf::from(xdg).join("imbusy").join("config.toml"));
     }
-    env::var("HOME").ok().filter(|h| !h.is_empty()).map(|home| {
-        PathBuf::from(home)
-            .join(".config")
-            .join("imbusy")
-            .join("config.toml")
-    })
+    std::env::home_dir().map(|home| home.join(".config").join("imbusy").join("config.toml"))
 }
 
 /// Reads current directory basename and `.git/HEAD` branch without spawning any subprocesses!
@@ -462,7 +458,7 @@ fn detect_local_cwd_context() -> Option<(String, Option<String>)> {
     Some((name, branch))
 }
 
-/// File paths always require a deliberate CLI action. A saved profile never
+/// Input paths always require an explicit selection. A saved profile never
 /// remembers the location, reads other folders or pulls in a configured tour.
 fn resolve_local(
     cli: &CliArgs,
@@ -478,11 +474,16 @@ fn resolve_local(
         || cli.showcase
         || cli.board.is_some()
         || cli.use_cwd;
+    let saved = cfg
+        .work
+        .as_ref()
+        .filter(|_| !other && source.is_none() && cli.tasks.is_none() && cli.profile.is_none());
     let preset = cli.profile.or_else(|| {
         cfg.profile
             .filter(|_| !other && source.is_none() && cli.tasks.is_none())
     });
-    if !cli.setup && source.is_none() && cli.tasks.is_none() && preset.is_none() {
+    if saved.is_none() && !cli.setup && source.is_none() && cli.tasks.is_none() && preset.is_none()
+    {
         if cli.volume.is_some() {
             return Err("--volume requires --profile, --local or --tasks".into());
         }
@@ -501,9 +502,10 @@ fn resolve_local(
                 .into());
         }
     }
-    let mut plan = match source {
-        Some(path) => Plan::detected(recognize(path, l)?),
-        None => Plan::new(preset.unwrap_or(if cli.setup && cli.tasks.is_none() {
+    let mut plan = match (source, saved) {
+        (Some(path), _) => Plan::detected(recognize(path, l)?),
+        (None, Some(saved)) => saved.clone(),
+        (None, None) => Plan::new(preset.unwrap_or(if cli.setup && cli.tasks.is_none() {
             Profile::Warehouse
         } else {
             Profile::Office
@@ -513,13 +515,11 @@ fn resolve_local(
         plan.set_profile(p);
     }
     if let Some(n) = cli.volume.or(cfg.volume) {
-        if !(1..=99_999).contains(&n) {
-            return Err("volume must be between 1 and 99999".into());
-        }
         plan.volume = n;
     }
     if let Some(path) = &cli.tasks {
         plan.load_tasks(path, l)?;
     }
+    plan.validate(l)?;
     Ok(Some(plan))
 }

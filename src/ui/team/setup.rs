@@ -62,7 +62,11 @@ pub(crate) fn draw(
     let mut bar = Bar::new(controls, hits);
     if ed.field().is_some() {
         bar.link(
-            l.pick(" Enter Preview ", " Enter 预览 "),
+            if ed.field() == Some(Field::Save) {
+                l.pick(" Enter Save ", " Enter 保存 ")
+            } else {
+                l.pick(" Enter Preview ", " Enter 预览 ")
+            },
             tag(t, t.ok),
             local(Command::Accept),
         );
@@ -71,7 +75,9 @@ pub(crate) fn draw(
             strong(t.fg_bright),
             local(Command::Cancel),
         );
-        bar.text(l.pick("Ctrl+U Clear", "Ctrl+U 清空"), fg(t.fg_muted));
+        if ed.field() != Some(Field::Save) {
+            bar.text(l.pick("Ctrl+U Clear", "Ctrl+U 清空"), fg(t.fg_muted));
+        }
     } else {
         bar.link(
             l.pick(" Enter Start ", " Enter 开始 "),
@@ -123,7 +129,7 @@ pub(crate) fn draw(
 
     let mut source = Bar::new(row(a, 1), hits);
     source.link(
-        if w >= 56 {
+        if w >= 68 {
             l.pick("  o  Table or folder  ", "  o  表格或文件夹  ")
         } else {
             l.pick(" o File ", " o 表格 ")
@@ -133,7 +139,7 @@ pub(crate) fn draw(
     );
     if w >= 36 {
         source.link(
-            if w >= 56 {
+            if w >= 68 {
                 l.pick("   T  Show my checklist  ", "   T  显示清单原文  ")
             } else {
                 l.pick(" T List ", " T 清单 ")
@@ -142,12 +148,31 @@ pub(crate) fn draw(
             local(Command::Edit(Field::Checklist)),
         );
     }
+    if w >= 39 {
+        let save = l.pick(" s Save ", " s 保存 ");
+        let load = l.pick(" p Recall ", " p 取用 ");
+        source.text(
+            " ".repeat(
+                source
+                    .left()
+                    .saturating_sub(display_width(save) + display_width(load) + 1),
+            ),
+            fg(t.fg),
+        );
+        source.link(save, strong(t.ok), local(Command::Edit(Field::Save)));
+        source.link(load, strong(t.fg_bright), local(Command::Recall));
+    }
     source.paint(frame);
 
     if normal {
         let r = row(a, 2);
         let mut hint = Bar::new(r, hits);
-        if let Some(d) = &plan.detection {
+        if let Some(message) = ed.error.or(ed.notice) {
+            hint.text(
+                format!("  {message}"),
+                strong(if ed.error.is_some() { t.warn } else { t.ok }),
+            );
+        } else if let Some(d) = &plan.detection {
             let mark = if !d.matched() {
                 l.pick("No match", "未识别")
             } else if d.profile == p {
@@ -366,6 +391,17 @@ pub(crate) fn draw(
     batch.paint(frame);
     if let Some(f) = ed.field() {
         input(frame, a, ed, t, l, f);
+    } else if !normal && let Some(message) = ed.error.or(ed.notice) {
+        frame.render_widget(
+            fit(
+                Line::styled(
+                    format!("  {message}"),
+                    strong(if ed.error.is_some() { t.warn } else { t.ok }),
+                ),
+                w,
+            ),
+            row(a, h - 2),
+        );
     } else if normal {
         let text = if plan.checklist.is_empty() {
             l.pick(
@@ -391,7 +427,30 @@ fn input(frame: &mut Frame, a: Rect, ed: &Setup, t: &ThemePalette, l: Language, 
     let box_r = Rect::new(a.x, a.bottom() - 1 - h, a.width, h);
     fill(frame, box_r, t.composer_bg);
     let w = a.width as usize;
+    if f == Field::Save {
+        let question = l.pick(
+            "Save or replace my-work.toml?",
+            "保存本次设置，替换上次保存的 my-work.toml？",
+        );
+        let details=l.pick("Stores job, mode, batch size and custom names in plain text. No source paths, hints or table values.","将以明文保存岗位、模式、模拟批量和自填名称。不保存原始路径、识别线索或表内数值。");
+        frame.render_widget(
+            fit(Line::styled(format!("  {question}"), strong(t.warn)), w),
+            row(box_r, 0),
+        );
+        for (i, line) in wrap(ed.error.unwrap_or(details), w - 4)
+            .into_iter()
+            .take(3)
+            .enumerate()
+        {
+            frame.render_widget(
+                Line::styled(format!("  {line}"), fg(t.fg_bright)),
+                row(box_r, 1 + i as u16),
+            );
+        }
+        return;
+    }
     let (name, prompt, help) = match f {
+        Field::Save => unreachable!(),
         Field::Source => (
             l.pick("Private path", "隐藏路径"),
             l.pick(
