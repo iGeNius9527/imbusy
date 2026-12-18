@@ -99,7 +99,7 @@ impl Profile {
             self.workflow()
                 .steps
                 .get(i)
-                .map_or_else(|| EXTRA[(i - 5) % EXTRA.len()], |s| s.title),
+                .map_or_else(|| EXTRA[(i - 5) % EXTRA.len()].1, |s| s.title),
         )
     }
     pub fn detail(self, l: Language, i: usize) -> &'static str {
@@ -563,24 +563,49 @@ static OFFICE: Workflow = Workflow {
     ],
 };
 
-const EXTRA: [CopyPair; 19] = [
-    ("Check quantities", "复查数量"),
-    ("Follow up changes", "跟进变更"),
-    ("Check dates", "核对日期"),
-    ("Verify signatures", "检查签收"),
-    ("Review exceptions", "复核异常"),
-    ("Check labels", "复查标签"),
-    ("Remove duplicates", "清理重复记录"),
-    ("Update notes", "补充备注"),
-    ("Check attachments", "核对附件"),
-    ("Confirm deadlines", "确认时限"),
-    ("Check totals", "复算合计"),
-    ("Tag urgent work", "标记急件"),
-    ("Check references", "核实来源"),
-    ("Match records", "匹配记录"),
-    ("Check missing items", "补查遗漏"),
-    ("Recheck samples", "抽查样本"),
-    ("Record transfers", "登记交接"),
-    ("Prepare summary", "准备汇总"),
-    ("Review documents", "复核单据"),
+impl super::Plan {
+    /// Keep a checklist in reading order. Reserve its first and last
+    /// tasks for planning and sign-off, grouping adjacent middle tasks
+    /// into at most three parallel teams.
+    pub(crate) fn stage_for(&self, i: usize) -> PipelineStage {
+        let n = self.checklist.len();
+        if n > 5 && i < n {
+            return if i == 0 {
+                PipelineStage::SpecArch
+            } else if i == n - 1 {
+                PipelineStage::QaInfra
+            } else {
+                PipelineStage::ALL[1 + 3 * (i - 1) / (n - 2)]
+            };
+        }
+        PipelineStage::ALL
+            .get(i)
+            .copied()
+            .unwrap_or_else(|| EXTRA[(i - 5) % EXTRA.len()].0)
+    }
+}
+
+use PipelineStage::{
+    ApiSdk as Compare, CoreEngine as Record, QaInfra as Finish, SpecArch as Plan, UiDocs as Correct,
+};
+const EXTRA: [(PipelineStage, CopyPair); 19] = [
+    (Record, ("Check quantities", "复查数量")),
+    (Correct, ("Follow up changes", "跟进变更")),
+    (Plan, ("Check dates", "核对日期")),
+    (Finish, ("Verify signatures", "检查签收")),
+    (Compare, ("Review exceptions", "复核异常")),
+    (Record, ("Check labels", "复查标签")),
+    (Compare, ("Remove duplicates", "清理重复记录")),
+    (Correct, ("Update notes", "补充备注")),
+    (Plan, ("Check attachments", "核对附件")),
+    (Plan, ("Confirm deadlines", "确认时限")),
+    (Compare, ("Check totals", "复算合计")),
+    (Plan, ("Tag urgent work", "标记急件")),
+    (Plan, ("Check references", "核实来源")),
+    (Compare, ("Match records", "匹配记录")),
+    (Correct, ("Check missing items", "补查遗漏")),
+    (Compare, ("Recheck samples", "抽查样本")),
+    (Finish, ("Record transfers", "登记交接")),
+    (Correct, ("Prepare summary", "准备汇总")),
+    (Plan, ("Review documents", "复核单据")),
 ];

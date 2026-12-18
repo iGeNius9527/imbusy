@@ -149,9 +149,8 @@ impl Simulation {
         self.next_persona_cursor = 0;
 
         let mission = self.missions[self.mission_idx].clone();
-        let roles = mission.role_pool();
         for idx in 0..count {
-            let role = roles[idx % roles.len()];
+            let role = mission.role_at(idx);
             let p_idx = if !self.allowed_personas.is_empty() || role.modality == AgentModality::Code
             {
                 let chosen = code_persona_bag[self.next_persona_cursor % code_persona_bag.len()];
@@ -424,8 +423,7 @@ impl Simulation {
         }
         let idx = self.workers.len();
         let mission = self.missions[self.mission_idx].clone();
-        let roles = mission.role_pool();
-        let role = roles[idx % roles.len()];
+        let role = mission.role_at(idx);
         let p_idx = if !self.allowed_personas.is_empty() {
             let chosen =
                 self.allowed_personas[self.next_persona_cursor % self.allowed_personas.len()];
@@ -582,9 +580,26 @@ impl Simulation {
         // 3. Step all workers (Waiting/Unlocking/Done workers only tick gentle spinners; Active workers stream!)
         let mut finished: Vec<(usize, worker::CompletedArtifact)> = Vec::new();
         let mut checks = Vec::new();
+        // The person responsible for a local stage signs off only after
+        // everyone in that group has finished their share of the list.
+        let wait_for_group = self
+            .current_mission()
+            .local
+            .as_ref()
+            .and_then(|_| self.dag.waves.get(self.dag.active_wave_idx))
+            .filter(|wave| {
+                wave.member_indices
+                    .iter()
+                    .any(|&i| i != wave.gatekeeper_idx && !self.workers[i].dag_state.is_done())
+            })
+            .map(|wave| wave.gatekeeper_idx);
         for (idx, w) in self.workers.iter_mut().enumerate() {
             let before = w.alert;
-            let (dirty, completed) = w.tick(dt_ms);
+            let (dirty, completed) = if Some(idx) == wait_for_group {
+                w.tick_before_signoff(dt_ms)
+            } else {
+                w.tick(dt_ms)
+            };
             if before != w.alert {
                 match w.alert {
                     Some(TaskAlert::Failed(_)) => checks.push((idx, StoryBeatKind::NexusEvent)),

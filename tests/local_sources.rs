@@ -525,3 +525,57 @@ fn export_can_replace_a_preview_without_modifying_an_input_or_its_aliases() {
         assert_eq!(fs::read(&input).unwrap(), bytes);
     }
 }
+
+#[test]
+fn all_checklist_sizes_preserve_order_and_wait_for_the_entire_group() {
+    let d = Fixture::new();
+    for n in 1..=24 {
+        let body = (1..=n)
+            .map(|i| format!("Check shelf {i}\n"))
+            .collect::<String>();
+        let p = d.file("shift.md", body);
+        let mut app = App::from_config(
+            settings(&["--tasks", p.to_str().unwrap(), "--profile", "warehouse"]).unwrap(),
+        );
+        assert_eq!(app.sim.workers.len(), n);
+        let waves = &app.sim.dag.waves;
+        assert_eq!(
+            waves
+                .iter()
+                .flat_map(|w| w.member_indices.iter().copied())
+                .collect::<Vec<_>>(),
+            (0..n).collect::<Vec<_>>()
+        );
+        if n >= 5 {
+            assert_eq!(waves.last().unwrap().member_indices, vec![n - 1]);
+            let owners = app.atlas.as_ref().unwrap().ledger.as_ref().unwrap().owners;
+            assert_eq!(owners, [1, waves[2].gatekeeper_idx]);
+        }
+        for _ in 0..2000 {
+            app.advance(50);
+            let mut ready = true;
+            for wave in &app.sim.dag.waves {
+                let mut complete = true;
+                for &i in &wave.member_indices {
+                    let w = &app.sim.workers[i];
+                    if !ready {
+                        assert!(
+                            w.dag_state.is_waiting(),
+                            "task {i} in list of {n} ran too early"
+                        );
+                    }
+                    complete &= w.dag_state.is_done();
+                }
+                ready &= complete;
+            }
+            if app.atlas.as_ref().unwrap().round == 3 {
+                break;
+            }
+        }
+        assert_eq!(
+            app.atlas.as_ref().unwrap().round,
+            3,
+            "stalled with {n} tasks"
+        );
+    }
+}

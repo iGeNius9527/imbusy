@@ -392,7 +392,7 @@ fn draw_series(
     let start = (at.saturating_sub(span / 2)).min(data.len() - span);
     let last = start + span - 1;
     let point = data[at];
-    let owners = Ledger::owners(s.nodes.len());
+    let owners = book.owners;
     let to_col =
         |i: usize| ((i - start) * usize::from(width - 1) / span.saturating_sub(1).max(1)) as u16;
     for (i, (title, hue, qty, pct)) in [

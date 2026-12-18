@@ -656,6 +656,21 @@ impl AgentWorker {
         }
     }
 
+    /// A local stage may still have teammates at work. Keep the lead's
+    /// completed artifact on the worker until the whole group can sign off.
+    /// Normally a lead with dependents would send it immediately.
+    pub(super) fn tick_before_signoff(&mut self, dt_ms: u32) -> (bool, Option<CompletedArtifact>) {
+        if self.pending_completion.is_some() {
+            return (false, None);
+        }
+        let (dirty, completed) = self.tick(dt_ms);
+        if let Some(artifact) = completed {
+            self.pending_completion = Some(artifact);
+            self.progress.begin_finish_snap();
+        }
+        (dirty, None)
+    }
+
     /// Advances this agent's simulation state by `dt_ms`.
     ///
     /// **Strict Causal Invariant**:

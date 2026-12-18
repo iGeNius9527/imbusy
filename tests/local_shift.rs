@@ -63,7 +63,7 @@ fn quantities_balance_and_restart_only_with_the_team() {
             "-n",
             &count.to_string(),
         ]);
-        let [a, b] = Ledger::owners(count);
+        let [a, b] = ledger(&app).owners;
         let mut finished = false;
         for _ in 0..3000 {
             let prev = ledger(&app).latest();

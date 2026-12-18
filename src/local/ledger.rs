@@ -28,6 +28,7 @@ impl Sample {
 
 pub struct Ledger {
     pub batch: u32,
+    pub owners: [usize; 2],
     started: u64,
     samples: VecDeque<Sample>,
 }
@@ -35,8 +36,14 @@ pub struct Ledger {
 impl Ledger {
     pub(crate) fn new(team: &Simulation) -> Option<Self> {
         team.current_mission().local.as_ref()?;
+        // A small team can combine list preparation with recording.
+        let owners = match team.dag.waves.as_slice() {
+            [_, a, b, ..] | [a, b] => [a.gatekeeper_idx, b.gatekeeper_idx],
+            _ => [0, 0],
+        };
         let mut ledger = Self {
             batch: 1,
+            owners,
             started: 0,
             samples: VecDeque::with_capacity(HISTORY_SECONDS),
         };
@@ -55,16 +62,6 @@ impl Ledger {
             .expect("every batch has an initial sample")
     }
 
-    /// The first person prepares the list. Short checklists may combine
-    /// preparation, recording and verification into one or two assignments.
-    pub fn owners(count: usize) -> [usize; 2] {
-        match count {
-            0 | 1 => [0, 0],
-            2 => [0, 1],
-            _ => [1, 2],
-        }
-    }
-
     pub(crate) fn observe(&mut self, team: &Simulation, elapsed: u64, batch: u32) {
         let Some(plan) = &team.current_mission().local else {
             return;
@@ -75,7 +72,7 @@ impl Ledger {
             self.samples.clear();
         }
         let second = (elapsed - self.started) / 1000;
-        let [logger, checker] = Self::owners(team.workers.len());
+        let [logger, checker] = self.owners;
         let prev = self.samples.back().copied().unwrap_or_default();
         // A failed check may roll back a worker's progress, but retrying the
         // same bin must neither erase a past entry nor count it twice.

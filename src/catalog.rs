@@ -150,7 +150,9 @@ fn assignments(
     }
     let pool = m.role_pool();
     let defaults = Scene::locate(&m.id).map_or(pool.len(), |(s, _)| s.agents);
-    let roles = &pool[..count.unwrap_or(defaults).min(pool.len())];
+    let roles: Vec<_> = (0..count.unwrap_or(defaults).min(pool.len()))
+        .map(|i| m.role_at(i))
+        .collect();
     writeln!(
         out,
         "{}   ·   {}   ·   {} {}",

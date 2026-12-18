@@ -444,6 +444,15 @@ pub struct MissionSpec {
 }
 
 impl MissionSpec {
+    pub fn role_at(&self, i: usize) -> RoleSpec {
+        let roles = self.role_pool();
+        let mut role = roles[i % roles.len()];
+        if let Some(plan) = &self.local {
+            role.stage = plan.stage_for(i);
+        }
+        role
+    }
+
     pub fn role_pool(&self) -> &'static [RoleSpec] {
         match self.kind {
             MissionKind::Engineering => super::atlas::ATLAS_ROLES,
