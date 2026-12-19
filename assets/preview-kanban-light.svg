@@ -11,7 +11,9 @@
   <text x="46" y="20" class="t b" fill="#0f131a">imbusy DEMO  ·  Shop  /  Sales  ·  Kanban</text>
   <rect x="18.0" y="38.0" width="118.0" height="17.4" fill="#8b4c0b"/>
   <rect x="135.6" y="38.0" width="84.3" height="17.4" fill="#135f68"/>
-  <rect x="219.6" y="38.0" width="1092.3" height="17.4" fill="#e9eee9"/>
+  <rect x="219.6" y="38.0" width="638.8" height="17.4" fill="#e9eee9"/>
+  <rect x="858.0" y="38.0" width="143.2" height="17.4" fill="#8b4c0b"/>
+  <rect x="1000.8" y="38.0" width="311.2" height="17.4" fill="#e9eee9"/>
   <rect x="18.0" y="55.0" width="1294.0" height="17.4" fill="#fffdf6"/>
   <rect x="18.0" y="72.0" width="210.3" height="17.4" fill="#135f68"/>
   <rect x="228.0" y="72.0" width="210.3" height="17.4" fill="#fffdf6"/>
@@ -121,6 +123,7 @@
   <text x="404.4" y="51.0" xml:space="preserve" class="t" fill="#2f3738">8 agents  </text>
   <text x="505.2" y="51.0" xml:space="preserve" class="t" fill="#656a69">·</text>
   <text x="530.4" y="51.0" xml:space="preserve" class="t" fill="#656a69">Shop</text>
+  <text x="866.4" y="51.0" xml:space="preserve" class="t b" fill="#fcfbf8">! 1 needs check </text>
   <text x="1009.2" y="51.0" xml:space="preserve" class="t b" fill="#85485a">L My work </text>
   <text x="1101.6" y="51.0" xml:space="preserve" class="t b" fill="#126348">●</text>
   <text x="1118.4" y="51.0" xml:space="preserve" class="t b" fill="#126348">Live </text>
@@ -162,12 +165,21 @@
   <text x="1227.6" y="85.0" xml:space="preserve" class="t" fill="#135f68">63%</text>
   <text x="34.8" y="102.0" xml:space="preserve" class="t b" fill="#135f68">Goal   </text>
   <text x="93.6" y="102.0" xml:space="preserve" class="t b" fill="#0f131a">Keep one order per purchase</text>
+  <text x="1152.0" y="102.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="1160.4" y="102.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="1168.8" y="102.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="1177.2" y="102.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="1185.6" y="102.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="1194.0" y="102.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="1202.4" y="102.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="1210.8" y="102.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="1236.0" y="102.0" xml:space="preserve" class="t b" fill="#126348">4/8 done </text>
   <text x="26.4" y="119.0" xml:space="preserve" class="t b" fill="#2f3738">f Filters   </text>
   <text x="135.6" y="119.0" xml:space="preserve" class="t b" fill="#fcfbf8">All 8 </text>
   <text x="211.2" y="119.0" xml:space="preserve" class="t" fill="#656a69">Open 4 </text>
   <text x="295.2" y="119.0" xml:space="preserve" class="t" fill="#656a69">Needs attention 0 </text>
   <text x="471.6" y="119.0" xml:space="preserve" class="t" fill="#656a69">Review 0 </text>
+  <text x="1076.4" y="119.0" xml:space="preserve" class="t b" fill="#8b4c0b">; Next issue </text>
   <text x="1210.8" y="119.0" xml:space="preserve" class="t b" fill="#135f68">! Find work </text>
   <text x="26.4" y="136.0" xml:space="preserve" class="t b" fill="#fcfbf8">To do                           </text>
   <text x="312.0" y="136.0" xml:space="preserve" class="t b" fill="#fcfbf8">2 </text>
@@ -187,7 +199,7 @@
   <text x="18.0" y="170.0" xml:space="preserve" class="t" fill="#8b4c0b">▏</text>
   <text x="43.2" y="170.0" xml:space="preserve" class="t b" fill="#fcfbf8">Task </text>
   <text x="286.8" y="170.0" xml:space="preserve" class="t" fill="#0f131a">Sara </text>
-  <text x="337.2" y="170.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
+  <text x="337.2" y="170.0" xml:space="preserve" class="t" fill="#135f68">▎</text>
   <text x="362.4" y="170.0" xml:space="preserve" class="t b" fill="#fcfbf8">Task </text>
   <text x="421.2" y="170.0" xml:space="preserve" class="t b" fill="#8b4c0b">↑</text>
   <text x="438.0" y="170.0" xml:space="preserve" class="t b" fill="#8b4c0b">High</text>
@@ -196,8 +208,10 @@
   <text x="1009.2" y="170.0" xml:space="preserve" class="t b" fill="#fcfbf8">Task </text>
   <text x="1269.6" y="170.0" xml:space="preserve" class="t" fill="#0f131a">Anna </text>
   <text x="18.0" y="187.0" xml:space="preserve" class="t" fill="#8b4c0b">▏</text>
-  <text x="34.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Wait for Jake</text>
-  <text x="337.2" y="187.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
+  <text x="34.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Wait for Jake </text>
+  <text x="152.4" y="187.0" xml:space="preserve" class="t" fill="#656a69">·</text>
+  <text x="169.2" y="187.0" xml:space="preserve" class="t" fill="#656a69">8%</text>
+  <text x="337.2" y="187.0" xml:space="preserve" class="t" fill="#135f68">▎</text>
   <text x="354.0" y="187.0" xml:space="preserve" class="t" fill="#135f68">→</text>
   <text x="370.8" y="187.0" xml:space="preserve" class="t" fill="#135f68">Sara +1</text>
   <text x="664.8" y="187.0" xml:space="preserve" class="t b" fill="#656a69">Acceptance </text>
@@ -231,28 +245,21 @@
   <text x="1017.6" y="187.0" xml:space="preserve" class="t" fill="#126348">Chris +2</text>
   <text x="18.0" y="204.0" xml:space="preserve" class="t" fill="#8b4c0b">▏</text>
   <text x="34.8" y="204.0" xml:space="preserve" class="t" fill="#656a69">Show which carts reached the order</text>
-  <text x="337.2" y="204.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
+  <text x="337.2" y="204.0" xml:space="preserve" class="t" fill="#135f68">▎</text>
   <text x="354.0" y="204.0" xml:space="preserve" class="t" fill="#656a69">Publish order headers and item</text>
   <text x="664.8" y="204.0" xml:space="preserve" class="t" fill="#2f3738">No order appears twice                </text>
   <text x="984.0" y="204.0" xml:space="preserve" class="t" fill="#126348">▏</text>
   <text x="1000.8" y="204.0" xml:space="preserve" class="t" fill="#656a69">Set the key for retries from a</text>
   <text x="18.0" y="221.0" xml:space="preserve" class="t" fill="#8b4c0b">▏</text>
   <text x="34.8" y="221.0" xml:space="preserve" class="t" fill="#656a69">queue</text>
-  <text x="337.2" y="221.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
+  <text x="337.2" y="221.0" xml:space="preserve" class="t" fill="#135f68">▎</text>
   <text x="354.0" y="221.0" xml:space="preserve" class="t" fill="#656a69">lines separately</text>
   <text x="984.0" y="221.0" xml:space="preserve" class="t" fill="#126348">▏</text>
   <text x="1000.8" y="221.0" xml:space="preserve" class="t" fill="#656a69">checkout tab</text>
-  <text x="337.2" y="238.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
-  <text x="354.0" y="238.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="362.4" y="238.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="370.8" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="379.2" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="387.6" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="396.0" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="404.4" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="412.8" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="421.2" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="429.6" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="337.2" y="238.0" xml:space="preserve" class="t" fill="#135f68">▎</text>
+  <text x="354.0" y="238.0" xml:space="preserve" class="t b" fill="#135f68">Working </text>
+  <text x="421.2" y="238.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
+  <text x="429.6" y="238.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
   <text x="438.0" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="446.4" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="454.8" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
@@ -316,7 +323,9 @@
   <text x="1009.2" y="289.0" xml:space="preserve" class="t b" fill="#fcfbf8">Task </text>
   <text x="1261.2" y="289.0" xml:space="preserve" class="t" fill="#0f131a">Chris </text>
   <text x="18.0" y="306.0" xml:space="preserve" class="t" fill="#8b4c0b">▏</text>
-  <text x="34.8" y="306.0" xml:space="preserve" class="t" fill="#656a69">Wait for Jake</text>
+  <text x="34.8" y="306.0" xml:space="preserve" class="t" fill="#656a69">Wait for Jake </text>
+  <text x="152.4" y="306.0" xml:space="preserve" class="t" fill="#656a69">·</text>
+  <text x="169.2" y="306.0" xml:space="preserve" class="t" fill="#656a69">8%</text>
   <text x="337.2" y="306.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
   <text x="354.0" y="306.0" xml:space="preserve" class="t" fill="#656a69">←</text>
   <text x="370.8" y="306.0" xml:space="preserve" class="t" fill="#656a69">Chris</text>
@@ -336,17 +345,10 @@
   <text x="984.0" y="340.0" xml:space="preserve" class="t" fill="#126348">▏</text>
   <text x="1000.8" y="340.0" xml:space="preserve" class="t" fill="#656a69">payment totals</text>
   <text x="337.2" y="357.0" xml:space="preserve" class="t" fill="#135f68">▏</text>
-  <text x="354.0" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="362.4" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="370.8" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="379.2" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
-  <text x="387.6" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="396.0" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="404.4" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="412.8" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="421.2" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="429.6" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
-  <text x="438.0" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="354.0" y="357.0" xml:space="preserve" class="t b" fill="#135f68">Working </text>
+  <text x="421.2" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
+  <text x="429.6" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
+  <text x="438.0" y="357.0" xml:space="preserve" class="t b" fill="#135f68">━</text>
   <text x="446.4" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="454.8" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="463.2" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
@@ -485,15 +487,34 @@
   <text x="1244.4" y="646.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="1252.8" y="646.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <text x="1286.4" y="646.0" xml:space="preserve" class="t b" fill="#135f68">8%</text>
-  <text x="34.8" y="663.0" xml:space="preserve" class="t b" fill="#85485a">Previous task  </text>
-  <text x="160.8" y="663.0" xml:space="preserve" class="t b" fill="#85485a">→</text>
-  <text x="421.2" y="663.0" xml:space="preserve" class="t b" fill="#135f68">Current task                                                </text>
-  <text x="942.0" y="663.0" xml:space="preserve" class="t b" fill="#126348">→</text>
-  <text x="967.2" y="663.0" xml:space="preserve" class="t b" fill="#126348">Next tasks                               </text>
-  <text x="34.8" y="680.0" xml:space="preserve" class="t b" fill="#0f131a">Chris    Check totals                       </text>
-  <text x="421.2" y="680.0" xml:space="preserve" class="t" fill="#0f131a">Publish order headers and item lines separately               Sara    Track orders                        </text>
-  <text x="34.8" y="697.0" xml:space="preserve" class="t" fill="#126348">Done                                        </text>
-  <text x="942.0" y="697.0" xml:space="preserve" class="t" fill="#0f131a">Paula    Check resubmits                    </text>
+  <text x="34.8" y="663.0" xml:space="preserve" class="t" fill="#2f3738">Previous task  </text>
+  <text x="160.8" y="663.0" xml:space="preserve" class="t" fill="#2f3738">→</text>
+  <text x="404.4" y="663.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="421.2" y="663.0" xml:space="preserve" class="t" fill="#2f3738">Current task                                                </text>
+  <text x="925.2" y="663.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="942.0" y="663.0" xml:space="preserve" class="t" fill="#2f3738">→</text>
+  <text x="967.2" y="663.0" xml:space="preserve" class="t" fill="#2f3738">Next tasks </text>
+  <text x="1059.6" y="663.0" xml:space="preserve" class="t" fill="#2f3738">·</text>
+  <text x="1076.4" y="663.0" xml:space="preserve" class="t" fill="#2f3738">2                           </text>
+  <text x="34.8" y="680.0" xml:space="preserve" class="t" fill="#2f3738">Chris    Check totals                       </text>
+  <text x="404.4" y="680.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="421.2" y="680.0" xml:space="preserve" class="t" fill="#2f3738">Publish order headers and item lines separately             </text>
+  <text x="925.2" y="680.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="942.0" y="680.0" xml:space="preserve" class="t" fill="#2f3738">Sara    Track orders                        </text>
+  <text x="34.8" y="697.0" xml:space="preserve" class="t" fill="#2f3738">Done                                        </text>
+  <text x="404.4" y="697.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="925.2" y="697.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="942.0" y="697.0" xml:space="preserve" class="t" fill="#2f3738">Paula    Check resubmits                    </text>
+  <text x="404.4" y="714.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="421.2" y="714.0" xml:space="preserve" class="t b" fill="#85485a">Stage: </text>
+  <text x="480.0" y="714.0" xml:space="preserve" class="t" fill="#656a69">Share</text>
+  <text x="925.2" y="714.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="404.4" y="731.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="421.2" y="731.0" xml:space="preserve" class="t b" fill="#126348">How to check: </text>
+  <text x="538.8" y="731.0" xml:space="preserve" class="t" fill="#656a69">Check a purchase submitted twice</text>
+  <text x="925.2" y="731.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="404.4" y="748.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
+  <text x="925.2" y="748.0" xml:space="preserve" class="t" fill="#cdcdc8">▏</text>
   <text x="34.8" y="765.0" xml:space="preserve" class="t b" fill="#135f68">Sales </text>
   <text x="85.2" y="765.0" xml:space="preserve" class="t b" fill="#135f68">·</text>
   <text x="102.0" y="765.0" xml:space="preserve" class="t b" fill="#135f68">Chris</text>

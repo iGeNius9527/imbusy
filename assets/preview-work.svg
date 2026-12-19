@@ -230,6 +230,14 @@
   <text x="916.8" y="102.0" xml:space="preserve" class="t" fill="#9eacb9">1s per bar  </text>
   <text x="34.8" y="119.0" xml:space="preserve" class="t b" fill="#7ad8d4">Goal   </text>
   <text x="93.6" y="119.0" xml:space="preserve" class="t b" fill="#f4f7fa">Match stock on the shelves to the inventory ledger</text>
+  <text x="866.4" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="874.8" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="883.2" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="891.6" y="119.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="900.0" y="119.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="908.4" y="119.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="916.8" y="119.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="925.2" y="119.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="950.4" y="119.0" xml:space="preserve" class="t b" fill="#79d6ab">2/5 done </text>
   <text x="26.4" y="136.0" xml:space="preserve" class="t b" fill="#d0dfec">f Filters   </text>
   <text x="135.6" y="136.0" xml:space="preserve" class="t b" fill="#10121a">All 5 </text>
@@ -255,7 +263,7 @@
   <text x="18.0" y="187.0" xml:space="preserve" class="t" fill="#f9c477">▏</text>
   <text x="43.2" y="187.0" xml:space="preserve" class="t b" fill="#10121a">Task </text>
   <text x="228.0" y="187.0" xml:space="preserve" class="t" fill="#f4f7fa">Max </text>
-  <text x="270.0" y="187.0" xml:space="preserve" class="t" fill="#7ad8d4">▏</text>
+  <text x="270.0" y="187.0" xml:space="preserve" class="t" fill="#7ad8d4">▎</text>
   <text x="295.2" y="187.0" xml:space="preserve" class="t b" fill="#10121a">Task </text>
   <text x="354.0" y="187.0" xml:space="preserve" class="t b" fill="#f9c477">↑</text>
   <text x="370.8" y="187.0" xml:space="preserve" class="t b" fill="#f9c477">High</text>
@@ -264,8 +272,10 @@
   <text x="799.2" y="187.0" xml:space="preserve" class="t b" fill="#10121a">Task </text>
   <text x="984.0" y="187.0" xml:space="preserve" class="t" fill="#f4f7fa">Lily </text>
   <text x="18.0" y="204.0" xml:space="preserve" class="t" fill="#f9c477">▏</text>
-  <text x="34.8" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">Wait for Eva</text>
-  <text x="270.0" y="204.0" xml:space="preserve" class="t" fill="#7ad8d4">▏</text>
+  <text x="34.8" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">Wait for Eva </text>
+  <text x="144.0" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">·</text>
+  <text x="160.8" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">34%</text>
+  <text x="270.0" y="204.0" xml:space="preserve" class="t" fill="#7ad8d4">▎</text>
   <text x="286.8" y="204.0" xml:space="preserve" class="t" fill="#7ad8d4">→</text>
   <text x="303.6" y="204.0" xml:space="preserve" class="t" fill="#7ad8d4">Max</text>
   <text x="530.4" y="204.0" xml:space="preserve" class="t b" fill="#9eacb9">Acceptance </text>
@@ -300,20 +310,13 @@
   <text x="790.8" y="238.0" xml:space="preserve" class="t" fill="#9eacb9">flag recent transfers</text>
   <text x="18.0" y="255.0" xml:space="preserve" class="t" fill="#f9c477">▏</text>
   <text x="34.8" y="255.0" xml:space="preserve" class="t" fill="#9eacb9">correcting stock</text>
-  <text x="270.0" y="255.0" xml:space="preserve" class="t" fill="#7ad8d4">▏</text>
-  <text x="286.8" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="295.2" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="303.6" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="312.0" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="320.4" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="328.8" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="337.2" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="345.6" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
-  <text x="354.0" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
-  <text x="362.4" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
-  <text x="370.8" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
-  <text x="379.2" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
-  <text x="387.6" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="270.0" y="255.0" xml:space="preserve" class="t" fill="#7ad8d4">▎</text>
+  <text x="286.8" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">Working </text>
+  <text x="354.0" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
+  <text x="362.4" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
+  <text x="370.8" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
+  <text x="379.2" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
+  <text x="387.6" y="255.0" xml:space="preserve" class="t b" fill="#7ad8d4">━</text>
   <text x="396.0" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="404.4" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="412.8" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
@@ -446,15 +449,26 @@
   <text x="958.8" y="510.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="967.2" y="510.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="992.4" y="510.0" xml:space="preserve" class="t b" fill="#7ad8d4">34%</text>
-  <text x="34.8" y="527.0" xml:space="preserve" class="t b" fill="#c6adf4">Previous task  </text>
-  <text x="160.8" y="527.0" xml:space="preserve" class="t b" fill="#c6adf4">→</text>
-  <text x="337.2" y="527.0" xml:space="preserve" class="t b" fill="#7ad8d4">Current task                                  </text>
-  <text x="740.4" y="527.0" xml:space="preserve" class="t b" fill="#79d6ab">→</text>
-  <text x="765.6" y="527.0" xml:space="preserve" class="t b" fill="#79d6ab">Next tasks                     </text>
-  <text x="34.8" y="544.0" xml:space="preserve" class="t b" fill="#f4f7fa">Tom    Count the shelves          </text>
-  <text x="337.2" y="544.0" xml:space="preserve" class="t" fill="#f4f7fa">Compare the count sheet with the balance for    Max    Recount exceptions         </text>
-  <text x="34.8" y="561.0" xml:space="preserve" class="t" fill="#79d6ab">Done                              </text>
-  <text x="337.2" y="561.0" xml:space="preserve" class="t" fill="#f4f7fa">each bin                                      </text>
+  <text x="34.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">Previous task  </text>
+  <text x="160.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">→</text>
+  <text x="320.4" y="527.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="337.2" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">Current task                                  </text>
+  <text x="723.6" y="527.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="740.4" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">→</text>
+  <text x="765.6" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">Next tasks </text>
+  <text x="858.0" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">·</text>
+  <text x="874.8" y="527.0" xml:space="preserve" class="t" fill="#d0dfec">1                 </text>
+  <text x="34.8" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">Tom    Count the shelves          </text>
+  <text x="320.4" y="544.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="337.2" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">Compare the count sheet with the balance for  </text>
+  <text x="723.6" y="544.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="740.4" y="544.0" xml:space="preserve" class="t" fill="#d0dfec">Max    Recount exceptions         </text>
+  <text x="34.8" y="561.0" xml:space="preserve" class="t" fill="#d0dfec">Done                              </text>
+  <text x="320.4" y="561.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="337.2" y="561.0" xml:space="preserve" class="t" fill="#d0dfec">each bin                                      </text>
+  <text x="723.6" y="561.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="320.4" y="578.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
+  <text x="723.6" y="578.0" xml:space="preserve" class="t" fill="#3e4c59">▏</text>
   <text x="34.8" y="595.0" xml:space="preserve" class="t b" fill="#79d6ab">Acceptance   </text>
   <text x="144.0" y="595.0" xml:space="preserve" class="t" fill="#f4f7fa">Every bin matches the ledger after recounting</text>
   <text x="26.4" y="612.0" xml:space="preserve" class="t b" fill="#7ad8d4">←</text>

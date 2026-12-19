@@ -12,8 +12,12 @@
   <rect x="18.0" y="38.0" width="118.0" height="17.4" fill="#f9c477"/>
   <rect x="135.6" y="38.0" width="84.3" height="17.4" fill="#1a2e3a"/>
   <rect x="219.6" y="38.0" width="92.8" height="17.4" fill="#7ad8d4"/>
-  <rect x="312.0" y="38.0" width="1000.0" height="17.4" fill="#1a2e3a"/>
-  <rect x="18.0" y="72.0" width="1184.8" height="17.4" fill="#111e2b"/>
+  <rect x="312.0" y="38.0" width="563.2" height="17.4" fill="#1a2e3a"/>
+  <rect x="874.8" y="38.0" width="143.2" height="17.4" fill="#f9c477"/>
+  <rect x="1017.6" y="38.0" width="294.4" height="17.4" fill="#1a2e3a"/>
+  <rect x="18.0" y="72.0" width="1109.1" height="17.4" fill="#111e2b"/>
+  <rect x="1126.8" y="72.0" width="67.5" height="17.4" fill="#c6adf4"/>
+  <rect x="1194.0" y="72.0" width="8.8" height="17.4" fill="#111e2b"/>
   <rect x="1202.4" y="72.0" width="109.5" height="17.4" fill="#7ad8d4"/>
   <rect x="18.0" y="106.0" width="706.0" height="17.4" fill="#0b0e1c"/>
   <rect x="723.6" y="106.0" width="588.4" height="17.4" fill="#06090f"/>
@@ -2239,6 +2243,7 @@
   <text x="228.0" y="51.0" xml:space="preserve" class="t b" fill="#10121a">u Explore </text>
   <text x="337.2" y="51.0" xml:space="preserve" class="t" fill="#d0dfec">4 companies   6 projects   48 agents</text>
   <text x="664.8" y="51.0" xml:space="preserve" class="t b" fill="#79d6ab">1 working</text>
+  <text x="883.2" y="51.0" xml:space="preserve" class="t b" fill="#10121a">! 2 needs check </text>
   <text x="1026.0" y="51.0" xml:space="preserve" class="t b" fill="#c6adf4">L My work </text>
   <text x="1118.4" y="51.0" xml:space="preserve" class="t b" fill="#79d6ab">●</text>
   <text x="1135.2" y="51.0" xml:space="preserve" class="t b" fill="#79d6ab">Live </text>
@@ -2248,13 +2253,18 @@
   <text x="34.8" y="68.0" xml:space="preserve" class="t b" fill="#ffa95b">From order to delivery   </text>
   <text x="244.8" y="68.0" xml:space="preserve" class="t b" fill="#f4f7fa">Pack paid orders with stock and tell customers when they ship</text>
   <text x="1227.6" y="68.0" xml:space="preserve" class="t b" fill="#9eacb9">3/6 done  </text>
-  <text x="34.8" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">Working 0</text>
-  <text x="144.0" y="85.0" xml:space="preserve" class="t b" fill="#c6adf4">Review 1</text>
-  <text x="244.8" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">Fixing 0</text>
-  <text x="345.6" y="85.0" xml:space="preserve" class="t b" fill="#d0dfec">Waiting 2</text>
-  <text x="454.8" y="85.0" xml:space="preserve" class="t b" fill="#79d6ab">Done 3</text>
-  <text x="538.8" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">│</text>
-  <text x="572.4" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">Received 4/7   Sending 0</text>
+  <text x="34.8" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">●</text>
+  <text x="51.6" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">Working 0</text>
+  <text x="160.8" y="85.0" xml:space="preserve" class="t b" fill="#c6adf4">◇</text>
+  <text x="177.6" y="85.0" xml:space="preserve" class="t b" fill="#c6adf4">Review 1</text>
+  <text x="278.4" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">! Fixing 0</text>
+  <text x="396.0" y="85.0" xml:space="preserve" class="t b" fill="#d0dfec">◷</text>
+  <text x="412.8" y="85.0" xml:space="preserve" class="t b" fill="#d0dfec">Waiting 2</text>
+  <text x="522.0" y="85.0" xml:space="preserve" class="t b" fill="#79d6ab">✓</text>
+  <text x="538.8" y="85.0" xml:space="preserve" class="t b" fill="#79d6ab">Done 3</text>
+  <text x="622.8" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">│</text>
+  <text x="656.4" y="85.0" xml:space="preserve" class="t" fill="#9eacb9">Received 4/7   Sending 0</text>
+  <text x="1135.2" y="85.0" xml:space="preserve" class="t b" fill="#10121a">; Next </text>
   <text x="1210.8" y="85.0" xml:space="preserve" class="t b" fill="#10121a">! Find work </text>
   <text x="34.8" y="102.0" xml:space="preserve" class="t b" fill="#ffa95b">1,200 orders   </text>
   <text x="160.8" y="102.0" xml:space="preserve" class="t b" fill="#79d6ab">Stock 1,130</text>
@@ -2611,12 +2621,9 @@
   <circle cx="771.90" cy="159.12" r="1.22" fill="#0e2220"/>
   <circle cx="776.10" cy="159.12" r="1.22" fill="#0e2220"/>
   <circle cx="780.30" cy="159.12" r="1.22" fill="#0e2220"/>
-  <circle cx="784.50" cy="159.12" r="1.22" fill="#0e2220"/>
-  <circle cx="788.70" cy="159.12" r="1.22" fill="#0e2220"/>
-  <circle cx="792.90" cy="163.38" r="1.22" fill="#0e2220"/>
-  <circle cx="797.10" cy="163.38" r="1.22" fill="#0e2220"/>
-  <text x="799.2" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">Stan </text>
-  <text x="841.2" y="170.0" xml:space="preserve" class="t" fill="#1e8456">Assign pickers</text>
+  <text x="782.4" y="170.0" xml:space="preserve" class="t" fill="#9eacb9">Stan </text>
+  <text x="824.4" y="170.0" xml:space="preserve" class="t" fill="#1e8456">Assign pickers </text>
+  <text x="950.4" y="170.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <text x="967.2" y="170.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
   <circle cx="977.70" cy="167.62" r="1.22" fill="#46c180"/>
   <circle cx="977.70" cy="171.88" r="1.22" fill="#46c180"/>
@@ -2661,7 +2668,8 @@
   <circle cx="1301.10" cy="171.88" r="1.22" fill="#0e2220"/>
   <text x="1303.2" y="170.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="187.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="76.8" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">Bank         </text>
+  <text x="68.4" y="187.0" xml:space="preserve" class="t" fill="#aaa3fc">▏</text>
+  <text x="76.8" y="187.0" xml:space="preserve" class="t" fill="#9eacb9">Bank</text>
   <text x="194.4" y="187.0" xml:space="preserve" class="t b" fill="#79d6ab">Done </text>
   <circle cx="242.70" cy="188.88" r="1.22" fill="#9d97ea"/>
   <circle cx="246.90" cy="180.38" r="1.22" fill="#9d97ea"/>
@@ -2781,7 +2789,8 @@
   <text x="1303.2" y="187.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="204.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <circle cx="53.70" cy="197.38" r="1.22" fill="#3e4756"/>
-  <text x="76.8" y="204.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete      </text>
+  <text x="68.4" y="204.0" xml:space="preserve" class="t" fill="#aaa3fc">▏</text>
+  <text x="76.8" y="204.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete</text>
   <circle cx="242.70" cy="193.12" r="1.22" fill="#9d97ea"/>
   <circle cx="242.70" cy="197.38" r="1.22" fill="#9d97ea"/>
   <circle cx="242.70" cy="201.62" r="1.22" fill="#9d97ea"/>
@@ -2871,7 +2880,8 @@
   <circle cx="494.70" cy="197.38" r="1.22" fill="#b6d87c"/>
   <circle cx="494.70" cy="201.62" r="1.22" fill="#b6d87c"/>
   <circle cx="498.90" cy="205.88" r="1.22" fill="#b6d87c"/>
-  <text x="513.6" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">Shop      </text>
+  <text x="505.2" y="204.0" xml:space="preserve" class="t" fill="#c5ea84">▏</text>
+  <text x="513.6" y="204.0" xml:space="preserve" class="t" fill="#9eacb9">Shop</text>
   <text x="606.0" y="204.0" xml:space="preserve" class="t b" fill="#9eacb9">Waiting </text>
   <circle cx="704.70" cy="201.62" r="1.22" fill="#444e5e"/>
   <text x="715.2" y="204.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
@@ -2925,8 +2935,9 @@
   <text x="18.0" y="221.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <circle cx="57.90" cy="214.38" r="1.22" fill="#8e8469"/>
   <circle cx="66.30" cy="214.38" r="1.22" fill="#697991"/>
+  <text x="68.4" y="221.0" xml:space="preserve" class="t" fill="#aaa3fc">▏</text>
   <text x="76.8" y="221.0" xml:space="preserve" class="t" fill="#aaa3fc">→</text>
-  <text x="93.6" y="221.0" xml:space="preserve" class="t" fill="#aaa3fc">Packing          </text>
+  <text x="93.6" y="221.0" xml:space="preserve" class="t" fill="#aaa3fc">Packing</text>
   <circle cx="238.50" cy="218.62" r="1.22" fill="#8f8ad6"/>
   <circle cx="238.50" cy="222.88" r="1.22" fill="#8f8ad6"/>
   <circle cx="242.70" cy="218.62" r="1.22" fill="#8f8ad6"/>
@@ -3016,7 +3027,8 @@
   <circle cx="498.90" cy="214.38" r="1.22" fill="#b6d87c"/>
   <circle cx="498.90" cy="218.62" r="1.22" fill="#b6d87c"/>
   <circle cx="498.90" cy="222.88" r="1.22" fill="#b6d87c"/>
-  <text x="513.6" y="221.0" xml:space="preserve" class="t" fill="#f4f7fa">Need Packed orders </text>
+  <text x="505.2" y="221.0" xml:space="preserve" class="t" fill="#c5ea84">▏</text>
+  <text x="513.6" y="221.0" xml:space="preserve" class="t" fill="#f4f7fa">Need Packed orders</text>
   <text x="715.2" y="221.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="221.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="742.50" cy="222.88" r="1.22" fill="#0e2220"/>
@@ -3070,24 +3082,25 @@
   <circle cx="1250.70" cy="210.12" r="1.22" fill="#0e2220"/>
   <text x="1303.2" y="221.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="238.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="76.8" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="85.2" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="93.6" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="102.0" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="110.4" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="118.8" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="127.2" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="135.6" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="144.0" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="152.4" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="160.8" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="169.2" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="177.6" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="186.0" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="194.4" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="202.8" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="211.2" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
-  <text x="219.6" y="238.0" xml:space="preserve" class="t b" fill="#aaa3fc">━</text>
+  <text x="68.4" y="238.0" xml:space="preserve" class="t" fill="#aaa3fc">▏</text>
+  <text x="76.8" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="85.2" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="93.6" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="102.0" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="110.4" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="118.8" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="127.2" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="135.6" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="144.0" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="152.4" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="160.8" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="169.2" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="177.6" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="186.0" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="194.4" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="202.8" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="211.2" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="219.6" y="238.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
   <circle cx="238.50" cy="227.12" r="1.22" fill="#aaa3fc"/>
   <circle cx="251.10" cy="227.12" r="1.22" fill="#7773b4"/>
   <circle cx="251.10" cy="231.38" r="1.22" fill="#7773b4"/>
@@ -3180,8 +3193,9 @@
   <circle cx="498.90" cy="235.62" r="1.22" fill="#a5c572"/>
   <circle cx="503.10" cy="235.62" r="1.22" fill="#a5c572"/>
   <circle cx="503.10" cy="239.88" r="1.22" fill="#a5c572"/>
+  <text x="505.2" y="238.0" xml:space="preserve" class="t" fill="#c5ea84">▏</text>
   <text x="513.6" y="238.0" xml:space="preserve" class="t" fill="#c5ea84">←</text>
-  <text x="530.4" y="238.0" xml:space="preserve" class="t" fill="#c5ea84">Packing          </text>
+  <text x="530.4" y="238.0" xml:space="preserve" class="t" fill="#c5ea84">Packing</text>
   <text x="715.2" y="238.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="238.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="763.50" cy="227.12" r="1.22" fill="#0e2220"/>
@@ -3350,6 +3364,7 @@
   <circle cx="490.50" cy="248.38" r="1.22" fill="#4c5b40"/>
   <circle cx="494.70" cy="244.12" r="1.22" fill="#4c5b40"/>
   <circle cx="503.10" cy="244.12" r="1.22" fill="#c5ea84"/>
+  <text x="505.2" y="255.0" xml:space="preserve" class="t" fill="#c5ea84">▏</text>
   <text x="513.6" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
   <text x="522.0" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
   <text x="530.4" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
@@ -3363,7 +3378,7 @@
   <text x="597.6" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
   <text x="606.0" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
   <text x="614.4" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">━</text>
-  <text x="622.8" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="622.8" y="255.0" xml:space="preserve" class="t b" fill="#c5ea84">╸</text>
   <text x="631.2" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="639.6" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="648.0" y="255.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
@@ -3936,7 +3951,8 @@
   <circle cx="528.30" cy="299.38" r="1.22" fill="#e08ca0"/>
   <circle cx="528.30" cy="303.62" r="1.22" fill="#e08ca0"/>
   <circle cx="532.50" cy="307.88" r="1.22" fill="#e08ca0"/>
-  <text x="547.2" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">Courier   </text>
+  <text x="538.8" y="306.0" xml:space="preserve" class="t" fill="#f297ac">▏</text>
+  <text x="547.2" y="306.0" xml:space="preserve" class="t" fill="#9eacb9">Courier</text>
   <text x="639.6" y="306.0" xml:space="preserve" class="t b" fill="#9eacb9">Waiting </text>
   <text x="715.2" y="306.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="306.0" xml:space="preserve" class="t" fill="#966824">║</text>
@@ -3995,7 +4011,8 @@
   <circle cx="1296.90" cy="295.12" r="1.22" fill="#4d586b"/>
   <text x="1303.2" y="306.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="323.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#9eacb9">Shop         </text>
+  <text x="34.8" y="323.0" xml:space="preserve" class="t" fill="#5ce6c3">▏</text>
+  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#9eacb9">Shop</text>
   <text x="160.8" y="323.0" xml:space="preserve" class="t b" fill="#79d6ab">Done </text>
   <circle cx="209.10" cy="324.88" r="1.22" fill="#56d5b6"/>
   <circle cx="213.30" cy="316.38" r="1.22" fill="#56d5b6"/>
@@ -4110,11 +4127,13 @@
   <circle cx="532.50" cy="316.38" r="1.22" fill="#e08ca0"/>
   <circle cx="532.50" cy="320.62" r="1.22" fill="#e08ca0"/>
   <circle cx="532.50" cy="324.88" r="1.22" fill="#e08ca0"/>
-  <text x="547.2" y="323.0" xml:space="preserve" class="t" fill="#f4f7fa">Need Parcel list   </text>
+  <text x="538.8" y="323.0" xml:space="preserve" class="t" fill="#f297ac">▏</text>
+  <text x="547.2" y="323.0" xml:space="preserve" class="t" fill="#f4f7fa">Need Parcel list</text>
   <text x="715.2" y="323.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="323.0" xml:space="preserve" class="t" fill="#966824">║</text>
-  <text x="832.8" y="323.0" xml:space="preserve" class="t" fill="#9eacb9">Al </text>
-  <text x="858.0" y="323.0" xml:space="preserve" class="t" fill="#1e8456">Find parcels</text>
+  <text x="816.0" y="323.0" xml:space="preserve" class="t" fill="#9eacb9">Al </text>
+  <text x="841.2" y="323.0" xml:space="preserve" class="t" fill="#1e8456">Find parcels </text>
+  <text x="950.4" y="323.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <text x="967.2" y="323.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
   <circle cx="977.70" cy="320.62" r="1.22" fill="#40bf7c"/>
   <circle cx="977.70" cy="324.88" r="1.22" fill="#40bf7c"/>
@@ -4142,18 +4161,16 @@
   <circle cx="1065.90" cy="324.88" r="1.22" fill="#67d298"/>
   <text x="1068.0" y="323.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
   <text x="1084.8" y="323.0" xml:space="preserve" class="t" fill="#9eacb9">Kimmy </text>
-  <text x="1135.2" y="323.0" xml:space="preserve" class="t" fill="#1e8456">Send parcel list</text>
-  <circle cx="1271.70" cy="324.88" r="1.22" fill="#163b30"/>
-  <circle cx="1275.90" cy="324.88" r="1.22" fill="#163b30"/>
-  <circle cx="1280.10" cy="324.88" r="1.22" fill="#1e5440"/>
-  <circle cx="1284.30" cy="324.88" r="1.22" fill="#1e5440"/>
+  <text x="1135.2" y="323.0" xml:space="preserve" class="t" fill="#1e8456">Send parcel list </text>
+  <text x="1278.0" y="323.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <circle cx="1288.50" cy="324.88" r="1.22" fill="#1e5440"/>
   <circle cx="1292.70" cy="324.88" r="1.22" fill="#1e5440"/>
   <circle cx="1296.90" cy="324.88" r="1.22" fill="#1e5440"/>
   <circle cx="1301.10" cy="324.88" r="1.22" fill="#1e5440"/>
   <text x="1303.2" y="323.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="340.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="43.2" y="340.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete      </text>
+  <text x="34.8" y="340.0" xml:space="preserve" class="t" fill="#5ce6c3">▏</text>
+  <text x="43.2" y="340.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete</text>
   <circle cx="209.10" cy="329.12" r="1.22" fill="#56d5b6"/>
   <circle cx="209.10" cy="333.38" r="1.22" fill="#56d5b6"/>
   <circle cx="209.10" cy="337.62" r="1.22" fill="#56d5b6"/>
@@ -4282,8 +4299,9 @@
   <circle cx="532.50" cy="337.62" r="1.22" fill="#cb8094"/>
   <circle cx="536.70" cy="337.62" r="1.22" fill="#cb8094"/>
   <circle cx="536.70" cy="341.88" r="1.22" fill="#cb8094"/>
+  <text x="538.8" y="340.0" xml:space="preserve" class="t" fill="#f297ac">▏</text>
   <text x="547.2" y="340.0" xml:space="preserve" class="t" fill="#f297ac">←</text>
-  <text x="564.0" y="340.0" xml:space="preserve" class="t" fill="#f297ac">Packing          </text>
+  <text x="564.0" y="340.0" xml:space="preserve" class="t" fill="#f297ac">Packing</text>
   <text x="715.2" y="340.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="340.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="763.50" cy="329.12" r="1.22" fill="#3a4351"/>
@@ -4344,8 +4362,9 @@
   <circle cx="1275.90" cy="333.38" r="1.22" fill="#444e5f"/>
   <text x="1303.2" y="340.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="357.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
+  <text x="34.8" y="357.0" xml:space="preserve" class="t" fill="#5ce6c3">▏</text>
   <text x="43.2" y="357.0" xml:space="preserve" class="t" fill="#5ce6c3">→</text>
-  <text x="60.0" y="357.0" xml:space="preserve" class="t" fill="#5ce6c3">Packing          </text>
+  <text x="60.0" y="357.0" xml:space="preserve" class="t" fill="#5ce6c3">Packing</text>
   <circle cx="204.90" cy="354.62" r="1.22" fill="#4ec1a7"/>
   <circle cx="204.90" cy="358.88" r="1.22" fill="#4ec1a7"/>
   <circle cx="209.10" cy="354.62" r="1.22" fill="#4ec1a7"/>
@@ -4478,6 +4497,7 @@
   <circle cx="528.30" cy="354.62" r="1.22" fill="#3d2c3b"/>
   <circle cx="528.30" cy="358.88" r="1.22" fill="#3d2c3b"/>
   <circle cx="536.70" cy="346.12" r="1.22" fill="#f297ac"/>
+  <text x="538.8" y="357.0" xml:space="preserve" class="t" fill="#f297ac">▏</text>
   <text x="547.2" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
   <text x="555.6" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
   <text x="564.0" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
@@ -4492,7 +4512,7 @@
   <text x="639.6" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
   <text x="648.0" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
   <text x="656.4" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">━</text>
-  <text x="664.8" y="357.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="664.8" y="357.0" xml:space="preserve" class="t b" fill="#f297ac">╸</text>
   <text x="673.2" y="357.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="681.6" y="357.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <text x="690.0" y="357.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
@@ -4576,24 +4596,25 @@
   <circle cx="1280.10" cy="350.38" r="1.22" fill="#2b313b"/>
   <text x="1303.2" y="357.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="374.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="43.2" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="51.6" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="60.0" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="68.4" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="76.8" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="85.2" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="93.6" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="102.0" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="110.4" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="118.8" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="127.2" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="135.6" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="144.0" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="152.4" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="160.8" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="169.2" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="177.6" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
-  <text x="186.0" y="374.0" xml:space="preserve" class="t b" fill="#5ce6c3">━</text>
+  <text x="34.8" y="374.0" xml:space="preserve" class="t" fill="#5ce6c3">▏</text>
+  <text x="43.2" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="51.6" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="60.0" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="68.4" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="76.8" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="85.2" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="93.6" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="102.0" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="110.4" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="118.8" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="127.2" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="135.6" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="144.0" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="152.4" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="160.8" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="169.2" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="177.6" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="186.0" y="374.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
   <circle cx="204.90" cy="363.12" r="1.22" fill="#5ce6c3"/>
   <circle cx="213.30" cy="371.62" r="1.22" fill="#495c4d"/>
   <circle cx="213.30" cy="375.88" r="1.22" fill="#495c4d"/>
@@ -5232,7 +5253,8 @@
   <circle cx="1301.10" cy="397.12" r="1.22" fill="#0e2220"/>
   <text x="1303.2" y="408.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="425.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="43.2" y="425.0" xml:space="preserve" class="t" fill="#9eacb9">Shop         </text>
+  <text x="34.8" y="425.0" xml:space="preserve" class="t" fill="#f4bb69">▏</text>
+  <text x="43.2" y="425.0" xml:space="preserve" class="t" fill="#9eacb9">Shop</text>
   <text x="160.8" y="425.0" xml:space="preserve" class="t b" fill="#79d6ab">Done </text>
   <circle cx="209.10" cy="426.88" r="1.22" fill="#e1ad63"/>
   <circle cx="213.30" cy="418.38" r="1.22" fill="#e1ad63"/>
@@ -5435,7 +5457,8 @@
   <text x="1303.2" y="425.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="442.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <circle cx="28.50" cy="431.12" r="1.22" fill="#81785f"/>
-  <text x="43.2" y="442.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete      </text>
+  <text x="34.8" y="442.0" xml:space="preserve" class="t" fill="#f4bb69">▏</text>
+  <text x="43.2" y="442.0" xml:space="preserve" class="t" fill="#f4f7fa">Work complete</text>
   <circle cx="209.10" cy="431.12" r="1.22" fill="#e1ad63"/>
   <circle cx="209.10" cy="435.38" r="1.22" fill="#e1ad63"/>
   <circle cx="209.10" cy="439.62" r="1.22" fill="#e1ad63"/>
@@ -5578,14 +5601,15 @@
   <circle cx="528.30" cy="435.38" r="1.22" fill="#68baea"/>
   <circle cx="528.30" cy="439.62" r="1.22" fill="#68baea"/>
   <circle cx="532.50" cy="443.88" r="1.22" fill="#68baea"/>
-  <text x="547.2" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">Warehouse  </text>
+  <text x="538.8" y="442.0" xml:space="preserve" class="t b" fill="#70c9fc">▎</text>
+  <text x="547.2" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">Warehouse</text>
   <text x="648.0" y="442.0" xml:space="preserve" class="t b" fill="#c6adf4">Review </text>
   <text x="715.2" y="442.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="442.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="734.10" cy="431.12" r="1.22" fill="#635c49"/>
-  <circle cx="776.10" cy="439.62" r="1.22" fill="#3d4755"/>
-  <text x="790.8" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">Judy </text>
-  <text x="832.8" y="442.0" xml:space="preserve" class="t" fill="#1e8456">Choose box size</text>
+  <text x="774.0" y="442.0" xml:space="preserve" class="t" fill="#9eacb9">Judy </text>
+  <text x="816.0" y="442.0" xml:space="preserve" class="t" fill="#1e8456">Choose box size </text>
+  <text x="950.4" y="442.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <circle cx="965.10" cy="431.12" r="1.22" fill="#0e2220"/>
   <circle cx="965.10" cy="435.38" r="1.22" fill="#0e2220"/>
   <text x="967.2" y="442.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
@@ -5643,8 +5667,9 @@
   <circle cx="1288.50" cy="439.62" r="1.22" fill="#475262"/>
   <text x="1303.2" y="442.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="459.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
+  <text x="34.8" y="459.0" xml:space="preserve" class="t" fill="#f4bb69">▏</text>
   <text x="43.2" y="459.0" xml:space="preserve" class="t" fill="#f4bb69">→</text>
-  <text x="60.0" y="459.0" xml:space="preserve" class="t" fill="#f4bb69">Stock + Payments </text>
+  <text x="60.0" y="459.0" xml:space="preserve" class="t" fill="#f4bb69">Stock + Payments</text>
   <circle cx="204.90" cy="456.62" r="1.22" fill="#cc9e5c"/>
   <circle cx="204.90" cy="460.88" r="1.22" fill="#cc9e5c"/>
   <circle cx="209.10" cy="456.62" r="1.22" fill="#cc9e5c"/>
@@ -5766,14 +5791,16 @@
   <circle cx="532.50" cy="452.38" r="1.22" fill="#68baea"/>
   <circle cx="532.50" cy="456.62" r="1.22" fill="#68baea"/>
   <circle cx="532.50" cy="460.88" r="1.22" fill="#68baea"/>
-  <text x="547.2" y="459.0" xml:space="preserve" class="t" fill="#f4f7fa">Rob  Review        </text>
+  <text x="538.8" y="459.0" xml:space="preserve" class="t b" fill="#70c9fc">▎</text>
+  <text x="547.2" y="459.0" xml:space="preserve" class="t" fill="#f4f7fa">Rob  Review</text>
   <text x="715.2" y="459.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="459.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="742.50" cy="460.88" r="1.22" fill="#0e2220"/>
   <circle cx="750.90" cy="460.88" r="1.22" fill="#0e2220"/>
   <circle cx="755.10" cy="460.88" r="1.22" fill="#0e2220"/>
-  <text x="799.2" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">Josh </text>
-  <text x="841.2" y="459.0" xml:space="preserve" class="t" fill="#1e8456">Match payments</text>
+  <text x="782.4" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">Josh </text>
+  <text x="824.4" y="459.0" xml:space="preserve" class="t" fill="#1e8456">Match payments </text>
+  <text x="950.4" y="459.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <text x="967.2" y="459.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
   <circle cx="977.70" cy="456.62" r="1.22" fill="#44c681"/>
   <circle cx="977.70" cy="460.88" r="1.22" fill="#44c681"/>
@@ -5807,11 +5834,8 @@
   <circle cx="1078.50" cy="452.38" r="1.22" fill="#1f2a24"/>
   <circle cx="1078.50" cy="456.62" r="1.22" fill="#1f2a24"/>
   <text x="1084.8" y="459.0" xml:space="preserve" class="t" fill="#9eacb9">Jill </text>
-  <text x="1126.8" y="459.0" xml:space="preserve" class="t" fill="#1e8456">Log parcels</text>
-  <circle cx="1221.30" cy="448.12" r="1.22" fill="#0e2220"/>
-  <circle cx="1225.50" cy="448.12" r="1.22" fill="#0e2220"/>
-  <circle cx="1229.70" cy="448.12" r="1.22" fill="#0e2220"/>
-  <circle cx="1233.90" cy="448.12" r="1.22" fill="#0e2220"/>
+  <text x="1126.8" y="459.0" xml:space="preserve" class="t" fill="#1e8456">Log parcels </text>
+  <text x="1227.6" y="459.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <circle cx="1238.10" cy="448.12" r="1.22" fill="#0e2220"/>
   <circle cx="1242.30" cy="448.12" r="1.22" fill="#0e2220"/>
   <circle cx="1246.50" cy="448.12" r="1.22" fill="#0e2220"/>
@@ -5827,24 +5851,25 @@
   <circle cx="1296.90" cy="448.12" r="1.22" fill="#0e2220"/>
   <text x="1303.2" y="459.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="476.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
-  <text x="43.2" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="51.6" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="60.0" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="68.4" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="76.8" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="85.2" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="93.6" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="102.0" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="110.4" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="118.8" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="127.2" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="135.6" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="144.0" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="152.4" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="160.8" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="169.2" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="177.6" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
-  <text x="186.0" y="476.0" xml:space="preserve" class="t b" fill="#f4bb69">━</text>
+  <text x="34.8" y="476.0" xml:space="preserve" class="t" fill="#f4bb69">▏</text>
+  <text x="43.2" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="51.6" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="60.0" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="68.4" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="76.8" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="85.2" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="93.6" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="102.0" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="110.4" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="118.8" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="127.2" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="135.6" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="144.0" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="152.4" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="160.8" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="169.2" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="177.6" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
+  <text x="186.0" y="476.0" xml:space="preserve" class="t b" fill="#79d6ab">━</text>
   <circle cx="204.90" cy="465.12" r="1.22" fill="#f4bb69"/>
   <circle cx="213.30" cy="477.88" r="1.22" fill="#a98450"/>
   <circle cx="217.50" cy="473.62" r="1.22" fill="#a98450"/>
@@ -5958,8 +5983,9 @@
   <circle cx="532.50" cy="473.62" r="1.22" fill="#5fa9d6"/>
   <circle cx="536.70" cy="473.62" r="1.22" fill="#5fa9d6"/>
   <circle cx="536.70" cy="477.88" r="1.22" fill="#5fa9d6"/>
+  <text x="538.8" y="476.0" xml:space="preserve" class="t b" fill="#70c9fc">▎</text>
   <text x="547.2" y="476.0" xml:space="preserve" class="t" fill="#70c9fc">→</text>
-  <text x="564.0" y="476.0" xml:space="preserve" class="t" fill="#70c9fc">Pickup + Notices </text>
+  <text x="564.0" y="476.0" xml:space="preserve" class="t" fill="#70c9fc">Pickup + Notices</text>
   <text x="715.2" y="476.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="723.6" y="476.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <circle cx="755.10" cy="473.62" r="1.22" fill="#322f25"/>
@@ -6147,6 +6173,7 @@
   <circle cx="528.30" cy="490.62" r="1.22" fill="#508db4"/>
   <circle cx="528.30" cy="494.88" r="1.22" fill="#508db4"/>
   <circle cx="536.70" cy="482.12" r="1.22" fill="#70c9fc"/>
+  <text x="538.8" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">▎</text>
   <text x="547.2" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
   <text x="555.6" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
   <text x="564.0" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
@@ -6163,7 +6190,7 @@
   <text x="656.4" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
   <text x="664.8" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
   <text x="673.2" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">━</text>
-  <text x="681.6" y="493.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
+  <text x="681.6" y="493.0" xml:space="preserve" class="t b" fill="#70c9fc">╸</text>
   <text x="690.0" y="493.0" xml:space="preserve" class="t" fill="#3e4c59">─</text>
   <circle cx="708.90" cy="490.62" r="1.22" fill="#2a313b"/>
   <text x="715.2" y="493.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
@@ -6939,7 +6966,8 @@
   <circle cx="1065.90" cy="613.88" r="1.22" fill="#67d298"/>
   <text x="1068.0" y="612.0" xml:space="preserve" class="t b" fill="#42e88e">●</text>
   <text x="1084.8" y="612.0" xml:space="preserve" class="t" fill="#9eacb9">Penny </text>
-  <text x="1135.2" y="612.0" xml:space="preserve" class="t" fill="#1e8456">Plan packing</text>
+  <text x="1135.2" y="612.0" xml:space="preserve" class="t" fill="#1e8456">Plan packing </text>
+  <text x="1244.4" y="612.0" xml:space="preserve" class="t" fill="#1e8456">✓</text>
   <text x="1303.2" y="612.0" xml:space="preserve" class="t" fill="#966824">║</text>
   <text x="18.0" y="629.0" xml:space="preserve" class="t" fill="#3e4c59">│</text>
   <text x="34.8" y="629.0" xml:space="preserve" class="t b" fill="#f4f7fa">▸</text>

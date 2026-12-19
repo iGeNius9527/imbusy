@@ -12,8 +12,12 @@
   <rect x="18.0" y="38.0" width="118.0" height="17.4" fill="#8b4c0b"/>
   <rect x="135.6" y="38.0" width="84.3" height="17.4" fill="#e9eee9"/>
   <rect x="219.6" y="38.0" width="92.8" height="17.4" fill="#135f68"/>
-  <rect x="312.0" y="38.0" width="1000.0" height="17.4" fill="#e9eee9"/>
-  <rect x="18.0" y="72.0" width="1184.8" height="17.4" fill="#fffdf6"/>
+  <rect x="312.0" y="38.0" width="546.4" height="17.4" fill="#e9eee9"/>
+  <rect x="858.0" y="38.0" width="143.2" height="17.4" fill="#8b4c0b"/>
+  <rect x="1000.8" y="38.0" width="311.2" height="17.4" fill="#e9eee9"/>
+  <rect x="18.0" y="72.0" width="1109.1" height="17.4" fill="#fffdf6"/>
+  <rect x="1126.8" y="72.0" width="67.5" height="17.4" fill="#8b4c0b"/>
+  <rect x="1194.0" y="72.0" width="8.8" height="17.4" fill="#fffdf6"/>
   <rect x="1202.4" y="72.0" width="109.5" height="17.4" fill="#135f68"/>
   <rect x="18.0" y="106.0" width="706.0" height="17.4" fill="#f1eddf"/>
   <rect x="723.6" y="106.0" width="588.4" height="17.4" fill="#eeebe2"/>
@@ -317,15 +321,15 @@
   <rect x="950.4" y="191.0" width="8.8" height="17.4" fill="#e0dccf"/>
   <rect x="958.8" y="191.0" width="8.8" height="17.4" fill="#ddded0"/>
   <rect x="967.2" y="191.0" width="17.2" height="17.4" fill="#dae0d1"/>
-  <rect x="984.0" y="191.0" width="8.8" height="17.4" fill="#dbdfd0"/>
-  <rect x="992.4" y="191.0" width="8.8" height="17.4" fill="#dae0d1"/>
+  <rect x="984.0" y="191.0" width="8.8" height="17.4" fill="#dcdfd0"/>
+  <rect x="992.4" y="191.0" width="8.8" height="17.4" fill="#dbe0d1"/>
   <rect x="1000.8" y="191.0" width="8.8" height="17.4" fill="#d9e1d1"/>
   <rect x="1009.2" y="191.0" width="8.8" height="17.4" fill="#d5e4d2"/>
   <rect x="1017.6" y="191.0" width="8.8" height="17.4" fill="#d0e7d3"/>
   <rect x="1026.0" y="191.0" width="8.8" height="17.4" fill="#d5e4d2"/>
   <rect x="1034.4" y="191.0" width="8.8" height="17.4" fill="#d9e1d1"/>
-  <rect x="1042.8" y="191.0" width="8.8" height="17.4" fill="#dae0d1"/>
-  <rect x="1051.2" y="191.0" width="8.8" height="17.4" fill="#dbdfd0"/>
+  <rect x="1042.8" y="191.0" width="8.8" height="17.4" fill="#dbe0d1"/>
+  <rect x="1051.2" y="191.0" width="8.8" height="17.4" fill="#dcdfd0"/>
   <rect x="1059.6" y="191.0" width="17.2" height="17.4" fill="#dae0d1"/>
   <rect x="1076.4" y="191.0" width="8.8" height="17.4" fill="#ddded0"/>
   <rect x="1084.8" y="191.0" width="8.8" height="17.4" fill="#e0dccf"/>
@@ -392,23 +396,23 @@
   <rect x="874.8" y="208.0" width="25.6" height="17.4" fill="#dfdcce"/>
   <rect x="900.0" y="208.0" width="8.8" height="17.4" fill="#dfdccf"/>
   <rect x="908.4" y="208.0" width="34.0" height="17.4" fill="#e0dccf"/>
-  <rect x="942.0" y="208.0" width="8.8" height="17.4" fill="#e0ddcf"/>
-  <rect x="950.4" y="208.0" width="8.8" height="17.4" fill="#deded0"/>
-  <rect x="958.8" y="208.0" width="8.8" height="17.4" fill="#dae1d1"/>
-  <rect x="967.2" y="208.0" width="8.8" height="17.4" fill="#dbe0d1"/>
-  <rect x="975.6" y="208.0" width="8.8" height="17.4" fill="#dedfd0"/>
-  <rect x="984.0" y="208.0" width="8.8" height="17.4" fill="#dfded0"/>
-  <rect x="992.4" y="208.0" width="17.2" height="17.4" fill="#e0ddd0"/>
+  <rect x="942.0" y="208.0" width="17.2" height="17.4" fill="#e0ddcf"/>
+  <rect x="958.8" y="208.0" width="8.8" height="17.4" fill="#deded0"/>
+  <rect x="967.2" y="208.0" width="8.8" height="17.4" fill="#d9e1d1"/>
+  <rect x="975.6" y="208.0" width="8.8" height="17.4" fill="#dae1d1"/>
+  <rect x="984.0" y="208.0" width="8.8" height="17.4" fill="#dedfd0"/>
+  <rect x="992.4" y="208.0" width="8.8" height="17.4" fill="#e0ded0"/>
+  <rect x="1000.8" y="208.0" width="8.8" height="17.4" fill="#e0ddd0"/>
   <rect x="1009.2" y="208.0" width="8.8" height="17.4" fill="#dfded0"/>
   <rect x="1017.6" y="208.0" width="8.8" height="17.4" fill="#dedfd0"/>
   <rect x="1026.0" y="208.0" width="8.8" height="17.4" fill="#dfded0"/>
-  <rect x="1034.4" y="208.0" width="17.2" height="17.4" fill="#e0ddd0"/>
-  <rect x="1051.2" y="208.0" width="8.8" height="17.4" fill="#dfded0"/>
-  <rect x="1059.6" y="208.0" width="8.8" height="17.4" fill="#dedfd0"/>
-  <rect x="1068.0" y="208.0" width="8.8" height="17.4" fill="#dbe0d1"/>
-  <rect x="1076.4" y="208.0" width="8.8" height="17.4" fill="#dae1d1"/>
-  <rect x="1084.8" y="208.0" width="8.8" height="17.4" fill="#deded0"/>
-  <rect x="1093.2" y="208.0" width="8.8" height="17.4" fill="#e0ddcf"/>
+  <rect x="1034.4" y="208.0" width="8.8" height="17.4" fill="#e0ddd0"/>
+  <rect x="1042.8" y="208.0" width="8.8" height="17.4" fill="#e0ded0"/>
+  <rect x="1051.2" y="208.0" width="8.8" height="17.4" fill="#dedfd0"/>
+  <rect x="1059.6" y="208.0" width="8.8" height="17.4" fill="#dae1d1"/>
+  <rect x="1068.0" y="208.0" width="8.8" height="17.4" fill="#d9e1d1"/>
+  <rect x="1076.4" y="208.0" width="8.8" height="17.4" fill="#deded0"/>
+  <rect x="1084.8" y="208.0" width="17.2" height="17.4" fill="#e0ddcf"/>
   <rect x="1101.6" y="208.0" width="34.0" height="17.4" fill="#e0dccf"/>
   <rect x="1135.2" y="208.0" width="8.8" height="17.4" fill="#dfdccf"/>
   <rect x="1143.6" y="208.0" width="25.6" height="17.4" fill="#dfdcce"/>
@@ -872,23 +876,22 @@
   <rect x="799.2" y="310.0" width="25.6" height="17.4" fill="#e0dcce"/>
   <rect x="824.4" y="310.0" width="42.4" height="17.4" fill="#e1ddcf"/>
   <rect x="866.4" y="310.0" width="50.8" height="17.4" fill="#e2ded0"/>
-  <rect x="916.8" y="310.0" width="34.0" height="17.4" fill="#e3dfd1"/>
-  <rect x="950.4" y="310.0" width="8.8" height="17.4" fill="#e0e0d1"/>
-  <rect x="958.8" y="310.0" width="8.8" height="17.4" fill="#dce2d2"/>
-  <rect x="967.2" y="310.0" width="8.8" height="17.4" fill="#dde2d2"/>
-  <rect x="975.6" y="310.0" width="8.8" height="17.4" fill="#e2e0d1"/>
-  <rect x="984.0" y="310.0" width="17.2" height="17.4" fill="#e3dfd1"/>
+  <rect x="916.8" y="310.0" width="42.4" height="17.4" fill="#e3dfd1"/>
+  <rect x="958.8" y="310.0" width="8.8" height="17.4" fill="#e0e0d1"/>
+  <rect x="967.2" y="310.0" width="8.8" height="17.4" fill="#dce3d2"/>
+  <rect x="975.6" y="310.0" width="8.8" height="17.4" fill="#dde2d2"/>
+  <rect x="984.0" y="310.0" width="8.8" height="17.4" fill="#e2e0d1"/>
+  <rect x="992.4" y="310.0" width="8.8" height="17.4" fill="#e3dfd1"/>
   <rect x="1000.8" y="310.0" width="8.8" height="17.4" fill="#e2e0d1"/>
   <rect x="1009.2" y="310.0" width="8.8" height="17.4" fill="#dee1d2"/>
   <rect x="1017.6" y="310.0" width="8.8" height="17.4" fill="#dee2d2"/>
   <rect x="1026.0" y="310.0" width="17.2" height="17.4" fill="#e0e1d2"/>
   <rect x="1042.8" y="310.0" width="8.8" height="17.4" fill="#e1e0d2"/>
-  <rect x="1051.2" y="310.0" width="8.8" height="17.4" fill="#e3dfd1"/>
-  <rect x="1059.6" y="310.0" width="8.8" height="17.4" fill="#e2e0d1"/>
-  <rect x="1068.0" y="310.0" width="8.8" height="17.4" fill="#dde2d2"/>
-  <rect x="1076.4" y="310.0" width="8.8" height="17.4" fill="#dce2d2"/>
-  <rect x="1084.8" y="310.0" width="8.8" height="17.4" fill="#e0e0d1"/>
-  <rect x="1093.2" y="310.0" width="34.0" height="17.4" fill="#e3dfd1"/>
+  <rect x="1051.2" y="310.0" width="8.8" height="17.4" fill="#e2e0d1"/>
+  <rect x="1059.6" y="310.0" width="8.8" height="17.4" fill="#dde2d2"/>
+  <rect x="1068.0" y="310.0" width="8.8" height="17.4" fill="#dce3d2"/>
+  <rect x="1076.4" y="310.0" width="8.8" height="17.4" fill="#e0e0d1"/>
+  <rect x="1084.8" y="310.0" width="42.4" height="17.4" fill="#e3dfd1"/>
   <rect x="1126.8" y="310.0" width="50.8" height="17.4" fill="#e2ded0"/>
   <rect x="1177.2" y="310.0" width="42.4" height="17.4" fill="#e1ddcf"/>
   <rect x="1219.2" y="310.0" width="25.6" height="17.4" fill="#e0dcce"/>
@@ -948,11 +951,11 @@
   <rect x="858.0" y="327.0" width="42.4" height="17.4" fill="#e2ded0"/>
   <rect x="900.0" y="327.0" width="8.8" height="17.4" fill="#e3ded0"/>
   <rect x="908.4" y="327.0" width="67.5" height="17.4" fill="#e3dfd1"/>
-  <rect x="975.6" y="327.0" width="8.8" height="17.4" fill="#e2e0d2"/>
-  <rect x="984.0" y="327.0" width="8.8" height="17.4" fill="#e0e1d2"/>
+  <rect x="975.6" y="327.0" width="8.8" height="17.4" fill="#e3e0d1"/>
+  <rect x="984.0" y="327.0" width="8.8" height="17.4" fill="#e1e1d2"/>
   <rect x="992.4" y="327.0" width="59.2" height="17.4" fill="#e4dfd2"/>
-  <rect x="1051.2" y="327.0" width="8.8" height="17.4" fill="#e0e1d2"/>
-  <rect x="1059.6" y="327.0" width="8.8" height="17.4" fill="#e2e0d2"/>
+  <rect x="1051.2" y="327.0" width="8.8" height="17.4" fill="#e1e1d2"/>
+  <rect x="1059.6" y="327.0" width="8.8" height="17.4" fill="#e3e0d1"/>
   <rect x="1068.0" y="327.0" width="67.5" height="17.4" fill="#e3dfd1"/>
   <rect x="1135.2" y="327.0" width="8.8" height="17.4" fill="#e3ded0"/>
   <rect x="1143.6" y="327.0" width="42.4" height="17.4" fill="#e2ded0"/>
@@ -1084,15 +1087,15 @@
   <rect x="446.4" y="361.0" width="8.8" height="17.4" fill="#ebe5d7"/>
   <rect x="454.8" y="361.0" width="8.8" height="17.4" fill="#eae3d6"/>
   <rect x="463.2" y="361.0" width="8.8" height="17.4" fill="#e8e2d5"/>
-  <rect x="471.6" y="361.0" width="8.8" height="17.4" fill="#e5ded2"/>
-  <rect x="480.0" y="361.0" width="8.8" height="17.4" fill="#e1d8ce"/>
-  <rect x="488.4" y="361.0" width="8.8" height="17.4" fill="#ded4cb"/>
-  <rect x="496.8" y="361.0" width="8.8" height="17.4" fill="#ded4ca"/>
-  <rect x="505.2" y="361.0" width="8.8" height="17.4" fill="#dfd7cd"/>
-  <rect x="513.6" y="361.0" width="8.8" height="17.4" fill="#e3dbd1"/>
-  <rect x="522.0" y="361.0" width="8.8" height="17.4" fill="#e6e0d5"/>
-  <rect x="530.4" y="361.0" width="8.8" height="17.4" fill="#e8e2d6"/>
-  <rect x="538.8" y="361.0" width="8.8" height="17.4" fill="#e9e4d8"/>
+  <rect x="471.6" y="361.0" width="8.8" height="17.4" fill="#e5ddd1"/>
+  <rect x="480.0" y="361.0" width="8.8" height="17.4" fill="#e1d7cd"/>
+  <rect x="488.4" y="361.0" width="8.8" height="17.4" fill="#ded3ca"/>
+  <rect x="496.8" y="361.0" width="8.8" height="17.4" fill="#ddd2c9"/>
+  <rect x="505.2" y="361.0" width="8.8" height="17.4" fill="#dfd5cb"/>
+  <rect x="513.6" y="361.0" width="8.8" height="17.4" fill="#e2dacf"/>
+  <rect x="522.0" y="361.0" width="8.8" height="17.4" fill="#e6dfd4"/>
+  <rect x="530.4" y="361.0" width="8.8" height="17.4" fill="#e7e1d5"/>
+  <rect x="538.8" y="361.0" width="8.8" height="17.4" fill="#e9e3d7"/>
   <rect x="547.2" y="361.0" width="8.8" height="17.4" fill="#ebe6d9"/>
   <rect x="555.6" y="361.0" width="8.8" height="17.4" fill="#ede8db"/>
   <rect x="564.0" y="361.0" width="8.8" height="17.4" fill="#efeadc"/>
@@ -1183,19 +1186,19 @@
   <rect x="429.6" y="378.0" width="8.8" height="17.4" fill="#ede7d9"/>
   <rect x="438.0" y="378.0" width="8.8" height="17.4" fill="#ebe6d8"/>
   <rect x="446.4" y="378.0" width="8.8" height="17.4" fill="#e9e4d7"/>
-  <rect x="454.8" y="378.0" width="8.8" height="17.4" fill="#e7e3d6"/>
-  <rect x="463.2" y="378.0" width="8.8" height="17.4" fill="#e5e1d5"/>
-  <rect x="471.6" y="378.0" width="8.8" height="17.4" fill="#e2ddd0"/>
-  <rect x="480.0" y="378.0" width="8.8" height="17.4" fill="#e0dacd"/>
-  <rect x="488.4" y="378.0" width="8.8" height="17.4" fill="#dfdace"/>
-  <rect x="496.8" y="378.0" width="8.8" height="17.4" fill="#e0ddd2"/>
-  <rect x="505.2" y="378.0" width="8.8" height="17.4" fill="#e1ddd3"/>
-  <rect x="513.6" y="378.0" width="8.8" height="17.4" fill="#e1ded4"/>
-  <rect x="522.0" y="378.0" width="8.8" height="17.4" fill="#e2dfd5"/>
-  <rect x="530.4" y="378.0" width="8.8" height="17.4" fill="#e4e1d6"/>
-  <rect x="538.8" y="378.0" width="8.8" height="17.4" fill="#e6e3d7"/>
-  <rect x="547.2" y="378.0" width="8.8" height="17.4" fill="#e8e5d9"/>
-  <rect x="555.6" y="378.0" width="8.8" height="17.4" fill="#ebe7db"/>
+  <rect x="454.8" y="378.0" width="8.8" height="17.4" fill="#e7e1d5"/>
+  <rect x="463.2" y="378.0" width="8.8" height="17.4" fill="#e4ded2"/>
+  <rect x="471.6" y="378.0" width="8.8" height="17.4" fill="#e0d8cc"/>
+  <rect x="480.0" y="378.0" width="8.8" height="17.4" fill="#ded4c8"/>
+  <rect x="488.4" y="378.0" width="8.8" height="17.4" fill="#ddd4c9"/>
+  <rect x="496.8" y="378.0" width="8.8" height="17.4" fill="#ded5cc"/>
+  <rect x="505.2" y="378.0" width="8.8" height="17.4" fill="#ded6cd"/>
+  <rect x="513.6" y="378.0" width="8.8" height="17.4" fill="#dfd7ce"/>
+  <rect x="522.0" y="378.0" width="8.8" height="17.4" fill="#e0d9d0"/>
+  <rect x="530.4" y="378.0" width="8.8" height="17.4" fill="#e2dcd2"/>
+  <rect x="538.8" y="378.0" width="8.8" height="17.4" fill="#e5dfd4"/>
+  <rect x="547.2" y="378.0" width="8.8" height="17.4" fill="#e7e2d7"/>
+  <rect x="555.6" y="378.0" width="8.8" height="17.4" fill="#eae6da"/>
   <rect x="564.0" y="378.0" width="8.8" height="17.4" fill="#ede9dc"/>
   <rect x="572.4" y="378.0" width="8.8" height="17.4" fill="#efebde"/>
   <rect x="580.8" y="378.0" width="8.8" height="17.4" fill="#f0ecdf"/>
@@ -1276,23 +1279,23 @@
   <rect x="412.8" y="395.0" width="8.8" height="17.4" fill="#e8dbce"/>
   <rect x="421.2" y="395.0" width="8.8" height="17.4" fill="#eae0d3"/>
   <rect x="429.6" y="395.0" width="8.8" height="17.4" fill="#eae3d6"/>
-  <rect x="438.0" y="395.0" width="8.8" height="17.4" fill="#e9e5d7"/>
-  <rect x="446.4" y="395.0" width="8.8" height="17.4" fill="#e7e3d7"/>
-  <rect x="454.8" y="395.0" width="8.8" height="17.4" fill="#e4e1d6"/>
-  <rect x="463.2" y="395.0" width="8.8" height="17.4" fill="#e0ddd0"/>
-  <rect x="471.6" y="395.0" width="8.8" height="17.4" fill="#dbd5c8"/>
-  <rect x="480.0" y="395.0" width="8.8" height="17.4" fill="#d8d1c3"/>
-  <rect x="488.4" y="395.0" width="8.8" height="17.4" fill="#d8d3c5"/>
-  <rect x="496.8" y="395.0" width="8.8" height="17.4" fill="#dad7cd"/>
-  <rect x="505.2" y="395.0" width="8.8" height="17.4" fill="#dcdcd2"/>
-  <rect x="513.6" y="395.0" width="8.8" height="17.4" fill="#dddcd3"/>
-  <rect x="522.0" y="395.0" width="8.8" height="17.4" fill="#deded4"/>
-  <rect x="530.4" y="395.0" width="8.8" height="17.4" fill="#e0dfd5"/>
-  <rect x="538.8" y="395.0" width="8.8" height="17.4" fill="#e2e1d7"/>
-  <rect x="547.2" y="395.0" width="8.8" height="17.4" fill="#e5e3d8"/>
-  <rect x="555.6" y="395.0" width="8.8" height="17.4" fill="#e7e6da"/>
-  <rect x="564.0" y="395.0" width="8.8" height="17.4" fill="#eae8db"/>
-  <rect x="572.4" y="395.0" width="8.8" height="17.4" fill="#edeadd"/>
+  <rect x="438.0" y="395.0" width="8.8" height="17.4" fill="#e8e3d6"/>
+  <rect x="446.4" y="395.0" width="8.8" height="17.4" fill="#e5e0d4"/>
+  <rect x="454.8" y="395.0" width="8.8" height="17.4" fill="#e2dcd1"/>
+  <rect x="463.2" y="395.0" width="8.8" height="17.4" fill="#ddd5ca"/>
+  <rect x="471.6" y="395.0" width="8.8" height="17.4" fill="#d8ccc0"/>
+  <rect x="480.0" y="395.0" width="8.8" height="17.4" fill="#d4c6bb"/>
+  <rect x="488.4" y="395.0" width="8.8" height="17.4" fill="#d4c6bc"/>
+  <rect x="496.8" y="395.0" width="8.8" height="17.4" fill="#d6cac2"/>
+  <rect x="505.2" y="395.0" width="8.8" height="17.4" fill="#d8cec7"/>
+  <rect x="513.6" y="395.0" width="8.8" height="17.4" fill="#d9cfc8"/>
+  <rect x="522.0" y="395.0" width="8.8" height="17.4" fill="#dad1ca"/>
+  <rect x="530.4" y="395.0" width="8.8" height="17.4" fill="#dcd4cc"/>
+  <rect x="538.8" y="395.0" width="8.8" height="17.4" fill="#dfd8cf"/>
+  <rect x="547.2" y="395.0" width="8.8" height="17.4" fill="#e2dcd3"/>
+  <rect x="555.6" y="395.0" width="8.8" height="17.4" fill="#e6e1d6"/>
+  <rect x="564.0" y="395.0" width="8.8" height="17.4" fill="#e9e5d9"/>
+  <rect x="572.4" y="395.0" width="8.8" height="17.4" fill="#ece9dc"/>
   <rect x="580.8" y="395.0" width="8.8" height="17.4" fill="#efebde"/>
   <rect x="589.2" y="395.0" width="8.8" height="17.4" fill="#f0ecdf"/>
   <rect x="597.6" y="395.0" width="126.3" height="17.4" fill="#f1eddf"/>
@@ -1365,18 +1368,18 @@
   <rect x="404.4" y="412.0" width="8.8" height="17.4" fill="#e7d7cb"/>
   <rect x="412.8" y="412.0" width="8.8" height="17.4" fill="#e7d8cd"/>
   <rect x="421.2" y="412.0" width="8.8" height="17.4" fill="#e6d9ce"/>
-  <rect x="429.6" y="412.0" width="8.8" height="17.4" fill="#e5dbd0"/>
-  <rect x="438.0" y="412.0" width="8.8" height="17.4" fill="#e4ddd2"/>
-  <rect x="446.4" y="412.0" width="8.8" height="17.4" fill="#e3dfd4"/>
-  <rect x="454.8" y="412.0" width="8.8" height="17.4" fill="#e1dfd4"/>
-  <rect x="463.2" y="412.0" width="8.8" height="17.4" fill="#deded4"/>
-  <rect x="471.6" y="412.0" width="8.8" height="17.4" fill="#dbdad0"/>
-  <rect x="480.0" y="412.0" width="8.8" height="17.4" fill="#d8d8cd"/>
-  <rect x="488.4" y="412.0" width="8.8" height="17.4" fill="#d8d8ce"/>
-  <rect x="496.8" y="412.0" width="17.2" height="17.4" fill="#d8d9d1"/>
-  <rect x="513.6" y="412.0" width="8.8" height="17.4" fill="#d9dad2"/>
-  <rect x="522.0" y="412.0" width="8.8" height="17.4" fill="#dadcd3"/>
-  <rect x="530.4" y="412.0" width="8.8" height="17.4" fill="#dcddd4"/>
+  <rect x="429.6" y="412.0" width="8.8" height="17.4" fill="#e4d9cf"/>
+  <rect x="438.0" y="412.0" width="8.8" height="17.4" fill="#e3d9cf"/>
+  <rect x="446.4" y="412.0" width="8.8" height="17.4" fill="#e0d8cf"/>
+  <rect x="454.8" y="412.0" width="8.8" height="17.4" fill="#ddd5cd"/>
+  <rect x="463.2" y="412.0" width="8.8" height="17.4" fill="#dad1ca"/>
+  <rect x="471.6" y="412.0" width="8.8" height="17.4" fill="#d6cbc4"/>
+  <rect x="480.0" y="412.0" width="8.8" height="17.4" fill="#d3c7c0"/>
+  <rect x="488.4" y="412.0" width="8.8" height="17.4" fill="#d2c5c0"/>
+  <rect x="496.8" y="412.0" width="17.2" height="17.4" fill="#d2c5c1"/>
+  <rect x="513.6" y="412.0" width="8.8" height="17.4" fill="#d3c7c3"/>
+  <rect x="522.0" y="412.0" width="8.8" height="17.4" fill="#d5c9c4"/>
+  <rect x="530.4" y="412.0" width="8.8" height="17.4" fill="#d7ccc7"/>
   <rect x="538.8" y="412.0" width="126.3" height="17.4" fill="#29597e"/>
   <rect x="664.8" y="412.0" width="42.4" height="17.4" fill="#d1d5cf"/>
   <rect x="706.8" y="412.0" width="17.2" height="17.4" fill="#f1eddf"/>
@@ -1396,7 +1399,8 @@
   <rect x="874.8" y="412.0" width="25.6" height="17.4" fill="#e3dfd0"/>
   <rect x="900.0" y="412.0" width="8.8" height="17.4" fill="#e4dfd0"/>
   <rect x="908.4" y="412.0" width="25.6" height="17.4" fill="#e4dfd1"/>
-  <rect x="933.6" y="412.0" width="25.6" height="17.4" fill="#e4e0d1"/>
+  <rect x="933.6" y="412.0" width="17.2" height="17.4" fill="#e4e0d1"/>
+  <rect x="950.4" y="412.0" width="8.8" height="17.4" fill="#e3e0d1"/>
   <rect x="958.8" y="412.0" width="8.8" height="17.4" fill="#e1e1d1"/>
   <rect x="967.2" y="412.0" width="8.8" height="17.4" fill="#dde3d2"/>
   <rect x="975.6" y="412.0" width="8.8" height="17.4" fill="#dee3d2"/>
@@ -1450,20 +1454,20 @@
   <rect x="396.0" y="429.0" width="8.8" height="17.4" fill="#eae0cf"/>
   <rect x="404.4" y="429.0" width="8.8" height="17.4" fill="#e9ded0"/>
   <rect x="412.8" y="429.0" width="8.8" height="17.4" fill="#e8dcd0"/>
-  <rect x="421.2" y="429.0" width="8.8" height="17.4" fill="#e5d8ce"/>
-  <rect x="429.6" y="429.0" width="8.8" height="17.4" fill="#e2d5cc"/>
-  <rect x="438.0" y="429.0" width="8.8" height="17.4" fill="#dfd5cc"/>
-  <rect x="446.4" y="429.0" width="8.8" height="17.4" fill="#ddd6cd"/>
-  <rect x="454.8" y="429.0" width="8.8" height="17.4" fill="#dbd4cc"/>
-  <rect x="463.2" y="429.0" width="8.8" height="17.4" fill="#d8d2cb"/>
-  <rect x="471.6" y="429.0" width="8.8" height="17.4" fill="#d2cec9"/>
-  <rect x="480.0" y="429.0" width="8.8" height="17.4" fill="#cbc8c5"/>
-  <rect x="488.4" y="429.0" width="8.8" height="17.4" fill="#c5c2c0"/>
-  <rect x="496.8" y="429.0" width="8.8" height="17.4" fill="#c4c0bf"/>
-  <rect x="505.2" y="429.0" width="8.8" height="17.4" fill="#c7c3c1"/>
-  <rect x="513.6" y="429.0" width="8.8" height="17.4" fill="#cecac6"/>
-  <rect x="522.0" y="429.0" width="8.8" height="17.4" fill="#d5d4cd"/>
-  <rect x="530.4" y="429.0" width="8.8" height="17.4" fill="#d9dbd3"/>
+  <rect x="421.2" y="429.0" width="8.8" height="17.4" fill="#e5d8cd"/>
+  <rect x="429.6" y="429.0" width="8.8" height="17.4" fill="#e1d3ca"/>
+  <rect x="438.0" y="429.0" width="8.8" height="17.4" fill="#ded0c8"/>
+  <rect x="446.4" y="429.0" width="8.8" height="17.4" fill="#dbcdc6"/>
+  <rect x="454.8" y="429.0" width="8.8" height="17.4" fill="#d7c8c3"/>
+  <rect x="463.2" y="429.0" width="8.8" height="17.4" fill="#d3c3bf"/>
+  <rect x="471.6" y="429.0" width="8.8" height="17.4" fill="#cdbdbb"/>
+  <rect x="480.0" y="429.0" width="8.8" height="17.4" fill="#c6b5b6"/>
+  <rect x="488.4" y="429.0" width="8.8" height="17.4" fill="#c1aeb1"/>
+  <rect x="496.8" y="429.0" width="8.8" height="17.4" fill="#c0acaf"/>
+  <rect x="505.2" y="429.0" width="8.8" height="17.4" fill="#c3aeb1"/>
+  <rect x="513.6" y="429.0" width="8.8" height="17.4" fill="#c8b5b5"/>
+  <rect x="522.0" y="429.0" width="8.8" height="17.4" fill="#cfbebd"/>
+  <rect x="530.4" y="429.0" width="8.8" height="17.4" fill="#d3c7c3"/>
   <rect x="538.8" y="429.0" width="168.3" height="17.4" fill="#d1d5cf"/>
   <rect x="706.8" y="429.0" width="17.2" height="17.4" fill="#f1eddf"/>
   <rect x="723.6" y="429.0" width="8.8" height="17.4" fill="#eeebe2"/>
@@ -1483,15 +1487,13 @@
   <rect x="866.4" y="429.0" width="17.2" height="17.4" fill="#e3ded0"/>
   <rect x="883.2" y="429.0" width="17.2" height="17.4" fill="#e3dfd0"/>
   <rect x="900.0" y="429.0" width="17.2" height="17.4" fill="#e4dfd0"/>
-  <rect x="916.8" y="429.0" width="17.2" height="17.4" fill="#e4dfd1"/>
-  <rect x="933.6" y="429.0" width="8.8" height="17.4" fill="#e5dfcf"/>
-  <rect x="942.0" y="429.0" width="8.8" height="17.4" fill="#e5dfce"/>
-  <rect x="950.4" y="429.0" width="8.8" height="17.4" fill="#e6dfcc"/>
-  <rect x="958.8" y="429.0" width="8.8" height="17.4" fill="#e3e0cb"/>
-  <rect x="967.2" y="429.0" width="8.8" height="17.4" fill="#dfe2cd"/>
-  <rect x="975.6" y="429.0" width="8.8" height="17.4" fill="#dfe2cf"/>
-  <rect x="984.0" y="429.0" width="8.8" height="17.4" fill="#e0e2d1"/>
-  <rect x="992.4" y="429.0" width="8.8" height="17.4" fill="#e1e1d2"/>
+  <rect x="916.8" y="429.0" width="25.6" height="17.4" fill="#e4dfd1"/>
+  <rect x="942.0" y="429.0" width="8.8" height="17.4" fill="#e4e0d0"/>
+  <rect x="950.4" y="429.0" width="8.8" height="17.4" fill="#e5e0ce"/>
+  <rect x="958.8" y="429.0" width="8.8" height="17.4" fill="#e3e1cc"/>
+  <rect x="967.2" y="429.0" width="17.2" height="17.4" fill="#e0e2cc"/>
+  <rect x="984.0" y="429.0" width="8.8" height="17.4" fill="#e1e1ce"/>
+  <rect x="992.4" y="429.0" width="8.8" height="17.4" fill="#e1e1d1"/>
   <rect x="1000.8" y="429.0" width="8.8" height="17.4" fill="#e0e2d2"/>
   <rect x="1009.2" y="429.0" width="25.6" height="17.4" fill="#dde3d3"/>
   <rect x="1034.4" y="429.0" width="8.8" height="17.4" fill="#e0e2d2"/>
@@ -1546,20 +1548,20 @@
   <rect x="396.0" y="446.0" width="8.8" height="17.4" fill="#ece4d3"/>
   <rect x="404.4" y="446.0" width="8.8" height="17.4" fill="#ece6d6"/>
   <rect x="412.8" y="446.0" width="8.8" height="17.4" fill="#ebe3d6"/>
-  <rect x="421.2" y="446.0" width="8.8" height="17.4" fill="#e7dfd3"/>
-  <rect x="429.6" y="446.0" width="8.8" height="17.4" fill="#e3dad0"/>
-  <rect x="438.0" y="446.0" width="8.8" height="17.4" fill="#dfd5cc"/>
-  <rect x="446.4" y="446.0" width="8.8" height="17.4" fill="#dacec7"/>
-  <rect x="454.8" y="446.0" width="8.8" height="17.4" fill="#d5c8c3"/>
-  <rect x="463.2" y="446.0" width="8.8" height="17.4" fill="#ccbfbd"/>
-  <rect x="471.6" y="446.0" width="8.8" height="17.4" fill="#c0b6b7"/>
-  <rect x="480.0" y="446.0" width="8.8" height="17.4" fill="#b1aaaf"/>
-  <rect x="488.4" y="446.0" width="8.8" height="17.4" fill="#a8a2aa"/>
-  <rect x="496.8" y="446.0" width="8.8" height="17.4" fill="#a7a1a9"/>
-  <rect x="505.2" y="446.0" width="8.8" height="17.4" fill="#aeaab0"/>
-  <rect x="513.6" y="446.0" width="8.8" height="17.4" fill="#bcb9ba"/>
-  <rect x="522.0" y="446.0" width="8.8" height="17.4" fill="#cbcac7"/>
-  <rect x="530.4" y="446.0" width="8.8" height="17.4" fill="#d6d7d0"/>
+  <rect x="421.2" y="446.0" width="8.8" height="17.4" fill="#e7ded2"/>
+  <rect x="429.6" y="446.0" width="8.8" height="17.4" fill="#e2d7cd"/>
+  <rect x="438.0" y="446.0" width="8.8" height="17.4" fill="#ddcfc8"/>
+  <rect x="446.4" y="446.0" width="8.8" height="17.4" fill="#d7c5c0"/>
+  <rect x="454.8" y="446.0" width="8.8" height="17.4" fill="#d2bcba"/>
+  <rect x="463.2" y="446.0" width="8.8" height="17.4" fill="#c9b1b2"/>
+  <rect x="471.6" y="446.0" width="8.8" height="17.4" fill="#bda7ab"/>
+  <rect x="480.0" y="446.0" width="8.8" height="17.4" fill="#b09aa2"/>
+  <rect x="488.4" y="446.0" width="8.8" height="17.4" fill="#a8929c"/>
+  <rect x="496.8" y="446.0" width="8.8" height="17.4" fill="#a7919c"/>
+  <rect x="505.2" y="446.0" width="8.8" height="17.4" fill="#ad98a1"/>
+  <rect x="513.6" y="446.0" width="8.8" height="17.4" fill="#b9a5aa"/>
+  <rect x="522.0" y="446.0" width="8.8" height="17.4" fill="#c7b5b6"/>
+  <rect x="530.4" y="446.0" width="8.8" height="17.4" fill="#d1c3c0"/>
   <rect x="538.8" y="446.0" width="168.3" height="17.4" fill="#d1d5cf"/>
   <rect x="706.8" y="446.0" width="17.2" height="17.4" fill="#f1eddf"/>
   <rect x="723.6" y="446.0" width="8.8" height="17.4" fill="#eeebe2"/>
@@ -1569,24 +1571,23 @@
   <rect x="757.2" y="446.0" width="8.8" height="17.4" fill="#e0dbcc"/>
   <rect x="765.6" y="446.0" width="8.8" height="17.4" fill="#e0dbcd"/>
   <rect x="774.0" y="446.0" width="8.8" height="17.4" fill="#e0dccd"/>
-  <rect x="782.4" y="446.0" width="8.8" height="17.4" fill="#e1dccd"/>
-  <rect x="790.8" y="446.0" width="159.9" height="17.4" fill="#794d28"/>
-  <rect x="950.4" y="446.0" width="8.8" height="17.4" fill="#e5e0c8"/>
-  <rect x="958.8" y="446.0" width="8.8" height="17.4" fill="#e3e1c6"/>
-  <rect x="967.2" y="446.0" width="8.8" height="17.4" fill="#e4e1c6"/>
-  <rect x="975.6" y="446.0" width="8.8" height="17.4" fill="#e5e0c9"/>
-  <rect x="984.0" y="446.0" width="8.8" height="17.4" fill="#e4e0ce"/>
-  <rect x="992.4" y="446.0" width="8.8" height="17.4" fill="#e0e2d1"/>
-  <rect x="1000.8" y="446.0" width="17.2" height="17.4" fill="#dfe2d2"/>
+  <rect x="782.4" y="446.0" width="17.2" height="17.4" fill="#e1dccd"/>
+  <rect x="799.2" y="446.0" width="159.9" height="17.4" fill="#794d28"/>
+  <rect x="958.8" y="446.0" width="8.8" height="17.4" fill="#e5e0c8"/>
+  <rect x="967.2" y="446.0" width="8.8" height="17.4" fill="#e2e1c6"/>
+  <rect x="975.6" y="446.0" width="8.8" height="17.4" fill="#e3e1c6"/>
+  <rect x="984.0" y="446.0" width="8.8" height="17.4" fill="#e5e0c9"/>
+  <rect x="992.4" y="446.0" width="8.8" height="17.4" fill="#e1e1ce"/>
+  <rect x="1000.8" y="446.0" width="8.8" height="17.4" fill="#e0e2d1"/>
+  <rect x="1009.2" y="446.0" width="8.8" height="17.4" fill="#dfe2d2"/>
   <rect x="1017.6" y="446.0" width="8.8" height="17.4" fill="#dce3d3"/>
   <rect x="1026.0" y="446.0" width="17.2" height="17.4" fill="#dfe2d2"/>
   <rect x="1042.8" y="446.0" width="8.8" height="17.4" fill="#e0e2d2"/>
-  <rect x="1051.2" y="446.0" width="8.8" height="17.4" fill="#e2e1d2"/>
-  <rect x="1059.6" y="446.0" width="8.8" height="17.4" fill="#e1e1d2"/>
-  <rect x="1068.0" y="446.0" width="8.8" height="17.4" fill="#dee3d2"/>
-  <rect x="1076.4" y="446.0" width="8.8" height="17.4" fill="#dce3d2"/>
-  <rect x="1084.8" y="446.0" width="8.8" height="17.4" fill="#e1e1d1"/>
-  <rect x="1093.2" y="446.0" width="8.8" height="17.4" fill="#e4e0d1"/>
+  <rect x="1051.2" y="446.0" width="8.8" height="17.4" fill="#e1e1d2"/>
+  <rect x="1059.6" y="446.0" width="8.8" height="17.4" fill="#dde3d2"/>
+  <rect x="1068.0" y="446.0" width="8.8" height="17.4" fill="#dce3d3"/>
+  <rect x="1076.4" y="446.0" width="8.8" height="17.4" fill="#e1e1d2"/>
+  <rect x="1084.8" y="446.0" width="17.2" height="17.4" fill="#e4e0d1"/>
   <rect x="1101.6" y="446.0" width="17.2" height="17.4" fill="#e4dfd1"/>
   <rect x="1118.4" y="446.0" width="25.6" height="17.4" fill="#e4dfd0"/>
   <rect x="1143.6" y="446.0" width="17.2" height="17.4" fill="#e3dfd0"/>
@@ -1630,20 +1631,20 @@
   <rect x="396.0" y="463.0" width="8.8" height="17.4" fill="#ece4d3"/>
   <rect x="404.4" y="463.0" width="8.8" height="17.4" fill="#ede7d7"/>
   <rect x="412.8" y="463.0" width="8.8" height="17.4" fill="#ede8da"/>
-  <rect x="421.2" y="463.0" width="8.8" height="17.4" fill="#ebe7da"/>
-  <rect x="429.6" y="463.0" width="8.8" height="17.4" fill="#e8e3d7"/>
-  <rect x="438.0" y="463.0" width="8.8" height="17.4" fill="#e3ded3"/>
-  <rect x="446.4" y="463.0" width="8.8" height="17.4" fill="#ded5cd"/>
-  <rect x="454.8" y="463.0" width="8.8" height="17.4" fill="#d8ccc6"/>
-  <rect x="463.2" y="463.0" width="8.8" height="17.4" fill="#cdc1bf"/>
-  <rect x="471.6" y="463.0" width="8.8" height="17.4" fill="#c0b6b8"/>
-  <rect x="480.0" y="463.0" width="8.8" height="17.4" fill="#b1acb1"/>
-  <rect x="488.4" y="463.0" width="8.8" height="17.4" fill="#a7a6ad"/>
-  <rect x="496.8" y="463.0" width="8.8" height="17.4" fill="#a6a7ae"/>
-  <rect x="505.2" y="463.0" width="8.8" height="17.4" fill="#aeb1b5"/>
-  <rect x="513.6" y="463.0" width="8.8" height="17.4" fill="#bdc0c1"/>
-  <rect x="522.0" y="463.0" width="8.8" height="17.4" fill="#cdd0cc"/>
-  <rect x="530.4" y="463.0" width="8.8" height="17.4" fill="#d8dbd3"/>
+  <rect x="421.2" y="463.0" width="8.8" height="17.4" fill="#ebe6d9"/>
+  <rect x="429.6" y="463.0" width="8.8" height="17.4" fill="#e7e0d5"/>
+  <rect x="438.0" y="463.0" width="8.8" height="17.4" fill="#e1d8cf"/>
+  <rect x="446.4" y="463.0" width="8.8" height="17.4" fill="#dbcdc7"/>
+  <rect x="454.8" y="463.0" width="8.8" height="17.4" fill="#d4c1be"/>
+  <rect x="463.2" y="463.0" width="8.8" height="17.4" fill="#cab4b5"/>
+  <rect x="471.6" y="463.0" width="8.8" height="17.4" fill="#bda8ac"/>
+  <rect x="480.0" y="463.0" width="8.8" height="17.4" fill="#af9da5"/>
+  <rect x="488.4" y="463.0" width="8.8" height="17.4" fill="#a797a1"/>
+  <rect x="496.8" y="463.0" width="8.8" height="17.4" fill="#a697a1"/>
+  <rect x="505.2" y="463.0" width="8.8" height="17.4" fill="#ad9fa7"/>
+  <rect x="513.6" y="463.0" width="8.8" height="17.4" fill="#baadb1"/>
+  <rect x="522.0" y="463.0" width="8.8" height="17.4" fill="#c9bcbc"/>
+  <rect x="530.4" y="463.0" width="8.8" height="17.4" fill="#d3c7c3"/>
   <rect x="538.8" y="463.0" width="168.3" height="17.4" fill="#d1d5cf"/>
   <rect x="706.8" y="463.0" width="17.2" height="17.4" fill="#f1eddf"/>
   <rect x="723.6" y="463.0" width="8.8" height="17.4" fill="#eeebe2"/>
@@ -1658,13 +1659,14 @@
   <rect x="849.6" y="463.0" width="34.0" height="17.4" fill="#e3decf"/>
   <rect x="883.2" y="463.0" width="8.8" height="17.4" fill="#e3ded0"/>
   <rect x="891.6" y="463.0" width="8.8" height="17.4" fill="#e3dfd0"/>
-  <rect x="900.0" y="463.0" width="34.0" height="17.4" fill="#e4dfd0"/>
-  <rect x="933.6" y="463.0" width="8.8" height="17.4" fill="#e5dfcf"/>
-  <rect x="942.0" y="463.0" width="8.8" height="17.4" fill="#e5dfce"/>
-  <rect x="950.4" y="463.0" width="25.6" height="17.4" fill="#e6dfcb"/>
-  <rect x="975.6" y="463.0" width="8.8" height="17.4" fill="#e3e0ce"/>
+  <rect x="900.0" y="463.0" width="42.4" height="17.4" fill="#e4dfd0"/>
+  <rect x="942.0" y="463.0" width="8.8" height="17.4" fill="#e5dfcf"/>
+  <rect x="950.4" y="463.0" width="8.8" height="17.4" fill="#e5dfce"/>
+  <rect x="958.8" y="463.0" width="8.8" height="17.4" fill="#e6dfcc"/>
+  <rect x="967.2" y="463.0" width="8.8" height="17.4" fill="#e6dfcb"/>
+  <rect x="975.6" y="463.0" width="8.8" height="17.4" fill="#e5dfcb"/>
   <rect x="984.0" y="463.0" width="76.0" height="17.4" fill="#e4dfd2"/>
-  <rect x="1059.6" y="463.0" width="8.8" height="17.4" fill="#e2e1d1"/>
+  <rect x="1059.6" y="463.0" width="8.8" height="17.4" fill="#e3e0d1"/>
   <rect x="1068.0" y="463.0" width="25.6" height="17.4" fill="#e4e0d1"/>
   <rect x="1093.2" y="463.0" width="8.8" height="17.4" fill="#e4dfd1"/>
   <rect x="1101.6" y="463.0" width="42.4" height="17.4" fill="#e4dfd0"/>
@@ -1711,19 +1713,19 @@
   <rect x="404.4" y="480.0" width="8.8" height="17.4" fill="#eee8d8"/>
   <rect x="412.8" y="480.0" width="8.8" height="17.4" fill="#eee9db"/>
   <rect x="421.2" y="480.0" width="8.8" height="17.4" fill="#ede9dc"/>
-  <rect x="429.6" y="480.0" width="8.8" height="17.4" fill="#ebe8db"/>
-  <rect x="438.0" y="480.0" width="8.8" height="17.4" fill="#e8e6da"/>
-  <rect x="446.4" y="480.0" width="8.8" height="17.4" fill="#e5e2d7"/>
-  <rect x="454.8" y="480.0" width="8.8" height="17.4" fill="#e1ddd3"/>
-  <rect x="463.2" y="480.0" width="8.8" height="17.4" fill="#dcd6cf"/>
-  <rect x="471.6" y="480.0" width="8.8" height="17.4" fill="#d4d0ca"/>
-  <rect x="480.0" y="480.0" width="8.8" height="17.4" fill="#cccac7"/>
-  <rect x="488.4" y="480.0" width="8.8" height="17.4" fill="#c6c8c6"/>
-  <rect x="496.8" y="480.0" width="8.8" height="17.4" fill="#c5cac8"/>
-  <rect x="505.2" y="480.0" width="8.8" height="17.4" fill="#cbd0cc"/>
-  <rect x="513.6" y="480.0" width="8.8" height="17.4" fill="#d2d6d0"/>
-  <rect x="522.0" y="480.0" width="8.8" height="17.4" fill="#dadcd4"/>
-  <rect x="530.4" y="480.0" width="8.8" height="17.4" fill="#dedfd6"/>
+  <rect x="429.6" y="480.0" width="8.8" height="17.4" fill="#eae6da"/>
+  <rect x="438.0" y="480.0" width="8.8" height="17.4" fill="#e7e2d7"/>
+  <rect x="446.4" y="480.0" width="8.8" height="17.4" fill="#e3dcd2"/>
+  <rect x="454.8" y="480.0" width="8.8" height="17.4" fill="#ded4cc"/>
+  <rect x="463.2" y="480.0" width="8.8" height="17.4" fill="#d8cbc6"/>
+  <rect x="471.6" y="480.0" width="8.8" height="17.4" fill="#d0c2c0"/>
+  <rect x="480.0" y="480.0" width="8.8" height="17.4" fill="#c8bcbb"/>
+  <rect x="488.4" y="480.0" width="8.8" height="17.4" fill="#c2b8b9"/>
+  <rect x="496.8" y="480.0" width="8.8" height="17.4" fill="#c2b9ba"/>
+  <rect x="505.2" y="480.0" width="8.8" height="17.4" fill="#c7bfbe"/>
+  <rect x="513.6" y="480.0" width="8.8" height="17.4" fill="#cec4c2"/>
+  <rect x="522.0" y="480.0" width="8.8" height="17.4" fill="#d4cac6"/>
+  <rect x="530.4" y="480.0" width="8.8" height="17.4" fill="#d9cfc9"/>
   <rect x="538.8" y="480.0" width="168.3" height="17.4" fill="#d1d5cf"/>
   <rect x="706.8" y="480.0" width="17.2" height="17.4" fill="#f1eddf"/>
   <rect x="723.6" y="480.0" width="8.8" height="17.4" fill="#eeebe2"/>
@@ -1737,10 +1739,10 @@
   <rect x="900.0" y="480.0" width="59.2" height="17.4" fill="#e4dfd0"/>
   <rect x="958.8" y="480.0" width="17.2" height="17.4" fill="#e5dfd0"/>
   <rect x="975.6" y="480.0" width="8.8" height="17.4" fill="#e4e0d0"/>
-  <rect x="984.0" y="480.0" width="8.8" height="17.4" fill="#e5dfcf"/>
+  <rect x="984.0" y="480.0" width="8.8" height="17.4" fill="#e5e0cf"/>
   <rect x="992.4" y="480.0" width="8.8" height="17.4" fill="#e5e0ce"/>
-  <rect x="1000.8" y="480.0" width="8.8" height="17.4" fill="#e3e0ce"/>
-  <rect x="1009.2" y="480.0" width="8.8" height="17.4" fill="#dee2cf"/>
+  <rect x="1000.8" y="480.0" width="8.8" height="17.4" fill="#e4e0ce"/>
+  <rect x="1009.2" y="480.0" width="8.8" height="17.4" fill="#dfe2ce"/>
   <rect x="1017.6" y="480.0" width="8.8" height="17.4" fill="#d9e5d0"/>
   <rect x="1026.0" y="480.0" width="8.8" height="17.4" fill="#dee3d0"/>
   <rect x="1034.4" y="480.0" width="8.8" height="17.4" fill="#e2e1d1"/>
@@ -1783,23 +1785,23 @@
   <rect x="404.4" y="497.0" width="8.8" height="17.4" fill="#eee9d9"/>
   <rect x="412.8" y="497.0" width="8.8" height="17.4" fill="#efebdc"/>
   <rect x="421.2" y="497.0" width="8.8" height="17.4" fill="#efebdd"/>
-  <rect x="429.6" y="497.0" width="8.8" height="17.4" fill="#eeeadd"/>
-  <rect x="438.0" y="497.0" width="8.8" height="17.4" fill="#ece9dc"/>
-  <rect x="446.4" y="497.0" width="8.8" height="17.4" fill="#eae7db"/>
-  <rect x="454.8" y="497.0" width="8.8" height="17.4" fill="#e7e5da"/>
-  <rect x="463.2" y="497.0" width="8.8" height="17.4" fill="#e5e4d9"/>
-  <rect x="471.6" y="497.0" width="8.8" height="17.4" fill="#e3e2d8"/>
-  <rect x="480.0" y="497.0" width="8.8" height="17.4" fill="#e2e1d7"/>
-  <rect x="488.4" y="497.0" width="8.8" height="17.4" fill="#e0e0d7"/>
-  <rect x="496.8" y="497.0" width="8.8" height="17.4" fill="#dfe0d6"/>
-  <rect x="505.2" y="497.0" width="8.8" height="17.4" fill="#e0e0d7"/>
-  <rect x="513.6" y="497.0" width="8.8" height="17.4" fill="#e0e1d7"/>
-  <rect x="522.0" y="497.0" width="8.8" height="17.4" fill="#e1e1d7"/>
-  <rect x="530.4" y="497.0" width="8.8" height="17.4" fill="#e3e2d8"/>
-  <rect x="538.8" y="497.0" width="8.8" height="17.4" fill="#e5e4d9"/>
-  <rect x="547.2" y="497.0" width="8.8" height="17.4" fill="#e7e5da"/>
-  <rect x="555.6" y="497.0" width="8.8" height="17.4" fill="#e9e7db"/>
-  <rect x="564.0" y="497.0" width="8.8" height="17.4" fill="#ebe9dc"/>
+  <rect x="429.6" y="497.0" width="8.8" height="17.4" fill="#eeeadc"/>
+  <rect x="438.0" y="497.0" width="8.8" height="17.4" fill="#ebe8db"/>
+  <rect x="446.4" y="497.0" width="8.8" height="17.4" fill="#e9e4d9"/>
+  <rect x="454.8" y="497.0" width="8.8" height="17.4" fill="#e6e1d6"/>
+  <rect x="463.2" y="497.0" width="8.8" height="17.4" fill="#e3ddd3"/>
+  <rect x="471.6" y="497.0" width="8.8" height="17.4" fill="#e0dad1"/>
+  <rect x="480.0" y="497.0" width="8.8" height="17.4" fill="#ded7cf"/>
+  <rect x="488.4" y="497.0" width="8.8" height="17.4" fill="#dcd5cd"/>
+  <rect x="496.8" y="497.0" width="8.8" height="17.4" fill="#dbd3cc"/>
+  <rect x="505.2" y="497.0" width="8.8" height="17.4" fill="#dcd3cd"/>
+  <rect x="513.6" y="497.0" width="8.8" height="17.4" fill="#dcd4cd"/>
+  <rect x="522.0" y="497.0" width="8.8" height="17.4" fill="#ded6ce"/>
+  <rect x="530.4" y="497.0" width="8.8" height="17.4" fill="#dfd9d0"/>
+  <rect x="538.8" y="497.0" width="8.8" height="17.4" fill="#e2dcd3"/>
+  <rect x="547.2" y="497.0" width="8.8" height="17.4" fill="#e5dfd5"/>
+  <rect x="555.6" y="497.0" width="8.8" height="17.4" fill="#e8e3d8"/>
+  <rect x="564.0" y="497.0" width="8.8" height="17.4" fill="#ebe7db"/>
   <rect x="572.4" y="497.0" width="8.8" height="17.4" fill="#edeadd"/>
   <rect x="580.8" y="497.0" width="8.8" height="17.4" fill="#efecde"/>
   <rect x="589.2" y="497.0" width="134.8" height="17.4" fill="#f1eddf"/>
@@ -1848,18 +1850,17 @@
   <rect x="429.6" y="514.0" width="8.8" height="17.4" fill="#f0ecde"/>
   <rect x="438.0" y="514.0" width="8.8" height="17.4" fill="#efebde"/>
   <rect x="446.4" y="514.0" width="8.8" height="17.4" fill="#eeeadd"/>
-  <rect x="454.8" y="514.0" width="8.8" height="17.4" fill="#ece9dc"/>
-  <rect x="463.2" y="514.0" width="8.8" height="17.4" fill="#ebe8dc"/>
-  <rect x="471.6" y="514.0" width="8.8" height="17.4" fill="#e9e7db"/>
-  <rect x="480.0" y="514.0" width="8.8" height="17.4" fill="#e8e6db"/>
-  <rect x="488.4" y="514.0" width="8.8" height="17.4" fill="#e7e6da"/>
-  <rect x="496.8" y="514.0" width="8.8" height="17.4" fill="#e7e5da"/>
-  <rect x="505.2" y="514.0" width="8.8" height="17.4" fill="#e6e5da"/>
-  <rect x="513.6" y="514.0" width="8.8" height="17.4" fill="#e7e5da"/>
-  <rect x="522.0" y="514.0" width="8.8" height="17.4" fill="#e7e6da"/>
-  <rect x="530.4" y="514.0" width="8.8" height="17.4" fill="#e9e7db"/>
-  <rect x="538.8" y="514.0" width="8.8" height="17.4" fill="#eae8dc"/>
-  <rect x="547.2" y="514.0" width="8.8" height="17.4" fill="#ebe9dc"/>
+  <rect x="454.8" y="514.0" width="8.8" height="17.4" fill="#ece8db"/>
+  <rect x="463.2" y="514.0" width="8.8" height="17.4" fill="#eae6da"/>
+  <rect x="471.6" y="514.0" width="8.8" height="17.4" fill="#e8e4d8"/>
+  <rect x="480.0" y="514.0" width="8.8" height="17.4" fill="#e6e2d7"/>
+  <rect x="488.4" y="514.0" width="8.8" height="17.4" fill="#e5e0d6"/>
+  <rect x="496.8" y="514.0" width="17.2" height="17.4" fill="#e4dfd5"/>
+  <rect x="513.6" y="514.0" width="8.8" height="17.4" fill="#e5e0d6"/>
+  <rect x="522.0" y="514.0" width="8.8" height="17.4" fill="#e6e1d6"/>
+  <rect x="530.4" y="514.0" width="8.8" height="17.4" fill="#e7e3d8"/>
+  <rect x="538.8" y="514.0" width="8.8" height="17.4" fill="#e9e5d9"/>
+  <rect x="547.2" y="514.0" width="8.8" height="17.4" fill="#ebe7db"/>
   <rect x="555.6" y="514.0" width="8.8" height="17.4" fill="#edeadd"/>
   <rect x="564.0" y="514.0" width="8.8" height="17.4" fill="#efebde"/>
   <rect x="572.4" y="514.0" width="8.8" height="17.4" fill="#f0ecde"/>
@@ -1911,10 +1912,11 @@
   <rect x="454.8" y="531.0" width="8.8" height="17.4" fill="#f0ecde"/>
   <rect x="463.2" y="531.0" width="8.8" height="17.4" fill="#efecde"/>
   <rect x="471.6" y="531.0" width="8.8" height="17.4" fill="#eeebde"/>
-  <rect x="480.0" y="531.0" width="25.6" height="17.4" fill="#edeadd"/>
-  <rect x="505.2" y="531.0" width="8.8" height="17.4" fill="#eceadd"/>
-  <rect x="513.6" y="531.0" width="17.2" height="17.4" fill="#edeadd"/>
-  <rect x="530.4" y="531.0" width="8.8" height="17.4" fill="#eeebdd"/>
+  <rect x="480.0" y="531.0" width="8.8" height="17.4" fill="#edeadd"/>
+  <rect x="488.4" y="531.0" width="8.8" height="17.4" fill="#ede9dc"/>
+  <rect x="496.8" y="531.0" width="25.6" height="17.4" fill="#ece9dc"/>
+  <rect x="522.0" y="531.0" width="8.8" height="17.4" fill="#edeadd"/>
+  <rect x="530.4" y="531.0" width="8.8" height="17.4" fill="#eeeadd"/>
   <rect x="538.8" y="531.0" width="8.8" height="17.4" fill="#efebde"/>
   <rect x="547.2" y="531.0" width="8.8" height="17.4" fill="#efecde"/>
   <rect x="555.6" y="531.0" width="8.8" height="17.4" fill="#f0ecdf"/>
@@ -2074,12 +2076,12 @@
   <rect x="1009.2" y="582.0" width="8.8" height="17.4" fill="#e1dfcf"/>
   <rect x="1017.6" y="582.0" width="8.8" height="17.4" fill="#e0dfcf"/>
   <rect x="1026.0" y="582.0" width="17.2" height="17.4" fill="#e1dfcf"/>
-  <rect x="1042.8" y="582.0" width="17.2" height="17.4" fill="#e0dfcf"/>
-  <rect x="1059.6" y="582.0" width="8.8" height="17.4" fill="#dee0d0"/>
-  <rect x="1068.0" y="582.0" width="8.8" height="17.4" fill="#dce1d0"/>
-  <rect x="1076.4" y="582.0" width="8.8" height="17.4" fill="#dfe0cf"/>
-  <rect x="1084.8" y="582.0" width="8.8" height="17.4" fill="#e2dece"/>
-  <rect x="1093.2" y="582.0" width="8.8" height="17.4" fill="#e3dece"/>
+  <rect x="1042.8" y="582.0" width="8.8" height="17.4" fill="#e0dfcf"/>
+  <rect x="1051.2" y="582.0" width="8.8" height="17.4" fill="#e0e0cf"/>
+  <rect x="1059.6" y="582.0" width="8.8" height="17.4" fill="#dee1d0"/>
+  <rect x="1068.0" y="582.0" width="8.8" height="17.4" fill="#dce2d0"/>
+  <rect x="1076.4" y="582.0" width="8.8" height="17.4" fill="#e0dfcf"/>
+  <rect x="1084.8" y="582.0" width="17.2" height="17.4" fill="#e3dece"/>
   <rect x="1101.6" y="582.0" width="34.0" height="17.4" fill="#e3ddce"/>
   <rect x="1135.2" y="582.0" width="25.6" height="17.4" fill="#e2ddcd"/>
   <rect x="1160.4" y="582.0" width="25.6" height="17.4" fill="#e2dccd"/>
@@ -2109,25 +2111,23 @@
   <rect x="883.2" y="599.0" width="25.6" height="17.4" fill="#e2dccd"/>
   <rect x="908.4" y="599.0" width="25.6" height="17.4" fill="#e2ddcd"/>
   <rect x="933.6" y="599.0" width="8.8" height="17.4" fill="#e3ddcd"/>
-  <rect x="942.0" y="599.0" width="8.8" height="17.4" fill="#e3ddce"/>
-  <rect x="950.4" y="599.0" width="8.8" height="17.4" fill="#e0dfce"/>
-  <rect x="958.8" y="599.0" width="8.8" height="17.4" fill="#dce1d0"/>
-  <rect x="967.2" y="599.0" width="8.8" height="17.4" fill="#dee0cf"/>
-  <rect x="975.6" y="599.0" width="8.8" height="17.4" fill="#e0dfcf"/>
-  <rect x="984.0" y="599.0" width="8.8" height="17.4" fill="#e2dece"/>
-  <rect x="992.4" y="599.0" width="8.8" height="17.4" fill="#e3dece"/>
+  <rect x="942.0" y="599.0" width="17.2" height="17.4" fill="#e3ddce"/>
+  <rect x="958.8" y="599.0" width="8.8" height="17.4" fill="#e0dfce"/>
+  <rect x="967.2" y="599.0" width="8.8" height="17.4" fill="#dce1d0"/>
+  <rect x="975.6" y="599.0" width="8.8" height="17.4" fill="#dde0d0"/>
+  <rect x="984.0" y="599.0" width="8.8" height="17.4" fill="#e0dfcf"/>
+  <rect x="992.4" y="599.0" width="8.8" height="17.4" fill="#e2dece"/>
   <rect x="1000.8" y="599.0" width="8.8" height="17.4" fill="#e3ddce"/>
   <rect x="1009.2" y="599.0" width="8.8" height="17.4" fill="#e1dece"/>
   <rect x="1017.6" y="599.0" width="8.8" height="17.4" fill="#dfe0cf"/>
   <rect x="1026.0" y="599.0" width="8.8" height="17.4" fill="#dee0cf"/>
-  <rect x="1034.4" y="599.0" width="8.8" height="17.4" fill="#e2dece"/>
-  <rect x="1042.8" y="599.0" width="8.8" height="17.4" fill="#e3ddce"/>
-  <rect x="1051.2" y="599.0" width="8.8" height="17.4" fill="#e2dece"/>
-  <rect x="1059.6" y="599.0" width="8.8" height="17.4" fill="#dfe0cf"/>
-  <rect x="1068.0" y="599.0" width="8.8" height="17.4" fill="#dae2d1"/>
-  <rect x="1076.4" y="599.0" width="8.8" height="17.4" fill="#d8e3d1"/>
-  <rect x="1084.8" y="599.0" width="8.8" height="17.4" fill="#dee0cf"/>
-  <rect x="1093.2" y="599.0" width="8.8" height="17.4" fill="#e1dece"/>
+  <rect x="1034.4" y="599.0" width="17.2" height="17.4" fill="#e2dece"/>
+  <rect x="1051.2" y="599.0" width="8.8" height="17.4" fill="#dfdfcf"/>
+  <rect x="1059.6" y="599.0" width="8.8" height="17.4" fill="#dae2d1"/>
+  <rect x="1068.0" y="599.0" width="8.8" height="17.4" fill="#d8e3d1"/>
+  <rect x="1076.4" y="599.0" width="8.8" height="17.4" fill="#dee0cf"/>
+  <rect x="1084.8" y="599.0" width="8.8" height="17.4" fill="#e2dece"/>
+  <rect x="1093.2" y="599.0" width="8.8" height="17.4" fill="#e3ddce"/>
   <rect x="1101.6" y="599.0" width="8.8" height="17.4" fill="#e3ddcd"/>
   <rect x="1110.0" y="599.0" width="25.6" height="17.4" fill="#e2ddcd"/>
   <rect x="1135.2" y="599.0" width="25.6" height="17.4" fill="#e2dccd"/>
@@ -2179,16 +2179,14 @@
   <rect x="874.8" y="616.0" width="25.6" height="17.4" fill="#e1dccc"/>
   <rect x="900.0" y="616.0" width="17.2" height="17.4" fill="#e2dccc"/>
   <rect x="916.8" y="616.0" width="25.6" height="17.4" fill="#e2dccd"/>
-  <rect x="942.0" y="616.0" width="42.4" height="17.4" fill="#e2ddcd"/>
-  <rect x="984.0" y="616.0" width="8.8" height="17.4" fill="#e1dece"/>
+  <rect x="942.0" y="616.0" width="34.0" height="17.4" fill="#e2ddcd"/>
+  <rect x="975.6" y="616.0" width="8.8" height="17.4" fill="#e3ddcd"/>
+  <rect x="984.0" y="616.0" width="8.8" height="17.4" fill="#e2ddcd"/>
   <rect x="992.4" y="616.0" width="50.8" height="17.4" fill="#e4dfd2"/>
-  <rect x="1042.8" y="616.0" width="8.8" height="17.4" fill="#e0dfce"/>
+  <rect x="1042.8" y="616.0" width="8.8" height="17.4" fill="#dfdfcf"/>
   <rect x="1051.2" y="616.0" width="8.8" height="17.4" fill="#dfdfce"/>
-  <rect x="1059.6" y="616.0" width="8.8" height="17.4" fill="#e0dece"/>
-  <rect x="1068.0" y="616.0" width="8.8" height="17.4" fill="#e1dece"/>
-  <rect x="1076.4" y="616.0" width="8.8" height="17.4" fill="#e1ddce"/>
-  <rect x="1084.8" y="616.0" width="8.8" height="17.4" fill="#e1ddcd"/>
-  <rect x="1093.2" y="616.0" width="8.8" height="17.4" fill="#e2ddcd"/>
+  <rect x="1059.6" y="616.0" width="17.2" height="17.4" fill="#e1dece"/>
+  <rect x="1076.4" y="616.0" width="25.6" height="17.4" fill="#e2ddcd"/>
   <rect x="1101.6" y="616.0" width="25.6" height="17.4" fill="#e2dccd"/>
   <rect x="1126.8" y="616.0" width="17.2" height="17.4" fill="#e2dccc"/>
   <rect x="1143.6" y="616.0" width="25.6" height="17.4" fill="#e1dccc"/>
@@ -2280,7 +2278,7 @@
   <rect x="1017.6" y="633.0" width="8.8" height="17.4" fill="#d9e2cf"/>
   <rect x="1026.0" y="633.0" width="8.8" height="17.4" fill="#dce0ce"/>
   <rect x="1034.4" y="633.0" width="8.8" height="17.4" fill="#dfdece"/>
-  <rect x="1042.8" y="633.0" width="8.8" height="17.4" fill="#e0decd"/>
+  <rect x="1042.8" y="633.0" width="8.8" height="17.4" fill="#e0ddcd"/>
   <rect x="1051.2" y="633.0" width="8.8" height="17.4" fill="#e1ddcd"/>
   <rect x="1059.6" y="633.0" width="25.6" height="17.4" fill="#e2dccd"/>
   <rect x="1084.8" y="633.0" width="34.0" height="17.4" fill="#e2dccc"/>
@@ -2532,6 +2530,7 @@
   <text x="228.0" y="51.0" xml:space="preserve" class="t b" fill="#fcfbf8">u Explore </text>
   <text x="337.2" y="51.0" xml:space="preserve" class="t" fill="#2f3738">4 companies   6 projects   144 agents</text>
   <text x="673.2" y="51.0" xml:space="preserve" class="t b" fill="#126348">1 working</text>
+  <text x="866.4" y="51.0" xml:space="preserve" class="t b" fill="#fcfbf8">! 4 needs check </text>
   <text x="1009.2" y="51.0" xml:space="preserve" class="t b" fill="#85485a">L My work </text>
   <text x="1101.6" y="51.0" xml:space="preserve" class="t b" fill="#126348">●</text>
   <text x="1118.4" y="51.0" xml:space="preserve" class="t b" fill="#126348">Live </text>
@@ -2541,13 +2540,18 @@
   <text x="34.8" y="68.0" xml:space="preserve" class="t b" fill="#8a4c23">From order to delivery   </text>
   <text x="244.8" y="68.0" xml:space="preserve" class="t b" fill="#0f131a">Pack paid orders with stock and tell customers when they ship</text>
   <text x="1227.6" y="68.0" xml:space="preserve" class="t b" fill="#656a69">3/6 done  </text>
-  <text x="34.8" y="85.0" xml:space="preserve" class="t" fill="#656a69">Working 0</text>
-  <text x="144.0" y="85.0" xml:space="preserve" class="t" fill="#656a69">Review 0</text>
-  <text x="244.8" y="85.0" xml:space="preserve" class="t b" fill="#8b4c0b">Fixing 1</text>
-  <text x="345.6" y="85.0" xml:space="preserve" class="t b" fill="#2f3738">Waiting 2</text>
-  <text x="454.8" y="85.0" xml:space="preserve" class="t b" fill="#126348">Done 3</text>
-  <text x="538.8" y="85.0" xml:space="preserve" class="t" fill="#656a69">│</text>
-  <text x="572.4" y="85.0" xml:space="preserve" class="t" fill="#656a69">Received 3/7   Sending 0</text>
+  <text x="34.8" y="85.0" xml:space="preserve" class="t" fill="#656a69">●</text>
+  <text x="51.6" y="85.0" xml:space="preserve" class="t" fill="#656a69">Working 0</text>
+  <text x="160.8" y="85.0" xml:space="preserve" class="t" fill="#656a69">◇</text>
+  <text x="177.6" y="85.0" xml:space="preserve" class="t" fill="#656a69">Review 0</text>
+  <text x="278.4" y="85.0" xml:space="preserve" class="t b" fill="#8b4c0b">! Fixing 1</text>
+  <text x="396.0" y="85.0" xml:space="preserve" class="t b" fill="#2f3738">◷</text>
+  <text x="412.8" y="85.0" xml:space="preserve" class="t b" fill="#2f3738">Waiting 2</text>
+  <text x="522.0" y="85.0" xml:space="preserve" class="t b" fill="#126348">✓</text>
+  <text x="538.8" y="85.0" xml:space="preserve" class="t b" fill="#126348">Done 3</text>
+  <text x="622.8" y="85.0" xml:space="preserve" class="t" fill="#656a69">│</text>
+  <text x="656.4" y="85.0" xml:space="preserve" class="t" fill="#656a69">Received 3/7   Sending 0</text>
+  <text x="1135.2" y="85.0" xml:space="preserve" class="t b" fill="#fcfbf8">; Next </text>
   <text x="1210.8" y="85.0" xml:space="preserve" class="t b" fill="#fcfbf8">! Find work </text>
   <text x="34.8" y="102.0" xml:space="preserve" class="t b" fill="#8a4c23">1,200 orders   </text>
   <text x="160.8" y="102.0" xml:space="preserve" class="t b" fill="#126348">Stock 1,130</text>
@@ -2758,8 +2762,9 @@
   <circle cx="532.50" cy="150.62" r="1.22" fill="#b7b9a1"/>
   <text x="715.2" y="153.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="153.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
-  <text x="790.8" y="153.0" xml:space="preserve" class="t" fill="#656a69">Gina </text>
-  <text x="832.8" y="153.0" xml:space="preserve" class="t" fill="#60aa84">Test peak loads</text>
+  <text x="774.0" y="153.0" xml:space="preserve" class="t" fill="#656a69">Gina </text>
+  <text x="816.0" y="153.0" xml:space="preserve" class="t" fill="#60aa84">Test peak loads </text>
+  <text x="950.4" y="153.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="965.10" cy="142.12" r="1.22" fill="#bcb3a2"/>
   <text x="967.2" y="153.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="150.62" r="1.22" fill="#0f633d"/>
@@ -2817,7 +2822,8 @@
   <text x="1068.0" y="153.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="1078.50" cy="150.62" r="1.22" fill="#d8ceba"/>
   <text x="1084.8" y="153.0" xml:space="preserve" class="t" fill="#656a69">Tim </text>
-  <text x="1118.4" y="153.0" xml:space="preserve" class="t" fill="#60aa84">Reopen boxes</text>
+  <text x="1118.4" y="153.0" xml:space="preserve" class="t" fill="#60aa84">Reopen boxes </text>
+  <text x="1227.6" y="153.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="1303.2" y="153.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="170.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="85.2" y="170.0" xml:space="preserve" class="t b" fill="#4a4180">Payments    </text>
@@ -2915,8 +2921,9 @@
   <circle cx="759.30" cy="171.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="763.50" cy="171.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="767.70" cy="171.88" r="1.22" fill="#dcd5c6"/>
-  <text x="790.8" y="170.0" xml:space="preserve" class="t" fill="#656a69">Fay </text>
-  <text x="824.4" y="170.0" xml:space="preserve" class="t" fill="#60aa84">Find loose items</text>
+  <text x="774.0" y="170.0" xml:space="preserve" class="t" fill="#656a69">Fay </text>
+  <text x="807.6" y="170.0" xml:space="preserve" class="t" fill="#60aa84">Find loose items </text>
+  <text x="950.4" y="170.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="967.2" y="170.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="167.62" r="1.22" fill="#218356"/>
   <circle cx="977.70" cy="171.88" r="1.22" fill="#218356"/>
@@ -2964,9 +2971,8 @@
   <circle cx="1065.90" cy="171.88" r="1.22" fill="#208255"/>
   <text x="1068.0" y="170.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="170.0" xml:space="preserve" class="t" fill="#656a69">Dale </text>
-  <text x="1126.8" y="170.0" xml:space="preserve" class="t" fill="#60aa84">Assign access</text>
-  <circle cx="1246.50" cy="171.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1250.70" cy="171.88" r="1.22" fill="#dcd5c6"/>
+  <text x="1126.8" y="170.0" xml:space="preserve" class="t" fill="#60aa84">Assign access </text>
+  <text x="1244.4" y="170.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1254.90" cy="171.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="1259.10" cy="171.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="1263.30" cy="167.62" r="1.22" fill="#dcd5c6"/>
@@ -2981,7 +2987,8 @@
   <circle cx="1301.10" cy="163.38" r="1.22" fill="#dcd5c6"/>
   <text x="1303.2" y="170.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="187.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="76.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Bank         </text>
+  <text x="68.4" y="187.0" xml:space="preserve" class="t" fill="#4a4180">▏</text>
+  <text x="76.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Bank</text>
   <text x="194.4" y="187.0" xml:space="preserve" class="t b" fill="#126348">Done </text>
   <circle cx="242.70" cy="188.88" r="1.22" fill="#574f88"/>
   <circle cx="246.90" cy="180.38" r="1.22" fill="#574f88"/>
@@ -3066,12 +3073,9 @@
   <circle cx="780.30" cy="176.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="784.50" cy="176.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="788.70" cy="176.12" r="1.22" fill="#dcd5c6"/>
-  <circle cx="792.90" cy="180.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="797.10" cy="180.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="801.30" cy="180.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="805.50" cy="184.62" r="1.22" fill="#dcd5c6"/>
-  <text x="807.6" y="187.0" xml:space="preserve" class="t" fill="#656a69">Ty </text>
-  <text x="832.8" y="187.0" xml:space="preserve" class="t" fill="#60aa84">Check shortages</text>
+  <text x="790.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Ty </text>
+  <text x="816.0" y="187.0" xml:space="preserve" class="t" fill="#60aa84">Check shortages </text>
+  <text x="950.4" y="187.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="967.2" y="187.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="184.62" r="1.22" fill="#1f8154"/>
   <circle cx="977.70" cy="188.88" r="1.22" fill="#1f8154"/>
@@ -3088,11 +3092,13 @@
   <circle cx="1065.90" cy="188.88" r="1.22" fill="#1e7d52"/>
   <text x="1068.0" y="187.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="187.0" xml:space="preserve" class="t" fill="#656a69">Pete </text>
-  <text x="1126.8" y="187.0" xml:space="preserve" class="t" fill="#60aa84">Call out items</text>
+  <text x="1126.8" y="187.0" xml:space="preserve" class="t" fill="#60aa84">Call out items </text>
+  <text x="1252.8" y="187.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="1303.2" y="187.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="204.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <circle cx="53.70" cy="197.38" r="1.22" fill="#c1b9a7"/>
-  <text x="76.8" y="204.0" xml:space="preserve" class="t" fill="#0f131a">Work complete      </text>
+  <text x="68.4" y="204.0" xml:space="preserve" class="t" fill="#4a4180">▏</text>
+  <text x="76.8" y="204.0" xml:space="preserve" class="t" fill="#0f131a">Work complete</text>
   <circle cx="242.70" cy="193.12" r="1.22" fill="#574f88"/>
   <circle cx="242.70" cy="197.38" r="1.22" fill="#574f88"/>
   <circle cx="242.70" cy="201.62" r="1.22" fill="#574f88"/>
@@ -3183,7 +3189,8 @@
   <circle cx="494.70" cy="197.38" r="1.22" fill="#59653b"/>
   <circle cx="494.70" cy="201.62" r="1.22" fill="#59653b"/>
   <circle cx="498.90" cy="205.88" r="1.22" fill="#59653b"/>
-  <text x="513.6" y="204.0" xml:space="preserve" class="t" fill="#656a69">Shop      </text>
+  <text x="505.2" y="204.0" xml:space="preserve" class="t" fill="#4c592d">▏</text>
+  <text x="513.6" y="204.0" xml:space="preserve" class="t" fill="#656a69">Shop</text>
   <text x="606.0" y="204.0" xml:space="preserve" class="t b" fill="#656a69">Waiting </text>
   <circle cx="704.70" cy="201.62" r="1.22" fill="#beb5a4"/>
   <text x="715.2" y="204.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
@@ -3191,8 +3198,9 @@
   <circle cx="750.90" cy="205.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="755.10" cy="205.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="759.30" cy="197.38" r="1.22" fill="#d8ceba"/>
-  <text x="799.2" y="204.0" xml:space="preserve" class="t" fill="#656a69">May </text>
-  <text x="832.8" y="204.0" xml:space="preserve" class="t" fill="#60aa84">Explain packing</text>
+  <text x="782.4" y="204.0" xml:space="preserve" class="t" fill="#656a69">May </text>
+  <text x="816.0" y="204.0" xml:space="preserve" class="t" fill="#60aa84">Explain packing </text>
+  <text x="950.4" y="204.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="967.2" y="204.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="201.62" r="1.22" fill="#0c5d38"/>
   <circle cx="977.70" cy="205.88" r="1.22" fill="#0c5d38"/>
@@ -3202,19 +3210,19 @@
   <circle cx="986.10" cy="205.88" r="1.22" fill="#0f623c"/>
   <circle cx="990.30" cy="201.62" r="1.22" fill="#0f623c"/>
   <circle cx="990.30" cy="205.88" r="1.22" fill="#0f623c"/>
-  <circle cx="994.50" cy="193.12" r="1.22" fill="#1e7c51"/>
-  <circle cx="994.50" cy="201.62" r="1.22" fill="#1e7c51"/>
-  <circle cx="994.50" cy="205.88" r="1.22" fill="#1e7c51"/>
-  <circle cx="998.70" cy="193.12" r="1.22" fill="#1e7c51"/>
-  <circle cx="998.70" cy="201.62" r="1.22" fill="#1e7c51"/>
-  <circle cx="998.70" cy="205.88" r="1.22" fill="#1e7c51"/>
-  <circle cx="1002.90" cy="193.12" r="1.22" fill="#1b784e"/>
-  <circle cx="1002.90" cy="201.62" r="1.22" fill="#1b784e"/>
-  <circle cx="1002.90" cy="205.88" r="1.22" fill="#1b784e"/>
-  <circle cx="1007.10" cy="193.12" r="1.22" fill="#1b784e"/>
-  <circle cx="1007.10" cy="197.38" r="1.22" fill="#1b784e"/>
-  <circle cx="1007.10" cy="201.62" r="1.22" fill="#1b784e"/>
-  <circle cx="1007.10" cy="205.88" r="1.22" fill="#1b784e"/>
+  <circle cx="994.50" cy="193.12" r="1.22" fill="#1d7a50"/>
+  <circle cx="994.50" cy="201.62" r="1.22" fill="#1d7a50"/>
+  <circle cx="994.50" cy="205.88" r="1.22" fill="#1d7a50"/>
+  <circle cx="998.70" cy="193.12" r="1.22" fill="#1d7a50"/>
+  <circle cx="998.70" cy="201.62" r="1.22" fill="#1d7a50"/>
+  <circle cx="998.70" cy="205.88" r="1.22" fill="#1d7a50"/>
+  <circle cx="1002.90" cy="193.12" r="1.22" fill="#1b794f"/>
+  <circle cx="1002.90" cy="201.62" r="1.22" fill="#1b794f"/>
+  <circle cx="1002.90" cy="205.88" r="1.22" fill="#1b794f"/>
+  <circle cx="1007.10" cy="193.12" r="1.22" fill="#1b794f"/>
+  <circle cx="1007.10" cy="197.38" r="1.22" fill="#1b794f"/>
+  <circle cx="1007.10" cy="201.62" r="1.22" fill="#1b794f"/>
+  <circle cx="1007.10" cy="205.88" r="1.22" fill="#1b794f"/>
   <circle cx="1011.30" cy="197.38" r="1.22" fill="#33986a"/>
   <circle cx="1011.30" cy="201.62" r="1.22" fill="#33986a"/>
   <circle cx="1011.30" cy="205.88" r="1.22" fill="#33986a"/>
@@ -3230,12 +3238,12 @@
   <circle cx="1032.30" cy="205.88" r="1.22" fill="#249261"/>
   <circle cx="1036.50" cy="193.12" r="1.22" fill="#33986a"/>
   <circle cx="1036.50" cy="197.38" r="1.22" fill="#33986a"/>
-  <circle cx="1044.90" cy="193.12" r="1.22" fill="#208255"/>
-  <circle cx="1044.90" cy="201.62" r="1.22" fill="#208255"/>
-  <circle cx="1044.90" cy="205.88" r="1.22" fill="#208255"/>
-  <circle cx="1049.10" cy="193.12" r="1.22" fill="#208255"/>
-  <circle cx="1049.10" cy="201.62" r="1.22" fill="#208255"/>
-  <circle cx="1049.10" cy="205.88" r="1.22" fill="#208255"/>
+  <circle cx="1044.90" cy="193.12" r="1.22" fill="#208054"/>
+  <circle cx="1044.90" cy="201.62" r="1.22" fill="#208054"/>
+  <circle cx="1044.90" cy="205.88" r="1.22" fill="#208054"/>
+  <circle cx="1049.10" cy="193.12" r="1.22" fill="#208054"/>
+  <circle cx="1049.10" cy="201.62" r="1.22" fill="#208054"/>
+  <circle cx="1049.10" cy="205.88" r="1.22" fill="#208054"/>
   <circle cx="1053.30" cy="193.12" r="1.22" fill="#207f54"/>
   <circle cx="1053.30" cy="201.62" r="1.22" fill="#207f54"/>
   <circle cx="1053.30" cy="205.88" r="1.22" fill="#207f54"/>
@@ -3247,14 +3255,15 @@
   <circle cx="1065.90" cy="205.88" r="1.22" fill="#1f7f53"/>
   <text x="1068.0" y="204.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="204.0" xml:space="preserve" class="t" fill="#656a69">Mo </text>
-  <text x="1110.0" y="204.0" xml:space="preserve" class="t" fill="#60aa84">Plan shifts</text>
-  <circle cx="1204.50" cy="193.12" r="1.22" fill="#bed2c2"/>
+  <text x="1110.0" y="204.0" xml:space="preserve" class="t" fill="#60aa84">Plan shifts </text>
+  <text x="1210.8" y="204.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="1303.2" y="204.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="221.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <circle cx="57.90" cy="214.38" r="1.22" fill="#b8b09f"/>
   <circle cx="66.30" cy="214.38" r="1.22" fill="#cdc4b1"/>
+  <text x="68.4" y="221.0" xml:space="preserve" class="t" fill="#4a4180">▏</text>
   <text x="76.8" y="221.0" xml:space="preserve" class="t" fill="#4a4180">→</text>
-  <text x="93.6" y="221.0" xml:space="preserve" class="t" fill="#4a4180">Packing          </text>
+  <text x="93.6" y="221.0" xml:space="preserve" class="t" fill="#4a4180">Packing</text>
   <circle cx="238.50" cy="218.62" r="1.22" fill="#665e90"/>
   <circle cx="238.50" cy="222.88" r="1.22" fill="#665e90"/>
   <circle cx="242.70" cy="218.62" r="1.22" fill="#665e90"/>
@@ -3343,7 +3352,8 @@
   <circle cx="498.90" cy="214.38" r="1.22" fill="#59653b"/>
   <circle cx="498.90" cy="218.62" r="1.22" fill="#59653b"/>
   <circle cx="498.90" cy="222.88" r="1.22" fill="#59653b"/>
-  <text x="513.6" y="221.0" xml:space="preserve" class="t" fill="#0f131a">Need Packed orders </text>
+  <text x="505.2" y="221.0" xml:space="preserve" class="t" fill="#4c592d">▏</text>
+  <text x="513.6" y="221.0" xml:space="preserve" class="t" fill="#0f131a">Need Packed orders</text>
   <text x="715.2" y="221.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="221.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="742.50" cy="210.12" r="1.22" fill="#dcd5c6"/>
@@ -3356,27 +3366,24 @@
   <circle cx="771.90" cy="214.38" r="1.22" fill="#d0c9b9"/>
   <circle cx="776.10" cy="210.12" r="1.22" fill="#bed2c2"/>
   <circle cx="780.30" cy="210.12" r="1.22" fill="#bed2c2"/>
-  <circle cx="784.50" cy="210.12" r="1.22" fill="#bed2c2"/>
-  <circle cx="788.70" cy="210.12" r="1.22" fill="#bed2c2"/>
-  <text x="790.8" y="221.0" xml:space="preserve" class="t" fill="#656a69">Stan </text>
-  <text x="832.8" y="221.0" xml:space="preserve" class="t" fill="#60aa84">Assign pickers</text>
-  <text x="958.8" y="221.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <circle cx="969.30" cy="218.62" r="1.22" fill="#218356"/>
-  <circle cx="969.30" cy="222.88" r="1.22" fill="#218356"/>
-  <circle cx="973.50" cy="218.62" r="1.22" fill="#218356"/>
-  <circle cx="973.50" cy="222.88" r="1.22" fill="#218356"/>
-  <circle cx="977.70" cy="214.38" r="1.22" fill="#218356"/>
+  <text x="782.4" y="221.0" xml:space="preserve" class="t" fill="#656a69">Stan </text>
+  <text x="824.4" y="221.0" xml:space="preserve" class="t" fill="#60aa84">Assign pickers </text>
+  <text x="950.4" y="221.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
+  <text x="967.2" y="221.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="218.62" r="1.22" fill="#218356"/>
+  <circle cx="977.70" cy="222.88" r="1.22" fill="#218356"/>
   <circle cx="981.90" cy="214.38" r="1.22" fill="#218356"/>
   <circle cx="981.90" cy="218.62" r="1.22" fill="#218356"/>
-  <circle cx="986.10" cy="210.12" r="1.22" fill="#218256"/>
-  <circle cx="986.10" cy="214.38" r="1.22" fill="#218256"/>
-  <circle cx="986.10" cy="218.62" r="1.22" fill="#218256"/>
-  <circle cx="990.30" cy="210.12" r="1.22" fill="#218256"/>
-  <circle cx="990.30" cy="214.38" r="1.22" fill="#218256"/>
-  <circle cx="994.50" cy="210.12" r="1.22" fill="#1f7e53"/>
-  <circle cx="994.50" cy="214.38" r="1.22" fill="#1f7e53"/>
-  <circle cx="998.70" cy="210.12" r="1.22" fill="#1f7e53"/>
+  <circle cx="981.90" cy="222.88" r="1.22" fill="#218356"/>
+  <circle cx="986.10" cy="214.38" r="1.22" fill="#218356"/>
+  <circle cx="986.10" cy="218.62" r="1.22" fill="#218356"/>
+  <circle cx="990.30" cy="210.12" r="1.22" fill="#218356"/>
+  <circle cx="990.30" cy="214.38" r="1.22" fill="#218356"/>
+  <circle cx="990.30" cy="218.62" r="1.22" fill="#218356"/>
+  <circle cx="994.50" cy="210.12" r="1.22" fill="#208255"/>
+  <circle cx="994.50" cy="214.38" r="1.22" fill="#208255"/>
+  <circle cx="998.70" cy="210.12" r="1.22" fill="#208255"/>
+  <circle cx="998.70" cy="214.38" r="1.22" fill="#208255"/>
   <circle cx="1002.90" cy="210.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="1007.10" cy="210.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="1011.30" cy="210.12" r="1.22" fill="#249361"/>
@@ -3393,24 +3400,24 @@
   <circle cx="1032.30" cy="214.38" r="1.22" fill="#239261"/>
   <circle cx="1036.50" cy="218.62" r="1.22" fill="#249361"/>
   <circle cx="1036.50" cy="222.88" r="1.22" fill="#249361"/>
-  <circle cx="1044.90" cy="210.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="1049.10" cy="210.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="1053.30" cy="210.12" r="1.22" fill="#1f8054"/>
-  <circle cx="1053.30" cy="214.38" r="1.22" fill="#1f8054"/>
-  <circle cx="1057.50" cy="210.12" r="1.22" fill="#1f8054"/>
-  <circle cx="1057.50" cy="214.38" r="1.22" fill="#1f8054"/>
-  <circle cx="1061.70" cy="210.12" r="1.22" fill="#1e7d52"/>
-  <circle cx="1061.70" cy="214.38" r="1.22" fill="#1e7d52"/>
-  <circle cx="1061.70" cy="218.62" r="1.22" fill="#1e7d52"/>
-  <circle cx="1065.90" cy="214.38" r="1.22" fill="#1e7d52"/>
-  <circle cx="1065.90" cy="218.62" r="1.22" fill="#1e7d52"/>
-  <circle cx="1070.10" cy="214.38" r="1.22" fill="#136a43"/>
-  <circle cx="1070.10" cy="218.62" r="1.22" fill="#136a43"/>
-  <circle cx="1074.30" cy="218.62" r="1.22" fill="#136a43"/>
-  <circle cx="1074.30" cy="222.88" r="1.22" fill="#136a43"/>
-  <text x="1076.4" y="221.0" xml:space="preserve" class="t b" fill="#be6808">◆</text>
-  <text x="1093.2" y="221.0" xml:space="preserve" class="t" fill="#656a69">Rob </text>
-  <text x="1126.8" y="221.0" xml:space="preserve" class="t" fill="#8b4c0b">Receipts Waiting</text>
+  <circle cx="1044.90" cy="210.12" r="1.22" fill="#1e7b51"/>
+  <circle cx="1049.10" cy="210.12" r="1.22" fill="#1e7b51"/>
+  <circle cx="1049.10" cy="214.38" r="1.22" fill="#1e7b51"/>
+  <circle cx="1053.30" cy="210.12" r="1.22" fill="#1e7e52"/>
+  <circle cx="1053.30" cy="214.38" r="1.22" fill="#1e7e52"/>
+  <circle cx="1057.50" cy="210.12" r="1.22" fill="#1e7e52"/>
+  <circle cx="1057.50" cy="214.38" r="1.22" fill="#1e7e52"/>
+  <circle cx="1057.50" cy="218.62" r="1.22" fill="#1e7e52"/>
+  <circle cx="1061.70" cy="214.38" r="1.22" fill="#146c45"/>
+  <circle cx="1061.70" cy="218.62" r="1.22" fill="#146c45"/>
+  <circle cx="1065.90" cy="214.38" r="1.22" fill="#146c45"/>
+  <circle cx="1065.90" cy="218.62" r="1.22" fill="#146c45"/>
+  <circle cx="1065.90" cy="222.88" r="1.22" fill="#146c45"/>
+  <text x="1068.0" y="221.0" xml:space="preserve" class="t b" fill="#be6808">◆</text>
+  <text x="1084.8" y="221.0" xml:space="preserve" class="t" fill="#656a69">Rob </text>
+  <text x="1118.4" y="221.0" xml:space="preserve" class="t" fill="#8b4c0b">Receipts Waiting</text>
+  <circle cx="1254.90" cy="214.38" r="1.22" fill="#dcd5c6"/>
+  <circle cx="1259.10" cy="214.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="1263.30" cy="210.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="1267.50" cy="210.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="1271.70" cy="210.12" r="1.22" fill="#dcd5c6"/>
@@ -3423,24 +3430,25 @@
   <circle cx="1301.10" cy="210.12" r="1.22" fill="#dcd5c6"/>
   <text x="1303.2" y="221.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="76.8" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="85.2" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="93.6" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="102.0" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="110.4" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="118.8" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="127.2" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="135.6" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="144.0" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="152.4" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="160.8" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="169.2" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="177.6" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="186.0" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="194.4" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="202.8" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="211.2" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
-  <text x="219.6" y="238.0" xml:space="preserve" class="t b" fill="#4a4180">━</text>
+  <text x="68.4" y="238.0" xml:space="preserve" class="t" fill="#4a4180">▏</text>
+  <text x="76.8" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="85.2" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="93.6" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="102.0" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="110.4" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="118.8" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="127.2" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="135.6" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="144.0" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="152.4" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="160.8" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="169.2" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="177.6" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="186.0" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="194.4" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="202.8" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="211.2" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="219.6" y="238.0" xml:space="preserve" class="t b" fill="#126348">━</text>
   <circle cx="238.50" cy="227.12" r="1.22" fill="#4a4180"/>
   <circle cx="246.90" cy="231.38" r="1.22" fill="#4a4180"/>
   <circle cx="255.30" cy="235.62" r="1.22" fill="#4a4180"/>
@@ -3519,8 +3527,9 @@
   <circle cx="498.90" cy="235.62" r="1.22" fill="#68724b"/>
   <circle cx="503.10" cy="235.62" r="1.22" fill="#68724b"/>
   <circle cx="503.10" cy="239.88" r="1.22" fill="#68724b"/>
+  <text x="505.2" y="238.0" xml:space="preserve" class="t" fill="#4c592d">▏</text>
   <text x="513.6" y="238.0" xml:space="preserve" class="t" fill="#4c592d">←</text>
-  <text x="530.4" y="238.0" xml:space="preserve" class="t" fill="#4c592d">Packing          </text>
+  <text x="530.4" y="238.0" xml:space="preserve" class="t" fill="#4c592d">Packing</text>
   <text x="715.2" y="238.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="238.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="776.10" cy="231.38" r="1.22" fill="#d7cdb9"/>
@@ -3671,6 +3680,7 @@
   <circle cx="486.30" cy="252.62" r="1.22" fill="#4c592d"/>
   <circle cx="494.70" cy="248.38" r="1.22" fill="#4c592d"/>
   <circle cx="503.10" cy="244.12" r="1.22" fill="#4c592d"/>
+  <text x="505.2" y="255.0" xml:space="preserve" class="t" fill="#4c592d">▏</text>
   <text x="513.6" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
   <text x="522.0" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
   <text x="530.4" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
@@ -3687,7 +3697,7 @@
   <text x="622.8" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
   <text x="631.2" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
   <text x="639.6" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">━</text>
-  <text x="648.0" y="255.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="648.0" y="255.0" xml:space="preserve" class="t b" fill="#4c592d">╸</text>
   <text x="656.4" y="255.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
   <circle cx="679.50" cy="256.88" r="1.22" fill="#d2c8b5"/>
   <text x="715.2" y="255.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
@@ -4123,11 +4133,8 @@
   <circle cx="1065.90" cy="290.88" r="1.22" fill="#1e7e52"/>
   <text x="1068.0" y="289.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="289.0" xml:space="preserve" class="t" fill="#656a69">Becky </text>
-  <text x="1135.2" y="289.0" xml:space="preserve" class="t" fill="#60aa84">Read old slips</text>
-  <circle cx="1254.90" cy="290.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1259.10" cy="290.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1263.30" cy="290.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1267.50" cy="290.88" r="1.22" fill="#dcd5c6"/>
+  <text x="1135.2" y="289.0" xml:space="preserve" class="t" fill="#60aa84">Read old slips </text>
+  <text x="1261.2" y="289.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1271.70" cy="290.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="1275.90" cy="286.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="1280.10" cy="286.62" r="1.22" fill="#dcd5c6"/>
@@ -4228,15 +4235,14 @@
   <circle cx="528.30" cy="299.38" r="1.22" fill="#85495a"/>
   <circle cx="528.30" cy="303.62" r="1.22" fill="#85495a"/>
   <circle cx="532.50" cy="307.88" r="1.22" fill="#85495a"/>
-  <text x="547.2" y="306.0" xml:space="preserve" class="t" fill="#656a69">Courier   </text>
+  <text x="538.8" y="306.0" xml:space="preserve" class="t" fill="#7c3b4e">▏</text>
+  <text x="547.2" y="306.0" xml:space="preserve" class="t" fill="#656a69">Courier</text>
   <text x="639.6" y="306.0" xml:space="preserve" class="t b" fill="#656a69">Waiting </text>
   <text x="715.2" y="306.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="306.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
-  <circle cx="813.90" cy="295.12" r="1.22" fill="#dcd5c6"/>
-  <circle cx="818.10" cy="295.12" r="1.22" fill="#dcd5c6"/>
-  <circle cx="822.30" cy="295.12" r="1.22" fill="#dcd5c6"/>
-  <text x="824.4" y="306.0" xml:space="preserve" class="t" fill="#656a69">Alice </text>
-  <text x="874.8" y="306.0" xml:space="preserve" class="t" fill="#60aa84">Sync boxes</text>
+  <text x="807.6" y="306.0" xml:space="preserve" class="t" fill="#656a69">Alice </text>
+  <text x="858.0" y="306.0" xml:space="preserve" class="t" fill="#60aa84">Sync boxes </text>
+  <text x="950.4" y="306.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="967.2" y="306.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="303.62" r="1.22" fill="#1e7e52"/>
   <circle cx="977.70" cy="307.88" r="1.22" fill="#1e7e52"/>
@@ -4275,11 +4281,13 @@
   <circle cx="1065.90" cy="307.88" r="1.22" fill="#218658"/>
   <text x="1068.0" y="306.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="306.0" xml:space="preserve" class="t" fill="#656a69">Priya </text>
-  <text x="1135.2" y="306.0" xml:space="preserve" class="t" fill="#60aa84">Find differences</text>
+  <text x="1135.2" y="306.0" xml:space="preserve" class="t" fill="#60aa84">Find differences </text>
+  <text x="1278.0" y="306.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1296.90" cy="295.12" r="1.22" fill="#c2b9a7"/>
   <text x="1303.2" y="306.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="323.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#656a69">Shop         </text>
+  <text x="34.8" y="323.0" xml:space="preserve" class="t" fill="#1f655b">▏</text>
+  <text x="43.2" y="323.0" xml:space="preserve" class="t" fill="#656a69">Shop</text>
   <text x="160.8" y="323.0" xml:space="preserve" class="t b" fill="#126348">Done </text>
   <circle cx="209.10" cy="324.88" r="1.22" fill="#307066"/>
   <circle cx="213.30" cy="316.38" r="1.22" fill="#307066"/>
@@ -4397,16 +4405,18 @@
   <circle cx="532.50" cy="316.38" r="1.22" fill="#85495a"/>
   <circle cx="532.50" cy="320.62" r="1.22" fill="#85495a"/>
   <circle cx="532.50" cy="324.88" r="1.22" fill="#85495a"/>
-  <text x="547.2" y="323.0" xml:space="preserve" class="t" fill="#0f131a">Need Parcel list   </text>
+  <text x="538.8" y="323.0" xml:space="preserve" class="t" fill="#7c3b4e">▏</text>
+  <text x="547.2" y="323.0" xml:space="preserve" class="t" fill="#0f131a">Need Parcel list</text>
   <text x="715.2" y="323.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="323.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
-  <text x="824.4" y="323.0" xml:space="preserve" class="t" fill="#656a69">Al </text>
-  <text x="849.6" y="323.0" xml:space="preserve" class="t" fill="#60aa84">Find parcels</text>
-  <text x="958.8" y="323.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <circle cx="969.30" cy="320.62" r="1.22" fill="#208356"/>
-  <circle cx="969.30" cy="324.88" r="1.22" fill="#208356"/>
-  <circle cx="973.50" cy="324.88" r="1.22" fill="#208356"/>
-  <circle cx="977.70" cy="324.88" r="1.22" fill="#228a5a"/>
+  <text x="816.0" y="323.0" xml:space="preserve" class="t" fill="#656a69">Al </text>
+  <text x="841.2" y="323.0" xml:space="preserve" class="t" fill="#60aa84">Find parcels </text>
+  <text x="950.4" y="323.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
+  <text x="967.2" y="323.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
+  <circle cx="977.70" cy="320.62" r="1.22" fill="#208456"/>
+  <circle cx="977.70" cy="324.88" r="1.22" fill="#208456"/>
+  <circle cx="981.90" cy="324.88" r="1.22" fill="#208456"/>
+  <circle cx="986.10" cy="324.88" r="1.22" fill="#228a5a"/>
   <circle cx="998.70" cy="312.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="1002.90" cy="312.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="1007.10" cy="312.12" r="1.22" fill="#1d6f4a"/>
@@ -4433,20 +4443,20 @@
   <circle cx="1053.30" cy="312.12" r="1.22" fill="#207f54"/>
   <circle cx="1053.30" cy="316.38" r="1.22" fill="#207f54"/>
   <circle cx="1057.50" cy="312.12" r="1.22" fill="#207f54"/>
-  <circle cx="1061.70" cy="312.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="1070.10" cy="324.88" r="1.22" fill="#1d8354"/>
-  <circle cx="1074.30" cy="324.88" r="1.22" fill="#1d8354"/>
-  <text x="1076.4" y="323.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <text x="1093.2" y="323.0" xml:space="preserve" class="t" fill="#656a69">Kimmy </text>
-  <text x="1143.6" y="323.0" xml:space="preserve" class="t" fill="#60aa84">Send parcel list</text>
-  <circle cx="1280.10" cy="320.62" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1284.30" cy="320.62" r="1.22" fill="#dcd5c6"/>
+  <circle cx="1061.70" cy="312.12" r="1.22" fill="#1d7f52"/>
+  <circle cx="1061.70" cy="324.88" r="1.22" fill="#1d7f52"/>
+  <circle cx="1065.90" cy="324.88" r="1.22" fill="#1d7f52"/>
+  <text x="1068.0" y="323.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
+  <text x="1084.8" y="323.0" xml:space="preserve" class="t" fill="#656a69">Kimmy </text>
+  <text x="1135.2" y="323.0" xml:space="preserve" class="t" fill="#60aa84">Send parcel list </text>
+  <text x="1278.0" y="323.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1288.50" cy="320.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="1292.70" cy="320.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="1301.10" cy="320.62" r="1.22" fill="#dcd5c6"/>
   <text x="1303.2" y="323.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="340.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="43.2" y="340.0" xml:space="preserve" class="t" fill="#0f131a">Work complete      </text>
+  <text x="34.8" y="340.0" xml:space="preserve" class="t" fill="#1f655b">▏</text>
+  <text x="43.2" y="340.0" xml:space="preserve" class="t" fill="#0f131a">Work complete</text>
   <circle cx="209.10" cy="329.12" r="1.22" fill="#307066"/>
   <circle cx="209.10" cy="333.38" r="1.22" fill="#307066"/>
   <circle cx="209.10" cy="337.62" r="1.22" fill="#307066"/>
@@ -4574,8 +4584,9 @@
   <circle cx="532.50" cy="337.62" r="1.22" fill="#905967"/>
   <circle cx="536.70" cy="337.62" r="1.22" fill="#905967"/>
   <circle cx="536.70" cy="341.88" r="1.22" fill="#905967"/>
+  <text x="538.8" y="340.0" xml:space="preserve" class="t" fill="#7c3b4e">▏</text>
   <text x="547.2" y="340.0" xml:space="preserve" class="t" fill="#7c3b4e">←</text>
-  <text x="564.0" y="340.0" xml:space="preserve" class="t" fill="#7c3b4e">Packing          </text>
+  <text x="564.0" y="340.0" xml:space="preserve" class="t" fill="#7c3b4e">Packing</text>
   <text x="715.2" y="340.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="340.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="746.70" cy="329.12" r="1.22" fill="#dcd5c6"/>
@@ -4614,29 +4625,22 @@
   <circle cx="952.50" cy="333.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="952.50" cy="337.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="956.70" cy="341.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="973.50" cy="329.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="977.70" cy="329.12" r="1.22" fill="#207f54"/>
-  <circle cx="977.70" cy="333.38" r="1.22" fill="#207f54"/>
-  <circle cx="981.90" cy="329.12" r="1.22" fill="#207f54"/>
-  <circle cx="981.90" cy="333.38" r="1.22" fill="#207f54"/>
-  <circle cx="986.10" cy="333.38" r="1.22" fill="#218356"/>
-  <circle cx="986.10" cy="337.62" r="1.22" fill="#218356"/>
-  <circle cx="990.30" cy="333.38" r="1.22" fill="#218356"/>
-  <circle cx="990.30" cy="337.62" r="1.22" fill="#218356"/>
-  <circle cx="990.30" cy="341.88" r="1.22" fill="#218356"/>
+  <circle cx="981.90" cy="329.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="986.10" cy="329.12" r="1.22" fill="#218255"/>
+  <circle cx="986.10" cy="333.38" r="1.22" fill="#218255"/>
+  <circle cx="990.30" cy="329.12" r="1.22" fill="#218255"/>
+  <circle cx="990.30" cy="333.38" r="1.22" fill="#218255"/>
+  <circle cx="990.30" cy="337.62" r="1.22" fill="#218255"/>
   <text x="1000.8" y="340.0" xml:space="preserve" class="t b" fill="#0e8a54">Share </text>
-  <circle cx="1053.30" cy="337.62" r="1.22" fill="#146c44"/>
-  <circle cx="1053.30" cy="341.88" r="1.22" fill="#146c44"/>
-  <circle cx="1057.50" cy="333.38" r="1.22" fill="#146c44"/>
-  <circle cx="1057.50" cy="337.62" r="1.22" fill="#146c44"/>
-  <circle cx="1057.50" cy="341.88" r="1.22" fill="#146c44"/>
-  <circle cx="1061.70" cy="333.38" r="1.22" fill="#0c5d38"/>
-  <circle cx="1061.70" cy="337.62" r="1.22" fill="#0c5d38"/>
-  <circle cx="1065.90" cy="329.12" r="1.22" fill="#0c5d38"/>
-  <circle cx="1065.90" cy="333.38" r="1.22" fill="#0c5d38"/>
-  <circle cx="1070.10" cy="329.12" r="1.22" fill="#176944"/>
-  <circle cx="1070.10" cy="333.38" r="1.22" fill="#176944"/>
-  <circle cx="1074.30" cy="329.12" r="1.22" fill="#176944"/>
+  <circle cx="1053.30" cy="333.38" r="1.22" fill="#0c5d38"/>
+  <circle cx="1053.30" cy="337.62" r="1.22" fill="#0c5d38"/>
+  <circle cx="1053.30" cy="341.88" r="1.22" fill="#0c5d38"/>
+  <circle cx="1057.50" cy="329.12" r="1.22" fill="#0c5d38"/>
+  <circle cx="1057.50" cy="333.38" r="1.22" fill="#0c5d38"/>
+  <circle cx="1057.50" cy="337.62" r="1.22" fill="#0c5d38"/>
+  <circle cx="1061.70" cy="329.12" r="1.22" fill="#197149"/>
+  <circle cx="1061.70" cy="333.38" r="1.22" fill="#197149"/>
+  <circle cx="1065.90" cy="329.12" r="1.22" fill="#197149"/>
   <circle cx="1091.10" cy="333.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="1091.10" cy="337.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="1091.10" cy="341.88" r="1.22" fill="#dcd5c6"/>
@@ -4667,8 +4671,9 @@
   <circle cx="1275.90" cy="333.38" r="1.22" fill="#b8b09f"/>
   <text x="1303.2" y="340.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
+  <text x="34.8" y="357.0" xml:space="preserve" class="t" fill="#1f655b">▏</text>
   <text x="43.2" y="357.0" xml:space="preserve" class="t" fill="#1f655b">→</text>
-  <text x="60.0" y="357.0" xml:space="preserve" class="t" fill="#1f655b">Packing          </text>
+  <text x="60.0" y="357.0" xml:space="preserve" class="t" fill="#1f655b">Packing</text>
   <circle cx="204.90" cy="354.62" r="1.22" fill="#437c71"/>
   <circle cx="204.90" cy="358.88" r="1.22" fill="#437c71"/>
   <circle cx="209.10" cy="354.62" r="1.22" fill="#437c71"/>
@@ -4791,6 +4796,7 @@
   <circle cx="519.90" cy="354.62" r="1.22" fill="#7c3b4e"/>
   <circle cx="528.30" cy="350.38" r="1.22" fill="#7c3b4e"/>
   <circle cx="536.70" cy="346.12" r="1.22" fill="#7c3b4e"/>
+  <text x="538.8" y="357.0" xml:space="preserve" class="t" fill="#7c3b4e">▏</text>
   <text x="547.2" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
   <text x="555.6" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
   <text x="564.0" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
@@ -4808,7 +4814,7 @@
   <text x="664.8" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
   <text x="673.2" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
   <text x="681.6" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">━</text>
-  <text x="690.0" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="690.0" y="357.0" xml:space="preserve" class="t b" fill="#7c3b4e">╸</text>
   <text x="715.2" y="357.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="357.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="843.30" cy="346.12" r="1.22" fill="#dcd5c6"/>
@@ -4833,14 +4839,11 @@
   <circle cx="960.90" cy="350.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="960.90" cy="354.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="960.90" cy="358.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="994.50" cy="346.12" r="1.22" fill="#1e774f"/>
-  <circle cx="998.70" cy="346.12" r="1.22" fill="#1e774f"/>
-  <circle cx="998.70" cy="350.38" r="1.22" fill="#1e774f"/>
-  <circle cx="1002.90" cy="346.12" r="1.22" fill="#1f8054"/>
-  <circle cx="1002.90" cy="350.38" r="1.22" fill="#1f8054"/>
-  <circle cx="1007.10" cy="346.12" r="1.22" fill="#1f8054"/>
-  <circle cx="1007.10" cy="350.38" r="1.22" fill="#1f8054"/>
-  <circle cx="1007.10" cy="354.62" r="1.22" fill="#1f8054"/>
+  <circle cx="998.70" cy="346.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="1002.90" cy="346.12" r="1.22" fill="#207f53"/>
+  <circle cx="1002.90" cy="350.38" r="1.22" fill="#207f53"/>
+  <circle cx="1007.10" cy="346.12" r="1.22" fill="#207f53"/>
+  <circle cx="1007.10" cy="350.38" r="1.22" fill="#207f53"/>
   <circle cx="1011.30" cy="346.12" r="1.22" fill="#20915f"/>
   <circle cx="1015.50" cy="346.12" r="1.22" fill="#20915f"/>
   <circle cx="1015.50" cy="350.38" r="1.22" fill="#20915f"/>
@@ -4850,23 +4853,20 @@
   <circle cx="1019.70" cy="354.62" r="1.22" fill="#2b9565"/>
   <circle cx="1019.70" cy="358.88" r="1.22" fill="#2b9565"/>
   <circle cx="1023.90" cy="346.12" r="1.22" fill="#2b9565"/>
-  <circle cx="1028.10" cy="346.12" r="1.22" fill="#187149"/>
-  <circle cx="1028.10" cy="350.38" r="1.22" fill="#187149"/>
-  <circle cx="1028.10" cy="354.62" r="1.22" fill="#187149"/>
-  <circle cx="1028.10" cy="358.88" r="1.22" fill="#187149"/>
-  <circle cx="1032.30" cy="346.12" r="1.22" fill="#187149"/>
-  <circle cx="1032.30" cy="350.38" r="1.22" fill="#187149"/>
-  <circle cx="1032.30" cy="354.62" r="1.22" fill="#187149"/>
-  <circle cx="1032.30" cy="358.88" r="1.22" fill="#187149"/>
+  <circle cx="1028.10" cy="346.12" r="1.22" fill="#177048"/>
+  <circle cx="1028.10" cy="350.38" r="1.22" fill="#177048"/>
+  <circle cx="1028.10" cy="354.62" r="1.22" fill="#177048"/>
+  <circle cx="1028.10" cy="358.88" r="1.22" fill="#177048"/>
+  <circle cx="1032.30" cy="346.12" r="1.22" fill="#177048"/>
+  <circle cx="1032.30" cy="350.38" r="1.22" fill="#177048"/>
+  <circle cx="1032.30" cy="354.62" r="1.22" fill="#177048"/>
   <circle cx="1036.50" cy="346.12" r="1.22" fill="#2b9565"/>
   <circle cx="1036.50" cy="350.38" r="1.22" fill="#2b9565"/>
   <circle cx="1036.50" cy="354.62" r="1.22" fill="#2b9565"/>
   <circle cx="1036.50" cy="358.88" r="1.22" fill="#2b9565"/>
-  <circle cx="1044.90" cy="346.12" r="1.22" fill="#1e7b51"/>
-  <circle cx="1044.90" cy="350.38" r="1.22" fill="#1e7b51"/>
-  <circle cx="1049.10" cy="346.12" r="1.22" fill="#1e7b51"/>
-  <circle cx="1049.10" cy="350.38" r="1.22" fill="#1e7b51"/>
-  <circle cx="1053.30" cy="346.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="1044.90" cy="346.12" r="1.22" fill="#1d754d"/>
+  <circle cx="1044.90" cy="350.38" r="1.22" fill="#1d754d"/>
+  <circle cx="1049.10" cy="346.12" r="1.22" fill="#1d754d"/>
   <circle cx="1082.70" cy="358.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="1086.90" cy="346.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="1086.90" cy="354.62" r="1.22" fill="#dcd5c6"/>
@@ -4890,24 +4890,25 @@
   <circle cx="1280.10" cy="350.38" r="1.22" fill="#cfc6b2"/>
   <text x="1303.2" y="357.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="374.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="43.2" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="51.6" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="60.0" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="68.4" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="76.8" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="85.2" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="93.6" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="102.0" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="110.4" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="118.8" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="127.2" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="135.6" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="144.0" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="152.4" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="160.8" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="169.2" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="177.6" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
-  <text x="186.0" y="374.0" xml:space="preserve" class="t b" fill="#1f655b">━</text>
+  <text x="34.8" y="374.0" xml:space="preserve" class="t" fill="#1f655b">▏</text>
+  <text x="43.2" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="51.6" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="60.0" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="68.4" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="76.8" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="85.2" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="93.6" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="102.0" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="110.4" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="118.8" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="127.2" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="135.6" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="144.0" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="152.4" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="160.8" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="169.2" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="177.6" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="186.0" y="374.0" xml:space="preserve" class="t b" fill="#126348">━</text>
   <circle cx="204.90" cy="363.12" r="1.22" fill="#1f655b"/>
   <circle cx="213.30" cy="367.38" r="1.22" fill="#1f655b"/>
   <circle cx="221.70" cy="371.62" r="1.22" fill="#1f655b"/>
@@ -5413,13 +5414,17 @@
   <circle cx="469.50" cy="409.88" r="1.22" fill="#ac7132"/>
   <circle cx="473.70" cy="409.88" r="1.22" fill="#ac7132"/>
   <circle cx="486.30" cy="397.12" r="1.22" fill="#bf9260"/>
-  <circle cx="490.50" cy="409.88" r="1.22" fill="#7591a3"/>
-  <circle cx="503.10" cy="405.62" r="1.22" fill="#7591a3"/>
-  <circle cx="507.30" cy="405.62" r="1.22" fill="#7591a3"/>
-  <circle cx="511.50" cy="405.62" r="1.22" fill="#7591a3"/>
-  <circle cx="519.90" cy="409.88" r="1.22" fill="#7591a3"/>
-  <circle cx="524.10" cy="409.88" r="1.22" fill="#7591a3"/>
-  <circle cx="528.30" cy="409.88" r="1.22" fill="#7591a3"/>
+  <circle cx="490.50" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="494.70" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="498.90" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="503.10" cy="405.62" r="1.22" fill="#a47586"/>
+  <circle cx="503.10" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="507.30" cy="405.62" r="1.22" fill="#a07889"/>
+  <circle cx="511.50" cy="405.62" r="1.22" fill="#a07889"/>
+  <circle cx="515.70" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="519.90" cy="409.88" r="1.22" fill="#a47586"/>
+  <circle cx="524.10" cy="409.88" r="1.22" fill="#997c8d"/>
+  <circle cx="528.30" cy="409.88" r="1.22" fill="#997c8d"/>
   <circle cx="532.50" cy="397.12" r="1.22" fill="#abb9bd"/>
   <circle cx="532.50" cy="409.88" r="1.22" fill="#abb9bd"/>
   <circle cx="536.70" cy="401.38" r="1.22" fill="#abb9bd"/>
@@ -5514,7 +5519,8 @@
   <circle cx="1301.10" cy="405.62" r="1.22" fill="#dcd5c6"/>
   <text x="1303.2" y="408.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="425.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="43.2" y="425.0" xml:space="preserve" class="t" fill="#656a69">Shop         </text>
+  <text x="34.8" y="425.0" xml:space="preserve" class="t" fill="#785029">▏</text>
+  <text x="43.2" y="425.0" xml:space="preserve" class="t" fill="#656a69">Shop</text>
   <text x="160.8" y="425.0" xml:space="preserve" class="t b" fill="#126348">Done </text>
   <circle cx="209.10" cy="426.88" r="1.22" fill="#825d38"/>
   <circle cx="213.30" cy="418.38" r="1.22" fill="#825d38"/>
@@ -5628,8 +5634,10 @@
   <circle cx="456.90" cy="426.88" r="1.22" fill="#7c8192"/>
   <circle cx="461.10" cy="422.62" r="1.22" fill="#7c8192"/>
   <circle cx="461.10" cy="426.88" r="1.22" fill="#7c8192"/>
-  <circle cx="469.50" cy="426.88" r="1.22" fill="#7591a3"/>
-  <circle cx="473.70" cy="422.62" r="1.22" fill="#7591a3"/>
+  <circle cx="469.50" cy="426.88" r="1.22" fill="#997c8d"/>
+  <circle cx="473.70" cy="422.62" r="1.22" fill="#aa7282"/>
+  <circle cx="477.90" cy="418.38" r="1.22" fill="#aa7282"/>
+  <circle cx="477.90" cy="422.62" r="1.22" fill="#aa7282"/>
   <circle cx="482.10" cy="426.88" r="1.22" fill="#29597e"/>
   <circle cx="490.50" cy="422.62" r="1.22" fill="#29597e"/>
   <circle cx="498.90" cy="418.38" r="1.22" fill="#29597e"/>
@@ -5642,8 +5650,9 @@
   <text x="673.2" y="425.0" xml:space="preserve" class="t b" fill="#29597e">93% </text>
   <text x="715.2" y="425.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="425.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
-  <text x="799.2" y="425.0" xml:space="preserve" class="t" fill="#656a69">Don </text>
-  <text x="832.8" y="425.0" xml:space="preserve" class="t" fill="#60aa84">Plan pick route</text>
+  <text x="782.4" y="425.0" xml:space="preserve" class="t" fill="#656a69">Don </text>
+  <text x="816.0" y="425.0" xml:space="preserve" class="t" fill="#60aa84">Plan pick route </text>
+  <text x="950.4" y="425.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="965.10" cy="422.62" r="1.22" fill="#bcb3a2"/>
   <text x="967.2" y="425.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="977.70" cy="422.62" r="1.22" fill="#218356"/>
@@ -5686,12 +5695,14 @@
   <text x="1068.0" y="425.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <circle cx="1078.50" cy="414.12" r="1.22" fill="#dcd5c6"/>
   <text x="1084.8" y="425.0" xml:space="preserve" class="t" fill="#656a69">Lee </text>
-  <text x="1118.4" y="425.0" xml:space="preserve" class="t" fill="#60aa84">Check item list</text>
+  <text x="1118.4" y="425.0" xml:space="preserve" class="t" fill="#60aa84">Check item list </text>
+  <text x="1252.8" y="425.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1280.10" cy="414.12" r="1.22" fill="#d6ccb8"/>
   <text x="1303.2" y="425.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="442.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <circle cx="28.50" cy="431.12" r="1.22" fill="#d5cbb7"/>
-  <text x="43.2" y="442.0" xml:space="preserve" class="t" fill="#0f131a">Work complete      </text>
+  <text x="34.8" y="442.0" xml:space="preserve" class="t" fill="#785029">▏</text>
+  <text x="43.2" y="442.0" xml:space="preserve" class="t" fill="#0f131a">Work complete</text>
   <circle cx="209.10" cy="431.12" r="1.22" fill="#825d38"/>
   <circle cx="209.10" cy="435.38" r="1.22" fill="#825d38"/>
   <circle cx="209.10" cy="439.62" r="1.22" fill="#825d38"/>
@@ -5814,12 +5825,12 @@
   <circle cx="452.70" cy="435.38" r="1.22" fill="#69889d"/>
   <circle cx="461.10" cy="431.12" r="1.22" fill="#4b728e"/>
   <circle cx="461.10" cy="435.38" r="1.22" fill="#4b728e"/>
-  <circle cx="465.30" cy="435.38" r="1.22" fill="#547993"/>
-  <circle cx="465.30" cy="439.62" r="1.22" fill="#547993"/>
-  <circle cx="465.30" cy="443.88" r="1.22" fill="#547993"/>
-  <circle cx="469.50" cy="431.12" r="1.22" fill="#547993"/>
-  <circle cx="469.50" cy="439.62" r="1.22" fill="#547993"/>
-  <circle cx="469.50" cy="443.88" r="1.22" fill="#547993"/>
+  <circle cx="465.30" cy="435.38" r="1.22" fill="#74738a"/>
+  <circle cx="465.30" cy="439.62" r="1.22" fill="#74738a"/>
+  <circle cx="465.30" cy="443.88" r="1.22" fill="#74738a"/>
+  <circle cx="469.50" cy="431.12" r="1.22" fill="#74738a"/>
+  <circle cx="469.50" cy="439.62" r="1.22" fill="#74738a"/>
+  <circle cx="469.50" cy="443.88" r="1.22" fill="#74738a"/>
   <circle cx="473.70" cy="443.88" r="1.22" fill="#29597e"/>
   <circle cx="477.90" cy="435.38" r="1.22" fill="#29597e"/>
   <circle cx="486.30" cy="443.88" r="1.22" fill="#396586"/>
@@ -5835,14 +5846,15 @@
   <circle cx="528.30" cy="435.38" r="1.22" fill="#396586"/>
   <circle cx="528.30" cy="439.62" r="1.22" fill="#396586"/>
   <circle cx="532.50" cy="443.88" r="1.22" fill="#396586"/>
-  <text x="547.2" y="442.0" xml:space="preserve" class="t" fill="#656a69">Warehouse  </text>
+  <text x="538.8" y="442.0" xml:space="preserve" class="t b" fill="#8b4c0b">▎</text>
+  <text x="547.2" y="442.0" xml:space="preserve" class="t" fill="#656a69">Warehouse</text>
   <text x="648.0" y="442.0" xml:space="preserve" class="t b" fill="#8b4c0b">Fixing </text>
   <text x="715.2" y="442.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="442.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="734.10" cy="431.12" r="1.22" fill="#b9b0a0"/>
-  <circle cx="776.10" cy="439.62" r="1.22" fill="#d7cdb9"/>
-  <text x="790.8" y="442.0" xml:space="preserve" class="t" fill="#656a69">Judy </text>
-  <text x="832.8" y="442.0" xml:space="preserve" class="t" fill="#60aa84">Choose box size</text>
+  <text x="774.0" y="442.0" xml:space="preserve" class="t" fill="#656a69">Judy </text>
+  <text x="816.0" y="442.0" xml:space="preserve" class="t" fill="#60aa84">Choose box size </text>
+  <text x="950.4" y="442.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="960.90" cy="431.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="960.90" cy="435.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="965.10" cy="439.62" r="1.22" fill="#dcd5c6"/>
@@ -5886,11 +5898,8 @@
   <circle cx="1082.70" cy="439.62" r="1.22" fill="#dbd2c2"/>
   <circle cx="1082.70" cy="443.88" r="1.22" fill="#dbd2c2"/>
   <text x="1084.8" y="442.0" xml:space="preserve" class="t" fill="#656a69">Ryan </text>
-  <text x="1126.8" y="442.0" xml:space="preserve" class="t" fill="#60aa84">Read barcodes</text>
-  <circle cx="1238.10" cy="435.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1242.30" cy="435.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1246.50" cy="435.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1250.70" cy="435.38" r="1.22" fill="#dcd5c6"/>
+  <text x="1126.8" y="442.0" xml:space="preserve" class="t" fill="#60aa84">Read barcodes </text>
+  <text x="1244.4" y="442.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1259.10" cy="435.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="1263.30" cy="435.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="1267.50" cy="435.38" r="1.22" fill="#dcd5c6"/>
@@ -5904,8 +5913,9 @@
   <circle cx="1301.10" cy="435.38" r="1.22" fill="#dcd5c6"/>
   <text x="1303.2" y="442.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="459.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
+  <text x="34.8" y="459.0" xml:space="preserve" class="t" fill="#785029">▏</text>
   <text x="43.2" y="459.0" xml:space="preserve" class="t" fill="#785029">→</text>
-  <text x="60.0" y="459.0" xml:space="preserve" class="t" fill="#785029">Stock + Payments </text>
+  <text x="60.0" y="459.0" xml:space="preserve" class="t" fill="#785029">Stock + Payments</text>
   <circle cx="204.90" cy="456.62" r="1.22" fill="#8d6b48"/>
   <circle cx="204.90" cy="460.88" r="1.22" fill="#8d6b48"/>
   <circle cx="209.10" cy="456.62" r="1.22" fill="#8d6b48"/>
@@ -6000,9 +6010,12 @@
   <circle cx="444.30" cy="452.38" r="1.22" fill="#923942"/>
   <circle cx="448.50" cy="452.38" r="1.22" fill="#923942"/>
   <circle cx="452.70" cy="456.62" r="1.22" fill="#923942"/>
-  <circle cx="461.10" cy="448.12" r="1.22" fill="#7591a3"/>
-  <circle cx="461.10" cy="460.88" r="1.22" fill="#7591a3"/>
-  <circle cx="465.30" cy="448.12" r="1.22" fill="#69889d"/>
+  <circle cx="461.10" cy="448.12" r="1.22" fill="#997c8d"/>
+  <circle cx="461.10" cy="452.38" r="1.22" fill="#997c8d"/>
+  <circle cx="461.10" cy="456.62" r="1.22" fill="#997c8d"/>
+  <circle cx="461.10" cy="460.88" r="1.22" fill="#997c8d"/>
+  <circle cx="465.30" cy="448.12" r="1.22" fill="#bc6777"/>
+  <circle cx="465.30" cy="460.88" r="1.22" fill="#bc6777"/>
   <circle cx="473.70" cy="456.62" r="1.22" fill="#29597e"/>
   <circle cx="482.10" cy="452.38" r="1.22" fill="#7c2d2f"/>
   <circle cx="482.10" cy="456.62" r="1.22" fill="#7c2d2f"/>
@@ -6025,7 +6038,8 @@
   <circle cx="532.50" cy="452.38" r="1.22" fill="#396586"/>
   <circle cx="532.50" cy="456.62" r="1.22" fill="#396586"/>
   <circle cx="532.50" cy="460.88" r="1.22" fill="#396586"/>
-  <text x="547.2" y="459.0" xml:space="preserve" class="t" fill="#0f131a">Remove repeats     </text>
+  <text x="538.8" y="459.0" xml:space="preserve" class="t b" fill="#8b4c0b">▎</text>
+  <text x="547.2" y="459.0" xml:space="preserve" class="t" fill="#0f131a">Remove repeats</text>
   <text x="715.2" y="459.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="459.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="742.50" cy="452.38" r="1.22" fill="#dcd5c6"/>
@@ -6038,17 +6052,17 @@
   <circle cx="780.30" cy="452.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="784.50" cy="452.38" r="1.22" fill="#cdd4c4"/>
   <circle cx="788.70" cy="452.38" r="1.22" fill="#cdd4c4"/>
-  <text x="790.8" y="459.0" xml:space="preserve" class="t b" fill="#fcfbf8">Josh Remove repeats</text>
-  <circle cx="952.50" cy="448.12" r="1.22" fill="#bed2c2"/>
-  <circle cx="956.70" cy="452.38" r="1.22" fill="#bed2c2"/>
-  <circle cx="956.70" cy="456.62" r="1.22" fill="#bed2c2"/>
-  <text x="958.8" y="459.0" xml:space="preserve" class="t b" fill="#be6808">◆</text>
-  <circle cx="969.30" cy="456.62" r="1.22" fill="#1e8054"/>
-  <circle cx="969.30" cy="460.88" r="1.22" fill="#1e8054"/>
-  <circle cx="973.50" cy="460.88" r="1.22" fill="#1e8054"/>
-  <circle cx="977.70" cy="460.88" r="1.22" fill="#208758"/>
-  <circle cx="986.10" cy="448.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="990.30" cy="448.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="792.90" cy="452.38" r="1.22" fill="#bed2c2"/>
+  <circle cx="797.10" cy="452.38" r="1.22" fill="#bed2c2"/>
+  <text x="799.2" y="459.0" xml:space="preserve" class="t b" fill="#fcfbf8">Josh Remove repeats</text>
+  <circle cx="960.90" cy="460.88" r="1.22" fill="#bed2c2"/>
+  <text x="967.2" y="459.0" xml:space="preserve" class="t b" fill="#be6808">◆</text>
+  <circle cx="977.70" cy="456.62" r="1.22" fill="#1f8154"/>
+  <circle cx="977.70" cy="460.88" r="1.22" fill="#1f8154"/>
+  <circle cx="981.90" cy="460.88" r="1.22" fill="#1f8154"/>
+  <circle cx="986.10" cy="448.12" r="1.22" fill="#1e754e"/>
+  <circle cx="986.10" cy="460.88" r="1.22" fill="#1e754e"/>
+  <circle cx="990.30" cy="448.12" r="1.22" fill="#1e754e"/>
   <circle cx="994.50" cy="448.12" r="1.22" fill="#166f46"/>
   <circle cx="994.50" cy="452.38" r="1.22" fill="#166f46"/>
   <circle cx="998.70" cy="448.12" r="1.22" fill="#166f46"/>
@@ -6083,36 +6097,36 @@
   <circle cx="1053.30" cy="448.12" r="1.22" fill="#166d46"/>
   <circle cx="1053.30" cy="452.38" r="1.22" fill="#166d46"/>
   <circle cx="1057.50" cy="448.12" r="1.22" fill="#166d46"/>
-  <circle cx="1061.70" cy="448.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="1070.10" cy="460.88" r="1.22" fill="#208858"/>
-  <circle cx="1074.30" cy="460.88" r="1.22" fill="#208858"/>
-  <text x="1076.4" y="459.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <circle cx="1086.90" cy="456.62" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1086.90" cy="460.88" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1091.10" cy="448.12" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1091.10" cy="452.38" r="1.22" fill="#dcd5c6"/>
-  <text x="1093.2" y="459.0" xml:space="preserve" class="t" fill="#656a69">Jill </text>
-  <text x="1135.2" y="459.0" xml:space="preserve" class="t" fill="#60aa84">Log parcels</text>
+  <circle cx="1061.70" cy="448.12" r="1.22" fill="#208255"/>
+  <circle cx="1061.70" cy="460.88" r="1.22" fill="#208255"/>
+  <circle cx="1065.90" cy="460.88" r="1.22" fill="#208255"/>
+  <text x="1068.0" y="459.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
+  <circle cx="1078.50" cy="452.38" r="1.22" fill="#dad2c1"/>
+  <circle cx="1078.50" cy="456.62" r="1.22" fill="#dad2c1"/>
+  <text x="1084.8" y="459.0" xml:space="preserve" class="t" fill="#656a69">Jill </text>
+  <text x="1126.8" y="459.0" xml:space="preserve" class="t" fill="#60aa84">Log parcels </text>
+  <text x="1227.6" y="459.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="1303.2" y="459.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="476.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
-  <text x="43.2" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="51.6" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="60.0" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="68.4" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="76.8" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="85.2" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="93.6" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="102.0" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="110.4" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="118.8" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="127.2" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="135.6" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="144.0" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="152.4" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="160.8" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="169.2" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="177.6" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
-  <text x="186.0" y="476.0" xml:space="preserve" class="t b" fill="#785029">━</text>
+  <text x="34.8" y="476.0" xml:space="preserve" class="t" fill="#785029">▏</text>
+  <text x="43.2" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="51.6" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="60.0" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="68.4" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="76.8" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="85.2" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="93.6" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="102.0" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="110.4" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="118.8" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="127.2" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="135.6" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="144.0" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="152.4" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="160.8" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="169.2" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="177.6" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
+  <text x="186.0" y="476.0" xml:space="preserve" class="t b" fill="#126348">━</text>
   <circle cx="204.90" cy="465.12" r="1.22" fill="#785029"/>
   <circle cx="213.30" cy="469.38" r="1.22" fill="#785029"/>
   <circle cx="221.70" cy="473.62" r="1.22" fill="#785029"/>
@@ -6192,8 +6206,10 @@
   <circle cx="456.90" cy="473.62" r="1.22" fill="#356284"/>
   <circle cx="461.10" cy="473.62" r="1.22" fill="#356284"/>
   <circle cx="461.10" cy="477.88" r="1.22" fill="#356284"/>
-  <circle cx="465.30" cy="465.12" r="1.22" fill="#7591a3"/>
-  <circle cx="465.30" cy="469.38" r="1.22" fill="#7591a3"/>
+  <circle cx="465.30" cy="465.12" r="1.22" fill="#a47586"/>
+  <circle cx="465.30" cy="469.38" r="1.22" fill="#a47586"/>
+  <circle cx="465.30" cy="473.62" r="1.22" fill="#a47586"/>
+  <circle cx="469.50" cy="477.88" r="1.22" fill="#a47586"/>
   <circle cx="473.70" cy="465.12" r="1.22" fill="#7d2d2f"/>
   <circle cx="477.90" cy="465.12" r="1.22" fill="#7d2d2f"/>
   <circle cx="482.10" cy="465.12" r="1.22" fill="#61291b"/>
@@ -6213,8 +6229,9 @@
   <circle cx="532.50" cy="473.62" r="1.22" fill="#4b728e"/>
   <circle cx="536.70" cy="473.62" r="1.22" fill="#4b728e"/>
   <circle cx="536.70" cy="477.88" r="1.22" fill="#4b728e"/>
+  <text x="538.8" y="476.0" xml:space="preserve" class="t b" fill="#8b4c0b">▎</text>
   <text x="547.2" y="476.0" xml:space="preserve" class="t" fill="#29597e">←</text>
-  <text x="564.0" y="476.0" xml:space="preserve" class="t" fill="#29597e">Payments         </text>
+  <text x="564.0" y="476.0" xml:space="preserve" class="t" fill="#29597e">Payments</text>
   <text x="715.2" y="476.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="476.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="755.10" cy="473.62" r="1.22" fill="#d1c8b4"/>
@@ -6236,19 +6253,16 @@
   <circle cx="948.30" cy="477.88" r="1.22" fill="#dcd5c6"/>
   <circle cx="965.10" cy="465.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="965.10" cy="469.38" r="1.22" fill="#dcd5c6"/>
-  <circle cx="973.50" cy="465.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="977.70" cy="465.12" r="1.22" fill="#1f7e53"/>
-  <circle cx="977.70" cy="469.38" r="1.22" fill="#1f7e53"/>
-  <circle cx="981.90" cy="465.12" r="1.22" fill="#1f7e53"/>
-  <circle cx="981.90" cy="469.38" r="1.22" fill="#1f7e53"/>
+  <circle cx="969.30" cy="477.88" r="1.22" fill="#dcd5c6"/>
+  <circle cx="973.50" cy="465.12" r="1.22" fill="#dcd5c6"/>
+  <circle cx="981.90" cy="465.12" r="1.22" fill="#1d6f4a"/>
   <text x="992.4" y="476.0" xml:space="preserve" class="t b" fill="#0e8a54">Process </text>
-  <circle cx="1061.70" cy="469.38" r="1.22" fill="#1e7d52"/>
-  <circle cx="1061.70" cy="473.62" r="1.22" fill="#1e7d52"/>
-  <circle cx="1065.90" cy="465.12" r="1.22" fill="#1e7d52"/>
-  <circle cx="1065.90" cy="469.38" r="1.22" fill="#1e7d52"/>
-  <circle cx="1070.10" cy="465.12" r="1.22" fill="#1d744d"/>
-  <circle cx="1070.10" cy="469.38" r="1.22" fill="#1d744d"/>
-  <circle cx="1074.30" cy="465.12" r="1.22" fill="#1d744d"/>
+  <circle cx="1061.70" cy="465.12" r="1.22" fill="#1e7950"/>
+  <circle cx="1061.70" cy="469.38" r="1.22" fill="#1e7950"/>
+  <circle cx="1065.90" cy="465.12" r="1.22" fill="#1e7950"/>
+  <circle cx="1070.10" cy="469.38" r="1.22" fill="#bed2c2"/>
+  <circle cx="1070.10" cy="477.88" r="1.22" fill="#bed2c2"/>
+  <circle cx="1074.30" cy="465.12" r="1.22" fill="#bed2c2"/>
   <circle cx="1078.50" cy="473.62" r="1.22" fill="#d6cebe"/>
   <circle cx="1078.50" cy="477.88" r="1.22" fill="#d6cebe"/>
   <circle cx="1082.70" cy="465.12" r="1.22" fill="#d6cebe"/>
@@ -6373,9 +6387,10 @@
   <circle cx="461.10" cy="482.12" r="1.22" fill="#527792"/>
   <circle cx="461.10" cy="486.38" r="1.22" fill="#527792"/>
   <circle cx="461.10" cy="490.62" r="1.22" fill="#527792"/>
-  <circle cx="469.50" cy="482.12" r="1.22" fill="#7591a3"/>
-  <circle cx="473.70" cy="486.38" r="1.22" fill="#7591a3"/>
-  <circle cx="477.90" cy="486.38" r="1.22" fill="#7591a3"/>
+  <circle cx="469.50" cy="482.12" r="1.22" fill="#997c8d"/>
+  <circle cx="473.70" cy="486.38" r="1.22" fill="#a07889"/>
+  <circle cx="477.90" cy="486.38" r="1.22" fill="#a07889"/>
+  <circle cx="477.90" cy="490.62" r="1.22" fill="#a07889"/>
   <circle cx="482.10" cy="482.12" r="1.22" fill="#29597e"/>
   <circle cx="490.50" cy="486.38" r="1.22" fill="#29597e"/>
   <circle cx="498.90" cy="490.62" r="1.22" fill="#29597e"/>
@@ -6383,24 +6398,25 @@
   <circle cx="519.90" cy="490.62" r="1.22" fill="#29597e"/>
   <circle cx="528.30" cy="486.38" r="1.22" fill="#29597e"/>
   <circle cx="536.70" cy="482.12" r="1.22" fill="#29597e"/>
-  <text x="547.2" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="555.6" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="564.0" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="572.4" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="580.8" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="589.2" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="597.6" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="606.0" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="614.4" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="622.8" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="631.2" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="639.6" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="648.0" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="656.4" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="664.8" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="673.2" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="681.6" y="493.0" xml:space="preserve" class="t b" fill="#29597e">━</text>
-  <text x="690.0" y="493.0" xml:space="preserve" class="t" fill="#cdcdc8">─</text>
+  <text x="538.8" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">▎</text>
+  <text x="547.2" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="555.6" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="564.0" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="572.4" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="580.8" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="589.2" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="597.6" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="606.0" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="614.4" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="622.8" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="631.2" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="639.6" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="648.0" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="656.4" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="664.8" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="673.2" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="681.6" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">━</text>
+  <text x="690.0" y="493.0" xml:space="preserve" class="t b" fill="#8b4c0b">╸</text>
   <circle cx="708.90" cy="490.62" r="1.22" fill="#d8ceba"/>
   <text x="715.2" y="493.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="493.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
@@ -6423,14 +6439,11 @@
   <circle cx="981.90" cy="490.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="990.30" cy="486.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="990.30" cy="490.62" r="1.22" fill="#dcd5c6"/>
-  <circle cx="994.50" cy="482.12" r="1.22" fill="#1f784f"/>
-  <circle cx="998.70" cy="482.12" r="1.22" fill="#1f784f"/>
-  <circle cx="998.70" cy="486.38" r="1.22" fill="#1f784f"/>
-  <circle cx="1002.90" cy="482.12" r="1.22" fill="#208255"/>
-  <circle cx="1002.90" cy="486.38" r="1.22" fill="#208255"/>
-  <circle cx="1007.10" cy="482.12" r="1.22" fill="#208255"/>
-  <circle cx="1007.10" cy="486.38" r="1.22" fill="#208255"/>
-  <circle cx="1007.10" cy="490.62" r="1.22" fill="#208255"/>
+  <circle cx="998.70" cy="482.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="1002.90" cy="482.12" r="1.22" fill="#208054"/>
+  <circle cx="1002.90" cy="486.38" r="1.22" fill="#208054"/>
+  <circle cx="1007.10" cy="482.12" r="1.22" fill="#208054"/>
+  <circle cx="1007.10" cy="486.38" r="1.22" fill="#208054"/>
   <circle cx="1011.30" cy="494.88" r="1.22" fill="#27875c"/>
   <circle cx="1015.50" cy="482.12" r="1.22" fill="#27875c"/>
   <circle cx="1015.50" cy="486.38" r="1.22" fill="#27875c"/>
@@ -6445,11 +6458,12 @@
   <circle cx="1036.50" cy="486.38" r="1.22" fill="#1e7b51"/>
   <circle cx="1036.50" cy="490.62" r="1.22" fill="#1e7b51"/>
   <circle cx="1036.50" cy="494.88" r="1.22" fill="#1e7b51"/>
-  <circle cx="1044.90" cy="482.12" r="1.22" fill="#0f603b"/>
-  <circle cx="1044.90" cy="486.38" r="1.22" fill="#0f603b"/>
-  <circle cx="1049.10" cy="482.12" r="1.22" fill="#0f603b"/>
-  <circle cx="1049.10" cy="486.38" r="1.22" fill="#0f603b"/>
-  <circle cx="1053.30" cy="482.12" r="1.22" fill="#1d6f4a"/>
+  <circle cx="1044.90" cy="482.12" r="1.22" fill="#156742"/>
+  <circle cx="1044.90" cy="486.38" r="1.22" fill="#156742"/>
+  <circle cx="1049.10" cy="482.12" r="1.22" fill="#156742"/>
+  <circle cx="1053.30" cy="482.12" r="1.22" fill="#dcd5c6"/>
+  <circle cx="1057.50" cy="486.38" r="1.22" fill="#dcd5c6"/>
+  <circle cx="1057.50" cy="490.62" r="1.22" fill="#dcd5c6"/>
   <circle cx="1065.90" cy="486.38" r="1.22" fill="#bed2c2"/>
   <circle cx="1065.90" cy="490.62" r="1.22" fill="#bed2c2"/>
   <circle cx="1070.10" cy="482.12" r="1.22" fill="#d5d4c5"/>
@@ -6524,13 +6538,17 @@
   <circle cx="444.30" cy="499.12" r="1.22" fill="#69889d"/>
   <circle cx="482.10" cy="499.12" r="1.22" fill="#69889d"/>
   <circle cx="486.30" cy="499.12" r="1.22" fill="#69889d"/>
-  <circle cx="490.50" cy="499.12" r="1.22" fill="#7591a3"/>
-  <circle cx="494.70" cy="499.12" r="1.22" fill="#7591a3"/>
-  <circle cx="503.10" cy="503.38" r="1.22" fill="#7591a3"/>
-  <circle cx="507.30" cy="503.38" r="1.22" fill="#7591a3"/>
-  <circle cx="511.50" cy="503.38" r="1.22" fill="#7591a3"/>
-  <circle cx="524.10" cy="499.12" r="1.22" fill="#7591a3"/>
-  <circle cx="528.30" cy="499.12" r="1.22" fill="#7591a3"/>
+  <circle cx="490.50" cy="499.12" r="1.22" fill="#997c8d"/>
+  <circle cx="494.70" cy="499.12" r="1.22" fill="#997c8d"/>
+  <circle cx="498.90" cy="499.12" r="1.22" fill="#a47586"/>
+  <circle cx="503.10" cy="499.12" r="1.22" fill="#a47586"/>
+  <circle cx="503.10" cy="503.38" r="1.22" fill="#a47586"/>
+  <circle cx="507.30" cy="503.38" r="1.22" fill="#a07889"/>
+  <circle cx="511.50" cy="503.38" r="1.22" fill="#a07889"/>
+  <circle cx="515.70" cy="499.12" r="1.22" fill="#bc6777"/>
+  <circle cx="519.90" cy="499.12" r="1.22" fill="#bc6777"/>
+  <circle cx="524.10" cy="499.12" r="1.22" fill="#997c8d"/>
+  <circle cx="528.30" cy="499.12" r="1.22" fill="#997c8d"/>
   <circle cx="536.70" cy="499.12" r="1.22" fill="#69889d"/>
   <circle cx="540.90" cy="499.12" r="1.22" fill="#69889d"/>
   <circle cx="545.10" cy="499.12" r="1.22" fill="#69889d"/>
@@ -7101,7 +7119,8 @@
   <circle cx="1065.90" cy="596.88" r="1.22" fill="#0c5d38"/>
   <text x="1068.0" y="595.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
   <text x="1084.8" y="595.0" xml:space="preserve" class="t" fill="#656a69">Joel </text>
-  <text x="1126.8" y="595.0" xml:space="preserve" class="t" fill="#60aa84">Count boxes</text>
+  <text x="1126.8" y="595.0" xml:space="preserve" class="t" fill="#60aa84">Count boxes </text>
+  <text x="1227.6" y="595.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <circle cx="1271.70" cy="596.88" r="1.22" fill="#d8ceba"/>
   <text x="1303.2" y="595.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="612.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
@@ -7115,17 +7134,16 @@
   <text x="690.0" y="612.0" xml:space="preserve" class="t b" fill="#656a69">·</text>
   <text x="715.2" y="612.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="612.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
-  <text x="816.0" y="612.0" xml:space="preserve" class="t" fill="#656a69">Raj </text>
-  <text x="849.6" y="612.0" xml:space="preserve" class="t" fill="#60aa84">Trace orders</text>
-  <text x="958.8" y="612.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <circle cx="969.30" cy="609.62" r="1.22" fill="#1d7d51"/>
-  <circle cx="969.30" cy="613.88" r="1.22" fill="#1d7d51"/>
-  <circle cx="973.50" cy="609.62" r="1.22" fill="#1d7d51"/>
-  <circle cx="973.50" cy="613.88" r="1.22" fill="#1d7d51"/>
-  <circle cx="977.70" cy="609.62" r="1.22" fill="#1f8456"/>
-  <circle cx="977.70" cy="613.88" r="1.22" fill="#1f8456"/>
-  <circle cx="981.90" cy="613.88" r="1.22" fill="#1f8456"/>
-  <circle cx="986.10" cy="613.88" r="1.22" fill="#208858"/>
+  <text x="807.6" y="612.0" xml:space="preserve" class="t" fill="#656a69">Raj </text>
+  <text x="841.2" y="612.0" xml:space="preserve" class="t" fill="#60aa84">Trace orders </text>
+  <text x="950.4" y="612.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
+  <text x="967.2" y="612.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
+  <circle cx="977.70" cy="609.62" r="1.22" fill="#1d7d51"/>
+  <circle cx="977.70" cy="613.88" r="1.22" fill="#1d7d51"/>
+  <circle cx="981.90" cy="609.62" r="1.22" fill="#1d7d51"/>
+  <circle cx="981.90" cy="613.88" r="1.22" fill="#1d7d51"/>
+  <circle cx="986.10" cy="613.88" r="1.22" fill="#1f8657"/>
+  <circle cx="990.30" cy="613.88" r="1.22" fill="#1f8657"/>
   <circle cx="994.50" cy="605.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="998.70" cy="601.12" r="1.22" fill="#dcd5c6"/>
   <circle cx="998.70" cy="609.62" r="1.22" fill="#dcd5c6"/>
@@ -7155,11 +7173,12 @@
   <circle cx="1049.10" cy="601.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="1053.30" cy="605.38" r="1.22" fill="#dcd5c6"/>
   <circle cx="1057.50" cy="601.12" r="1.22" fill="#dcd5c6"/>
-  <circle cx="1070.10" cy="613.88" r="1.22" fill="#228a5a"/>
-  <circle cx="1074.30" cy="613.88" r="1.22" fill="#228a5a"/>
-  <text x="1076.4" y="612.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
-  <text x="1093.2" y="612.0" xml:space="preserve" class="t" fill="#656a69">Penny </text>
-  <text x="1143.6" y="612.0" xml:space="preserve" class="t" fill="#60aa84">Plan packing</text>
+  <circle cx="1061.70" cy="613.88" r="1.22" fill="#228b5b"/>
+  <circle cx="1065.90" cy="613.88" r="1.22" fill="#228b5b"/>
+  <text x="1068.0" y="612.0" xml:space="preserve" class="t b" fill="#0e8a54">●</text>
+  <text x="1084.8" y="612.0" xml:space="preserve" class="t" fill="#656a69">Penny </text>
+  <text x="1135.2" y="612.0" xml:space="preserve" class="t" fill="#60aa84">Plan packing </text>
+  <text x="1244.4" y="612.0" xml:space="preserve" class="t" fill="#60aa84">✓</text>
   <text x="1303.2" y="612.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <text x="18.0" y="629.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="34.8" y="629.0" xml:space="preserve" class="t b" fill="#0f131a">▸</text>
@@ -7247,20 +7266,14 @@
   <text x="715.2" y="629.0" xml:space="preserve" class="t" fill="#cdcdc8">│</text>
   <text x="723.6" y="629.0" xml:space="preserve" class="t" fill="#cc9e5c">║</text>
   <circle cx="881.10" cy="630.88" r="1.22" fill="#c0b7a5"/>
-  <circle cx="977.70" cy="618.12" r="1.22" fill="#1d6f4a"/>
-  <circle cx="981.90" cy="618.12" r="1.22" fill="#1d6f4a"/>
   <circle cx="990.30" cy="630.88" r="1.22" fill="#c6883a"/>
   <text x="1000.8" y="629.0" xml:space="preserve" class="t b" fill="#0e8a54">Plan </text>
   <circle cx="1044.90" cy="626.62" r="1.22" fill="#c6883a"/>
   <circle cx="1053.30" cy="630.88" r="1.22" fill="#c6883a"/>
   <circle cx="1057.50" cy="630.88" r="1.22" fill="#c6883a"/>
-  <circle cx="1061.70" cy="622.38" r="1.22" fill="#1f7f53"/>
-  <circle cx="1061.70" cy="626.62" r="1.22" fill="#1f7f53"/>
-  <circle cx="1065.90" cy="618.12" r="1.22" fill="#1f7f53"/>
-  <circle cx="1065.90" cy="622.38" r="1.22" fill="#1f7f53"/>
-  <circle cx="1070.10" cy="618.12" r="1.22" fill="#1e754e"/>
-  <circle cx="1070.10" cy="622.38" r="1.22" fill="#1e754e"/>
-  <circle cx="1074.30" cy="618.12" r="1.22" fill="#1e754e"/>
+  <circle cx="1061.70" cy="618.12" r="1.22" fill="#1f7b51"/>
+  <circle cx="1061.70" cy="622.38" r="1.22" fill="#1f7b51"/>
+  <circle cx="1065.90" cy="618.12" r="1.22" fill="#1f7b51"/>
   <circle cx="1082.70" cy="626.62" r="1.22" fill="#c7beac"/>
   <circle cx="1229.70" cy="618.12" r="1.22" fill="#b8b09f"/>
   <circle cx="1284.30" cy="630.88" r="1.22" fill="#bbb2a1"/>
