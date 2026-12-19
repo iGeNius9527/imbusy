@@ -508,3 +508,269 @@ fn a_relay_only_opens_its_two_outgoing_paths_after_approval() {
         assert!(render(&mut a, 144, 40).contains("Sending 58%"));
     }
 }
+
+fn buffer_at(app: &mut App, w: u16, h: u16) -> ratatui::buffer::Buffer {
+    let mut terminal = Terminal::new(TestBackend::new(w, h)).unwrap();
+    terminal.draw(|f| app.render_frame(f)).unwrap();
+    terminal.backend().buffer().clone()
+}
+
+fn buf_row(buf: &ratatui::buffer::Buffer, x0: u16, x1: u16, y: u16) -> String {
+    let mut out = String::new();
+    let mut x = x0;
+    while x < x1 {
+        let sym = buf[(x, y)].symbol();
+        out.push_str(sym);
+        x += imbusy::util::display_width(sym).max(1) as u16;
+    }
+    out
+}
+
+fn buf_text(buf: &ratatui::buffer::Buffer, w: u16, h: u16) -> String {
+    (0..h)
+        .map(|y| buf_row(buf, 0, w, y))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn world_tree_plaques_show_spine_utilization_and_warning_progress_bar() {
+    let mut a = app("8", &["--scene", "rush", "--cue", "replay"]);
+    key(&mut a, KeyCode::Char('U'));
+    assert!(a.world_only);
+    let theme = a.theme();
+    let buf = buffer_at(&mut a, 154, 44);
+    let text = (0..44)
+        .map(|y| (0..154).map(|x| buf[(x, y)].symbol()).collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(text.contains("▎"), "missing active/warning left spine");
+    assert!(text.contains("▏"), "missing standard left spine");
+    assert!(text.contains(" · "), "missing done/total utilization");
+    assert!(text.contains(" !"), "missing alert/repair marker");
+    assert!(text.contains("╸"), "missing active progress frontier cap");
+    let has_warn_bar = (0..44)
+        .flat_map(|y| (0..154).map(move |x| (x, y)))
+        .any(|(x, y)| {
+            let cell = &buf[(x, y)];
+            cell.symbol() == "━" && cell.fg == theme.warn
+        });
+    assert!(
+        has_warn_bar,
+        "expected warning-tinted progress bar on Fix project"
+    );
+
+    // Verify in-transit handoff wake renders deterministically when paused and in light mode.
+    let mut wake = app(
+        "8",
+        &["--scene", "rush", "--cue", "fork", "--theme", "light"],
+    );
+    play(&mut wake, 600);
+    key(&mut wake, KeyCode::Char('U'));
+    key(&mut wake, KeyCode::Char(' '));
+    let svg = wake.render_svg_snapshot(154, 44);
+    assert!(wake.paused);
+    assert_eq!(svg, wake.render_svg_snapshot(154, 44));
+}
+
+#[test]
+fn overview_shows_phase_glyphs_and_clickable_next_badge_in_en_and_zh() {
+    for (lang, glyphs, find_label, next_label) in [
+        (
+            "en",
+            ["● Working", "◇ Review", "! Fixing", "◷ Waiting", "✓ Done"],
+            "! Find work",
+            "; Next",
+        ),
+        (
+            "zh",
+            ["● 进行中", "◇ 审核中", "! 处理中", "◷ 等待中", "✓ 已完成"],
+            "! 查找任务",
+            "; 待办",
+        ),
+    ] {
+        let mut a = app("8", &["--scene", "rush", "--cue", "replay", "--lang", lang]);
+        key(&mut a, KeyCode::Char(' '));
+        let buf = buffer_at(&mut a, 154, 44);
+        let screen = buf_text(&buf, 154, 44);
+        for glyph in glyphs {
+            assert!(
+                screen.contains(glyph),
+                "{lang}: missing {glyph} in {:?}",
+                screen.lines().nth(2)
+            );
+        }
+        assert!(screen.contains(find_label), "{lang}: missing {find_label}");
+        assert!(screen.contains(next_label), "{lang}: missing {next_label}");
+        let next_col = (0..154)
+            .find(|&x| a.hit_map.hit_test_action(x, 2) == Some(AppAction::NextAttention))
+            .unwrap_or_else(|| panic!("{lang}: missing NextAttention click target on overview"));
+        assert!(
+            (0..154).any(|x| a.hit_map.hit_test_action(x, 2) == Some(AppAction::OpenInbox)),
+            "{lang}: missing OpenInbox click target on overview"
+        );
+        let before_ms = a.atlas.as_ref().unwrap().elapsed_ms;
+        click(&mut a, next_col, 2);
+        assert_eq!(a.atlas.as_ref().unwrap().elapsed_ms, before_ms);
+        assert!(a.paused);
+        key(&mut a, KeyCode::Char(';'));
+        assert_eq!(a.atlas.as_ref().unwrap().elapsed_ms, before_ms);
+
+        // Single-project World Tree right-hand summary pulse.
+        let mut solo = app(
+            "8",
+            &[
+                "--board",
+                "world",
+                "--mission",
+                "order-service",
+                "--lang",
+                lang,
+            ],
+        );
+        for _ in 0..120 {
+            let snap = imbusy::collab::CollabSnapshot::capture(&solo.sim, solo.focused);
+            if snap.triage_summary().action > 0 {
+                break;
+            }
+            solo.advance(50);
+        }
+        let snap = imbusy::collab::CollabSnapshot::capture(&solo.sim, solo.focused);
+        let summary = snap.triage_summary();
+        let solo_buf = buffer_at(&mut solo, 144, 40);
+        let solo_screen = buf_text(&solo_buf, 144, 40);
+        let expected_pulse = if lang == "zh" {
+            format!("● {} 进行中 · ! {} 待处理", summary.running, summary.action)
+        } else {
+            format!("● {} active · ! {} check", summary.running, summary.action)
+        };
+        assert!(
+            solo_screen.contains(&expected_pulse),
+            "{lang}: missing solo pulse {expected_pulse}"
+        );
+        let (progress_title, activity_title, check_title) = if lang == "zh" {
+            ("团队进展", "最近动态", "验证方法")
+        } else {
+            ("Team progress", "Activity", "How to check")
+        };
+        assert!(solo_screen.contains(progress_title));
+        assert!(solo_screen.contains(activity_title));
+        assert!(solo_screen.contains(check_title));
+        if summary.action > 0 {
+            assert!(
+                (0..40)
+                    .flat_map(|y| (0..72).map(move |x| (x, y)))
+                    .any(|(x, y)| {
+                        solo.hit_map.hit_test_action(x, y) == Some(AppAction::NextAttention)
+                    }),
+                "{lang}: solo pulse should be clickable when action > 0"
+            );
+        }
+    }
+}
+
+#[test]
+fn story_tree_and_ledger_show_badges_diff_stats_and_blast_radius() {
+    for (lang, blocks_word) in [("en", "Blocks "), ("zh", "影响 ")] {
+        let mut a = app(
+            "8",
+            &[
+                "--board",
+                "stories",
+                "--mission",
+                "order-service",
+                "--lang",
+                lang,
+            ],
+        );
+        let mut saw_key_gate = false;
+        let mut saw_completed = false;
+        let mut saw_diff = false;
+        let mut saw_blast = false;
+        let theme = a.theme();
+
+        for _ in 0..400 {
+            let (has_key_gate, has_completed, diff_node, blast_node) = {
+                let snap = imbusy::collab::CollabSnapshot::capture(&a.sim, a.focused);
+                let diff_node = snap
+                    .nodes
+                    .iter()
+                    .find(|n| {
+                        matches!(snap.assignment(n), imbusy::collab::work::Assignment::Build)
+                            && (n.diff_added > 0 || n.diff_removed > 0)
+                    })
+                    .map(|n| (n.index, n.diff_added, n.diff_removed));
+                let blast_node = snap
+                    .nodes
+                    .iter()
+                    .find(|n| snap.is_action_root(n.index) && snap.blast_radius(n.index) > 0)
+                    .map(|n| (n.index, snap.blast_radius(n.index)));
+                (
+                    snap.nodes.iter().any(|n| n.is_key_gate()),
+                    snap.nodes.iter().any(|n| {
+                        matches!(n.lifecycle, imbusy::collab::NodeLifecycle::Completed { .. })
+                    }),
+                    diff_node,
+                    blast_node,
+                )
+            };
+            if !saw_key_gate && has_key_gate {
+                let s = render(&mut a, 176, 48);
+                if s.contains(" ★") {
+                    saw_key_gate = true;
+                }
+            }
+            if !saw_completed && has_completed {
+                let s = render(&mut a, 176, 48);
+                if s.contains(" ✓") {
+                    saw_completed = true;
+                }
+            }
+            if !saw_diff && let Some((idx, diff_added, diff_removed)) = diff_node {
+                a.focused = idx;
+                let added = format!("+{diff_added}");
+                let removed = format!("−{diff_removed}");
+                let buf = buffer_at(&mut a, 176, 48);
+                let text = (0..48)
+                    .map(|y| (0..176).map(|x| buf[(x, y)].symbol()).collect::<String>())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                let has_ok_plus = (0..48).any(|y| {
+                    (128..176).any(|x| buf[(x, y)].symbol() == "+" && buf[(x, y)].fg == theme.ok)
+                });
+                let has_err_minus = (0..48).any(|y| {
+                    (128..176).any(|x| buf[(x, y)].symbol() == "−" && buf[(x, y)].fg == theme.err)
+                });
+                if text.contains(&added) && text.contains(&removed) && has_ok_plus && has_err_minus
+                {
+                    saw_diff = true;
+                }
+            }
+            if !saw_blast && let Some((idx, blast)) = blast_node {
+                a.focused = idx;
+                let expected = if lang == "zh" {
+                    format!("{blocks_word}{blast} 项后续任务")
+                } else {
+                    format!("{blocks_word}{blast} tasks")
+                };
+                let buf = buffer_at(&mut a, 176, 48);
+                let text = buf_text(&buf, 176, 48);
+                let has_warn_blast = (0..48).any(|y| {
+                    let row_str = buf_row(&buf, 128, 176, y);
+                    row_str.contains(&expected) && (128..176).any(|x| buf[(x, y)].fg == theme.warn)
+                });
+                if text.contains(&expected) && has_warn_blast {
+                    saw_blast = true;
+                }
+            }
+            if saw_key_gate && saw_completed && saw_diff && saw_blast {
+                break;
+            }
+            a.advance(100);
+        }
+        assert!(saw_key_gate, "{lang}: missing ★ key-gate badge");
+        assert!(saw_completed, "{lang}: missing ✓ completed badge");
+        assert!(saw_diff, "{lang}: missing ledger diff stats");
+        assert!(saw_blast, "{lang}: missing ledger blast radius");
+    }
+}

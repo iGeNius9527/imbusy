@@ -17,28 +17,46 @@ impl Tree<'_> {
         let mut line = Line::raw("  ");
         let mut right = Line::default();
         if !ctx.stealth {
-            let label = l.pick(" ! Find work ", " ! 查找任务 ");
-            let len = display_width(label) as u16;
-            right.push_span(Span::styled(label, badge(t, t.accent_primary)));
+            let find_label = l.pick(" ! Find work ", " ! 查找任务 ");
+            let find_len = display_width(find_label) as u16;
+            let (fix_count, review_count) = a.actionable_projects();
+            if fix_count + review_count > 0 && r.width >= 118 {
+                let next_label = l.pick(" ; Next ", " ; 待办 ");
+                let next_len = display_width(next_label) as u16;
+                let next_tint = if fix_count > 0 {
+                    t.warn
+                } else {
+                    t.accent_secondary
+                };
+                right.push_span(Span::styled(next_label, badge(t, next_tint)));
+                right.push_span(" ");
+                let next_x = r.right().saturating_sub(find_len + 1 + next_len);
+                hits.register(
+                    Rect::new(next_x, r.y, next_len, 1),
+                    AppAction::NextAttention,
+                );
+            }
+            right.push_span(Span::styled(find_label, badge(t, t.accent_primary)));
             hits.register(
-                Rect::new(r.right() - len, r.y, len, 1),
+                Rect::new(r.right() - find_len, r.y, find_len, 1),
                 AppAction::OpenInbox,
             );
         }
         use ProjectPhase::*;
-        for (state, tint) in [
-            (Working, t.accent_primary),
-            (Review, t.accent_secondary),
-            (Fix, t.warn),
-            (Waiting, t.fg),
-            (Shipped, t.ok),
+        for (state, glyph, tint) in [
+            (Working, "● ", t.accent_primary),
+            (Review, "◇ ", t.accent_secondary),
+            (Fix, "! ", t.warn),
+            (Waiting, "◷ ", t.fg),
+            (Shipped, "✓ ", t.ok),
         ] {
             let count = a.count(state);
             if count == 0 && (r.width < 95 || a.projects.len() < 4) {
                 continue;
             }
             let x = line.width() as u16;
-            let label = format!("{} {count}", l.phase(state));
+            let prefix = if r.width >= 96 { glyph } else { "" };
+            let label = format!("{prefix}{} {count}", l.phase(state));
             let gap = if r.width >= 110 { "    " } else { "  " };
             if line.width() + display_width(&label) + right.width() + 1 > r.width as usize {
                 break;

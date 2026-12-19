@@ -149,6 +149,14 @@ impl Tree<'_> {
             let r = tip.label;
             let hue = self.inks.tracks[i];
             let accent = color(hue);
+            let stage = p.phase();
+            let (spine, spine_style) = if stage == ProjectPhase::Fix {
+                ("▎", bold(t.warn))
+            } else if selected {
+                ("▎", bold(accent))
+            } else {
+                ("▏", fg(accent))
+            };
             frame.render_widget(ratatui::widgets::Clear, r);
             let bg = color(mix_rgb(
                 self.inks.paper,
@@ -173,12 +181,40 @@ impl Tree<'_> {
             two_ends(frame, row(r, 0), title, count);
             let (status, ink) = self.phase(p, t);
             let company = l.company(&p.mission.company);
-            let second = format!(" {company}");
+            let right_text = format!("{status} ");
+            let mut second_spans = vec![
+                Span::styled(spine, spine_style),
+                Span::styled(company.to_owned(), fg(t.fg_muted)),
+            ];
+            if r.width >= 25 && p.total > 0 {
+                let flagged = p.alert.is_some() || p.repair.is_some();
+                let extra = if flagged {
+                    " !".to_owned()
+                } else {
+                    format!(" · {}/{}", p.completed, p.total)
+                };
+                if display_width(spine)
+                    + display_width(company)
+                    + display_width(&extra)
+                    + 2
+                    + display_width(&right_text)
+                    <= r.width as usize
+                {
+                    second_spans.push(Span::styled(
+                        extra,
+                        if flagged {
+                            bold(t.warn)
+                        } else {
+                            fg(t.fg_muted)
+                        },
+                    ));
+                }
+            }
             two_ends(
                 frame,
                 row(r, 1),
-                Line::styled(second, fg(t.fg_muted)),
-                Line::styled(format!("{status} "), bold(ink)),
+                Line::from(second_spans),
+                Line::styled(right_text, bold(ink)),
             );
             if r.height >= 3 {
                 let mut what = self.activity(i);
@@ -204,28 +240,47 @@ impl Tree<'_> {
                 write(
                     frame,
                     row(r, 2),
-                    Line::styled(format!(" {what}"), fg(t.fg_bright)),
+                    Line::from(vec![
+                        Span::styled(spine, spine_style),
+                        Span::styled(what, fg(t.fg_bright)),
+                    ]),
                 );
                 if r.height >= 4 {
                     write(
                         frame,
                         row(r, 3),
-                        Line::styled(format!(" {next}"), fg(accent)),
+                        Line::from(vec![
+                            Span::styled(spine, spine_style),
+                            Span::styled(next, fg(accent)),
+                        ]),
                     );
                 }
             }
             if r.height >= 5 {
                 let size = (r.width - 2) as usize;
-                let done = (p.progress * size as f32).round() as usize;
-                write(
-                    frame,
-                    row(r, 4),
-                    Line::from(vec![
-                        Span::raw(" "),
-                        Span::styled("━".repeat(done), bold(accent)),
-                        Span::styled("─".repeat(size.saturating_sub(done)), fg(t.border_muted)),
-                    ]),
-                );
+                let done = ((p.progress * size as f32).round() as usize).min(size);
+                let bar_ink = match stage {
+                    ProjectPhase::Fix => t.warn,
+                    ProjectPhase::Shipped => t.ok,
+                    _ => accent,
+                };
+                let mut bar = vec![
+                    Span::styled(spine, spine_style),
+                    Span::styled("━".repeat(done), bold(bar_ink)),
+                ];
+                if done > 0 && done < size {
+                    bar.push(Span::styled("╸", bold(bar_ink)));
+                    bar.push(Span::styled(
+                        "─".repeat(size - done - 1),
+                        fg(t.border_muted),
+                    ));
+                } else {
+                    bar.push(Span::styled(
+                        "─".repeat(size.saturating_sub(done)),
+                        fg(t.border_muted),
+                    ));
+                }
+                write(frame, row(r, 4), Line::from(bar));
             }
             let action = AppAction::FocusProject(i);
             hits.register(r, action);

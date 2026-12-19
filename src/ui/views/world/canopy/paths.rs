@@ -116,7 +116,23 @@ impl Brush<'_> {
             }
             match d.state {
                 InTransit(ms) => {
-                    let t = ms as f32 / TRANSIT_MS as f32;
+                    let t = (ms as f32 / TRANSIT_MS as f32).clamp(0., 1.);
+                    for (step, (offset, bright)) in [(0.035, 0.78), (0.07, 0.50), (0.105, 0.28)]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        if t > offset {
+                            let wake = at(curve, (t - offset).max(0.0));
+                            let wake_ink = self.shade(
+                                mix_rgb(ink, self.ink.light, 0.35 - 0.10 * step as f32),
+                                bright,
+                            );
+                            self.dot(wake, wake_ink, 13 - step as u8);
+                            if step == 0 {
+                                self.glow(wake, 6., ink, 0.07);
+                            }
+                        }
+                    }
                     let front = at(curve, t);
                     self.star(front, (self.h * 0.024).clamp(1.7, 4.5), ink, 14);
                     self.glow(front, 12., ink, 0.12);

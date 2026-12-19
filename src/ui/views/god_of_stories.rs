@@ -414,14 +414,18 @@ fn leaf_label(
         )
     } else {
         match node.lifecycle {
-            NodeLifecycle::Completed { .. } => (StoryInk::c(ink.alive_dim), String::new()),
+            NodeLifecycle::Completed { .. } => (StoryInk::c(ink.alive_dim), " ✓".to_owned()),
             NodeLifecycle::Working { is_key_gate, .. } => (
                 StoryInk::c(if is_key_gate {
                     ink.gold
                 } else {
                     ink.stage(node)
                 }),
-                format!(" {}%", node.progress_pct),
+                if is_key_gate {
+                    format!(" ★{}%", node.progress_pct)
+                } else {
+                    format!(" {}%", node.progress_pct)
+                },
             ),
             NodeLifecycle::Receiving { .. } => (
                 StoryInk::c(ink.revive),

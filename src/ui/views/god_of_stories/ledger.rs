@@ -59,6 +59,25 @@ pub(super) fn draw(
             format!("   {}", n.active_file),
             fg(t.accent_secondary),
         ));
+        if n.diff_added > 0 || n.diff_removed > 0 {
+            lines.push(Line::from(vec![
+                Span::raw("   "),
+                Span::styled(format!("+{}", n.diff_added), fg(t.ok)),
+                Span::raw("  "),
+                Span::styled(format!("−{}", n.diff_removed), fg(t.err)),
+            ]));
+        }
+    }
+    let blast = s.blast_radius(n.index);
+    if blast > 0 && s.is_action_root(n.index) {
+        lines.push(Line::styled(
+            format!(
+                "   {} {blast} {}",
+                l.pick("Blocks", "影响"),
+                l.pick("tasks", "项后续任务")
+            ),
+            strong(t.warn),
+        ));
     }
     lines.push(rule());
     let person = |id: usize, mark: &str| {

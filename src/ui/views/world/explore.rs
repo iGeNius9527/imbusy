@@ -127,6 +127,43 @@ impl Tree<'_> {
                 hits.register(rect, action);
             }
         };
+        let triage = s.triage_summary();
+        let active_part = format!("● {} {}", triage.running, l.pick("active", "进行中"));
+        let check_part = format!("! {} {}", triage.action, l.pick("check", "待处理"));
+        let lead = if display_width(&active_part) + display_width(&check_part) + 4 <= w as usize {
+            " "
+        } else {
+            ""
+        };
+        let sep =
+            if display_width(lead) + display_width(&active_part) + display_width(&check_part) + 3
+                <= w as usize
+            {
+                " · "
+            } else {
+                "·"
+            };
+        let pulse = Line::from(vec![
+            Span::styled(format!("{lead}{active_part}"), fg(t.accent_primary)),
+            Span::styled(sep, fg(t.fg_muted)),
+            Span::styled(
+                check_part,
+                if triage.action > 0 {
+                    bold(t.warn)
+                } else {
+                    fg(t.fg_muted)
+                },
+            ),
+        ]);
+        emit(
+            y,
+            pulse,
+            (triage.action > 0).then_some(AppAction::NextAttention),
+        );
+        y += 1;
+        if r.height >= 23 {
+            y += 1;
+        }
         emit(
             y,
             Line::styled(
@@ -152,7 +189,7 @@ impl Tree<'_> {
             );
             y += 1;
         }
-        y += 2;
+        y += if r.height >= 22 { 2 } else { 1 };
         emit(
             y,
             Line::styled(
@@ -166,7 +203,7 @@ impl Tree<'_> {
             let (line, target) = crate::ui::team::activity(s, b, t);
             emit(y, line, target);
         }
-        y += 3;
+        y += if r.height >= 24 { 3 } else { 2 };
         if y + 4 < r.bottom() {
             emit(
                 y,

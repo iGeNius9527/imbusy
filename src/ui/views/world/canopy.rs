@@ -417,12 +417,16 @@ impl Brush<'_> {
         let radius = (self.h * 0.054).clamp(3.4, 10.5);
         let phase = self.clock * 2.3 + i as f32;
         let flash = 0.5 + 0.5 * phase.sin();
+        let warn_active = project.repair.is_some() || project.alert.is_some();
         self.glow(
             center,
             3.5 * radius,
             ink,
             if active { 0.165 } else { 0.085 },
         );
+        if warn_active {
+            self.glow(center, 3.0 * radius, self.warning, 0.12 + 0.06 * flash);
+        }
         let pulse = project
             .pulse
             .max(project.merge)
@@ -434,6 +438,13 @@ impl Brush<'_> {
             let p = orbit(center, a, radius * 0.8);
             let lit = if t < project.progress { 0.92 } else { 0.24 };
             self.dot(p, self.shade(ink, lit), 10);
+            if warn_active {
+                self.dot(
+                    orbit(center, a, radius * (1.38 + 0.14 * flash)),
+                    self.shade(self.warning, 0.72),
+                    11,
+                );
+            }
             if active && j % 5 < 3 {
                 self.dot(
                     orbit(center, a + phase * 0.13, radius * 1.54),
