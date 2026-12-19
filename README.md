@@ -29,10 +29,10 @@ A shopper clicks twice and gets two orders. Find **Leo** on the development card
 
 | Press | View | What to look for |
 | --- | --- | --- |
-| `w` | **Kanban** | Follow cards from To do through development, testing and review to Done. Cards show the owner, task type and blockers. Press `f` to filter by open work, attention or review. |
-| `u` | **Explore** | The **World Tree** on the left shows companies, projects and deliveries. Select a project to see its **Story Tree** on the right, with owners, dependencies and checks. |
+| `w` | **Kanban** | Follow cards from To do through development, testing and review to Done. Cards surface the owner, task type, blockers, file scope, simulated diff counts, upstream wait progress and downstream blast radius (`Blocks N`) without opening every log. Press `f` to filter by open work, attention or review. |
+| `u` | **Explore** | The **World Tree** on the left pairs companies and projects with progress plaques, bottleneck halos and in-flight handoff trails. Select a project to see its **Story Tree** on the right, with owners, dependencies, critical-path tasks, review gates and deliverable checks. |
 
-Press `b` or click the mode names to switch without restarting. Both views share the clock, project, selected task and progress. Use a terminal around **144 × 40** for the full trees. At **80 × 24** a compact project hierarchy leaves room for the task tree. Press `Enter` to inspect a single task.
+Press `b` or click the mode names to switch without restarting. Both views share the clock, project, selected task and progress. A top-bar triage pill (`! N needs check` / `◇ N in review`) stays in sync with both views: press `;` to jump straight to the next root issue or review across projects, or `!` to search and filter by status. Use a terminal around **144 × 40** for the full trees. At **80 × 24** a compact project hierarchy leaves room for the task tree. Press `Enter` to inspect a single task.
 
 ### My work
 
@@ -95,7 +95,8 @@ With `--cue changes` in the software demo you can watch a [reviewer request evid
 | `e` · `n` / `N` | Choose a demo and mode, or start the next / previous demo |
 | `w` / `u` · `b` | Kanban / Explore, or switch between them |
 | `f` | Open Kanban from Explore, then cycle the filters. You can also click a filter |
-| `!` or `F` | Search across projects by name, task or file. `Enter` jumps to a match, `Esc` cancels |
+| `;` | Jump to the next root issue, review or blocking key task across projects, even while paused |
+| `!` or `F` | Search across projects by name, task or file, with clickable status filters (`All`, `Action`, `Review`, `Working`; cycle with `Ctrl+F`), file scope and downstream impact (`Unblocks N`). `Enter` jumps to a match, `Esc` cancels |
 | `←` `→` / `↑` `↓` | Move between columns and cards. In Explore, change projects and select agents |
 | `PgUp` / `PgDn` | Previous / next project in either mode, or scroll inside a report |
 | `Tab` / `Shift+Tab` | Next / previous task |

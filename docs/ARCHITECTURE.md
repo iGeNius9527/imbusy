@@ -51,7 +51,7 @@ The [fulfillment tests](../tests/fulfillment.rs) exercise the order counts and r
 
 ## One selected task
 
-[CollabSnapshot](../src/collab/mod.rs) describes the active team, tasks, dependency edges and stage progress. [AtlasSnapshot](../src/collab/atlas.rs) adds project summaries and delivery routes. [Assignment](../src/collab/work.rs) resolves the work a person is doing now, including intake, repair and review duties. This keeps the ordinary task and the temporary duty from appearing as two unrelated cards.
+[CollabSnapshot](../src/collab/mod.rs) describes the active team, tasks, dependency edges and stage progress. [AtlasSnapshot](../src/collab/atlas.rs) adds project summaries and delivery routes. [Assignment](../src/collab/work.rs) resolves the work a person is doing now, including intake, repair and review duties. This keeps the ordinary task and the temporary duty from appearing as two unrelated cards. The same module computes root actionable triage (`is_action_root`), downstream blast radius (`blast_radius`), upstream wait progress (`upstream_progress`), and portfolio or team summaries (`triage_summary`, `actionable_projects`) once on those snapshots. Kanban, Explore, Search, the header triage pill and `;` navigation (`AppAction::NextAttention`) read those shared helpers so every surface highlights the same bottlenecks. `BoardFilter::Attention` keeps its full blocked-and-root membership while sorting root items first, and [InboxFilter](../src/collab/inbox.rs) slices the shared search index by status (`All`, `Action`, `Review`, `Active`).
 
 | Reader | Projection and renderer |
 | --- | --- |
