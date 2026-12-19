@@ -9,7 +9,6 @@ Thumbs.db
 # Editor / IDE
 .idea/
 .vscode/
-/.codex-attachments/
 *.swp
 *.swo
 *~
