@@ -3,8 +3,14 @@ use imbusy::{
     action::AppAction,
     app::App,
     cli::CliArgs,
-    collab::{CollabSnapshot, atlas::AtlasSnapshot, inbox::Priority},
+    collab::{
+        CollabSnapshot, FlowLane,
+        atlas::AtlasSnapshot,
+        board::{Board, BoardFilter},
+        inbox::{InboxFilter, Priority},
+    },
     config::ResolvedConfig,
+    sim::TaskAlert,
 };
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -193,4 +199,193 @@ fn team_tree_traces_the_repair_crew_and_shows_the_actual_review_record() {
     let view = b.render_svg_snapshot(144, 40);
     assert!(view.contains("Changes") && view.contains("Add evidence"));
     assert!(!view.contains("approved → main"));
+}
+
+#[test]
+fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
+    let mut a = app(&["--scene", "rush", "--cue", "replay"]);
+    key(&mut a, KeyCode::Char(' '));
+    assert!(a.paused);
+    let clock = a.atlas.as_ref().unwrap().elapsed_ms;
+
+    // Collect every Tier 0 root action across all projects.
+    let mut expected_roots = Vec::new();
+    {
+        let atlas = a.atlas.as_ref().unwrap();
+        for (project, team) in atlas.teams(&a.sim).into_iter().enumerate() {
+            let mut portfolio = AtlasSnapshot::capture(atlas, &a.sim);
+            portfolio.active = project;
+            let mut snap = CollabSnapshot::capture(team, 0);
+            snap.atlas = Some(portfolio);
+            for node in &snap.nodes {
+                if snap.is_action_root(node.index) {
+                    expected_roots.push((project, node.index));
+                }
+            }
+        }
+    }
+    assert!(
+        expected_roots.len() >= 2,
+        "expected multiple root issues in rush replay"
+    );
+
+    // Cycle `;` once per root and verify it visits each root without advancing time.
+    let mut visited = Vec::new();
+    for _ in 0..expected_roots.len() {
+        key(&mut a, KeyCode::Char(';'));
+        assert!(a.paused);
+        assert_eq!(a.atlas.as_ref().unwrap().elapsed_ms, clock);
+        visited.push((a.atlas.as_ref().unwrap().active(), a.focused));
+    }
+    visited.sort_unstable();
+    assert_eq!(visited, expected_roots);
+
+    // Check shared portfolio triage helpers stay consistent.
+    let portfolio = AtlasSnapshot::capture(a.atlas.as_ref().unwrap(), &a.sim);
+    let summary = portfolio.triage_summary();
+    assert_eq!(
+        summary.action + summary.review + summary.running + summary.waiting + summary.done,
+        portfolio.agents
+    );
+    let (fix_projects, _review_projects) = portfolio.actionable_projects();
+    assert!(fix_projects >= 1);
+
+    // In software at 1800ms, `;` jumps straight to the single root failure and
+    // skips all 4 passively blocked downstream cards.
+    let mut sw = app(&["--scene", "software", "--mode", "kanban"]);
+    for _ in 0..36 {
+        sw.advance(50);
+    }
+    key(&mut sw, KeyCode::Char(' '));
+    let sw_clock = sw.atlas.as_ref().unwrap().elapsed_ms;
+    let snap = CollabSnapshot::capture(&sw.sim, sw.focused);
+    let blocked_idx = snap
+        .nodes
+        .iter()
+        .find(|n| matches!(n.alert, Some(TaskAlert::Blocked(_))))
+        .unwrap()
+        .index;
+    let root_idx = snap
+        .nodes
+        .iter()
+        .find(|n| snap.is_action_root(n.index))
+        .unwrap()
+        .index;
+    assert!(!snap.is_action_root(blocked_idx));
+    assert!(snap.blast_radius(root_idx) >= 1);
+    assert!(snap.upstream_progress(blocked_idx).is_some());
+    let local_summary = snap.triage_summary();
+    assert_eq!(local_summary.action, 1);
+    assert_eq!(
+        local_summary.action
+            + local_summary.review
+            + local_summary.running
+            + local_summary.waiting
+            + local_summary.done,
+        snap.nodes.len()
+    );
+
+    sw.focused = blocked_idx;
+    key(&mut sw, KeyCode::Char(';'));
+    assert_eq!(sw.focused, root_idx);
+    assert!(sw.paused);
+    assert_eq!(sw.atlas.as_ref().unwrap().elapsed_ms, sw_clock);
+}
+
+#[test]
+fn inbox_status_filters_work_via_ctrl_f_and_clickable_pills() {
+    let mut a = app(&["--scene", "rush", "--cue", "replay"]);
+    type_in(&mut a, "!");
+    let (total, action_n, review_n, active_n) = {
+        let list = a.inbox.as_ref().unwrap();
+        assert_eq!(list.mode, InboxFilter::All);
+        (
+            list.results(),
+            list.action_count,
+            list.review_count,
+            list.active_count,
+        )
+    };
+    assert!(action_n > 0);
+    assert!(total > action_n + review_n + active_n);
+
+    // Wide modal displays triage pills and downstream blast radius in preview.
+    let svg = a.render_svg_snapshot(120, 36);
+    assert!(svg.contains(&format!("All {total}")));
+    assert!(svg.contains(&format!("Action {action_n}")));
+    assert!(svg.contains(&format!("Review {review_n}")));
+    assert!(svg.contains(&format!("Working {active_n}")));
+
+    // Clicking the Action pill filters strictly to action priorities.
+    let (x, y) = (0..120)
+        .flat_map(|x| (0..36).map(move |y| (x, y)))
+        .find(|&(x, y)| {
+            a.hit_map.hit_test_action(x, y) == Some(AppAction::InboxFilter(InboxFilter::Action))
+        })
+        .unwrap();
+    click(&mut a, x, y);
+    let list = a.inbox.as_ref().unwrap();
+    assert_eq!(list.mode, InboxFilter::Action);
+    assert_eq!(list.results(), action_n);
+    for i in 0..list.results() {
+        assert!(InboxFilter::Action.includes(list.entry(i).unwrap().priority));
+    }
+
+    // Ctrl+F cycles Review -> Active -> All.
+    a.handle_key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL));
+    assert_eq!(a.inbox.as_ref().unwrap().mode, InboxFilter::Review);
+    assert_eq!(a.inbox.as_ref().unwrap().results(), review_n);
+    a.handle_key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL));
+    assert_eq!(a.inbox.as_ref().unwrap().mode, InboxFilter::Active);
+    assert_eq!(a.inbox.as_ref().unwrap().results(), active_n);
+    a.handle_key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL));
+    assert_eq!(a.inbox.as_ref().unwrap().mode, InboxFilter::All);
+    assert_eq!(a.inbox.as_ref().unwrap().results(), total);
+
+    // Ensure active count, blast radius, and scope render in the wide modal.
+    let mut sw = app(&["--scene", "software"]);
+    for _ in 0..36 {
+        sw.advance(50);
+    }
+    type_in(&mut sw, "!");
+    assert!(sw.inbox.as_ref().unwrap().active_count > 0);
+    let preview_svg = sw.render_svg_snapshot(120, 36);
+    assert!(preview_svg.contains("Unblocks "));
+    // Scope column is rendered at wide modal width (>= 94 cols).
+    let first = sw.inbox.as_ref().unwrap().entry(0).unwrap();
+    assert!(!first.scope.is_empty());
+    assert!(preview_svg.contains(&first.scope));
+}
+
+#[test]
+fn board_sorts_root_actions_ahead_of_passively_blocked_cards() {
+    let mut a = app(&["--mission", "order-service", "--board", "kanban"]);
+    for _ in 0..10 {
+        a.advance(50);
+    }
+    let active_slots: Vec<usize> = {
+        let snap = CollabSnapshot::capture(&a.sim, 0);
+        snap.nodes
+            .iter()
+            .filter(|n| n.lane == FlowLane::InProgress)
+            .map(|n| n.index)
+            .collect()
+    };
+    assert!(active_slots.len() >= 2, "expected >=2 in-progress workers");
+    let low_slot_passive = active_slots[0];
+    let high_slot_root = active_slots[active_slots.len() - 1];
+    a.sim.workers[low_slot_passive].alert = Some(TaskAlert::Blocked("upstream"));
+    a.sim.workers[high_slot_root].alert = Some(TaskAlert::Failed("check failed"));
+
+    let snap = CollabSnapshot::capture(&a.sim, 0);
+    assert!(!snap.is_action_root(low_slot_passive));
+    assert!(snap.is_action_root(high_slot_root));
+    let board = Board::filtered(&snap, BoardFilter::Attention);
+    let lane = &board.lanes[1];
+    let root_pos = lane.iter().position(|&i| i == high_slot_root).unwrap();
+    let passive_pos = lane.iter().position(|&i| i == low_slot_passive).unwrap();
+    assert!(
+        root_pos < passive_pos,
+        "expected root failure (slot {high_slot_root}) ahead of passively blocked card (slot {low_slot_passive})"
+    );
 }

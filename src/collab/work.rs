@@ -2,7 +2,7 @@
 //! The boards consume these facts without inferring dependencies from position.
 use super::{
     CollabNode, CollabSnapshot, FlowLane, NodeLifecycle,
-    atlas::{AtlasSnapshot, ProjectSummary, RecoverySummary},
+    atlas::{AtlasSnapshot, ProjectSummary, RecoverySummary, WorkerState},
 };
 use crate::sim::{
     AgentPhase, ReleaseReview, ReviewStage, Simulation, TaskAlert,
@@ -50,6 +50,16 @@ impl ProjectSummary<'_> {
     pub fn handle(&self, worker: usize) -> &'static str {
         self.staff[worker].role.handle
     }
+}
+
+/// Shared triage bucket counts across a single project or an entire portfolio.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TriageSummary {
+    pub action: usize,
+    pub review: usize,
+    pub running: usize,
+    pub waiting: usize,
+    pub done: usize,
 }
 
 /// Counts visible to the control desk. The scenario knows this cohort at
@@ -108,6 +118,40 @@ impl AtlasSnapshot<'_> {
             .iter()
             .filter(|d| matches!(d.state, DeliveryState::InTransit(_)))
             .count()
+    }
+
+    pub fn triage_summary(&self) -> TriageSummary {
+        let mut summary = TriageSummary::default();
+        for p in &self.projects {
+            for (worker, &state) in p.workers.iter().take(p.total).enumerate() {
+                match state {
+                    WorkerState::Attention => {
+                        let is_review = p.waiting_for.is_none()
+                            && p.repair.is_none_or(|r| r.worker != worker)
+                            && p.staff[worker].alert.is_none()
+                            && p.review.is_some_and(|j| {
+                                j.owner() == worker && j.stage != ReviewStage::Changes
+                            });
+                        if is_review {
+                            summary.review += 1;
+                        } else {
+                            summary.action += 1;
+                        }
+                    }
+                    WorkerState::Running => summary.running += 1,
+                    WorkerState::Done => summary.done += 1,
+                    WorkerState::Queued => summary.waiting += 1,
+                }
+            }
+        }
+        summary
+    }
+
+    pub fn actionable_projects(&self) -> (usize, usize) {
+        (
+            self.count(ProjectPhase::Fix),
+            self.count(ProjectPhase::Review),
+        )
     }
 }
 
@@ -203,6 +247,84 @@ impl<'a> CollabSnapshot<'a> {
             self.review,
             node.index,
         )
+    }
+
+    /// True only when this worker owns an actionable root issue (repair, intake
+    /// hold, requested review changes, or a failed/retrying build), excluding
+    /// passively blocked downstream tasks.
+    pub fn is_action_root(&self, worker: usize) -> bool {
+        let Some(node) = self.nodes.get(worker) else {
+            return false;
+        };
+        match self.assignment(node) {
+            Assignment::Repair(_) | Assignment::Intake(_) => true,
+            Assignment::Check(j) => j.stage == ReviewStage::Changes,
+            Assignment::Build => {
+                matches!(
+                    node.alert,
+                    Some(TaskAlert::Failed(_) | TaskAlert::Retrying(_))
+                )
+            }
+        }
+    }
+
+    /// Number of downstream teammates currently held back by this worker.
+    pub fn blast_radius(&self, worker: usize) -> usize {
+        let Some(node) = self.nodes.get(worker) else {
+            return 0;
+        };
+        let direct = match node.lifecycle {
+            NodeLifecycle::Working {
+                downstream_blocked, ..
+            } => downstream_blocked,
+            _ => 0,
+        };
+        let blocked_others = self
+            .nodes
+            .iter()
+            .filter(|other| {
+                other.index != worker
+                    && (matches!(other.alert, Some(TaskAlert::Blocked(cause)) if cause == node.task.short)
+                        || (other.lane == FlowLane::Blocked
+                            && self.parent(other.index).is_some_and(|p| p.index == worker)))
+            })
+            .count();
+        direct.max(blocked_others)
+    }
+
+    /// Upstream task holding back a blocked worker and its current percent (0..=100).
+    pub fn upstream_progress(&self, worker: usize) -> Option<(&CollabNode<'a>, u32)> {
+        let node = self.nodes.get(worker)?;
+        let upstream = if let Some(TaskAlert::Blocked(cause)) = node.alert {
+            self.nodes
+                .iter()
+                .find(|other| other.index != worker && other.task.short == cause)
+        } else if node.lane == FlowLane::Blocked {
+            self.parent(worker)
+        } else {
+            None
+        }?;
+        Some((
+            upstream,
+            self.assignment(upstream).percent(upstream).min(100),
+        ))
+    }
+
+    pub fn triage_summary(&self) -> TriageSummary {
+        let mut summary = TriageSummary::default();
+        for node in &self.nodes {
+            if self.is_action_root(node.index) {
+                summary.action += 1;
+            } else {
+                match self.assignment(node).lane(node) {
+                    FlowLane::VerifyingHandoff => summary.review += 1,
+                    FlowLane::MergedDone => summary.done += 1,
+                    FlowLane::InProgress => summary.running += 1,
+                    FlowLane::Blocked => summary.waiting += 1,
+                }
+            }
+        }
+        summary
     }
 
     pub fn downstream(&self, worker: usize) -> Vec<&CollabNode<'a>> {

@@ -105,9 +105,11 @@ impl Board {
             lane.sort_by_key(|&idx| {
                 let n = &s.nodes[idx];
                 // A repair or check is visible even in a lane full of local
-                // work. Keep colleagues in slot order as their progress changes.
+                // work. Root failures/repairs/changes appear ahead of passively
+                // blocked cards; colleagues keep slot order as progress changes.
                 (
                     matches!(s.assignment(n), Assignment::Build),
+                    !s.is_action_root(idx),
                     n.alert.is_none(),
                     !n.is_wave_gatekeeper,
                     n.slot_id,

@@ -792,12 +792,18 @@ impl App {
             AppAction::ToggleShowcase => self.toggle_camera(true),
             AppAction::NextCue => self.seek_cue(None),
             AppAction::NextJunction => self.seek_event(None, true),
+            AppAction::NextAttention => self.next_attention(),
             AppAction::OpenInbox => {
                 self.inbox = Some(crate::collab::inbox::Inbox::localized(
                     &self.sim,
                     self.atlas.as_ref(),
                     self.lang,
                 ));
+            }
+            AppAction::InboxFilter(mode) => {
+                if let Some(list) = &mut self.inbox {
+                    list.set_mode(mode);
+                }
             }
             AppAction::InboxSelect(i) => {
                 if let Some(e) = self.inbox.as_ref().and_then(|list| list.entry(i)) {

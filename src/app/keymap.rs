@@ -96,6 +96,7 @@ pub fn map_key_event(
         KeyCode::Char('I') => Some(AppAction::ToggleLanguage),
         KeyCode::Char('o') => Some(AppAction::ToggleTour),
         KeyCode::Char('x') => Some(AppAction::ToggleShowcase),
+        KeyCode::Char(';') => Some(AppAction::NextAttention),
         KeyCode::Char('.') => Some(AppAction::NextCue),
         KeyCode::Char(',') => Some(AppAction::NextJunction),
         KeyCode::Char('!' | 'F') => Some(AppAction::OpenInbox),

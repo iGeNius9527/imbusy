@@ -132,7 +132,9 @@ pub enum AppAction {
     ToggleShowcase,
     NextCue,
     NextJunction,
+    NextAttention,
     OpenInbox,
+    InboxFilter(crate::collab::inbox::InboxFilter),
     InboxSelect(usize),
     TraceHandoff {
         upstream: bool,

@@ -10,8 +10,10 @@ use ratatui::{
 use crate::{
     action::{AppAction, UiHitMap},
     agents::chrome::fit,
-    collab::inbox::{Inbox, Priority},
+    collab::inbox::{Inbox, InboxFilter, Priority},
+    content::Language,
     theme::ThemePalette,
+    ui::team::tag,
     util::{display_width, truncate_to_width},
 };
 
@@ -114,24 +116,59 @@ pub(super) fn draw(
     let start = if compact { 1 } else { 3 };
     let tail = if compact { 0 } else { 4 };
     if !compact {
-        let banner = Line::from(vec![
-            Span::styled(
-                format!(" {} {} ", list.attention, l.pick("to check", "项待处理")),
-                strong(if list.attention == 0 {
-                    theme.ok
-                } else {
-                    theme.warn
-                }),
-            ),
-            Span::styled(
-                l.pick(
-                    " ·  Issues and reviews first    ↑↓ move   Enter view task",
-                    " ·  优先显示问题和待审核任务    ↑↓ 选择    Enter 查看",
-                ),
-                muted,
-            ),
-        ]);
-        frame.render_widget(fit(banner, cols), row(1));
+        let bar = row(1);
+        let mut x = bar.x;
+        for mode in InboxFilter::ALL {
+            let label = match mode {
+                InboxFilter::All => l.pick("All", "全部"),
+                InboxFilter::Action => l.pick("Action", "待处理"),
+                InboxFilter::Review => l.pick("Review", "待核对"),
+                InboxFilter::Active => l.pick("Working", "进行中"),
+            };
+            let n = list.count(mode);
+            let pill = format!(" {label} {n} ");
+            let pill_w = display_width(&pill) as u16;
+            if x >= bar.right() || x.saturating_add(pill_w) > bar.right() {
+                break;
+            }
+            let color = match mode {
+                InboxFilter::All => accent,
+                InboxFilter::Action if n > 0 => theme.warn,
+                InboxFilter::Review if n > 0 => theme.accent_secondary,
+                InboxFilter::Active if n > 0 => accent,
+                _ => theme.fg_muted,
+            };
+            let style = if list.mode == mode {
+                tag(theme, color)
+            } else if n > 0 && mode != InboxFilter::All {
+                strong(color)
+            } else {
+                muted
+            };
+            let pill_rect = Rect::new(x, bar.y, pill_w, 1);
+            frame.render_widget(Line::styled(pill, style), pill_rect);
+            hits.register(pill_rect, AppAction::InboxFilter(mode));
+            x = x.saturating_add(pill_w + 1);
+        }
+        let remain = bar.right().saturating_sub(x) as usize;
+        let hint = if remain >= 36 {
+            l.pick(
+                "↑↓ move · Enter view · Ctrl+F filter",
+                "↑↓ 选择 · Enter 查看 · Ctrl+F 筛选",
+            )
+        } else if remain >= 22 {
+            l.pick("↑↓ move · Enter view", "↑↓ 选择 · Enter 查看")
+        } else if remain >= 8 {
+            "Ctrl+F"
+        } else {
+            ""
+        };
+        if !hint.is_empty() {
+            frame.render_widget(
+                Line::styled(hint, muted),
+                Rect::new(x, bar.y, bar.right().saturating_sub(x), 1),
+            );
+        }
         frame.render_widget(
             Line::styled("─".repeat(cols), base.fg(theme.border_muted)),
             row(2),
@@ -195,6 +232,15 @@ pub(super) fn draw(
             cell(e.person, 8),
             base.fg(theme.fg_bright).bg(bg),
         ));
+        if cols >= 94 {
+            let scope = if e.scope.is_empty() {
+                e.key.as_str()
+            } else {
+                e.scope.as_str()
+            };
+            let trimmed = truncate_to_width(scope, 19);
+            line.push_span(Span::styled(cell(&trimmed, 20), muted.bg(bg)));
+        }
         let remaining = cols.saturating_sub(line.width() + 1);
         let subject = if remaining >= 52 && e.priority <= Priority::Review {
             &e.detail
@@ -214,8 +260,20 @@ pub(super) fn draw(
             Line::styled("─".repeat(cols), base.fg(theme.border_muted)),
             row(y),
         );
-        for (i, (text, style)) in [
-            (
+        let files_line = if e.blast_radius > 0 {
+            let impact = match l {
+                Language::En => format!("Unblocks {}", e.blast_radius),
+                Language::Zh => format!("解锁 {} 项", e.blast_radius),
+            };
+            Line::from(vec![
+                Span::styled(format!(" {impact}"), strong(theme.warn)),
+                Span::styled(format!("  ·  {}", e.files), muted),
+            ])
+        } else {
+            Line::styled(format!(" {}", e.files), muted)
+        };
+        for (i, line) in [
+            Line::styled(
                 format!(
                     " {} / {}    {}   {}",
                     l.company(&e.company),
@@ -225,13 +283,13 @@ pub(super) fn draw(
                 ),
                 strong(accent),
             ),
-            (format!(" {}", e.detail), base.fg(theme.fg_bright)),
-            (format!(" {}", e.files), muted),
+            Line::styled(format!(" {}", e.detail), base.fg(theme.fg_bright)),
+            files_line,
         ]
         .into_iter()
         .enumerate()
         {
-            frame.render_widget(fit(Line::styled(text, style), cols), row(y + 1 + i as u16));
+            frame.render_widget(fit(line, cols), row(y + 1 + i as u16));
         }
     }
 }

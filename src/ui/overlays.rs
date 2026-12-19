@@ -255,10 +255,10 @@ pub(super) fn render_help_for_board(
             },
         ),
         (
-            ". / ,",
+            "; / . / ,",
             l.pick(
-                "Next event  /  next split or join",
-                "下一个事件  /  下一处分工或汇合",
+                "Next issue  /  next event  /  split or join",
+                "下一待办  /  下一事件  /  分工或汇合",
             ),
         ),
         ("[ / ]", l.pick("Slow down  /  speed up", "减速  /  加速")),

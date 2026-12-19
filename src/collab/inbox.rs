@@ -17,6 +17,40 @@ pub enum Priority {
     Done,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InboxFilter {
+    #[default]
+    All,
+    Action,
+    Review,
+    Active,
+}
+
+impl InboxFilter {
+    pub const ALL: [Self; 4] = [Self::All, Self::Action, Self::Review, Self::Active];
+
+    pub fn includes(self, priority: Priority) -> bool {
+        match self {
+            Self::All => true,
+            Self::Action => matches!(
+                priority,
+                Priority::Repair | Priority::Failed | Priority::Changes | Priority::Hold
+            ),
+            Self::Review => priority == Priority::Review,
+            Self::Active => priority == Priority::Active,
+        }
+    }
+
+    pub fn next(self) -> Self {
+        match self {
+            Self::All => Self::Action,
+            Self::Action => Self::Review,
+            Self::Review => Self::Active,
+            Self::Active => Self::All,
+        }
+    }
+}
+
 pub struct Entry {
     pub project: usize,
     pub worker: usize,
@@ -30,6 +64,8 @@ pub struct Entry {
     pub status: &'static str,
     pub detail: String,
     pub files: String,
+    pub blast_radius: usize,
+    pub scope: String,
     pub priority: Priority,
     text: String,
 }
@@ -39,7 +75,11 @@ pub struct Inbox {
     pub lang: Language,
     pub query: String,
     pub cursor: usize,
+    pub mode: InboxFilter,
     pub attention: usize,
+    pub action_count: usize,
+    pub review_count: usize,
+    pub active_count: usize,
     entries: Vec<Entry>,
     matches: Vec<usize>,
 }
@@ -69,6 +109,21 @@ impl Inbox {
             .entries
             .iter()
             .take_while(|e| e.priority <= Priority::Review)
+            .count();
+        inbox.action_count = inbox
+            .entries
+            .iter()
+            .filter(|e| InboxFilter::Action.includes(e.priority))
+            .count();
+        inbox.review_count = inbox
+            .entries
+            .iter()
+            .filter(|e| InboxFilter::Review.includes(e.priority))
+            .count();
+        inbox.active_count = inbox
+            .entries
+            .iter()
+            .filter(|e| InboxFilter::Active.includes(e.priority))
             .count();
         inbox.filter();
         inbox
@@ -213,6 +268,21 @@ impl Inbox {
                 node.persona_id, assignment.status(node),assignment.task(node)
             )}
             .to_lowercase();
+            let blast_radius = snap.blast_radius(worker);
+            let scope = if m.is_shift() {
+                String::new()
+            } else if m.is_software() {
+                if node.diff_added > 0 || node.diff_removed > 0 {
+                    format!(
+                        "{} +{}/-{}",
+                        node.short_file, node.diff_added, node.diff_removed
+                    )
+                } else {
+                    node.short_file.to_owned()
+                }
+            } else {
+                l.stage(m, node.stage).to_owned()
+            };
             self.entries.push(Entry {
                 project,
                 worker,
@@ -226,9 +296,27 @@ impl Inbox {
                 task: task.to_owned(),
                 priority,
                 files,
+                blast_radius,
+                scope,
                 detail,
                 text,
             });
+        }
+    }
+
+    pub fn set_mode(&mut self, mode: InboxFilter) {
+        if self.mode != mode {
+            self.mode = mode;
+            self.filter();
+        }
+    }
+
+    pub fn count(&self, mode: InboxFilter) -> usize {
+        match mode {
+            InboxFilter::All => self.entries.len(),
+            InboxFilter::Action => self.action_count,
+            InboxFilter::Review => self.review_count,
+            InboxFilter::Active => self.active_count,
         }
     }
 
@@ -240,7 +328,10 @@ impl Inbox {
             self.entries
                 .iter()
                 .enumerate()
-                .filter(|(_, e)| query.split_whitespace().all(|word| e.text.contains(word)))
+                .filter(|(_, e)| {
+                    self.mode.includes(e.priority)
+                        && query.split_whitespace().all(|word| e.text.contains(word))
+                })
                 .map(|(idx, _)| idx),
         );
     }
