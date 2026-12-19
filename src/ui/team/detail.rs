@@ -128,14 +128,23 @@ pub(crate) fn focus(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hit
                 strong(t.ok),
             );
             line.text(l.rule(s.mission), fg(t.fg_bright));
-            if s.mission.is_software()
-                && !ctx.zoomed
-                && display_width(n.active_file) + 12 <= line.left()
-            {
-                line.text(
-                    format!("    {}  {}", l.pick("File", "文件"), n.active_file),
-                    fg(t.fg_muted),
-                );
+            if s.mission.is_software() && !ctx.zoomed {
+                let base = format!("    {}  {}", l.pick("File", "文件"), n.active_file);
+                let has_diff = n.diff_added + n.diff_removed > 0;
+                let diff_w = if has_diff {
+                    display_width(&format!("  +{} −{}", n.diff_added, n.diff_removed))
+                } else {
+                    0
+                };
+                if display_width(&base) + diff_w <= line.left() {
+                    line.text(base, fg(t.fg_muted));
+                    if has_diff {
+                        line.text(format!("  +{}", n.diff_added), fg(t.ok));
+                        line.text(format!(" −{}", n.diff_removed), fg(t.err));
+                    }
+                } else if display_width(&base) <= line.left() {
+                    line.text(base, fg(t.fg_muted));
+                }
             }
         }
         line.paint(frame);

@@ -14,31 +14,84 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
     fill(frame, left, t.panel_bg);
     fill(frame, center, t.composer_bg);
     fill(frame, right, t.panel_bg);
-    hits.register(center, AppAction::ToggleZoom);
-    let mut label = |r: Rect, i: u16, text: &str, style: Style| {
-        if i < r.height {
+    for (pane, bg) in [(center, t.composer_bg), (right, t.panel_bg)] {
+        for y in 0..pane.height {
             frame.render_widget(
-                fit(
-                    Line::styled(format!("  {text}"), style),
-                    r.width as usize - 1,
-                ),
-                row(r, i),
+                Line::styled("▏", fg(t.border_muted).bg(bg)),
+                Rect::new(pane.x, pane.y + y, 1, 1),
             );
         }
+    }
+    hits.register(center, AppAction::ToggleZoom);
+    let draw_line = |frame: &mut Frame, rect: Rect, i: u16, content: Line<'static>| {
+        let bordered = rect.x > r.x;
+        let pad = u16::from(bordered);
+        if i < rect.height && rect.width > pad + 1 {
+            let prefix = if bordered { " " } else { "  " };
+            let mut spans = vec![Span::raw(prefix)];
+            spans.extend(content.spans);
+            frame.render_widget(
+                fit(Line::from(spans), (rect.width - pad - 1) as usize),
+                Rect::new(rect.x + pad, rect.y + i, rect.width - pad, 1),
+            );
+        }
+    };
+    let label = |frame: &mut Frame, rect: Rect, i: u16, text: &str, style: Style| {
+        draw_line(frame, rect, i, Line::styled(text.to_owned(), style));
     };
     let person = |i| l.actor(s.mission, i);
     let job = |i| l.task(s.mission, i);
     label(
+        frame,
         center,
         0,
         l.pick("Current task", "当前任务"),
         strong(t.accent_primary),
     );
-    for (i, line) in wrap(super::description(s, n), center.width as usize - 4)
-        .iter()
-        .enumerate()
+    let footer_rows = if r.height >= 5 {
+        u16::from(s.mission.is_software() && !n.active_file.is_empty()) + 1
+    } else {
+        0
+    };
+    let desc_cap = r.height.saturating_sub(1 + footer_rows);
+    let mut next_y = 1u16;
+    for line in wrap(
+        super::description(s, n),
+        center.width.saturating_sub(4) as usize,
+    )
+    .iter()
+    .take(desc_cap as usize)
     {
-        label(center, 1 + i as u16, line, fg(t.fg_bright));
+        label(frame, center, next_y, line, fg(t.fg_bright));
+        next_y += 1;
+    }
+    if r.height >= 5 {
+        if next_y + footer_rows < r.height {
+            next_y += 1;
+        }
+        if s.mission.is_software() && !n.active_file.is_empty() && next_y < r.height {
+            let mut spans = vec![Span::styled(
+                n.active_file.to_owned(),
+                fg(t.accent_secondary),
+            )];
+            if n.diff_added + n.diff_removed > 0 {
+                spans.push(Span::styled(format!("   +{}", n.diff_added), fg(t.ok)));
+                spans.push(Span::styled(format!(" −{}", n.diff_removed), fg(t.err)));
+            }
+            draw_line(frame, center, next_y, Line::from(spans));
+            next_y += 1;
+        }
+        if next_y < r.height {
+            draw_line(
+                frame,
+                center,
+                next_y,
+                Line::from(vec![
+                    Span::styled(format!("{}: ", l.pick("Acceptance", "验收")), strong(t.ok)),
+                    Span::styled(l.rule(s.mission).to_owned(), fg(t.fg_muted)),
+                ]),
+            );
+        }
     }
     if let Some(repair) = s.repair_crew(n.index) {
         for (rect, id, role) in [
@@ -49,9 +102,9 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
                 l.pick("Check the result", "复核结果"),
             ),
         ] {
-            label(rect, 0, role, strong(t.warn));
-            label(rect, 1, person(id), strong(t.fg_bright));
-            label(rect, 2, l.file(repair.delivery.file), fg(t.fg));
+            label(frame, rect, 0, role, strong(t.warn));
+            label(frame, rect, 1, person(id), strong(t.fg_bright));
+            label(frame, rect, 2, l.file(repair.delivery.file), fg(t.fg));
             hits.register(rect, AppAction::FocusPane(id));
         }
         return;
@@ -65,8 +118,9 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
             } else {
                 l.pick("Reviewer", "审核人")
             };
-            label(rect, 0, role, strong(t.accent_secondary));
+            label(frame, rect, 0, role, strong(t.accent_secondary));
             label(
+                frame,
                 rect,
                 1,
                 id.map_or_else(|| l.pick("Auto check", "自动检查"), person),
@@ -74,7 +128,7 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
             );
             if let Some(id) = id {
                 hits.register(rect, AppAction::FocusPane(id));
-                label(rect, 2, job(id), fg(t.fg));
+                label(frame, rect, 2, job(id), fg(t.fg));
             }
         }
         return;
@@ -84,12 +138,19 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
     {
         let [(project, worker), _] = atlas.endpoints(d);
         let m = atlas.projects[project].mission;
-        label(left, 0, l.pick("Waiting for", "等待交接"), strong(t.warn));
-        label(left, 1, l.project(m), fg(t.fg_bright));
-        label(left, 2, l.actor(m, worker), fg(t.fg));
-        hits.register(left, AppAction::FocusAssignment { project, worker });
-        label(right, 0, l.pick("Next", "收到后"), strong(t.ok));
         label(
+            frame,
+            left,
+            0,
+            l.pick("Waiting for", "等待交接"),
+            strong(t.warn),
+        );
+        label(frame, left, 1, l.project(m), fg(t.fg_bright));
+        label(frame, left, 2, l.actor(m, worker), fg(t.fg));
+        hits.register(left, AppAction::FocusAssignment { project, worker });
+        label(frame, right, 0, l.pick("Next", "收到后"), strong(t.ok));
+        label(
+            frame,
             right,
             1,
             l.pick("Check the delivery", "核对交接内容"),
@@ -98,52 +159,79 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
         return;
     }
     if let Some(p) = s.parent(n.index) {
+        let pa = s.assignment(p);
+        let pct = pa.percent(p).min(100);
+        let active_p = matches!(
+            pa.lane(p),
+            FlowLane::InProgress | FlowLane::VerifyingHandoff
+        ) || (0 < pct && pct < 100);
+        let status = if active_p {
+            format!("{} · {pct}%", l.status(pa, p))
+        } else {
+            l.status(pa, p).to_owned()
+        };
         label(
+            frame,
             left,
             0,
             l.pick("Previous task  →", "前一步  →"),
             strong(t.accent_secondary),
         );
         label(
+            frame,
             left,
             1,
             &format!("{}    {}", person(p.index), job(p.index)),
             strong(t.fg_bright),
         );
-        label(
-            left,
-            2,
-            l.status(s.assignment(p), p),
-            fg(ink(t, s.assignment(p), p)),
-        );
+        label(frame, left, 2, &status, fg(ink(t, pa, p)));
         hits.register(left, AppAction::FocusPane(p.index));
     } else {
         label(
+            frame,
             left,
             0,
             l.pick("Goal  →", "项目目标  →"),
             strong(t.accent_secondary),
         );
-        for (i, line) in wrap(l.goal(s.mission), left.width as usize - 4)
+        for (i, line) in wrap(l.goal(s.mission), left.width.saturating_sub(4) as usize)
             .iter()
             .enumerate()
         {
-            label(left, i as u16 + 1, line, fg(t.fg));
+            label(frame, left, i as u16 + 1, line, fg(t.fg));
         }
     }
     let children = s.downstream(n.index);
-    let title = if children.is_empty() {
-        l.pick("Ready for review after all tasks", "全部完成后进入审核")
+    let blast = s.blast_radius(n.index);
+    let (title, title_color) = if children.is_empty() {
+        (
+            l.pick("Ready for review after all tasks", "全部完成后进入审核")
+                .to_owned(),
+            t.ok,
+        )
+    } else if blast > 0 {
+        (
+            format!(
+                "{} · {}",
+                l.pick("→  Next tasks", "→  后续任务"),
+                children.len()
+            ),
+            if s.is_action_root(n.index) {
+                t.warn
+            } else {
+                t.ok
+            },
+        )
     } else {
-        l.pick("→  Next tasks", "→  后续任务")
+        (l.pick("→  Next tasks", "→  后续任务").to_owned(), t.ok)
     };
-    label(right, 0, title, strong(t.ok));
+    label(frame, right, 0, &title, strong(title_color));
     if children.is_empty() {
-        for (i, line) in wrap(l.proof(s.mission), right.width as usize - 4)
+        for (i, line) in wrap(l.proof(s.mission), right.width.saturating_sub(4) as usize)
             .iter()
             .enumerate()
         {
-            label(right, i as u16 + 1, line, fg(t.fg));
+            label(frame, right, i as u16 + 1, line, fg(t.fg));
         }
     }
     for (j, c) in children.iter().take(r.height as usize - 1).enumerate() {
@@ -157,7 +245,7 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
         } else {
             format!("{}    {}", person(c.index), job(c.index))
         };
-        label(right, y, &text, fg(t.fg_bright));
+        label(frame, right, y, &text, fg(t.fg_bright));
         hits.register(row(right, y), AppAction::FocusPane(c.index));
     }
 }

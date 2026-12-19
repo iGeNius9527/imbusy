@@ -119,13 +119,25 @@ fn draw(
         format!("  {}   ", l.pick("Goal", "项目目标")),
         strong(t.accent_primary),
     );
+    let total = s.nodes.len();
     let ready = s
         .nodes
         .iter()
         .filter(|n| s.assignment(n).lane(n) == FlowLane::MergedDone)
         .count();
-    let count = format!("{ready}/{} {} ", s.nodes.len(), l.pick("done", "已完成"));
-    let space = w.saturating_sub(title.width() + display_width(&count) + 2);
+    let count = format!("{ready}/{total} {} ", l.pick("done", "已完成"));
+    let right = if w >= 112 {
+        let len = 8usize;
+        let done = (len * ready).checked_div(total).unwrap_or(0).min(len);
+        Line::from(vec![
+            Span::styled("━".repeat(done), strong(t.ok)),
+            Span::styled("─".repeat(len - done), fg(t.border_muted)),
+            Span::styled(format!("  {count}"), strong(t.ok)),
+        ])
+    } else {
+        Line::styled(count, strong(t.ok))
+    };
+    let space = w.saturating_sub(title.width() + right.width() + 2);
     let goal = if let Some(a) = s.atlas.as_ref().filter(|a| {
         a.completed_at.is_some() && a.projects.len() == 1 && a.scene.contains(&s.mission.id)
     }) {
@@ -139,12 +151,7 @@ fn draw(
             fg(t.fg_bright),
         ));
     }
-    paint_pair(
-        frame,
-        row(area, 0),
-        title,
-        Line::styled(count, strong(t.ok)),
-    );
+    paint_pair(frame, row(area, 0), title, right);
     let top = if area.height >= 8 {
         filters(frame, row(area, 1), s, t, hits, filter);
         2
@@ -250,6 +257,25 @@ fn filters(
     }
     let right = l.pick(" ! Find work ", " ! 查找任务 ");
     let n = display_width(right) as u16;
+    let triage = s
+        .atlas
+        .as_ref()
+        .map_or_else(|| s.triage_summary(), |a| a.triage_summary());
+    if w >= 104 && triage.action + triage.review > 0 {
+        let next_text = l.pick(" ; Next issue ", " ; 下一待办 ");
+        let next_w = display_width(next_text) as u16;
+        let gap = 2u16;
+        if n + gap + next_w <= r.right().saturating_sub(x) {
+            let style = if triage.action > 0 {
+                strong(t.warn)
+            } else {
+                strong(t.accent_secondary)
+            };
+            let rect = Rect::new(r.right() - n - gap - next_w, r.y, next_w, 1);
+            frame.render_widget(Line::styled(next_text, style), rect);
+            hits.register(rect, AppAction::NextAttention);
+        }
+    }
     if n < r.right().saturating_sub(x) {
         let rect = Rect::new(r.right() - n, r.y, n, 1);
         frame.render_widget(Line::styled(right, strong(t.accent_primary)), rect);

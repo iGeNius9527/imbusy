@@ -62,14 +62,29 @@ impl Lane<'_, '_> {
         if r.height == 1 {
             return;
         }
-        let side = if selected {
+        let is_root = s.is_action_root(n.index);
+        let rail = if selected || is_root || n.is_key_gate() {
+            "▎"
+        } else {
+            "▏"
+        };
+        let side = if matches!(a, Assignment::Build)
+            && matches!(n.alert, Some(TaskAlert::Failed(_)))
+        {
+            t.err
+        } else if matches!(a, Assignment::Repair(_) | Assignment::Intake(_))
+            || matches!(a, Assignment::Check(j) if j.stage == crate::sim::ReviewStage::Changes)
+            || (matches!(a, Assignment::Build) && matches!(n.alert, Some(TaskAlert::Retrying(_))))
+        {
+            t.warn
+        } else if selected {
             t.accent_primary
         } else {
             self.tint
         };
         let label = |body: &str, style| {
             Line::from(vec![
-                Span::styled("▏", fg(side)),
+                Span::styled(rail, fg(side)),
                 Span::styled(format!(" {body}"), style),
             ])
         };
@@ -90,7 +105,7 @@ impl Lane<'_, '_> {
             },
         );
         let mut meta = Line::from(vec![
-            Span::styled("▏ ", fg(side)),
+            Span::styled(format!("{rail} "), fg(side)),
             Span::styled(format!(" {kind} "), tag(t, kind_ink)),
         ]);
         let high = matches!(a, Assignment::Repair(_))
@@ -112,13 +127,26 @@ impl Lane<'_, '_> {
         } else if high && meta.width() + owner.width() + 3 <= w {
             meta.push_span(Span::styled(" ↑", strong(t.warn)));
         }
+        if s.mission.is_software() && r.width >= 30 && !n.short_file.is_empty() {
+            let file_tag = format!("  {}", n.short_file);
+            if meta.width() + display_width(&file_tag) + owner.width() < w {
+                meta.push_span(Span::styled(file_tag, fg(t.fg_muted)));
+            }
+        }
         paint_pair(frame, row(r, 1), meta, owner);
         if r.height < 3 {
             return;
         }
-        let (mut why, mut color) = self.detail(n, a);
+        let max_w = w.saturating_sub(3);
+        let (mut why, mut color, mut diff_counts) = self.detail(n, a, max_w, is_root);
         if n.alert.is_some() && !show_badge && !matches!(n.alert, Some(TaskAlert::Blocked(_))) {
-            why = l.status(a, n).to_owned();
+            let status = l.status(a, n);
+            if !why.is_empty() && display_width(status) + 3 + display_width(&why) <= max_w {
+                why = format!("{status} · {why}");
+            } else {
+                why = status.to_owned();
+                diff_counts = None;
+            }
             color = tint;
         } else if active && !show_badge && n.alert.is_none() && matches!(a, Assignment::Build) {
             why = format!("{pct}%  {why}");
@@ -126,7 +154,22 @@ impl Lane<'_, '_> {
         }
         let mut next = 2;
         if !why.is_empty() {
-            frame.render_widget(fit(label(&why, fg(color)), w), row(r, next));
+            let detail_line = if let Some((added, removed)) = diff_counts {
+                let mut spans = vec![Span::styled(rail, fg(side))];
+                let suffix = format!("+{added} −{removed}");
+                let lead = why.strip_suffix(&suffix).unwrap_or(&why);
+                if !lead.is_empty() {
+                    spans.push(Span::styled(format!(" {lead}"), fg(color)));
+                    spans.push(Span::styled(format!("+{added}"), fg(t.ok)));
+                } else {
+                    spans.push(Span::styled(format!(" +{added}"), fg(t.ok)));
+                }
+                spans.push(Span::styled(format!(" −{removed}"), fg(t.err)));
+                Line::from(spans)
+            } else {
+                label(&why, fg(color))
+            };
+            frame.render_widget(fit(detail_line, w), row(r, next));
             next += 1;
         }
         let meter = active && r.height >= 4;
@@ -144,40 +187,101 @@ impl Lane<'_, '_> {
             }
         }
         if meter {
-            let len = w.saturating_sub(4);
+            let phase_tag = if w >= 26 {
+                let text = if s.mission.is_software()
+                    && matches!(a, Assignment::Build)
+                    && n.alert.is_none()
+                {
+                    n.phase.badge()
+                } else {
+                    l.status(a, n)
+                };
+                format!("{text} ")
+            } else {
+                String::new()
+            };
+            let len = w.saturating_sub(4 + display_width(&phase_tag));
             let done = len * pct as usize / 100;
-            let meter = Line::from(vec![
-                Span::styled("▏ ", fg(side)),
-                Span::styled("━".repeat(done), strong(tint)),
-                Span::styled("─".repeat(len - done), fg(t.border_muted)),
-            ]);
-            frame.render_widget(meter, row(r, stop));
+            let mut spans = vec![Span::styled(format!("{rail} "), fg(side))];
+            if !phase_tag.is_empty() {
+                spans.push(Span::styled(phase_tag, strong(tint)));
+            }
+            spans.push(Span::styled("━".repeat(done), strong(tint)));
+            spans.push(Span::styled("─".repeat(len - done), fg(t.border_muted)));
+            frame.render_widget(Line::from(spans), row(r, stop));
         }
     }
 
-    fn detail(&self, n: &CollabNode<'_>, a: Assignment) -> (String, Color) {
+    fn detail(
+        &self,
+        n: &CollabNode<'_>,
+        a: Assignment,
+        max_w: usize,
+        is_root: bool,
+    ) -> (String, Color, Option<(u32, u32)>) {
         let (s, t) = (self.snapshot, self.t);
         let l = s.lang;
         let name = |i| l.actor(s.mission, i);
+        let blast = if is_root { s.blast_radius(n.index) } else { 0 };
+        let blast_text = || {
+            if l == crate::content::Language::Zh {
+                format!("影响 {blast} 项")
+            } else {
+                format!("Blocks {blast}")
+            }
+        };
+        let with_blast = |base: String| {
+            if blast == 0 {
+                return base;
+            }
+            let b = blast_text();
+            let combined = format!("{base} · {b}");
+            if display_width(&combined) <= max_w {
+                combined
+            } else {
+                b
+            }
+        };
+        let diff = (s.mission.is_software() && n.diff_added + n.diff_removed > 0)
+            .then_some((n.diff_added, n.diff_removed));
+        let diff_str = diff.map(|(added, removed)| format!("+{added} −{removed}"));
         match a {
-            Assignment::Repair(r) => (l.file(r.delivery.file).to_owned(), t.warn),
+            Assignment::Repair(r) => (with_blast(l.file(r.delivery.file).to_owned()), t.warn, None),
             Assignment::Intake(d) => {
                 let m = s.atlas.as_ref().expect("linked assignment").projects[d.from].mission;
-                (
-                    format!("{} {}", l.pick("From", "来自"), l.project(m)),
-                    t.warn,
-                )
+                let base = format!("{} {}", l.pick("From", "来自"), l.project(m));
+                (with_blast(base), t.warn, None)
             }
             Assignment::Check(j) => {
                 let [from, to] = j
                     .handoff()
                     .map(|id| id.map_or_else(|| l.pick("Auto check", "自动检查"), name));
-                (format!("{from} → {to}"), t.accent_secondary)
+                (
+                    with_blast(format!("{from} → {to}")),
+                    if blast > 0 {
+                        t.warn
+                    } else {
+                        t.accent_secondary
+                    },
+                    None,
+                )
             }
             Assignment::Build => {
                 if let Some(alert) = n.alert {
                     match alert {
                         TaskAlert::Blocked(cause) => {
+                            if let Some((up, up_pct)) = s.upstream_progress(n.index) {
+                                let text = if up_pct > 0 {
+                                    format!(
+                                        "{} {} · {up_pct}%",
+                                        l.pick("Blocked by", "等待"),
+                                        name(up.index)
+                                    )
+                                } else {
+                                    format!("{} {}", l.pick("Blocked by", "等待"), name(up.index))
+                                };
+                                return (text, t.warn, None);
+                            }
                             if let Some(cause) =
                                 s.nodes.iter().find(|other| other.task.short == cause)
                             {
@@ -188,25 +292,77 @@ impl Lane<'_, '_> {
                                         name(cause.index)
                                     ),
                                     t.warn,
+                                    None,
                                 );
                             }
                         }
-                        _ => return (String::new(), t.warn),
+                        _ => {
+                            if blast > 0 {
+                                let b = blast_text();
+                                if let Some(first) = s.children(n.index).next() {
+                                    let with_next = format!("{b} → {}", name(first.index));
+                                    if display_width(&with_next) <= max_w {
+                                        return (with_next, ink(t, a, n), None);
+                                    }
+                                }
+                                if let (Some(counts), Some(ds)) = (diff, diff_str.as_deref()) {
+                                    let with_diff = format!("{b} · {ds}");
+                                    if display_width(&with_diff) <= max_w {
+                                        return (with_diff, ink(t, a, n), Some(counts));
+                                    }
+                                }
+                                return (b, ink(t, a, n), None);
+                            }
+                            if let (Some(counts), Some(ds)) = (diff, diff_str) {
+                                return (ds, ink(t, a, n), Some(counts));
+                            }
+                            return (String::new(), t.warn, None);
+                        }
                     }
                 }
-                if self.shared_input.is_some() {
-                    return (String::new(), t.fg_muted);
-                }
                 if n.lane == FlowLane::Blocked
-                    && let Some(p) = s.parent(n.index)
+                    && let Some((up, up_pct)) = s.upstream_progress(n.index)
                 {
+                    if up_pct > 0 {
+                        return (
+                            format!(
+                                "{} {} · {up_pct}%",
+                                l.pick("Wait for", "等待"),
+                                name(up.index)
+                            ),
+                            t.fg_muted,
+                            None,
+                        );
+                    }
+                    if self.shared_input.is_some() {
+                        return (String::new(), t.fg_muted, None);
+                    }
                     return (
-                        format!("{} {}", l.pick("Wait for", "等待"), name(p.index)),
+                        format!("{} {}", l.pick("Wait for", "等待"), name(up.index)),
                         t.fg_muted,
+                        None,
                     );
                 }
+                if self.shared_input.is_some() {
+                    return (String::new(), t.fg_muted, None);
+                }
+                if n.lane == FlowLane::MergedDone
+                    && let (Some(counts), Some(ds)) = (diff, diff_str.as_deref())
+                {
+                    if !n.short_file.is_empty() {
+                        let with_file = format!("✓ {} {ds}", n.short_file);
+                        if display_width(&with_file) <= max_w {
+                            return (with_file, t.ok, Some(counts));
+                        }
+                    }
+                    let with_check = format!("✓ {ds}");
+                    if display_width(&with_check) <= max_w {
+                        return (with_check, t.ok, Some(counts));
+                    }
+                    return (ds.to_owned(), t.ok, Some(counts));
+                }
                 let mut next = s.children(n.index);
-                if let Some(first) = next.next() {
+                let (base, color) = if let Some(first) = next.next() {
                     let count = next.count();
                     let suffix = if count == 0 {
                         String::new()
@@ -218,7 +374,17 @@ impl Lane<'_, '_> {
                     (format!("← {}", name(p.index)), t.fg_muted)
                 } else {
                     (String::new(), t.fg_muted)
+                };
+                if let (Some(counts), Some(ds)) = (diff, diff_str) {
+                    if base.is_empty() {
+                        return (ds, color, Some(counts));
+                    }
+                    let combined = format!("{base} · {ds}");
+                    if display_width(&combined) <= max_w {
+                        return (combined, color, Some(counts));
+                    }
                 }
+                (base, color, None)
             }
         }
     }

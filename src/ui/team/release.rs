@@ -101,6 +101,42 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
     let shortcut =
         !ctx.stealth && m.local.is_none() && bar.left() >= display_width(local) + status_width;
     let reserve = status_width + if shortcut { display_width(local) } else { 0 };
+    let triage = s
+        .atlas
+        .as_ref()
+        .map_or_else(|| s.triage_summary(), |a| a.triage_summary());
+    let triage_pill = if ctx.stealth {
+        None
+    } else if triage.action > 0 {
+        let text = if l == crate::content::Language::Zh {
+            format!(" ! {} 项待处理 ", triage.action)
+        } else {
+            format!(" ! {} needs check ", triage.action)
+        };
+        let style = if area.width >= 100 {
+            tag(t, t.warn)
+        } else {
+            strong(t.warn)
+        };
+        Some((text, style))
+    } else if triage.review > 0 {
+        let text = if l == crate::content::Language::Zh {
+            format!(" ◇ {} 项待核对 ", triage.review)
+        } else {
+            format!(" ◇ {} in review ", triage.review)
+        };
+        Some((text, strong(t.accent_secondary)))
+    } else {
+        None
+    };
+    let pill_want = triage_pill
+        .as_ref()
+        .map_or(0, |(text, _)| display_width(text));
+    let keep = if pill_want > 0 && bar.left() >= reserve + pill_want {
+        reserve + pill_want
+    } else {
+        reserve
+    };
     let count = |n: usize, en: &str, zh: &str| {
         if l == crate::content::Language::Zh {
             format!("{n} {zh}")
@@ -132,7 +168,7 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
             }
         }
         let active = format!("   {} {}", a.running, l.pick("working", "人工作中"));
-        if a.running > 0 && bar.left() > reserve + display_width(&active) {
+        if a.running > 0 && bar.left() > keep + display_width(&active) {
             bar.text(active, strong(t.ok));
         }
     } else {
@@ -142,12 +178,20 @@ pub(crate) fn header(frame: &mut Frame, area: Rect, ctx: &UiFrameContext<'_>, hi
         }
         if area.width >= 108 {
             let company = l.company(&m.company);
-            if bar.left() > reserve + display_width(company) + 4 {
+            if bar.left() > keep + display_width(company) + 4 {
                 bar.text(format!("  ·  {company}"), fg(t.fg_muted));
             }
         }
     }
-    bar.text(" ".repeat(bar.left().saturating_sub(reserve)), fg(t.fg));
+    let show_pill = pill_want > 0 && bar.left() >= reserve + pill_want;
+    let pill_w = if show_pill { pill_want } else { 0 };
+    bar.text(
+        " ".repeat(bar.left().saturating_sub(reserve + pill_w)),
+        fg(t.fg),
+    );
+    if show_pill && let Some((text, style)) = triage_pill {
+        bar.link(text, style, AppAction::NextAttention);
+    }
     if shortcut {
         bar.link(local, strong(t.accent_secondary), AppAction::OpenLocal);
     }

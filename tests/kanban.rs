@@ -23,6 +23,7 @@ fn app(cue: &str, n: &str, theme: &str) -> App {
 fn snapshot(a: &App) -> CollabSnapshot<'_> {
     let mut s = CollabSnapshot::capture(&a.sim, a.focused);
     s.atlas = Some(AtlasSnapshot::capture(a.atlas.as_ref().unwrap(), &a.sim));
+    s.lang = a.lang;
     s
 }
 
@@ -124,4 +125,224 @@ fn arrows_skip_empty_lanes_and_the_selection_survives_board_changes() {
     assert_eq!(a.focused, board.lanes[3][0]);
     key(&mut a, KeyCode::End);
     assert_eq!(a.focused, board.lanes[1][0]);
+}
+
+fn render_text(a: &mut App, w: u16, h: u16) -> (ratatui::buffer::Buffer, String) {
+    let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+    term.draw(|f| a.render_frame(f)).unwrap();
+    let buf = term.backend().buffer().clone();
+    let mut out = String::new();
+    for y in 0..h {
+        let mut x = 0;
+        while x < w {
+            let sym = buf[(x, y)].symbol();
+            out.push_str(sym);
+            x += imbusy::util::display_width(sym).max(1) as u16;
+        }
+        out.push('\n');
+    }
+    (buf, out)
+}
+
+fn assert_action_cells_legible(
+    a: &App,
+    buf: &ratatui::buffer::Buffer,
+    y: u16,
+    w: u16,
+    target: AppAction,
+) {
+    let mut found = false;
+    let mut x = 0;
+    while x < w {
+        let cell = &buf[(x, y)];
+        let step = imbusy::util::display_width(cell.symbol()).max(1) as u16;
+        if a.hit_map.hit_test_action(x, y) == Some(target) {
+            found = true;
+            assert_ne!(
+                cell.fg,
+                cell.bg,
+                "illegible cell '{}' at ({x}, {y})",
+                cell.symbol()
+            );
+        }
+        x += step;
+    }
+    assert!(found, "missing hit target {target:?} on row {y}");
+}
+
+#[test]
+fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
+    for theme in ["ink", "paper"] {
+        let cli = CliArgs::parse_from([
+            "imbusy", "--seed", "42", "--theme", theme, "--scene", "software", "--mode", "kanban",
+        ]);
+        let mut a = App::from_config(ResolvedConfig::load(&cli).unwrap());
+        let mut saw_diff = false;
+        let mut saw_upstream_pct = false;
+        let mut saw_blast = false;
+        for _ in 0..400 {
+            a.advance(50);
+            let s = snapshot(&a);
+            if s.nodes.iter().any(|n| n.diff_added + n.diff_removed > 0) {
+                saw_diff = true;
+            }
+            if s.nodes
+                .iter()
+                .any(|n| s.upstream_progress(n.index).is_some_and(|(_, p)| p > 0))
+            {
+                saw_upstream_pct = true;
+            }
+            if s.nodes
+                .iter()
+                .any(|n| s.is_action_root(n.index) && s.blast_radius(n.index) > 0)
+            {
+                saw_blast = true;
+            }
+            if saw_diff && saw_upstream_pct && saw_blast {
+                break;
+            }
+        }
+        assert!(saw_diff, "expected diff edits in software sim");
+        assert!(saw_upstream_pct, "expected active upstream progress");
+        assert!(saw_blast, "expected action root with blast radius");
+        key(&mut a, KeyCode::Char(' '));
+
+        for (zh, action_text, next_text, blast_word, acc_word, next_tasks_word) in [
+            (
+                false,
+                "needs check",
+                "; Next issue",
+                "Blocks ",
+                "Acceptance:",
+                "Next tasks ·",
+            ),
+            (
+                true,
+                "项待处理",
+                "; 下一待办",
+                "影响 ",
+                "验收:",
+                "后续任务 ·",
+            ),
+        ] {
+            if zh {
+                key(&mut a, KeyCode::Char('I'));
+            }
+            // Wide layout (144×40): full telemetry, triage pill, Next issue chip & handoff deck.
+            let (buf, screen) = render_text(&mut a, 144, 40);
+            let s = snapshot(&a);
+            let header = screen.lines().next().unwrap();
+            assert!(
+                header.contains(action_text),
+                "{theme} zh={zh}: missing '{action_text}' in header: {header}"
+            );
+            assert_action_cells_legible(&a, &buf, 0, 144, AppAction::NextAttention);
+            assert!(
+                screen.contains(next_text),
+                "{theme} zh={zh}: missing '{next_text}'"
+            );
+            assert_action_cells_legible(&a, &buf, 3, 144, AppAction::NextAttention);
+            assert!(
+                screen.contains(acc_word),
+                "{theme} zh={zh}: missing '{acc_word}' in handoff deck"
+            );
+            assert!(
+                screen.contains(blast_word),
+                "{theme} zh={zh}: missing '{blast_word}' blast radius"
+            );
+            let has_file = s
+                .nodes
+                .iter()
+                .any(|n| !n.short_file.is_empty() && screen.contains(n.short_file));
+            assert!(has_file, "{theme} zh={zh}: missing isolated short_file");
+            let has_diff = s.nodes.iter().any(|n| {
+                n.diff_added + n.diff_removed > 0
+                    && screen.contains(&format!("+{} −{}", n.diff_added, n.diff_removed))
+            });
+            assert!(has_diff, "{theme} zh={zh}: missing diff telemetry");
+            let has_upstream_pct = s.nodes.iter().any(|n| {
+                s.upstream_progress(n.index).is_some_and(|(up, p)| {
+                    p > 0
+                        && screen.contains(&format!("{} · {p}%", s.lang.actor(s.mission, up.index)))
+                })
+            });
+            assert!(
+                has_upstream_pct,
+                "{theme} zh={zh}: missing upstream progress percentage"
+            );
+            assert!(
+                screen.contains('▏') && screen.contains('▎'),
+                "{theme} zh={zh}: missing card/handoff rails"
+            );
+            // Focus the action root so the handoff right pane displays the blast-radius count.
+            let root = s
+                .nodes
+                .iter()
+                .find(|n| s.is_action_root(n.index) && s.blast_radius(n.index) > 0)
+                .unwrap()
+                .index;
+            a.dispatch(AppAction::FocusPane(root));
+            let (_, root_screen) = render_text(&mut a, 144, 40);
+            assert!(
+                root_screen.contains(next_tasks_word),
+                "{theme} zh={zh}: missing '{next_tasks_word}' on action root"
+            );
+
+            // Compact layout (80×24): focused card remains readable and clickable without clipping.
+            let (small_buf, _) = render_text(&mut a, 80, 24);
+            let focused = a.focused;
+            let (fx, fy) = (2..22)
+                .flat_map(|y| (0..80).map(move |x| (x, y)))
+                .find(|&(x, y)| {
+                    a.hit_map.hit_test_action(x, y) == Some(AppAction::FocusPane(focused))
+                        && small_buf[(x, y)].symbol() == "▸"
+                })
+                .unwrap_or_else(|| panic!("{theme} zh={zh}: missing focused card at 80×24"));
+            for offset in [1, 4] {
+                let cell = &small_buf[(fx + offset, fy)];
+                assert_ne!(cell.fg, cell.bg, "{theme} zh={zh}: illegible at 80×24");
+            }
+            if zh {
+                key(&mut a, KeyCode::Char('I'));
+            }
+        }
+    }
+}
+
+#[test]
+fn header_shows_review_triage_pill_and_routes_click_to_next_attention() {
+    for theme in ["ink", "paper"] {
+        let mut a = app("review", "24", theme);
+        key(&mut a, KeyCode::Char(' '));
+        for (zh, label) in [(false, "in review"), (true, "项待核对")] {
+            if zh {
+                key(&mut a, KeyCode::Char('I'));
+            }
+            let (buf, screen) = render_text(&mut a, 144, 40);
+            let header = screen.lines().next().unwrap();
+            assert!(
+                header.contains(label),
+                "{theme} zh={zh}: missing '{label}' in header: {header}"
+            );
+            assert_action_cells_legible(&a, &buf, 0, 144, AppAction::NextAttention);
+            let click_x = (0..144)
+                .find(|&x| a.hit_map.hit_test_action(x, 0) == Some(AppAction::NextAttention))
+                .unwrap();
+            a.dispatch(a.hit_map.hit_test_action(click_x, 0).unwrap());
+            let s = snapshot(&a);
+            assert!(
+                s.triage_summary().review > 0
+                    || s.atlas.as_ref().unwrap().triage_summary().review > 0
+            );
+            let focused = &s.nodes[a.focused];
+            assert!(
+                s.is_action_root(focused.index)
+                    || s.assignment(focused).lane(focused)
+                        == imbusy::collab::FlowLane::VerifyingHandoff
+            );
+            if zh {
+                key(&mut a, KeyCode::Char('I'));
+            }
+        }
+    }
 }
