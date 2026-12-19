@@ -240,7 +240,7 @@ fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
     visited.sort_unstable();
     assert_eq!(visited, expected_roots);
 
-    // Check shared portfolio triage helpers stay consistent.
+    // Check shared portfolio triage helpers stay consistent and match per-project CollabSnapshot totals.
     let portfolio = AtlasSnapshot::capture(a.atlas.as_ref().unwrap(), &a.sim);
     let summary = portfolio.triage_summary();
     assert_eq!(
@@ -249,6 +249,30 @@ fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
     );
     let (fix_projects, _review_projects) = portfolio.actionable_projects();
     assert!(fix_projects >= 1);
+    for cue in ["replay", "review"] {
+        let b = app(&["--scene", "rush", "--cue", cue]);
+        let atlas = b.atlas.as_ref().unwrap();
+        let pf = AtlasSnapshot::capture(atlas, &b.sim);
+        let mut combined = imbusy::collab::work::TriageSummary::default();
+        for (project, team) in atlas.teams(&b.sim).into_iter().enumerate() {
+            let mut sub = AtlasSnapshot::capture(atlas, &b.sim);
+            sub.active = project;
+            let mut s = CollabSnapshot::capture(team, 0);
+            s.review = sub.projects[project].review;
+            s.atlas = Some(sub);
+            let local = s.triage_summary();
+            combined.action += local.action;
+            combined.review += local.review;
+            combined.running += local.running;
+            combined.waiting += local.waiting;
+            combined.done += local.done;
+        }
+        assert_eq!(
+            pf.triage_summary(),
+            combined,
+            "AtlasSnapshot and CollabSnapshot triage_summary diverged on rush --cue {cue}"
+        );
+    }
 
     // In software at 1800ms, `;` jumps straight to the single root failure and
     // skips all 4 passively blocked downstream cards.
@@ -258,7 +282,10 @@ fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
     }
     key(&mut sw, KeyCode::Char(' '));
     let sw_clock = sw.atlas.as_ref().unwrap().elapsed_ms;
-    let snap = CollabSnapshot::capture(&sw.sim, sw.focused);
+    let mut snap = CollabSnapshot::capture(&sw.sim, sw.focused);
+    let sw_atlas = AtlasSnapshot::capture(sw.atlas.as_ref().unwrap(), &sw.sim);
+    let atlas_summary = sw_atlas.triage_summary();
+    snap.atlas = Some(sw_atlas);
     let blocked_idx = snap
         .nodes
         .iter()
@@ -275,6 +302,7 @@ fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
     assert!(snap.blast_radius(root_idx) >= 1);
     assert!(snap.upstream_progress(blocked_idx).is_some());
     let local_summary = snap.triage_summary();
+    assert_eq!(atlas_summary, local_summary);
     assert_eq!(local_summary.action, 1);
     assert_eq!(
         local_summary.action
@@ -284,6 +312,23 @@ fn next_attention_jumps_to_root_blockers_across_projects_while_paused() {
             + local_summary.done,
         snap.nodes.len()
     );
+
+    // Default software team size at 1800ms (matching preview-blocked.svg): action == 1, running == 0.
+    let cli_default = CliArgs::parse_from([
+        "imbusy", "--seed", "42", "--scene", "software", "--mode", "kanban",
+    ]);
+    let mut sw_default = App::from_config(ResolvedConfig::load(&cli_default).unwrap());
+    for _ in 0..36 {
+        sw_default.advance(50);
+    }
+    let mut def_snap = CollabSnapshot::capture(&sw_default.sim, sw_default.focused);
+    let def_atlas = AtlasSnapshot::capture(sw_default.atlas.as_ref().unwrap(), &sw_default.sim);
+    let def_atlas_summary = def_atlas.triage_summary();
+    def_snap.atlas = Some(def_atlas);
+    let def_local_summary = def_snap.triage_summary();
+    assert_eq!(def_atlas_summary, def_local_summary);
+    assert_eq!(def_local_summary.action, 1);
+    assert_eq!(def_local_summary.running, 0);
 
     sw.focused = blocked_idx;
     key(&mut sw, KeyCode::Char(';'));

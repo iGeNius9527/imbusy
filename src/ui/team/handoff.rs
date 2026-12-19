@@ -48,11 +48,7 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
         l.pick("Current task", "当前任务"),
         strong(t.accent_primary),
     );
-    let footer_rows = if r.height >= 5 {
-        u16::from(s.mission.is_software() && !n.active_file.is_empty()) + 1
-    } else {
-        0
-    };
+    let footer_rows = if r.height >= 5 { 2 } else { 0 };
     let desc_cap = r.height.saturating_sub(1 + footer_rows);
     let mut next_y = 1u16;
     for line in wrap(
@@ -69,16 +65,25 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
         if next_y + footer_rows < r.height {
             next_y += 1;
         }
-        if s.mission.is_software() && !n.active_file.is_empty() && next_y < r.height {
-            let mut spans = vec![Span::styled(
-                n.active_file.to_owned(),
-                fg(t.accent_secondary),
-            )];
-            if n.diff_added + n.diff_removed > 0 {
-                spans.push(Span::styled(format!("   +{}", n.diff_added), fg(t.ok)));
-                spans.push(Span::styled(format!(" −{}", n.diff_removed), fg(t.err)));
-            }
-            draw_line(frame, center, next_y, Line::from(spans));
+        let blast = s.blast_radius(n.index);
+        if next_y < r.height {
+            let line = if s.is_action_root(n.index) && blast > 0 {
+                let text = if l == crate::content::Language::Zh {
+                    format!("影响 {blast} 项后续任务")
+                } else {
+                    format!("Blocks {blast} downstream")
+                };
+                Line::styled(text, strong(t.warn))
+            } else {
+                Line::from(vec![
+                    Span::styled(
+                        format!("{}: ", l.pick("Stage", "阶段")),
+                        strong(t.accent_secondary),
+                    ),
+                    Span::styled(l.stage(s.mission, n.stage).to_owned(), fg(t.fg_muted)),
+                ])
+            };
+            draw_line(frame, center, next_y, line);
             next_y += 1;
         }
         if next_y < r.height {
@@ -87,8 +92,11 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, ctx: &UiFrameContext<'_>, hits: &
                 center,
                 next_y,
                 Line::from(vec![
-                    Span::styled(format!("{}: ", l.pick("Acceptance", "验收")), strong(t.ok)),
-                    Span::styled(l.rule(s.mission).to_owned(), fg(t.fg_muted)),
+                    Span::styled(
+                        format!("{}: ", l.pick("How to check", "验证")),
+                        strong(t.ok),
+                    ),
+                    Span::styled(l.proof(s.mission).to_owned(), fg(t.fg_muted)),
                 ]),
             );
         }

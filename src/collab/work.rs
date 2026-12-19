@@ -2,7 +2,7 @@
 //! The boards consume these facts without inferring dependencies from position.
 use super::{
     CollabNode, CollabSnapshot, FlowLane, NodeLifecycle,
-    atlas::{AtlasSnapshot, ProjectSummary, RecoverySummary, WorkerState},
+    atlas::{AtlasSnapshot, ProjectSummary, RecoverySummary},
 };
 use crate::sim::{
     AgentPhase, ReleaseReview, ReviewStage, Simulation, TaskAlert,
@@ -123,24 +123,34 @@ impl AtlasSnapshot<'_> {
     pub fn triage_summary(&self) -> TriageSummary {
         let mut summary = TriageSummary::default();
         for p in &self.projects {
-            for (worker, &state) in p.workers.iter().take(p.total).enumerate() {
-                match state {
-                    WorkerState::Attention => {
-                        let is_review = p.waiting_for.is_none()
-                            && p.repair.is_none_or(|r| r.worker != worker)
-                            && p.staff[worker].alert.is_none()
-                            && p.review.is_some_and(|j| {
-                                j.owner() == worker && j.stage != ReviewStage::Changes
-                            });
-                        if is_review {
-                            summary.review += 1;
-                        } else {
-                            summary.action += 1;
-                        }
+            for (worker, w) in p.staff.iter().take(p.total).enumerate() {
+                let duty = Assignment::for_worker(Some(p), p.review, worker);
+                let is_action = match duty {
+                    Assignment::Repair(_) | Assignment::Intake(_) => true,
+                    Assignment::Check(j) => j.stage == ReviewStage::Changes,
+                    Assignment::Build => {
+                        matches!(w.alert, Some(TaskAlert::Failed(_) | TaskAlert::Retrying(_)))
                     }
-                    WorkerState::Running => summary.running += 1,
-                    WorkerState::Done => summary.done += 1,
-                    WorkerState::Queued => summary.waiting += 1,
+                };
+                if is_action {
+                    summary.action += 1;
+                } else if matches!(duty, Assignment::Check(_))
+                    || (matches!(duty, Assignment::Build)
+                        && (w.dag_state.is_unlocking()
+                            || (w.dag_state.is_active()
+                                && (w.progress.is_finishing()
+                                    || matches!(
+                                        w.phase,
+                                        AgentPhase::Verifying | AgentPhase::Syncing
+                                    )))))
+                {
+                    summary.review += 1;
+                } else if w.dag_state.is_done() {
+                    summary.done += 1;
+                } else if w.dag_state.is_active() {
+                    summary.running += 1;
+                } else {
+                    summary.waiting += 1;
                 }
             }
         }

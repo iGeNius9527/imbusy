@@ -207,13 +207,14 @@ fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
         assert!(saw_blast, "expected action root with blast radius");
         key(&mut a, KeyCode::Char(' '));
 
-        for (zh, action_text, next_text, blast_word, acc_word, next_tasks_word) in [
+        for (zh, action_text, next_text, blast_word, check_word, acc_ledger, next_tasks_word) in [
             (
                 false,
                 "needs check",
                 "; Next issue",
                 "Blocks ",
-                "Acceptance:",
+                "How to check:",
+                "Acceptance",
                 "Next tasks ·",
             ),
             (
@@ -221,7 +222,8 @@ fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
                 "项待处理",
                 "; 下一待办",
                 "影响 ",
-                "验收:",
+                "验证:",
+                "验收标准",
                 "后续任务 ·",
             ),
         ] {
@@ -243,9 +245,25 @@ fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
             );
             assert_action_cells_legible(&a, &buf, 3, 144, AppAction::NextAttention);
             assert!(
-                screen.contains(acc_word),
-                "{theme} zh={zh}: missing '{acc_word}' in handoff deck"
+                screen.contains(check_word),
+                "{theme} zh={zh}: missing '{check_word}' in handoff deck"
             );
+            assert!(
+                screen.contains(acc_ledger),
+                "{theme} zh={zh}: missing '{acc_ledger}' in ledger row"
+            );
+            assert!(
+                !screen.contains(if zh { "验收:" } else { "Acceptance:" }),
+                "{theme} zh={zh}: duplicate acceptance line in handoff deck"
+            );
+            if zh {
+                for raw in ["THINK ", "READ ", "DIFF ", "DOC ", "TEST ", "SYNC "] {
+                    assert!(
+                        !screen.contains(raw),
+                        "{theme} zh={zh}: leaked raw English phase badge '{raw}'"
+                    );
+                }
+            }
             assert!(
                 screen.contains(blast_word),
                 "{theme} zh={zh}: missing '{blast_word}' blast radius"
@@ -281,11 +299,34 @@ fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
                 .find(|n| s.is_action_root(n.index) && s.blast_radius(n.index) > 0)
                 .unwrap()
                 .index;
+            let blast_n = s.blast_radius(root);
+            let non_root = s
+                .nodes
+                .iter()
+                .find(|n| !s.is_action_root(n.index))
+                .unwrap()
+                .index;
+            a.dispatch(AppAction::FocusPane(non_root));
+            let (_, non_root_screen) = render_text(&mut a, 144, 40);
+            let stage_label = if zh { "阶段:" } else { "Stage:" };
+            assert!(
+                non_root_screen.contains(stage_label),
+                "{theme} zh={zh}: missing '{stage_label}' on non-root handoff center pane"
+            );
             a.dispatch(AppAction::FocusPane(root));
             let (_, root_screen) = render_text(&mut a, 144, 40);
             assert!(
                 root_screen.contains(next_tasks_word),
                 "{theme} zh={zh}: missing '{next_tasks_word}' on action root"
+            );
+            let root_blast = if zh {
+                format!("影响 {blast_n} 项后续任务")
+            } else {
+                format!("Blocks {blast_n} downstream")
+            };
+            assert!(
+                root_screen.contains(&root_blast),
+                "{theme} zh={zh}: missing '{root_blast}' in handoff center pane"
             );
 
             // Compact layout (80×24): focused card remains readable and clickable without clipping.
@@ -312,7 +353,11 @@ fn software_kanban_surfaces_files_diffs_upstream_progress_and_blast_radius() {
 #[test]
 fn header_shows_review_triage_pill_and_routes_click_to_next_attention() {
     for theme in ["ink", "paper"] {
-        let mut a = app("review", "24", theme);
+        let cli = CliArgs::parse_from([
+            "imbusy", "--seed", "42", "--theme", theme, "--scene", "software", "--cue", "review",
+            "--board", "kanban",
+        ]);
+        let mut a = App::from_config(ResolvedConfig::load(&cli).unwrap());
         key(&mut a, KeyCode::Char(' '));
         for (zh, label) in [(false, "in review"), (true, "项待核对")] {
             if zh {

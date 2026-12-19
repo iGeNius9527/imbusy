@@ -192,7 +192,18 @@ impl Lane<'_, '_> {
                     && matches!(a, Assignment::Build)
                     && n.alert.is_none()
                 {
-                    n.phase.badge()
+                    if l == crate::content::Language::Zh {
+                        match n.phase {
+                            crate::sim::AgentPhase::Thinking => "思考",
+                            crate::sim::AgentPhase::Exploring => "查阅",
+                            crate::sim::AgentPhase::Coding => "编辑",
+                            crate::sim::AgentPhase::Documenting => "文档",
+                            crate::sim::AgentPhase::Verifying => "测试",
+                            crate::sim::AgentPhase::Syncing => "同步",
+                        }
+                    } else {
+                        n.phase.badge()
+                    }
                 } else {
                     l.status(a, n)
                 };
